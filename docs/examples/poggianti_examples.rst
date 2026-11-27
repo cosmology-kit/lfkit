@@ -2,11 +2,11 @@ Poggianti (1997) examples
 =========================
 
 This page provides basic, executable examples showing how to use
-:class:`lfkit.Corrections` to compute **k-corrections** :math:`k(z)`,
+:func:`~lfkit.corrections.evaluators.make_poggianti_corrections` to compute **k-corrections** :math:`k(z)`,
 **e-corrections** :math:`e(z)`, and their sum :math:`k(z)+e(z)` using the
 **Poggianti (1997) backend**.
 
-All examples below are executable via ``.. plot::``.
+Plotting examples below are executable via ``.. plot::``.
 
 
 Basic Poggianti k(z), e(z), and k(z)+e(z)
@@ -23,15 +23,15 @@ galaxy type.
    import matplotlib.pyplot as plt
    import cmasher as cmr
 
-   from lfkit import Corrections
+   from lfkit.corrections.evaluators import make_poggianti_corrections
 
-   # Build a Poggianti corrections object
-   corr = Corrections.poggianti(band="V", gal_type="E")
+   # Build Poggianti correction callables
+   k_func, e_func = make_poggianti_corrections(band="V", gal_type="E")
 
    z = np.linspace(0.0, 1.5, 300)
-   k  = corr.k(z)
-   e  = corr.e(z)
-   ke = corr.ke(z)
+   k  = k_func(z)
+   e  = e_func(z)
+   ke = k + e
 
    cmap = "cmr.guppy"
    c_red    = cmr.take_cmap_colors(cmap, 3, cmap_range=(0.0, 0.2))[1]
@@ -64,12 +64,12 @@ Compare two Poggianti galaxy types at fixed band.
    import matplotlib.pyplot as plt
    import cmasher as cmr
 
-   from lfkit import Corrections
+   from lfkit.corrections.evaluators import make_poggianti_corrections
 
    z = np.linspace(0.0, 1.5, 300)
 
-   corr_E  = Corrections.poggianti(band="V", gal_type="E")
-   corr_Sc = Corrections.poggianti(band="V", gal_type="Sc")
+   k_E, _ = make_poggianti_corrections(band="V", gal_type="E")
+   k_Sc, _ = make_poggianti_corrections(band="V", gal_type="Sc")
 
    cmap = "cmr.guppy"
    c_red  = cmr.take_cmap_colors(cmap, 3, cmap_range=(0.0, 0.25))[1]
@@ -79,8 +79,8 @@ Compare two Poggianti galaxy types at fixed band.
    lw = 3
    fs = 15
 
-   plt.plot(z, corr_E.k(z),  lw=lw, color=c_red,  label=r"$k(z): E$")
-   plt.plot(z, corr_Sc.k(z), lw=lw, color=c_blue, label=r"$k(z): Sc4")
+   plt.plot(z, k_E(z),  lw=lw, color=c_red,  label=r"$k(z): E$")
+   plt.plot(z, k_Sc(z), lw=lw, color=c_blue, label=r"$k(z): Sc$")
 
    plt.xlabel("Redshift $z$", fontsize=fs)
    plt.ylabel("$k$-correction [mag]", fontsize=fs)
@@ -102,7 +102,7 @@ Compare multiple Poggianti bands for a fixed galaxy type.
    import matplotlib.pyplot as plt
    import cmasher as cmr
 
-   from lfkit import Corrections
+   from lfkit.corrections.evaluators import make_poggianti_corrections
 
    z = np.linspace(0.0, 1.5, 300)
    bands = ["B", "V", "R", "I"]
@@ -115,8 +115,8 @@ Compare multiple Poggianti bands for a fixed galaxy type.
    fs = 15
 
    for band, c in zip(bands, cols):
-       corr = Corrections.poggianti(band=band, gal_type="E")
-       plt.plot(z, corr.k(z), lw=lw, color=c, label=f"${band}$")
+       k_func, _ = make_poggianti_corrections(band=band, gal_type="E")
+       plt.plot(z, k_func(z), lw=lw, color=c, label=f"${band}$")
 
    plt.xlabel("Redshift $z$", fontsize=fs)
    plt.ylabel("$k$-correction [mag]", fontsize=fs)
@@ -139,27 +139,30 @@ for the same nominal output band.
    import matplotlib.pyplot as plt
    import cmasher as cmr
 
-   from lfkit import Corrections
+   from lfkit.corrections.evaluators import (
+       make_poggianti_corrections,
+       make_kcorrect_correction,
+   )
 
    z = np.linspace(0.0, 1.5, 300)
 
    # Poggianti curve
-   pog = Corrections.poggianti(
+   k_pog_func, _ = make_poggianti_corrections(
        band="V",
        gal_type="E",
        method="pchip",
        extrapolate=True,
    )
-   k_pog = pog.k(z)
+   k_pog = k_pog_func(z)
 
    # kcorrect curve (anchored by a rest-frame color)
-   kc = Corrections.kcorrect(
+   k_kc_func = make_kcorrect_correction(
        response_out="bessell_V",
        color=("bessell_B", "bessell_V"),
        color_value=0.9,
        anchor_z0=True,
    )
-   k_kc = kc.k(z)
+   k_kc = k_kc_func(z)
 
    cmap = "cmr.guppy"
    c_red  = cmr.take_cmap_colors(cmap, 3, cmap_range=(0.0, 0.25))[1]

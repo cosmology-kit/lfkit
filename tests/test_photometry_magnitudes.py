@@ -34,13 +34,13 @@ def test_total_magnitude_correction_k_only_scalar() -> None:
 
 
 def test_total_magnitude_correction_e_only_scalar() -> None:
-    """Tests that total_magnitude_correction returns minus the e-correction."""
+    """Tests that total_magnitude_correction returns the signed e-correction."""
     out = total_magnitude_correction(e_correction=0.2)
 
     assert isinstance(out, np.ndarray)
     assert out.dtype == np.float64
     assert out.shape == ()
-    assert out == pytest.approx(-0.2)
+    assert out == pytest.approx(0.2)
 
 
 def test_total_magnitude_correction_adds_array_terms() -> None:
@@ -53,7 +53,7 @@ def test_total_magnitude_correction_adds_array_terms() -> None:
         e_correction=e_corr,
     )
 
-    expected = np.array([0.05, 0.10, 0.15])
+    expected = np.array([0.15, 0.30, 0.45])
     assert isinstance(out, np.ndarray)
     assert out.dtype == np.float64
     np.testing.assert_allclose(out, expected)
@@ -66,7 +66,7 @@ def test_total_magnitude_correction_broadcasts_scalar_and_array() -> None:
         e_correction=np.array([0.0, 0.1, 0.2]),
     )
 
-    expected = np.array([0.2, 0.1, 0.0])
+    expected = np.array([0.2, 0.3, 0.4])
     np.testing.assert_allclose(out, expected)
 
 
@@ -104,7 +104,7 @@ def test_absolute_magnitude_without_corrections(
 
 
 def test_absolute_magnitude_with_corrections(monkeypatch: pytest.MonkeyPatch) -> None:
-    """Tests that absolute_magnitude applies M = m - mu - K + E."""
+    """Tests that absolute_magnitude applies M = m - mu - K - E."""
 
     def mock_distance_modulus(
         cosmo_obj: object,
@@ -134,7 +134,7 @@ def test_absolute_magnitude_with_corrections(monkeypatch: pytest.MonkeyPatch) ->
         np.array([20.0, 21.5])
         - np.array([40.0, 41.0])
         - np.array([0.1, 0.2])
-        + np.array([0.3, 0.4])
+        - np.array([0.3, 0.4])
     )
     np.testing.assert_allclose(out, expected)
 
@@ -173,7 +173,7 @@ def test_apparent_magnitude_without_corrections(
 
 
 def test_apparent_magnitude_with_corrections(monkeypatch: pytest.MonkeyPatch) -> None:
-    """Tests that apparent_magnitude applies m = M + mu + K - E."""
+    """Tests that apparent_magnitude applies m = M + mu + K + E."""
 
     def mock_distance_modulus(
         cosmo_obj: object,
@@ -203,7 +203,7 @@ def test_apparent_magnitude_with_corrections(monkeypatch: pytest.MonkeyPatch) ->
         np.array([-20.0, -19.5])
         + np.array([40.0, 41.0])
         + np.array([0.1, 0.2])
-        - np.array([0.3, 0.4])
+        + np.array([0.3, 0.4])
     )
     np.testing.assert_allclose(out, expected)
 
@@ -352,7 +352,7 @@ def test_apparent_magnitude_broadcasts_scalar_correction(
         e_correction=0.3,
     )
 
-    expected = np.array([-20.0, -20.0, -20.0]) + np.array([40.0, 41.0, 42.0]) - 0.3
+    expected = np.array([-20.0, -20.0, -20.0]) + np.array([40.0, 41.0, 42.0]) + 0.3
     np.testing.assert_allclose(out, expected)
 
 
@@ -429,13 +429,13 @@ def test_absolute_magnitude_from_luminosity_distance_with_corrections() -> None:
         e_correction=0.2,
     )
 
-    assert result == pytest.approx(-4.3)
+    assert result == pytest.approx(-4.7)
 
 
 def test_apparent_magnitude_from_luminosity_distance_with_corrections() -> None:
     """Tests absolute-to-apparent conversion with K and evolution corrections."""
     result = apparent_magnitude_from_luminosity_distance(
-        -4.3,
+        -4.7,
         10.0,
         k_correction=0.5,
         e_correction=0.2,
@@ -473,7 +473,7 @@ def test_absolute_magnitude_from_luminosity_distance_broadcasts_corrections() ->
         e_correction=np.array([0.0, 1.0]),
     )
 
-    np.testing.assert_allclose(result, np.array([-4.0, -3.5]))
+    np.testing.assert_allclose(result, np.array([-4.0, -5.5]))
 
 
 def test_apparent_magnitude_from_luminosity_distance_broadcasts_corrections() -> None:
@@ -485,7 +485,7 @@ def test_apparent_magnitude_from_luminosity_distance_broadcasts_corrections() ->
         e_correction=np.array([0.0, 1.0]),
     )
 
-    np.testing.assert_allclose(result, np.array([26.0, 25.5]))
+    np.testing.assert_allclose(result, np.array([26.0, 27.5]))
 
 
 def test_absolute_magnitude_from_luminosity_distance_rejects_negative_distance() -> (
@@ -541,8 +541,8 @@ def test_total_magnitude_correction_preserves_broadcast_shape() -> None:
 
     expected = np.array(
         [
-            [0.1, 0.0, -0.1],
-            [0.2, 0.1, 0.0],
+            [0.1, 0.2, 0.3],
+            [0.2, 0.3, 0.4],
         ],
     )
     assert out.shape == (2, 3)
@@ -841,3 +841,124 @@ def test_cosmology_magnitude_conversions_at_zero_redshift(cosmology, h):
 
     assert np.isposinf(absolute)
     assert np.isneginf(apparent)
+
+
+def test_negative_evolution_correction_brightens_galaxy() -> None:
+    """Tests that negative evolution corrections make galaxies brighter."""
+    without_evolution = apparent_magnitude_from_luminosity_distance(
+        -21.0,
+        1000.0,
+        k_correction=0.5,
+    )
+
+    with_evolution = apparent_magnitude_from_luminosity_distance(
+        -21.0,
+        1000.0,
+        k_correction=0.5,
+        e_correction=-1.0,
+    )
+
+    assert with_evolution == pytest.approx(without_evolution - 1.0)
+
+
+def test_negative_evolution_recovers_fainter_reference_magnitude() -> None:
+    """Tests that correcting intrinsic brightening recovers the reference magnitude."""
+    without_evolution = absolute_magnitude_from_luminosity_distance(
+        20.0,
+        1000.0,
+        k_correction=0.5,
+    )
+
+    with_evolution = absolute_magnitude_from_luminosity_distance(
+        20.0,
+        1000.0,
+        k_correction=0.5,
+        e_correction=-1.0,
+    )
+
+    assert with_evolution == pytest.approx(without_evolution + 1.0)
+
+
+def test_total_magnitude_correction_matches_correction_evaluator() -> None:
+    """Tests consistency between photometry and correction evaluators."""
+    from lfkit.corrections.evaluators import evaluate_ke_correction
+
+    z = np.array([0.0, 0.5, 1.0])
+
+    def k_func(z):
+        return 0.5 * z
+
+    def e_func(z):
+        return -0.8 * z
+
+    expected = evaluate_ke_correction(z, k_func, e_func)
+
+    result = total_magnitude_correction(
+        k_correction=k_func(z),
+        e_correction=e_func(z),
+    )
+
+    np.testing.assert_allclose(result, expected)
+
+
+def test_poggianti_evolution_correction_sign_convention() -> None:
+    """Tests magnitude conversions with signed Poggianti evolution corrections."""
+    from lfkit.corrections.evaluators import (
+        evaluate_ke_correction,
+        make_poggianti_corrections,
+    )
+
+    z = np.array([0.1, 0.2, 0.4])
+
+    k_func, e_func = make_poggianti_corrections(
+        band="U",
+        gal_type="E",
+        original_z_for_e=True,
+    )
+
+    k_corr = k_func(z)
+    e_corr = e_func(z)
+
+    np.testing.assert_allclose(
+        e_corr,
+        np.array([-0.135, -0.271, -0.641]),
+        atol=1e-12,
+    )
+
+    np.testing.assert_allclose(
+        total_magnitude_correction(
+            k_correction=k_corr,
+            e_correction=e_corr,
+        ),
+        evaluate_ke_correction(z, k_func, e_func),
+    )
+
+    without_evolution = apparent_magnitude_from_luminosity_distance(
+        -21.0,
+        1000.0,
+        k_correction=k_corr,
+    )
+
+    with_evolution = apparent_magnitude_from_luminosity_distance(
+        -21.0,
+        1000.0,
+        k_correction=k_corr,
+        e_correction=e_corr,
+    )
+
+    np.testing.assert_allclose(
+        with_evolution - without_evolution,
+        e_corr,
+        atol=1e-12,
+    )
+
+    assert np.all(with_evolution < without_evolution)
+
+    recovered = absolute_magnitude_from_luminosity_distance(
+        with_evolution,
+        1000.0,
+        k_correction=k_corr,
+        e_correction=e_corr,
+    )
+
+    np.testing.assert_allclose(recovered, -21.0)

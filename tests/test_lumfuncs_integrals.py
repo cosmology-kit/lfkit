@@ -1,9 +1,9 @@
-"""Unit tests for the ``lfkit.luminosity_functions.lf_integrals``."""
+"""Unit tests for the ``lfkit.lf.lf_integrals``."""
 
 import numpy as np
 import pytest
 
-import lfkit.luminosity_functions.integrals as li
+import lfkit.lf.integrals as li
 
 
 def constant_lf(m_abs: np.ndarray, z: np.ndarray) -> np.ndarray:
@@ -603,7 +603,7 @@ def test_magnitude_window_number_density_applies_k_and_e_corrections() -> None:
         n_m=64,
     )
 
-    np.testing.assert_allclose(result, np.array([5.5, 5.5]))
+    np.testing.assert_allclose(result, np.array([4.5, 4.5]))
 
 
 def test_luminosity_weight_matches_expected_scaling() -> None:

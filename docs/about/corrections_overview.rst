@@ -24,8 +24,9 @@ representation), one often needs:
 - :math:`e(z)` describing luminosity evolution (optional),
 - and their combination.
 
-``lfkit`` provides a unified interface for constructing and evaluating these
-corrections through a single small object: :class:`~lfkit.api.corrections.Corrections`.
+LFKit provides a functional interface for constructing and evaluating these
+corrections through independent callables in
+:mod:`lfkit.corrections.evaluators`.
 
 
 Definitions and sign convention
@@ -70,20 +71,59 @@ Unlike the k-correction, this is a physical evolution model and may depend on:
 Combined magnitude relation
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
-Throughout ``lfkit`` we adopt the Poggianti-style convention
+Throughout ``lfkit`` we adopt the signed evolution-correction convention
+used by Poggianti (1997).
+
+The evolution correction is defined as the difference between the evolved
+absolute magnitude and the absolute magnitude at a reference redshift:
 
 .. math::
 
-   M = m - DM(z) - k(z) + e(z),
+   e(z) = M_{\rm evolved}(z) - M_{\rm ref}.
+
+For a present-day reference, :math:`M_{\rm ref} = M(0)`.
+
+The total photometric correction is
+
+.. math::
+
+   c(z) = k(z) + e(z).
+
+The apparent-to-absolute magnitude conversion is therefore
+
+.. math::
+
+   M_{\rm ref} = m - DM(z) - k(z) - e(z),
+
+and the inverse relation is
+
+.. math::
+
+   m = M_{\rm ref} + DM(z) + k(z) + e(z),
 
 where
 
 - :math:`m` is the observed apparent magnitude,
 - :math:`DM(z)` is the distance modulus,
-- :math:`M` is the rest-frame absolute magnitude.
+- :math:`M_{\rm ref}` is the rest-frame absolute magnitude at the
+  reference epoch,
+- :math:`k(z)` is the k-correction,
+- :math:`e(z)` is the signed evolution correction.
 
-If galaxies were brighter in the past, then :math:`e(z)` is typically
-**negative** at :math:`z > z_{\rm piv}` for pivoted evolution models.
+Negative evolution corrections describe intrinsic brightening, while
+positive evolution corrections describe intrinsic fading relative to
+the reference epoch.
+
+The original signs of the Poggianti (1997) tabulated corrections are
+preserved when constructing the correction callables.
+
+This convention is used consistently throughout LFKit, including
+photometric conversions, luminosity function integrals, completeness
+calculations, and redshift-density predictions.
+
+When luminosity evolution is already included in the luminosity function
+parameters, an additional evolution correction may double-count the
+same physical effect.
 
 
 Color anchors and flux normalization
@@ -127,14 +167,17 @@ kcorrect internally uses *response curves* (filter throughput files)
 identified by **response names** (file stems). Examples include
 ``sdss_r0``, ``sdss_g0``, ``bessell_V``, etc.
 
-In the :class:`lfkit.Corrections` API, these response names must be used
-directly when constructing kcorrect-based corrections.
+These response names must be supplied directly to
+:func:`~lfkit.corrections.evaluators.make_kcorrect_correction`
+when constructing kcorrect-based corrections.
 
 For example:
 
 .. code-block:: python
 
-   corr = Corrections.kcorrect(
+   from lfkit.corrections.evaluators import make_kcorrect_correction
+
+   k_func = make_kcorrect_correction(
        response_out="sdss_r0",
        color=("sdss_g0", "sdss_r0"),
        color_value=0.8,
@@ -148,28 +191,78 @@ Here:
 
 LFKit includes helper utilities for mapping survey-style
 ``(filterset, band)`` pairs to kcorrect response names, but the
-:class:`lfkit.Corrections` interface itself expects **response names**
+kcorrect correction factory itself expects **response names**
 rather than survey/band combinations.
 
 
-The :class:`~lfkit.api.corrections.Corrections` object
-------------------------------------------------------
+Functional correction interface
+-------------------------------
 
-The central object is :class:`~lfkit.api.corrections.Corrections`.
+Photometric corrections are represented by independent callables:
 
-A ``Corrections`` instance wraps two callables:
+- ``k_func(z)`` evaluates the k-correction in magnitudes.
+- ``e_func(z)`` evaluates the e-correction in magnitudes.
+- ``None`` can represent the absence of an evolution correction.
 
-- ``k_func(z) -> k(z)`` in magnitudes
-- ``e_func(z) -> e(z)`` in magnitudes (or ``None`` for no evolution)
+The correction factories construct these callables using the selected
+backend. Once constructed, the callables can be evaluated directly
+without creating a correction object.
 
-and exposes a stable evaluation interface:
+LFKit also provides explicit evaluation helpers:
 
-- :meth:`~lfkit.api.corrections.Corrections.k`
-- :meth:`~lfkit.api.corrections.Corrections.e`
-- :meth:`~lfkit.api.corrections.Corrections.ke`
+- :func:`~lfkit.corrections.evaluators.evaluate_k_correction`
+- :func:`~lfkit.corrections.evaluators.evaluate_e_correction`
+- :func:`~lfkit.corrections.evaluators.evaluate_ke_correction`
 
-All methods accept scalar or array-like redshifts and return ``numpy.ndarray``
-of dtype ``float``.
+For example:
+
+.. code-block:: python
+
+   import numpy as np
+
+   from lfkit.corrections.evaluators import (
+       make_poggianti_corrections,
+       evaluate_k_correction,
+       evaluate_e_correction,
+       evaluate_ke_correction,
+   )
+
+   k_func, e_func = make_poggianti_corrections(
+       band="V",
+       gal_type="E",
+   )
+
+   z = np.linspace(0.0, 1.5, 300)
+
+   k = evaluate_k_correction(z, k_func)
+   e = evaluate_e_correction(z, e_func)
+   ke = evaluate_ke_correction(z, k_func, e_func)
+
+The individual correction callables can also be evaluated directly:
+
+.. code-block:: python
+
+   k = k_func(z)
+   e = e_func(z)
+   ke = k + e
+
+The combined evaluator returns the total signed photometric correction
+
+.. math::
+
+   c(z) = k(z) + e(z).
+
+This is the same correction convention used by
+:func:`~lfkit.photometry.magnitudes.total_magnitude_correction`
+and the apparent-to-absolute and absolute-to-apparent magnitude
+conversion functions.
+
+No additional sign conversion is required when passing the individual
+correction values to the photometry functions.
+
+This separation allows correction callables to be reused in photometric
+conversions, luminosity function calculations, completeness calculations,
+and redshift-density predictions.
 
 
 Construction paths provided by LFKit
@@ -178,9 +271,10 @@ Construction paths provided by LFKit
 Poggianti (1997) tabulations
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
-:meth:`~lfkit.api.corrections.Corrections.poggianti`
+:func:`~lfkit.corrections.evaluators.make_poggianti_corrections`
 
-Build k- and e-corrections from the Poggianti (1997) literature tables:
+Build and return two correction callables from the Poggianti (1997)
+literature tables:
 
 - loads tabulated :math:`k(z)` and :math:`e(z)` for a chosen ``band`` and
   ``gal_type``,
@@ -192,9 +286,9 @@ This path is fast, reproducible, and commonly used in forecasting.
 kcorrect (one color anchor)
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
-:meth:`~lfkit.api.corrections.Corrections.kcorrect`
+:func:`~lfkit.corrections.evaluators.make_kcorrect_correction`
 
-Compute k-corrections using the ``kcorrect`` backend by fitting a template
+Construct a k-correction callable using the ``kcorrect`` backend by fitting a template
 mixture from a single rest-frame two-band color constraint:
 
 - fit non-negative template coefficients consistent with the requested color,
@@ -210,14 +304,52 @@ luminosity evolution :math:`e(z)` must be provided by an evolution backend
 Metadata and provenance
 -----------------------
 
-Each constructor populates ``Corrections.meta`` with diagnostic information
-such as:
+Both correction factories support the optional argument
+``return_metadata=True``.
 
-- ``k_backend`` / ``e_backend``,
-- band / response information,
-- color constraint parameters (for kcorrect),
+When enabled, the factory returns diagnostic metadata alongside the
+correction callables.
+
+For Poggianti corrections:
+
+.. code-block:: python
+
+   from lfkit.corrections.evaluators import make_poggianti_corrections
+
+   k_func, e_func, metadata = make_poggianti_corrections(
+       band="V",
+       gal_type="E",
+       return_metadata=True,
+   )
+
+For kcorrect-based corrections:
+
+.. code-block:: python
+
+   from lfkit.corrections.evaluators import make_kcorrect_correction
+
+   k_func, metadata = make_kcorrect_correction(
+       response_out="sdss_r0",
+       color=("sdss_g0", "sdss_r0"),
+       color_value=0.8,
+       return_metadata=True,
+   )
+
+Depending on the selected backend, metadata may include:
+
+- backend identifiers,
+- band and response information,
+- color constraint parameters,
 - interpolation settings,
 - anchoring status,
 - finite redshift validity range.
 
-This preserves scientific traceability without changing the evaluation API.
+Metadata is returned separately from the correction callables.
+This preserves scientific traceability without coupling evaluation
+to an object or requiring diagnostic information during subsequent
+calculations.
+
+For executable examples, see:
+
+- :doc:`../examples/poggianti_examples`
+- :doc:`../examples/kcorrect_examples`

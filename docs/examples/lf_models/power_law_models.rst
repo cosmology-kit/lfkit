@@ -24,7 +24,12 @@ straight-line trend when shown on a logarithmic :math:`\Phi(M)` axis.
    import matplotlib.pyplot as plt
    import cmasher as cmr
 
-   from lfkit import LuminosityFunction
+   from lfkit.lf.models.power_law import (
+       broken_power_law_lf,
+       double_power_law_lf,
+       log_power_law_lf,
+       power_law_lf,
+   )
 
    LABEL_SIZE = 15
    TICK_SIZE = 13
@@ -38,14 +43,14 @@ straight-line trend when shown on a logarithmic :math:`\Phi(M)` axis.
    fig, ax = plt.subplots(figsize=(7.0, 5.0))
 
    for alpha, color in zip(alphas, colors):
-       lf = LuminosityFunction.power_law(
-           phi_star=1.0e-3,
-           m_star=-20.5,
-           alpha=alpha,
-       )
        ax.plot(
            absolute_mag,
-           lf.phi(absolute_mag),
+           power_law_lf(
+               absolute_mag,
+               phi_star=1.0e-3,
+               m_star=-20.5,
+               alpha=alpha,
+           ),
            lw=3,
            color=color,
            label=rf"$\alpha={alpha}$",
@@ -79,32 +84,17 @@ and faint sides need different behaviour without using a Schechter cutoff.
    import matplotlib.pyplot as plt
    import cmasher as cmr
 
-   from lfkit import LuminosityFunction
+   from lfkit.lf.models.power_law import (
+       broken_power_law_lf,
+       double_power_law_lf,
+       log_power_law_lf,
+       power_law_lf,
+   )
 
    LABEL_SIZE = 15
    TICK_SIZE = 13
    TITLE_SIZE = 17
    LEGEND_SIZE = 15
-
-   single = LuminosityFunction.power_law(
-       phi_star=1.0e-3,
-       m_star=-20.5,
-       alpha=-1.4,
-   )
-
-   double = LuminosityFunction.double_power_law(
-       phi_star=1.0e-3,
-       m_star=-20.5,
-       alpha=-1.4,
-       beta=-1.8,
-   )
-
-   broken = LuminosityFunction.broken_power_law(
-       phi_star=1.0e-3,
-       m_star=-20.5,
-       alpha_faint=-1.4,
-       alpha_bright=-1.8,
-   )
 
    absolute_mag = np.linspace(-24.0, -14.0, 500)
    colors = cmr.take_cmap_colors("cmr.guppy", 3, cmap_range=(0.0, 0.2))
@@ -112,21 +102,38 @@ and faint sides need different behaviour without using a Schechter cutoff.
    fig, ax = plt.subplots(figsize=(7.0, 5.0))
    ax.plot(
        absolute_mag,
-       single.phi(absolute_mag),
+       power_law_lf(
+           absolute_mag,
+           phi_star=1.0e-3,
+           m_star=-20.5,
+           alpha=-1.4,
+       ),
        lw=3,
        color=colors[0],
        label="Single power law",
    )
    ax.plot(
        absolute_mag,
-       double.phi(absolute_mag),
+       double_power_law_lf(
+           absolute_mag,
+           phi_star=1.0e-3,
+           m_star=-20.5,
+           alpha=-1.4,
+           beta=-1.8,
+       ),
        lw=3,
        color=colors[1],
        label="Double power law",
    )
    ax.plot(
        absolute_mag,
-       broken.phi(absolute_mag),
+       broken_power_law_lf(
+           absolute_mag,
+           phi_star=1.0e-3,
+           m_star=-20.5,
+           alpha_faint=-1.4,
+           alpha_bright=-1.8,
+       ),
        lw=3,
        color=colors[2],
        label="Broken power law",
@@ -161,7 +168,12 @@ logarithmic space.
    import matplotlib.pyplot as plt
    import cmasher as cmr
 
-   from lfkit import LuminosityFunction
+   from lfkit.lf.models.power_law import (
+       broken_power_law_lf,
+       double_power_law_lf,
+       log_power_law_lf,
+       power_law_lf,
+   )
 
    LABEL_SIZE = 15
    TICK_SIZE = 13
@@ -179,14 +191,14 @@ logarithmic space.
    fig, ax = plt.subplots(figsize=(7.0, 5.0))
 
    for log_phi_star, color in zip(log_phi_stars, colors):
-       lf = LuminosityFunction.log_power_law(
-           log_phi_star=log_phi_star,
-           m_star=-20.5,
-           alpha=-1.1,
-       )
        ax.plot(
            absolute_mag,
-           lf.phi(absolute_mag),
+           log_power_law_lf(
+               absolute_mag,
+               log_phi_star=log_phi_star,
+               m_star=-20.5,
+               alpha=-1.1,
+           ),
            lw=3,
            color=color,
            label=rf"$\log_{{10}}\phi_*={log_phi_star}$",

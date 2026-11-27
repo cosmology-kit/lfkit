@@ -1,11 +1,11 @@
-"""Unit tests for ``lfkit.luminosity_functions.models.saunders``."""
+"""Unit tests for ``lfkit.lf.models.saunders``."""
 
 from __future__ import annotations
 
 import numpy as np
 import pytest
 
-from lfkit.luminosity_functions.models.saunders import (
+from lfkit.lf.models.saunders import (
     double_saunders_lf,
     evolving_saunders_lf,
     generalized_saunders_lf,

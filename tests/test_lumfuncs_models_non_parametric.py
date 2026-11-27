@@ -1,11 +1,11 @@
-"""Unit tests for ``lfkit.luminosity_functions.models.non_parametric``."""
+"""Unit tests for ``lfkit.lf.models.non_parametric``."""
 
 from __future__ import annotations
 
 import numpy as np
 import pytest
 
-from lfkit.luminosity_functions.models.non_parametric import (
+from lfkit.lf.models.non_parametric import (
     binned_lf,
     distance_binned_lf,
     distance_tabulated_lf,

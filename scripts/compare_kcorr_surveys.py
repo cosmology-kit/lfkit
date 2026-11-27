@@ -4,11 +4,11 @@ Compare kcorrect K-corrections across surveys using survey-native red/blue split
 - Discovers installed kcorrect response curves (.dat)
 - Resolves optical band responses for SDSS/DECam/HSC
 - Defines "blue" and "red" by a simple linear cut in g-r with offsets
-- For each survey and output band, computes k(z) using LFKit Corrections.kcorrect
+- For each survey and output band, computes k(z) using LFKit make_kcorrect_correction
   anchored to that survey's own (g-r) response pair
 - Plots k(z) curves for (survey, pop) combos and saves PNG+PDF
 
-Uses LFKit Corrections.kcorrect API as-is (no API changes).
+Uses LFKit's functional correction API.
 """
 
 from __future__ import annotations
@@ -20,7 +20,7 @@ import numpy as np
 import matplotlib.pyplot as plt
 import cmasher as cmr
 
-from lfkit.api.corrections import Corrections
+from lfkit.corrections.evaluators import make_kcorrect_correction
 from lfkit.corrections.color_anchors import fit_coeffs_from_bandcolor
 
 
@@ -284,7 +284,7 @@ def main() -> None:
                 gresp, rresp = cpair
 
                 try:
-                    corr = Corrections.kcorrect(
+                    k_func = make_kcorrect_correction(
                         z_grid=z,
                         response_out=str(response_out),
                         color=(str(gresp), str(rresp)),
@@ -301,7 +301,7 @@ def main() -> None:
                         method=str(cfg["method"]),
                         extrapolate=bool(cfg["extrapolate"]),
                     )
-                    k = np.asarray(corr.K(z), float)  # or corr.k(z)
+                    k = np.asarray(k_func(z), dtype=float)
                 except Exception:
                     continue
 

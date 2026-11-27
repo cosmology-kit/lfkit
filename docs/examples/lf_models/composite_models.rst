@@ -25,27 +25,13 @@ function with a suppressed bright end.
    import matplotlib.pyplot as plt
    import cmasher as cmr
 
-   from lfkit import LuminosityFunction
+   from lfkit.lf.models.gaussian import lognormal_lf
+   from lfkit.lf.models.composite import two_component_lf
 
    LABEL_SIZE = 15
    TICK_SIZE = 13
    TITLE_SIZE = 17
    LEGEND_SIZE = 15
-
-   lognormal = LuminosityFunction.lognormal(
-       mean_absolute_mag=-21.0,
-       sigma_log_luminosity=0.10,
-       amplitude=6.0e-4,
-   )
-
-   composite = LuminosityFunction.two_component(
-       lognormal_mean_absolute_mag=-21.0,
-       lognormal_sigma_log_luminosity=0.25,
-       lognormal_amplitude=6.0e-4,
-       modified_phi_star=1.0e-3,
-       modified_alpha=-1.1,
-       modified_luminosity_fraction=0.562,
-   )
 
    absolute_mag = np.linspace(-24.0, -14.0, 500)
    colors = cmr.take_cmap_colors("cmr.guppy", 2, cmap_range=(0.0, 0.2))
@@ -53,14 +39,27 @@ function with a suppressed bright end.
    fig, ax = plt.subplots(figsize=(7.0, 5.0))
    ax.plot(
        absolute_mag,
-       lognormal.phi(absolute_mag),
+       lognormal_lf(
+           absolute_mag,
+           mean_absolute_mag=-21.0,
+           sigma_log_luminosity=0.10,
+           amplitude=6.0e-4,
+       ),
        lw=3,
        color=colors[0],
        label="Lognormal component",
    )
    ax.plot(
        absolute_mag,
-       composite.phi(absolute_mag),
+       two_component_lf(
+           absolute_mag,
+           lognormal_mean_absolute_mag=-21.0,
+           lognormal_sigma_log_luminosity=0.25,
+           lognormal_amplitude=6.0e-4,
+           modified_phi_star=1.0e-3,
+           modified_alpha=-1.1,
+           modified_luminosity_fraction=0.562,
+       ),
        lw=3,
        color=colors[1],
        label="Two-component model",
@@ -83,10 +82,10 @@ function with a suppressed bright end.
 Luminosity cutoff modifier
 --------------------------
 
-A luminosity cutoff can be applied to an existing luminosity function object.
-This keeps the base model unchanged and returns a new object whose
-:meth:`lfkit.LuminosityFunction.phi` values are multiplied by a bright-end
-cutoff.
+A luminosity cutoff can be applied to an existing luminosity function
+using :func:`lfkit.lf.models.modifiers.apply_luminosity_cutoff`.
+The modifier evaluates the supplied base model and multiplies its values
+by a bright-end cutoff without changing the underlying model function.
 
 .. plot::
    :include-source: True
@@ -96,7 +95,11 @@ cutoff.
    import matplotlib.pyplot as plt
    import cmasher as cmr
 
-   from lfkit import LuminosityFunction
+   from functools import partial
+
+   from lfkit.lf.models.schechter import schechter, double_schechter
+   from lfkit.lf.models.power_law import double_power_law_lf
+   from lfkit.lf.models.modifiers import apply_luminosity_cutoff
 
    LABEL_SIZE = 15
    TICK_SIZE = 13
@@ -106,19 +109,22 @@ cutoff.
    absolute_mag = np.linspace(-24.0, -14.0, 500)
 
    models = {
-       "Schechter": LuminosityFunction.schechter(
+       "Schechter": partial(
+           schechter,
            phi_star=1.0e-3,
            m_star=-20.5,
            alpha=-1.1,
        ),
-       "Double Schechter": LuminosityFunction.double_schechter(
+       "Double Schechter": partial(
+           double_schechter,
            phi_star=1.0e-3,
            m_star=-20.5,
            alpha=-1.1,
            beta=-0.6,
            m_transition=-18.5,
        ),
-       "Double power law": LuminosityFunction.double_power_law(
+       "Double power law": partial(
+           double_power_law_lf,
            phi_star=1.0e-3,
            m_star=-20.5,
            alpha=-1.4,
@@ -135,7 +141,9 @@ cutoff.
    fig, ax = plt.subplots(figsize=(7.0, 5.0))
 
    for (label, base), color in zip(models.items(), colors):
-       cutoff = base.with_luminosity_cutoff(
+       cutoff = partial(
+           apply_luminosity_cutoff,
+           base_lf=base,
            m_star=-20.5,
            cutoff_power=1.0,
            cutoff_amplitude=0.08,
@@ -143,7 +151,7 @@ cutoff.
 
        ax.plot(
            absolute_mag,
-           base.phi(absolute_mag),
+           base(absolute_mag),
            lw=2.5,
            ls="--",
            color=color,
@@ -151,7 +159,7 @@ cutoff.
        )
        ax.plot(
            absolute_mag,
-           cutoff.phi(absolute_mag),
+           cutoff(absolute_mag),
            lw=3,
            color=color,
            label=f"{label} + cutoff",

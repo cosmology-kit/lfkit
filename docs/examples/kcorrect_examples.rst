@@ -2,20 +2,20 @@ kcorrect examples
 =================
 
 This page provides basic, executable examples showing how to use
-:class:`lfkit.Corrections` to compute **k-corrections** :math:`k(z)` using the
+:func:`~lfkit.corrections.evaluators.make_kcorrect_correction` to compute **k-corrections** :math:`k(z)` using the
 **kcorrect backend**.
 
 LFKit’s kcorrect wrapper constructs an SED mixture from a **single rest-frame
 two-band color constraint** (e.g. :math:`g-r` or :math:`r-i`) and then evaluates
 :math:`k(z)` in a chosen **output response band**.
 
-All examples below are executable via ``.. plot::``.
+Plotting examples below are executable via ``.. plot::``.
 
 
 Basic kcorrect k(z) from a rest-frame color
 -------------------------------------------
 
-In this example we construct a :class:`lfkit.Corrections` object from one
+In this example we construct a k-correction callable from one
 rest-frame color constraint and evaluate :math:`k(z)` in a single output band.
 
 .. plot::
@@ -26,7 +26,7 @@ rest-frame color constraint and evaluate :math:`k(z)` in a single output band.
    import matplotlib.pyplot as plt
    import cmasher as cmr
 
-   from lfkit import Corrections
+   from lfkit.corrections.evaluators import make_kcorrect_correction
 
    # Colors
    cmap = "cmr.guppy"
@@ -40,7 +40,7 @@ rest-frame color constraint and evaluate :math:`k(z)` in a single output band.
    color = ("sdss_g0", "sdss_r0")
    color_value = 0.8
 
-   corr = Corrections.kcorrect(
+   k_func = make_kcorrect_correction(
        response_out=response_out,
        color=color,
        color_value=color_value,
@@ -48,7 +48,7 @@ rest-frame color constraint and evaluate :math:`k(z)` in a single output band.
    )
 
    z = np.linspace(0.0, 2.0, 500)
-   k = corr.k(z)
+   k = k_func(z)
 
    plt.figure(figsize=(7.0, 5.0))
    plt.plot(z, k, lw=3, color=c_blue)
@@ -72,7 +72,7 @@ color constraint (which changes the implied SED mixture).
    import matplotlib.pyplot as plt
    import cmasher as cmr
 
-   from lfkit import Corrections
+   from lfkit.corrections.evaluators import make_kcorrect_correction
 
    # Colors
    cmap = "cmr.guppy"
@@ -86,14 +86,14 @@ color constraint (which changes the implied SED mixture).
    color_blue = 0.45
    color_red = 1.10
 
-   corr_blue = Corrections.kcorrect(
+   k_blue = make_kcorrect_correction(
        response_out=response_out,
        color=color,
        color_value=color_blue,
        anchor_z0=True,
    )
 
-   corr_red = Corrections.kcorrect(
+   k_red = make_kcorrect_correction(
        response_out=response_out,
        color=color,
        color_value=color_red,
@@ -104,11 +104,11 @@ color constraint (which changes the implied SED mixture).
 
    plt.figure(figsize=(7.0, 5.0))
    plt.plot(
-       z, corr_blue.k(z), lw=3, color=c_blue,
+       z, k_blue(z), lw=3, color=c_blue,
        label=f"blue anchor: $g-r$={color_blue:.2f}"
    )
    plt.plot(
-       z, corr_red.k(z), lw=3, color=c_red,
+       z, k_red(z), lw=3, color=c_red,
        label=f"red anchor: $g-r$={color_red:.2f}"
    )
    plt.xlabel("Redshift $z$", fontsize=15)
@@ -132,7 +132,7 @@ In this example we keep the same rest-frame color constraint, but evaluate
    import matplotlib.pyplot as plt
    import cmasher as cmr
 
-   from lfkit import Corrections
+   from lfkit.corrections.evaluators import make_kcorrect_correction
 
    # Colors
    cmap = "cmr.guppy"
@@ -158,14 +158,14 @@ In this example we keep the same rest-frame color constraint, but evaluate
    colors = [c_blue, 0.5 * (np.array(c_blue) + np.array(c_red)), c_red]
 
    for (label, response_out), c in zip(responses_out, colors):
-       corr = Corrections.kcorrect(
+       k_func = make_kcorrect_correction(
            response_out=response_out,
            color=color,
            color_value=color_value,
            anchor_z0=True,
        )
        plt.plot(
-           z, corr.k(z),
+           z, k_func(z),
            lw=3,
            label=label, color=c)
 
@@ -191,7 +191,7 @@ therefore :math:`k(z)`.
    import matplotlib.pyplot as plt
    import cmasher as cmr
 
-   from lfkit import Corrections
+   from lfkit.corrections.evaluators import make_kcorrect_correction
 
    # Colors
    cmap = "cmr.guppy"
@@ -207,7 +207,7 @@ therefore :math:`k(z)`.
    color_gr_value = 0.80
    color_ri_value = 0.40
 
-   corr_gr = Corrections.kcorrect(
+   k_gr = make_kcorrect_correction(
        response_out=response_out,
        color=color_gr,
        color_value=color_gr_value,
@@ -215,7 +215,7 @@ therefore :math:`k(z)`.
        anchor_z0=True,
    )
 
-   corr_ri = Corrections.kcorrect(
+   k_ri = make_kcorrect_correction(
        response_out=response_out,
        color=color_ri,
        color_value=color_ri_value,
@@ -228,12 +228,12 @@ therefore :math:`k(z)`.
    plt.figure(figsize=(7.0, 5.0))
 
    plt.plot(
-       z, corr_gr.k(z), lw=3, color=c_blue,
+       z, k_gr(z), lw=3, color=c_blue,
        label=f"$g-r$ = {color_gr_value:.2f}"
    )
 
    plt.plot(
-       z, corr_ri.k(z), lw=3, color=c_red,
+       z, k_ri(z), lw=3, color=c_red,
        label=f"$r-i$ = {color_ri_value:.2f}"
    )
 
@@ -262,7 +262,7 @@ skips that survey so docs builds do not fail.
    import matplotlib.pyplot as plt
    import cmasher as cmr
 
-   from lfkit import Corrections
+   from lfkit.corrections.evaluators import make_kcorrect_correction
 
    # Colors
    cmap = "cmr.guppy"
@@ -288,13 +288,13 @@ skips that survey so docs builds do not fail.
 
    for survey, response_out in surveys:
        try:
-           corr_blue = Corrections.kcorrect(
+           k_blue = make_kcorrect_correction(
                response_out=response_out,
                color=color,
                color_value=color_value_blue,
                anchor_z0=True,
            )
-           corr_red = Corrections.kcorrect(
+           k_red = make_kcorrect_correction(
                response_out=response_out,
                color=color,
                color_value=color_value_red,
@@ -304,13 +304,13 @@ skips that survey so docs builds do not fail.
            continue
 
        plt.plot(
-           z, corr_blue.k(z),
+           z, k_blue(z),
            lw=2, marker=markers.get(survey, "o"), ms=7, markevery=40,
            color=c_blue,
            label=f"{survey} (blue anchor)"
        )
        plt.plot(
-           z, corr_red.k(z),
+           z, k_red(z),
            lw=2, marker=markers.get(survey, "s"), ms=7, markevery=40,
            color=c_red,
            label=f"{survey} (red anchor)"
@@ -352,7 +352,7 @@ Inspecting metadata
 
 
 In this example we compute :math:`k(z)` and also print a few entries from the
-small ``meta`` dictionary stored on the :class:`lfkit.Corrections` instance.
+metadata dictionary returned by the correction factory.
 
 .. plot::
    :include-source: True
@@ -362,24 +362,25 @@ small ``meta`` dictionary stored on the :class:`lfkit.Corrections` instance.
    import matplotlib.pyplot as plt
    import cmasher as cmr
 
-   from lfkit import Corrections
+   from lfkit.corrections.evaluators import make_kcorrect_correction
 
    # Colors
    cmap = "cmr.guppy"
    c_red = cmr.take_cmap_colors(cmap, 3, cmap_range=(0.0, 0.2))[1]
    c_blue = cmr.take_cmap_colors(cmap, 3, cmap_range=(0.8, 1.0))[1]
 
-   corr = Corrections.kcorrect(
+   k_func, metadata = make_kcorrect_correction(
        response_out="sdss_r0",
        color=("sdss_g0", "sdss_r0"),
        color_value=0.8,
        anchor_z0=True,
+       return_metadata=True,
    )
 
    # Plot k(z)
    z = np.linspace(0.0, 2.0, 400)
    plt.figure(figsize=(7.0, 5.0))
-   plt.plot(z, corr.k(z), lw=3, color=c_blue)
+   plt.plot(z, k_func(z), lw=3, color=c_blue)
    plt.xlabel("Redshift $z$", fontsize=15)
    plt.ylabel("$k$-correction [mag]", fontsize=15)
    plt.title("kcorrect $k(z)$", fontsize=15)
@@ -396,8 +397,8 @@ small ``meta`` dictionary stored on the :class:`lfkit.Corrections` instance.
        "z_valid_max",
    ]
    for k in keys:
-       if k in corr.meta:
-           print(f"{k}: {corr.meta[k]}")
+       if k in metadata:
+           print(f"{k}: {metadata[k]}")
 
 
 
@@ -436,10 +437,10 @@ your choice, then point LFKit/kcorrect at that directory via ``response_dir=...`
    print("Now available (first 30):", list_available_responses(out_dir)[:30])
    require_responses([name], response_dir=out_dir)
 
-   # Use it as an output response in Corrections.kcorrect(...)
-   from lfkit import Corrections
+   # Use it as an output response in make_kcorrect_correction(...)
+   from lfkit.corrections.evaluators import make_kcorrect_correction
 
-   corr = Corrections.kcorrect(
+   k_func = make_kcorrect_correction(
        response_out=name,
        color=("sdss_g0", "sdss_r0"),
        color_value=0.8,

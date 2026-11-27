@@ -5,12 +5,9 @@
 |lfkitlogo| Magnitudes and luminosities
 =======================================
 
-This page shows the public magnitude and luminosity helper namespaces attached
-to :class:`lfkit.LuminosityFunction`.
-
-The examples use the ``lf.magnitudes`` and ``lf.luminosities`` namespaces, plus
-:meth:`lfkit.LuminosityFunction.phi_from_m` for evaluating a luminosity function
-from apparent magnitude.
+This page demonstrates the functional magnitude and luminosity utilities
+provided by ``lfkit.photometry``, together with the apparent-magnitude
+Schechter evaluator in ``lfkit.lf.models.schechter``.
 
 These helpers are useful when a workflow needs to connect apparent magnitude,
 absolute magnitude, luminosity distance, and luminosity ratios before applying
@@ -24,8 +21,8 @@ LF from apparent magnitude
 --------------------------
 
 For models with apparent magnitude support,
-:meth:`lfkit.LuminosityFunction.phi_from_m` converts apparent magnitude to
-absolute magnitude and evaluates the luminosity function.
+The ``schechter_from_m`` function converts apparent magnitude to absolute
+magnitude and evaluates the Schechter luminosity function.
 
 This is useful when the natural input is an observed apparent magnitude rather
 than an intrinsic absolute magnitude.
@@ -39,7 +36,7 @@ than an intrinsic absolute magnitude.
    import cmasher as cmr
    import pyccl as ccl
 
-   from lfkit import LuminosityFunction
+   from lfkit.lf.models.schechter import schechter_from_m
 
    LABEL_SIZE = 15
    TICK_SIZE = 13
@@ -56,11 +53,7 @@ than an intrinsic absolute magnitude.
        matter_power_spectrum="linear",
    )
 
-   lf = LuminosityFunction.schechter(
-       phi_star=1.0e-3,
-       m_star=-20.5,
-       alpha=-1.1,
-   )
+
 
    apparent_mag = np.linspace(18.0, 26.0, 500)
    redshifts = [0.3, 0.6, 1.0]
@@ -73,10 +66,13 @@ than an intrinsic absolute magnitude.
    fig, ax = plt.subplots(figsize=(7.0, 5.0))
 
    for z_value, color in zip(redshifts, colors):
-       phi = lf.phi_from_m(
+       phi = schechter_from_m(
            cosmo,
            z_value,
            apparent_mag,
+           phi_star=1.0e-3,
+           m_star=-20.5,
+           alpha=-1.1,
            h=0.7,
        )
        ax.plot(apparent_mag, phi, lw=3, color=color, label=rf"$z={z_value}$")
@@ -96,8 +92,8 @@ than an intrinsic absolute magnitude.
 Magnitude conversions
 ---------------------
 
-The ``magnitudes`` namespace provides helpers for converting between apparent
-and absolute magnitude.
+The ``lfkit.photometry.magnitudes`` module provides functions for converting
+between apparent and absolute magnitude.
 
 The luminosity-distance versions are useful when a workflow already has a
 distance array from another cosmology backend.
@@ -117,27 +113,24 @@ for finite input magnitudes and corrections.
    import matplotlib.pyplot as plt
    import cmasher as cmr
 
-   from lfkit import LuminosityFunction
+   from lfkit.photometry.magnitudes import (
+       absolute_magnitude_from_luminosity_distance,
+       apparent_magnitude_from_luminosity_distance,
+   )
 
    LABEL_SIZE = 15
    TICK_SIZE = 13
    TITLE_SIZE = 17
    LEGEND_SIZE = 15
 
-   lf = LuminosityFunction.schechter(
-       phi_star=1.0e-3,
-       m_star=-20.5,
-       alpha=-1.1,
-   )
-
    luminosity_distance_mpc = np.linspace(100.0, 5000.0, 300)
 
-   absolute_mag = lf.magnitudes.absolute_from_luminosity_distance(
+   absolute_mag = absolute_magnitude_from_luminosity_distance(
        24.0,
        luminosity_distance_mpc,
    )
 
-   apparent_mag = lf.magnitudes.apparent_from_luminosity_distance(
+   apparent_mag = apparent_magnitude_from_luminosity_distance(
        -20.5,
        luminosity_distance_mpc,
    )
@@ -173,8 +166,8 @@ for finite input magnitudes and corrections.
 Luminosity ratio from magnitudes
 --------------------------------
 
-The ``luminosities`` namespace exposes helper functions for magnitude and
-luminosity-ratio calculations.
+The ``lfkit.photometry.luminosities`` module exposes helper functions for
+magnitude and luminosity-ratio calculations.
 
 This example converts absolute magnitude into the luminosity ratio
 :math:`L/L_*`. Brighter galaxies have larger luminosity ratios, so the curve
@@ -188,20 +181,14 @@ increases toward more negative absolute magnitudes.
    import matplotlib.pyplot as plt
    import cmasher as cmr
 
-   from lfkit import LuminosityFunction
+   from lfkit.photometry.luminosities import luminosity_ratio_from_magnitudes
 
    LABEL_SIZE = 15
    TICK_SIZE = 13
    TITLE_SIZE = 17
 
-   lf = LuminosityFunction.schechter(
-       phi_star=1.0e-3,
-       m_star=-20.5,
-       alpha=-1.1,
-   )
-
    absolute_mag = np.linspace(-24.0, -16.0, 300)
-   luminosity_ratio = lf.luminosities.ratio_from_magnitudes(
+   luminosity_ratio = luminosity_ratio_from_magnitudes(
        absolute_mag,
        -20.5,
    )
@@ -265,9 +252,8 @@ magnitudes and reference magnitudes.
 The round-trip relation holds within the unclipped numerical range
 of the forward luminosity conversion.
 
-The same functions are available through the existing
-``lf.luminosities.from_magnitude`` and ``lf.luminosities.to_magnitude``
-namespace methods.
+These transformations can also be imported directly from
+``lfkit.photometry.luminosities``.
 
 
 Magnitude conventions with little h
@@ -293,7 +279,7 @@ a cosmology object.
        distance_mpc,
        h=0.7,
        k_correction=0.3,
-       e_correction=0.1,
+       e_correction=-0.1,
    )
 
    recovered = apparent_magnitude_from_luminosity_distance(
@@ -301,13 +287,17 @@ a cosmology object.
        distance_mpc,
        h=0.7,
        k_correction=0.3,
-       e_correction=0.1,
+       e_correction=-0.1,
    )
 
+   expected = apparent_mag - (25.0 + 5.0 * np.log10(700.0)) - 0.3 + 0.1
+
+   np.testing.assert_allclose(absolute_mag, expected)
    np.testing.assert_allclose(recovered, apparent_mag)
 
 The same distance and correction conventions must be used in both
-directions.
+directions. Here, the negative evolution correction represents intrinsic
+brightening relative to the reference epoch.
 
 
 Photometric flux conversions

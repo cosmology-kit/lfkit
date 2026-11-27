@@ -3,7 +3,7 @@
 import numpy as np
 import pytest
 
-import lfkit.luminosity_functions.completeness as cc
+import lfkit.lf.completeness as cc
 
 
 def constant_lf(m_abs: np.ndarray, z: np.ndarray) -> np.ndarray:
@@ -551,7 +551,7 @@ def test_absolute_magnitude_limit_with_cosmology(cosmology):
     """Tests that catalog magnitude limits use the cosmological Hubble parameter."""
     from lfkit.cosmology.background import dimensionless_hubble_parameter
     from lfkit.cosmology.distances import luminosity_distance_mpc
-    from lfkit.luminosity_functions.completeness import absolute_magnitude_limit
+    from lfkit.lf.completeness import absolute_magnitude_limit
 
     z = np.array([0.1, 0.5, 1.0])
     m_lim = 24.0

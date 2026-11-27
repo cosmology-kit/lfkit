@@ -3,7 +3,7 @@
 import numpy as np
 import pytest
 
-from lfkit.luminosity_functions.conditional_integrals import (
+from lfkit.lf.conditional_integrals import (
     evaluate_conditional_luminosity_function,
     integrate_conditional_luminosity_function,
     integrate_weighted_conditional_luminosity_function,

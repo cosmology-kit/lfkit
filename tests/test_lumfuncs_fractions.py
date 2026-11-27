@@ -1,4 +1,4 @@
-"""Unit tests for the ``lfkit.luminosity_functions.fractions``."""
+"""Unit tests for the ``lfkit.lf.fractions``."""
 
 from __future__ import annotations
 
@@ -6,7 +6,7 @@ import pytest
 
 import numpy as np
 
-from lfkit.luminosity_functions.fractions import (
+from lfkit.lf.fractions import (
     blue_fraction_from_luminosity_functions,
     complement_fraction_from_luminosity_functions,
     fraction_from_luminosity_functions,

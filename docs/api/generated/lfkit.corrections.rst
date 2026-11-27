@@ -3,7 +3,7 @@ lfkit.corrections
 
 .. automodule:: lfkit.corrections
 
-   
+
 .. rubric:: Modules
 
 .. autosummary::
@@ -11,6 +11,7 @@ lfkit.corrections
    :recursive:
 
    color_anchors
+   evaluators
    filters
    kcorrect_backend
    kcorrect_from_color

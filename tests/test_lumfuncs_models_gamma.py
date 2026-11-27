@@ -1,15 +1,15 @@
-"""Unit tests for ``lfkit.luminosity_functions.models.gamma``."""
+"""Unit tests for ``lfkit.lf.models.gamma``."""
 
 from __future__ import annotations
 
 import numpy as np
 import pytest
 
-from lfkit.luminosity_functions.models.gamma import (
+from lfkit.lf.models.gamma import (
     gamma_lf,
     generalized_gamma_lf,
 )
-from lfkit.luminosity_functions.models.schechter import schechter
+from lfkit.lf.models.schechter import schechter
 from lfkit.utils.numerics import safe_power10
 
 

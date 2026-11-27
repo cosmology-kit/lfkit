@@ -3,19 +3,15 @@
 import numpy as np
 import pytest
 
-from lfkit.luminosity_functions.conditional_models import (
-    __all__,
-    conditionalize_lf_model,
-)
-from lfkit.luminosity_functions.models.composite import two_component_lf
-from lfkit.luminosity_functions.models.schechter import double_schechter, schechter
-from lfkit.luminosity_functions.registry import get_conditional_lf_model
+from lfkit.lf.conditional import conditionalize_lf_model
+from lfkit.lf.models.composite import two_component_lf
+from lfkit.lf.models.schechter import double_schechter, schechter
+from lfkit.lf.registry import get_lf_model
 
-
-conditional_schechter = get_conditional_lf_model("schechter").function
-conditional_double_schechter = get_conditional_lf_model("double_schechter").function
-conditional_lognormal_lf = get_conditional_lf_model("lognormal").function
-conditional_two_component_lf = get_conditional_lf_model("two_component").function
+conditional_schechter = conditionalize_lf_model(get_lf_model("schechter"))
+conditional_double_schechter = conditionalize_lf_model(get_lf_model("double_schechter"))
+conditional_lognormal_lf = conditionalize_lf_model(get_lf_model("lognormal"))
+conditional_two_component_lf = conditionalize_lf_model(get_lf_model("two_component"))
 
 
 def test_conditional_schechter_matches_schechter_for_scalar_parameters() -> None:
@@ -71,7 +67,9 @@ def test_conditional_schechter_accepts_callable_parameters() -> None:
 def test_conditional_schechter_rejects_non_finite_condition() -> None:
     """Tests that non-finite condition values are rejected."""
 
-    with pytest.raises(ValueError, match="condition_0 contains NaN or infinite values."):
+    with pytest.raises(
+        ValueError, match="condition_0 contains NaN or infinite values."
+    ):
         conditional_schechter(
             [-22.0, -21.0, -20.0],
             [0.0, np.nan, 1.0],
@@ -250,7 +248,9 @@ def test_conditional_lognormal_lf_rejects_negative_amplitude() -> None:
         )
 
 
-def test_conditional_two_component_lf_equals_sum_with_explicit_modified_m_star() -> None:
+def test_conditional_two_component_lf_equals_sum_with_explicit_modified_m_star() -> (
+    None
+):
     """Tests that the two-component LF equals lognormal plus modified parts."""
 
     absolute_mag = np.array([-22.0, -21.0, -20.0])
@@ -455,17 +455,9 @@ def test_conditionalize_lf_model_rejects_non_finite_wrapped_output() -> None:
         )
 
 
-def test_conditional_model_registry_exports_generated_names() -> None:
-    """Tests that generated conditional model names are public exports."""
-
-    assert "conditional_schechter" in __all__
-    assert "conditional_double_schechter" in __all__
-    assert "conditional_lognormal" in __all__
-    assert "conditional_two_component" in __all__
-    assert "conditional_distance_binned" in __all__
-
-
-def test_conditional_schechter_accepts_scalar_condition_with_callable_parameter() -> None:
+def test_conditional_schechter_accepts_scalar_condition_with_callable_parameter() -> (
+    None
+):
     """Tests callable parameter evaluation for scalar condition input."""
 
     result = conditional_schechter(

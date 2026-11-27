@@ -6,7 +6,7 @@ from importlib.resources import files
 
 import numpy as np
 
-from lfkit.luminosity_functions.completeness import (
+from lfkit.lf.completeness import (
     catalog_fraction,
     missing_number_density,
     observed_number_density,

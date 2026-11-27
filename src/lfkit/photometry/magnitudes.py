@@ -5,11 +5,13 @@ absolute magnitudes ``M`` using the cosmology utilities defined in LFKit.
 
 The conversions follow the convention
 
-    M = m - mu - K + E
-    m = M + mu + K - E
+    M = m - mu - K - E
+    m = M + mu + K + E
 
 where ``mu`` is the distance modulus, ``K`` is the k-correction,
-and ``E`` is the evolution correction.
+and ``E`` is the signed evolution correction, defined as the
+evolved absolute magnitude minus the reference absolute magnitude.
+Negative values describe intrinsic brightening.
 
 All returned quantities are NumPy arrays of dtype float.
 """
@@ -46,11 +48,11 @@ def total_magnitude_correction(
     k_correction: FloatInput | None = None,
     e_correction: FloatInput | None = None,
 ) -> FloatArray:
-    """Return the net photometric correction K - E.
+    """Return the net photometric correction K + E.
 
     This combines optional k-correction and evolution-correction terms as
 
-    ``correction = K - E``
+    ``correction = K + E``
 
     so that
 
@@ -58,7 +60,7 @@ def total_magnitude_correction(
 
     Args:
         k_correction: Optional k-correction term(s).
-        e_correction: Optional evolution-correction term(s).
+        e_correction: Optional signed evolution-correction term(s).
 
     Returns:
         NumPy array of net correction values.
@@ -69,7 +71,7 @@ def total_magnitude_correction(
         correction = correction + np.asarray(k_correction, dtype=float)
 
     if e_correction is not None:
-        correction = correction - np.asarray(e_correction, dtype=float)
+        correction = correction + np.asarray(e_correction, dtype=float)
 
     return np.asarray(correction, dtype=np.float64)
 
@@ -87,7 +89,7 @@ def absolute_magnitude(
 
     The convention used is
 
-    ``M = m - mu - K + E``.
+    ``M = m - mu - K - E``.
 
     Args:
         cosmo_obj: Cosmology object passed to LFKit distance utilities.
@@ -96,7 +98,7 @@ def absolute_magnitude(
         h: Optional dimensionless Hubble parameter. If provided,
             the distance modulus uses ``mu = 5 log10(d_L * h) + 25``.
         k_correction: Optional k-correction term(s).
-        e_correction: Optional evolution-correction term(s).
+        e_correction: Optional signed evolution-correction term(s).
 
     Returns:
         NumPy array of absolute magnitudes. Zero luminosity distance
@@ -124,7 +126,7 @@ def apparent_magnitude(
 
     The convention used is
 
-    ``m = M + mu + K - E``.
+    ``m = M + mu + K + E``.
 
     Args:
         cosmo_obj: Cosmology object passed to LFKit distance utilities.
@@ -133,7 +135,7 @@ def apparent_magnitude(
         h: Optional dimensionless Hubble parameter. If provided,
             the distance modulus uses ``mu = 5 log10(d_L * h) + 25``.
         k_correction: Optional k-correction term(s).
-        e_correction: Optional evolution-correction term(s).
+        e_correction: Optional signed evolution-correction term(s).
 
     Returns:
         NumPy array of apparent magnitudes. Zero luminosity distance
@@ -160,7 +162,7 @@ def absolute_magnitude_from_luminosity_distance(
 
     The convention used is
 
-    ``M = m - mu - K + E``,
+    ``M = m - mu - K - E``,
 
     with
 
@@ -176,7 +178,7 @@ def absolute_magnitude_from_luminosity_distance(
         h: Optional dimensionless Hubble parameter used to rescale the
             luminosity distance.
         k_correction: Optional k-correction term(s).
-        e_correction: Optional evolution-correction term(s).
+        e_correction: Optional signed evolution-correction term(s).
 
     Returns:
         NumPy array of absolute magnitudes. Zero luminosity distance
@@ -207,7 +209,7 @@ def apparent_magnitude_from_luminosity_distance(
 
     The convention used is
 
-    ``m = M + mu + K - E``,
+    ``m = M + mu + K + E``,
 
     with
 
@@ -223,7 +225,7 @@ def apparent_magnitude_from_luminosity_distance(
         h: Optional dimensionless Hubble parameter used to rescale the
             luminosity distance.
         k_correction: Optional k-correction term(s).
-        e_correction: Optional evolution-correction term(s).
+        e_correction: Optional signed evolution-correction term(s).
 
     Returns:
         NumPy array of apparent magnitudes. Zero luminosity distance
