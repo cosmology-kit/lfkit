@@ -18,18 +18,17 @@ from functools import partial
 import numpy as np
 import pytest
 
-from lfkit.luminosity_functions.conditional_models import conditionalize_lf_model
-from lfkit.luminosity_functions.models.modifiers import apply_luminosity_cutoff
-from lfkit.luminosity_functions.registry import get_conditional_lf_model, get_lf_model
+from lfkit.lf.conditional import conditionalize_lf_model
+from lfkit.lf.models.modifiers import apply_luminosity_cutoff
+from lfkit.lf.registry import get_lf_model
 from lfkit.photometry.luminosities import magnitude_difference_from_luminosity_ratio
 
-
-conditional_lognormal_lf = get_conditional_lf_model("lognormal").function
-conditional_two_component_lf = get_conditional_lf_model("two_component").function
+conditional_lognormal_lf = conditionalize_lf_model(get_lf_model("lognormal"))
+conditional_two_component_lf = conditionalize_lf_model(get_lf_model("two_component"))
 
 modified_schechter = partial(
     apply_luminosity_cutoff,
-    base_lf=get_lf_model("schechter").function,
+    base_lf=get_lf_model("schechter"),
     cutoff_power=2.0,
     cutoff_amplitude=1.0,
 )
@@ -231,7 +230,9 @@ def test_cacciato_central_satellite_matches_sum_of_components() -> None:
     np.testing.assert_allclose(result, expected, rtol=1.0e-12, atol=0.0)
 
 
-def test_cacciato_satellite_m_star_is_fainter_than_central_for_fraction_below_one() -> None:
+def test_cacciato_satellite_m_star_is_fainter_than_central_for_fraction_below_one() -> (
+    None
+):
     """Tests the Cacciato convention Ls_star = 0.562 Lc in magnitude space."""
 
     central_mag = np.array([-22.0, -21.0, -20.0])

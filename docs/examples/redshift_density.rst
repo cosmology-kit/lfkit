@@ -35,14 +35,19 @@ by an apparent magnitude limit.
    import matplotlib.pyplot as plt
    import cmasher as cmr
 
-   from lfkit import LuminosityFunction
+   from lfkit.models import evolving_schechter
+   from lfkit.lf import (
+       lf_integrated_number_density,
+       lf_weighted_redshift_density,
+   )
 
    LABEL_SIZE = 15
    TICK_SIZE = 13
    TITLE_SIZE = 17
    LEGEND_SIZE = 15
 
-   lf = LuminosityFunction.evolving_schechter(
+   lf_model = evolving_schechter
+   lf_kwargs = dict(
        phi_model="linear_p",
        phi_kwargs={"phi_0_star": 1.0e-3, "p": 0.7},
        m_star_model="linear_q",
@@ -62,12 +67,14 @@ by an apparent magnitude limit.
    fig, ax = plt.subplots(figsize=(7.0, 5.0))
 
    for m_lim, color in zip(limits, colors):
-       number_density = lf.redshift_density.integrated_number_density(
+       number_density = lf_integrated_number_density(
            redshift,
+           lf_model,
            m_lim=m_lim,
            m_bright=-24.0,
            luminosity_distance_mpc_fn=luminosity_distance_mpc,
            n_m=800,
+           lf_kwargs=lf_kwargs,
        )
 
        number_density /= np.trapezoid(number_density, redshift)
@@ -102,14 +109,19 @@ a user-provided redshift or volume weight.
    import matplotlib.pyplot as plt
    import cmasher as cmr
 
-   from lfkit import LuminosityFunction
+   from lfkit.models import evolving_schechter
+   from lfkit.lf import (
+       lf_integrated_number_density,
+       lf_weighted_redshift_density,
+   )
 
    LABEL_SIZE = 15
    TICK_SIZE = 13
    TITLE_SIZE = 17
    LEGEND_SIZE = 15
 
-   lf = LuminosityFunction.evolving_schechter(
+   lf_model = evolving_schechter
+   lf_kwargs = dict(
        phi_model="linear_p",
        phi_kwargs={"phi_0_star": 1.0e-3, "p": 0.7},
        m_star_model="linear_q",
@@ -126,21 +138,25 @@ a user-provided redshift or volume weight.
    def volume_weight(z):
        return z**2 * np.exp(-z / 0.5)
 
-   number_density = lf.redshift_density.integrated_number_density(
+   number_density = lf_integrated_number_density(
        redshift,
+       lf_model,
        m_lim=24.0,
        m_bright=-24.0,
        luminosity_distance_mpc_fn=luminosity_distance_mpc,
        n_m=800,
+       lf_kwargs=lf_kwargs,
    )
 
-   weighted_density = lf.redshift_density.weighted(
+   weighted_density = lf_weighted_redshift_density(
        redshift,
+       lf_model,
        m_lim=24.0,
        m_bright=-24.0,
        luminosity_distance_mpc_fn=luminosity_distance_mpc,
        volume_weight_fn=volume_weight,
        n_m=800,
+       lf_kwargs=lf_kwargs,
    )
 
    red = cmr.take_cmap_colors("cmr.guppy", 3, cmap_range=(0.0, 0.2))[1]
@@ -185,14 +201,19 @@ cosmology backend.
    import matplotlib.pyplot as plt
    import cmasher as cmr
 
-   from lfkit import LuminosityFunction
+   from lfkit.models import evolving_schechter
+   from lfkit.lf import (
+       lf_integrated_number_density,
+       lf_weighted_redshift_density,
+   )
 
    LABEL_SIZE = 15
    TICK_SIZE = 13
    TITLE_SIZE = 17
    LEGEND_SIZE = 15
 
-   lf = LuminosityFunction.evolving_schechter(
+   lf_model = evolving_schechter
+   lf_kwargs = dict(
        phi_model="linear_p",
        phi_kwargs={"phi_0_star": 1.0e-3, "p": 0.6},
        m_star_model="linear_q",
@@ -212,22 +233,26 @@ cosmology backend.
    def tapered_volume_weight(z):
        return z**2 * np.exp(-z / 0.8)
 
-   low_z_trend = lf.redshift_density.weighted(
+   low_z_trend = lf_weighted_redshift_density(
        redshift,
+       lf_model,
        m_lim=24.5,
        m_bright=-24.0,
        luminosity_distance_mpc_fn=luminosity_distance_mpc,
        volume_weight_fn=low_z_volume_weight,
        n_m=800,
+       lf_kwargs=lf_kwargs,
    )
 
-   tapered_trend = lf.redshift_density.weighted(
+   tapered_trend = lf_weighted_redshift_density(
        redshift,
+       lf_model,
        m_lim=24.5,
        m_bright=-24.0,
        luminosity_distance_mpc_fn=luminosity_distance_mpc,
        volume_weight_fn=tapered_volume_weight,
        n_m=800,
+       lf_kwargs=lf_kwargs,
    )
 
    low_z_trend /= np.trapezoid(low_z_trend, redshift)

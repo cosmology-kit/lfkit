@@ -27,7 +27,8 @@ from lfkit.utils.interpolation import (
 from lfkit.utils.io import load_csv, load_packaged_csv
 from lfkit.utils.units import h0_km_s_mpc_to_gyr_inv
 
-__all__ = (
+__all__ = [
+    "POGGIANTI1997_PKG",
     "available_from_table",
     "available_pairs",
     "describe_poggianti1997_available",
@@ -39,7 +40,7 @@ __all__ = (
     "poggianti1997_lookback_time_gyr",
     "poggianti1997_time_since_bb_gyr",
     "poggianti1997_to_accelerating_redshift",
-)
+]
 
 
 POGGIANTI1997_PKG: Final[str] = "lfkit.data.poggianti1997"

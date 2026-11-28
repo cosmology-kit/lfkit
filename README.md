@@ -9,27 +9,83 @@
 [![License](https://img.shields.io/github/license/cosmology-kit/lfkit?color=28A8C8&style=flat-square)](LICENSE)
 [![PyPI](https://img.shields.io/pypi/v/py-lfkit?color=28A8C8&style=flat-square)](https://pypi.org/project/py-lfkit/)
 
-**LFKit** is a modular Python toolkit for luminosity function modeling, photometric corrections,
-and related utilities for cosmological analyses.
+**LFKit** is a modular Python toolkit for galaxy luminosity function modeling,
+photometric corrections, and related calculations in astrophysics and cosmology.
 
-It is designed to provide reusable building blocks for working with luminosity functions, 
-magnitude conversions, k-corrections, e-corrections, and photometric response handling in a
-clear and extensible way.
+It provides a functional interface for combining luminosity function models,
+galaxy population statistics, photometric transformations, survey selection
+effects, and cosmological calculations.
 
 ## Features
 
-LFKit currently includes tools for:
+- **Luminosity functions:** Schechter, Gaussian, power-law, Saunders, gamma,
+  composite, and non-parametric models.
+- **Conditional luminosity functions:** halo-mass-dependent galaxy populations
+  and occupation statistics.
+- **Parameter evolution:** redshift-dependent luminosity function parameters
+  with built-in and custom evolution models.
+- **Luminosity function integrals:** number densities, luminosity densities,
+  mean luminosities, and selection-weighted integrals.
+- **Galaxy population fractions:** red, blue, and general population fractions.
+- **Survey selection:** magnitude windows, catalog completeness, and
+  luminosity-function-based redshift distributions.
+- **Photometric corrections:** k-corrections and signed evolution corrections
+  using Poggianti (1997) tables and the kcorrect backend.
+- **Photometry:** magnitude, luminosity, and flux conversions, including
+  little-h conventions.
+- **Cosmology:** distances, expansion history, comoving volumes, and lookback
+  times with Astropy and optional PyCCL support.
 
-- luminosity function modeling
-- Schechter and evolving luminosity function utilities
-- magnitude and luminosity conversions
-- k-corrections and e-corrections
-- photometric response and filter-related helpers
-- interpolation, validation, and general utility functions
+All components can be used independently or combined into larger analysis
+and forecasting pipelines.
 
-The package is intended to stay modular, so components can be used independently or combined
-into larger analysis pipelines.
+## Quick start
 
+Evaluate a Schechter luminosity function:
+
+```python
+import numpy as np
+
+from lfkit.models import schechter
+
+magnitude = np.linspace(-24.0, -16.0, 200)
+
+phi = schechter(
+    magnitude,
+    phi_star=1e-3,
+    m_star=-21.0,
+    alpha=-1.1,
+)
+```
+
+Discover available luminosity function models:
+
+```python
+from lfkit.models import available_lf_models, get_lf_model
+
+print(available_lf_models())
+
+lf = get_lf_model("schechter")
+```
+
+Construct photometric corrections:
+
+```python
+import numpy as np
+
+from lfkit.corrections import make_poggianti_corrections
+
+k_func, e_func = make_poggianti_corrections(
+    band="V",
+    gal_type="E",
+)
+
+z = np.linspace(0.0, 1.5, 100)
+
+k = k_func(z)
+e = e_func(z)
+ke = k + e
+```
 
 ## Documentation
 
@@ -52,7 +108,7 @@ python -m pip install -e .
 ```
 
 
-# Citation
+## Citation
 
 If you use **LFKit** in your research, please cite it.
 

@@ -1,11 +1,11 @@
-"""Unit tests for ``lfkit.luminosity_functions.models.gaussian``."""
+"""Unit tests for ``lfkit.lf.models.gaussian``."""
 
 from __future__ import annotations
 
 import numpy as np
 import pytest
 
-from lfkit.luminosity_functions.models.gaussian import gaussian_lf, lognormal_lf
+from lfkit.lf.models.gaussian import gaussian_lf, lognormal_lf
 
 
 def test_gaussian_lf_matches_manual_formula() -> None:

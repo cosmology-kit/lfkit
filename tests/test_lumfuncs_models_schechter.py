@@ -1,10 +1,10 @@
-"""Unit tests for ``lfkit.luminosity_functions.models.schechter``."""
+"""Unit tests for ``lfkit.lf.models.schechter``."""
 
 import numpy as np
 import pytest
 
 from lfkit.photometry.luminosities import  luminosity_ratio
-from lfkit.luminosity_functions.models.schechter import (
+from lfkit.lf.models.schechter import (
     schechter,
     evolving_schechter,
     double_schechter,

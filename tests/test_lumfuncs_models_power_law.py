@@ -1,11 +1,11 @@
-"""Unit tests for ``lfkit.luminosity_functions.models.power_law``."""
+"""Unit tests for ``lfkit.lf.models.power_law``."""
 
 from __future__ import annotations
 
 import numpy as np
 import pytest
 
-from lfkit.luminosity_functions.models.power_law import (
+from lfkit.lf.models.power_law import (
     broken_power_law_lf,
     double_power_law_lf,
     log_power_law_lf,

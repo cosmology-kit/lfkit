@@ -1,11 +1,11 @@
-"""Unit tests for ``lfkit.luminosity_functions.models.modifiers``."""
+"""Unit tests for ``lfkit.lf.models.modifiers``."""
 
 from __future__ import annotations
 
 import numpy as np
 import pytest
 
-from lfkit.luminosity_functions.models.modifiers import apply_luminosity_cutoff
+from lfkit.lf.models.modifiers import apply_luminosity_cutoff
 from lfkit.photometry.luminosities import luminosity_ratio
 
 

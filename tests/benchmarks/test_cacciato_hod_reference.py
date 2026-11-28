@@ -16,18 +16,17 @@ from functools import partial
 import numpy as np
 import pytest
 
-from lfkit.luminosity_functions.conditional_models import conditionalize_lf_model
-from lfkit.luminosity_functions.models.modifiers import apply_luminosity_cutoff
-from lfkit.luminosity_functions.registry import get_conditional_lf_model, get_lf_model
+from lfkit.lf.conditional import conditionalize_lf_model
+from lfkit.lf.models.modifiers import apply_luminosity_cutoff
+from lfkit.lf.registry import get_lf_model
 from lfkit.photometry.luminosities import magnitude_difference_from_luminosity_ratio
 
-
-conditional_lognormal_lf = get_conditional_lf_model("lognormal").function
-conditional_two_component_lf = get_conditional_lf_model("two_component").function
+conditional_lognormal_lf = conditionalize_lf_model(get_lf_model("lognormal"))
+conditional_two_component_lf = conditionalize_lf_model(get_lf_model("two_component"))
 
 modified_schechter = partial(
     apply_luminosity_cutoff,
-    base_lf=get_lf_model("schechter").function,
+    base_lf=get_lf_model("schechter"),
     cutoff_power=2.0,
     cutoff_amplitude=1.0,
 )
@@ -55,8 +54,8 @@ def cacciato_lc(
     l0 = 10.0**log_l0
     m1 = 10.0**log_m1
 
-    return l0 * (halo_mass / m1) ** gamma1 / (
-        1.0 + (halo_mass / m1) ** (gamma1 - gamma2)
+    return (
+        l0 * (halo_mass / m1) ** gamma1 / (1.0 + (halo_mass / m1) ** (gamma1 - gamma2))
     )
 
 
@@ -109,12 +108,7 @@ def central_luminosity_clf_reference(
         LOGE
         / (np.sqrt(2.0 * np.pi) * sigma_c)
         * np.exp(
-            -(
-                np.log10(luminosity_grid)
-                - np.log10(lc)
-            )
-            ** 2.0
-            / (2.0 * sigma_c**2.0)
+            -((np.log10(luminosity_grid) - np.log10(lc)) ** 2.0) / (2.0 * sigma_c**2.0)
         )
         / luminosity_grid
     )

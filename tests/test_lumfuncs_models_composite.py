@@ -1,17 +1,17 @@
-"""Unit tests for ``lfkit.luminosity_functions.models.composite``."""
+"""Unit tests for ``lfkit.lf.models.composite``."""
 
 from __future__ import annotations
 
 import numpy as np
 import pytest
 
-from lfkit.luminosity_functions.models.composite import (
+from lfkit.lf.models.composite import (
     additive_lf,
     two_component_lf,
 )
-from lfkit.luminosity_functions.models.gaussian import lognormal_lf
-from lfkit.luminosity_functions.models.modifiers import apply_luminosity_cutoff
-from lfkit.luminosity_functions.models.schechter import schechter
+from lfkit.lf.models.gaussian import lognormal_lf
+from lfkit.lf.models.modifiers import apply_luminosity_cutoff
+from lfkit.lf.models.schechter import schechter
 from lfkit.photometry.luminosities import magnitude_difference_from_luminosity_ratio
 
 

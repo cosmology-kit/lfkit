@@ -5,12 +5,12 @@
 |lfkitlogo| Available luminosity function models
 ================================================
 
-LFKit exposes registered model names so users can inspect which luminosity
-functions and redshift-dependent parameter models are available from the public
-API.
+LFKit exposes explicit registries for luminosity function models,
+apparent-magnitude luminosity function evaluators, and redshift-dependent
+parameter models.
 
-This is useful in notebooks, examples, and tests because it lets users discover
-valid model names without looking through the implementation modules.
+These registries allow users to discover available models and retrieve
+model callables without importing individual implementation modules.
 
 
 Available luminosity function models
@@ -18,9 +18,9 @@ Available luminosity function models
 
 .. code-block:: python
 
-   from lfkit import LuminosityFunction
+   from lfkit.models import available_lf_models
 
-   LuminosityFunction.available_models()
+   available_lf_models()
 
 
 Available apparent magnitude models
@@ -28,26 +28,20 @@ Available apparent magnitude models
 
 .. code-block:: python
 
-   from lfkit import LuminosityFunction
+   from lfkit.models import available_lf_from_m_models
 
-   LuminosityFunction.available_from_m_models()
+   available_lf_from_m_models()
 
 
 Available parameter models
 --------------------------
 
-.. code-block:: python
-
-   from lfkit import LuminosityFunction
-
-   LuminosityFunction.available_parameter_models()
-
-The same parameter model registry can be inspected directly, without
-creating a luminosity function object.
+The parameter model registry provides the available redshift evolution
+models for luminosity function parameters.
 
 .. testcode::
 
-   from lfkit.parameters.evolution import available_lf_parameter_models
+   from lfkit.parameters import available_lf_parameter_models
 
    models = available_lf_parameter_models()
 
@@ -59,21 +53,65 @@ For the mathematical definitions and parameter evaluation conventions,
 see :doc:`../../about/parameters_overview`.
 
 
-Typical use
------------
+Retrieving luminosity function models
+-------------------------------------
 
-The registered names can be passed to constructors such as
-:meth:`lfkit.LuminosityFunction.evolving_schechter`.
+The :func:`~lfkit.lf.registry.get_lf_model` function returns the callable
+associated with a registered luminosity function model name.
+
+.. testcode::
+
+   from lfkit.models import get_lf_model
+   from lfkit.models import evolving_schechter
+
+   lf = get_lf_model("evolving_schechter")
+
+   assert lf is evolving_schechter
+
+The returned callable can be evaluated directly or passed to luminosity
+function integration, population fraction, completeness, and redshift
+distribution functions.
+
+
+Retrieving apparent magnitude models
+------------------------------------
+
+The :func:`~lfkit.lf.registry.get_lf_from_m_model` function returns the
+apparent-magnitude evaluator associated with a registered model name.
+
+.. testcode::
+
+   from lfkit.models import get_lf_from_m_model
+   from lfkit.models import schechter_from_m
+
+   lf_from_m = get_lf_from_m_model("schechter")
+
+   assert lf_from_m is schechter_from_m
+
+
+Direct imports
+--------------
+
+The registries provide a convenient way to select models dynamically.
+When the desired model is already known, it can also be imported directly
+from its implementation module.
 
 .. code-block:: python
 
-   from lfkit import LuminosityFunction
+   from lfkit.models import evolving_schechter
 
-   lf = LuminosityFunction.evolving_schechter(
-       phi_model="linear_p",
-       phi_kwargs={"phi_0_star": 1.0e-3, "p": 0.7},
-       m_star_model="linear_q",
-       m_star_kwargs={"m_0_star": -20.5, "q": 0.8, "z_ref": 0.1},
-       alpha_model="constant",
-       alpha_kwargs={"alpha": -1.1},
-   )
+Both approaches provide the same model callable.
+No luminosity function object needs to be constructed.
+
+
+Unknown model names
+-------------------
+
+Requesting an unregistered model raises a ``ValueError`` containing
+the available model names.
+
+.. code-block:: python
+
+   from lfkit.models import get_lf_model
+
+   get_lf_model("unknown_model")

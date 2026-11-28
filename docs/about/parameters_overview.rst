@@ -88,7 +88,7 @@ All three parameters can be evaluated together using
 
    import numpy as np
 
-   from lfkit.parameters.evolution import evaluate_lf_parameters
+   from lfkit.parameters import evaluate_lf_parameters
 
    z = np.linspace(0.0, 2.0, 100)
 
@@ -121,7 +121,7 @@ Broadcast parameter arrays may be read-only.
 
    import numpy as np
 
-   from lfkit.parameters.evolution import phi_star_linear_p
+   from lfkit.parameters import phi_star_linear_p
 
    z = np.broadcast_to(
        np.linspace(0.0, 2.0, 100)[:, None],

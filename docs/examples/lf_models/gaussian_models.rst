@@ -24,7 +24,7 @@ controls the width, and ``amplitude`` controls the total normalization.
    import matplotlib.pyplot as plt
    import cmasher as cmr
 
-   from lfkit import LuminosityFunction
+   from lfkit.models import gaussian_lf, lognormal_lf
 
    LABEL_SIZE = 15
    TICK_SIZE = 13
@@ -38,14 +38,14 @@ controls the width, and ``amplitude`` controls the total normalization.
    fig, ax = plt.subplots(figsize=(7.0, 5.0))
 
    for sigma, color in zip(sigmas, colors):
-       lf = LuminosityFunction.gaussian(
-           mean_absolute_mag=-20.5,
-           sigma_absolute_mag=sigma,
-           amplitude=1.0e-3,
-       )
        ax.plot(
            absolute_mag,
-           lf.phi(absolute_mag),
+           gaussian_lf(
+               absolute_mag,
+               mean_absolute_mag=-20.5,
+               sigma_absolute_mag=sigma,
+               amplitude=1.0e-3,
+           ),
            lw=3,
            color=color,
            label=rf"$\sigma_M={sigma}$",
@@ -79,24 +79,12 @@ naturally described in :math:`\log L`.
    import matplotlib.pyplot as plt
    import cmasher as cmr
 
-   from lfkit import LuminosityFunction
+   from lfkit.models import gaussian_lf, lognormal_lf
 
    LABEL_SIZE = 15
    TICK_SIZE = 13
    TITLE_SIZE = 17
    LEGEND_SIZE = 15
-
-   gaussian = LuminosityFunction.gaussian(
-       mean_absolute_mag=-20.5,
-       sigma_absolute_mag=0.8,
-       amplitude=1.0e-3,
-   )
-
-   lognormal = LuminosityFunction.lognormal(
-       mean_absolute_mag=-20.5,
-       sigma_log_luminosity=0.35,
-       amplitude=1.0e-3,
-   )
 
    absolute_mag = np.linspace(-24.0, -14.0, 500)
    colors = cmr.take_cmap_colors("cmr.guppy", 2, cmap_range=(0.0, 0.2))
@@ -104,14 +92,24 @@ naturally described in :math:`\log L`.
    fig, ax = plt.subplots(figsize=(7.0, 5.0))
    ax.plot(
        absolute_mag,
-       gaussian.phi(absolute_mag),
+       gaussian_lf(
+           absolute_mag,
+           mean_absolute_mag=-20.5,
+           sigma_absolute_mag=0.8,
+           amplitude=1.0e-3,
+       ),
        lw=3,
        color=colors[0],
        label="Gaussian in magnitude",
    )
    ax.plot(
        absolute_mag,
-       lognormal.phi(absolute_mag),
+       lognormal_lf(
+           absolute_mag,
+           mean_absolute_mag=-20.5,
+           sigma_log_luminosity=0.35,
+           amplitude=1.0e-3,
+       ),
        lw=3,
        color=colors[1],
        label="Lognormal in luminosity",

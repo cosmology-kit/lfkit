@@ -5,8 +5,9 @@
 |lfkitlogo| Catalog completeness
 ================================
 
-This page shows how to use :class:`lfkit.LuminosityFunction` to compute
-observed and missing galaxy number densities for a magnitude-limited catalog.
+This page demonstrates the functional LFKit completeness utilities for
+computing observed and missing galaxy number densities in magnitude-limited
+catalogs.
 
 Catalog completeness connects an apparent magnitude limit to the part of the
 luminosity function that is actually observable. At fixed survey depth, nearby
@@ -50,7 +51,7 @@ higher on the plot.
    import cmasher as cmr
    import pyccl as ccl
 
-   from lfkit import LuminosityFunction
+   from lfkit.lf import absolute_magnitude_limit
 
    LABEL_SIZE = 15
    TICK_SIZE = 13
@@ -71,16 +72,7 @@ higher on the plot.
 
    z = np.linspace(0.05, 1.2, 250)
 
-   lf = LuminosityFunction.evolving_schechter(
-       phi_model="linear_p",
-       phi_kwargs={"phi_0_star": 1.0e-3, "p": 0.8},
-       m_star_model="linear_q",
-       m_star_kwargs={"m_0_star": -20.5, "q": 1.0, "z_ref": 0.1},
-       alpha_model="constant",
-       alpha_kwargs={"alpha": -1.1},
-   )
-
-   m_limit = lf.completeness.absolute_magnitude_limit(
+   m_limit = absolute_magnitude_limit(
        cosmo,
        z,
        m_lim=24.5,
@@ -121,7 +113,12 @@ population described by the luminosity function, or only the bright tail of it.
    import cmasher as cmr
    import pyccl as ccl
 
-   from lfkit import LuminosityFunction
+   from lfkit.models import evolving_schechter
+   from lfkit.lf import integrated_number_density
+   from lfkit.lf import (
+       observed_number_density,
+       missing_number_density,
+   )
 
    LABEL_SIZE = 15
    TICK_SIZE = 13
@@ -144,38 +141,44 @@ population described by the luminosity function, or only the bright tail of it.
 
    z = np.linspace(0.05, 1.2, 250)
 
-   lf = LuminosityFunction.evolving_schechter(
-       phi_model="linear_p",
-       phi_kwargs={"phi_0_star": 1.0e-3, "p": 0.8},
-       m_star_model="linear_q",
-       m_star_kwargs={"m_0_star": -20.5, "q": 1.0, "z_ref": 0.1},
-       alpha_model="constant",
-       alpha_kwargs={"alpha": -1.1},
-   )
+   lf_kwargs = {
+       "phi_model": "linear_p",
+       "phi_kwargs": {"phi_0_star": 1.0e-3, "p": 0.8},
+       "m_star_model": "linear_q",
+       "m_star_kwargs": {"m_0_star": -20.5, "q": 1.0, "z_ref": 0.1},
+       "alpha_model": "constant",
+       "alpha_kwargs": {"alpha": -1.1},
+   }
 
    m_bright = -24.0
    m_faint = -14.0
 
-   n_total = lf.integrals.number_density(
+   n_total = integrated_number_density(
        z,
+       evolving_schechter,
        m_bright=m_bright,
        m_faint=m_faint,
+       lf_kwargs=lf_kwargs,
    )
 
-   n_obs = lf.completeness.observed_number_density(
+   n_obs = observed_number_density(
        cosmo,
        z,
+       evolving_schechter,
        m_lim=24.5,
        m_bright=m_bright,
        m_faint=m_faint,
+       lf_kwargs=lf_kwargs,
    )
 
-   n_miss = lf.completeness.missing_number_density(
+   n_miss = missing_number_density(
        cosmo,
        z,
+       evolving_schechter,
        m_lim=24.5,
        m_bright=m_bright,
        m_faint=m_faint,
+       lf_kwargs=lf_kwargs,
    )
 
    fig, ax = plt.subplots(figsize=(7.0, 5.0))
@@ -215,7 +218,11 @@ catalog contains only a small fraction of the intrinsic galaxy population.
    import cmasher as cmr
    import pyccl as ccl
 
-   from lfkit import LuminosityFunction
+   from lfkit.models import evolving_schechter
+   from lfkit.lf import (
+       catalog_fraction,
+       out_of_catalog_fraction,
+   )
 
    LABEL_SIZE = 15
    TICK_SIZE = 13
@@ -237,32 +244,36 @@ catalog contains only a small fraction of the intrinsic galaxy population.
 
    z = np.linspace(0.05, 1.2, 250)
 
-   lf = LuminosityFunction.evolving_schechter(
-       phi_model="linear_p",
-       phi_kwargs={"phi_0_star": 1.0e-3, "p": 0.8},
-       m_star_model="linear_q",
-       m_star_kwargs={"m_0_star": -20.5, "q": 1.0, "z_ref": 0.1},
-       alpha_model="constant",
-       alpha_kwargs={"alpha": -1.1},
-   )
+   lf_kwargs = {
+       "phi_model": "linear_p",
+       "phi_kwargs": {"phi_0_star": 1.0e-3, "p": 0.8},
+       "m_star_model": "linear_q",
+       "m_star_kwargs": {"m_0_star": -20.5, "q": 1.0, "z_ref": 0.1},
+       "alpha_model": "constant",
+       "alpha_kwargs": {"alpha": -1.1},
+   }
 
    m_bright = -24.0
    m_faint = -14.0
 
-   f_obs = lf.completeness.catalog_fraction(
+   f_obs = catalog_fraction(
        cosmo,
        z,
+       evolving_schechter,
        m_lim=24.5,
        m_bright=m_bright,
        m_faint=m_faint,
+   lf_kwargs=lf_kwargs,
    )
 
-   f_miss = lf.completeness.out_of_catalog_fraction(
+   f_miss = out_of_catalog_fraction(
        cosmo,
        z,
+       evolving_schechter,
        m_lim=24.5,
        m_bright=m_bright,
        m_faint=m_faint,
+   lf_kwargs=lf_kwargs,
    )
 
    fig, ax = plt.subplots(figsize=(7.0, 5.0))
@@ -301,7 +312,11 @@ incomplete.
    import cmasher as cmr
    import pyccl as ccl
 
-   from lfkit import LuminosityFunction
+   from lfkit.models import evolving_schechter
+   from lfkit.lf import (
+       catalog_fraction,
+       out_of_catalog_fraction,
+   )
 
    LABEL_SIZE = 15
    TICK_SIZE = 13
@@ -320,14 +335,14 @@ incomplete.
 
    z = np.linspace(0.05, 1.2, 250)
 
-   lf = LuminosityFunction.evolving_schechter(
-       phi_model="linear_p",
-       phi_kwargs={"phi_0_star": 1.0e-3, "p": 0.8},
-       m_star_model="linear_q",
-       m_star_kwargs={"m_0_star": -20.5, "q": 1.0, "z_ref": 0.1},
-       alpha_model="constant",
-       alpha_kwargs={"alpha": -1.1},
-   )
+   lf_kwargs = {
+       "phi_model": "linear_p",
+       "phi_kwargs": {"phi_0_star": 1.0e-3, "p": 0.8},
+       "m_star_model": "linear_q",
+       "m_star_kwargs": {"m_0_star": -20.5, "q": 1.0, "z_ref": 0.1},
+       "alpha_model": "constant",
+       "alpha_kwargs": {"alpha": -1.1},
+   }
 
    limits = [22.5, 23.5, 24.5, 25.5]
    colors = cmr.take_cmap_colors(
@@ -339,12 +354,14 @@ incomplete.
    fig, ax = plt.subplots(figsize=(7.0, 5.0))
 
    for m_lim, color in zip(limits, colors):
-       f_obs = lf.completeness.catalog_fraction(
+       f_obs = catalog_fraction(
            cosmo,
            z,
+           evolving_schechter,
            m_lim=m_lim,
            m_bright=-24.0,
            m_faint=-14.0,
+       lf_kwargs=lf_kwargs,
        )
        ax.plot(z, f_obs, lw=3, color=color, label=rf"$m_{{\rm lim}}={m_lim}$")
 
@@ -382,7 +399,7 @@ boundary.
    import cmasher as cmr
    import pyccl as ccl
 
-   from lfkit import LuminosityFunction
+   from lfkit.lf import absolute_magnitude_limit
 
    LABEL_SIZE = 15
    TICK_SIZE = 13
@@ -401,15 +418,6 @@ boundary.
 
    z = np.linspace(0.05, 1.2, 250)
 
-   lf = LuminosityFunction.evolving_schechter(
-       phi_model="linear_p",
-       phi_kwargs={"phi_0_star": 1.0e-3, "p": 0.8},
-       m_star_model="linear_q",
-       m_star_kwargs={"m_0_star": -20.5, "q": 1.0, "z_ref": 0.1},
-       alpha_model="constant",
-       alpha_kwargs={"alpha": -1.1},
-   )
-
    limits = [22.5, 23.5, 24.5, 25.5]
    colors = cmr.take_cmap_colors(
        "cmr.guppy",
@@ -420,7 +428,7 @@ boundary.
    fig, ax = plt.subplots(figsize=(7.0, 5.0))
 
    for m_lim, color in zip(limits, colors):
-       m_limit = lf.completeness.absolute_magnitude_limit(
+       m_limit = absolute_magnitude_limit(
            cosmo,
            z,
            m_lim=m_lim,
@@ -460,7 +468,11 @@ about a much fainter underlying population.
    import cmasher as cmr
    import pyccl as ccl
 
-   from lfkit import LuminosityFunction
+   from lfkit.models import evolving_schechter
+   from lfkit.lf import (
+       catalog_fraction,
+       out_of_catalog_fraction,
+   )
 
    LABEL_SIZE = 15
    TICK_SIZE = 13
@@ -479,14 +491,14 @@ about a much fainter underlying population.
 
    z = np.linspace(0.05, 1.2, 250)
 
-   lf = LuminosityFunction.evolving_schechter(
-       phi_model="linear_p",
-       phi_kwargs={"phi_0_star": 1.0e-3, "p": 0.8},
-       m_star_model="linear_q",
-       m_star_kwargs={"m_0_star": -20.5, "q": 1.0, "z_ref": 0.1},
-       alpha_model="constant",
-       alpha_kwargs={"alpha": -1.1},
-   )
+   lf_kwargs = {
+       "phi_model": "linear_p",
+       "phi_kwargs": {"phi_0_star": 1.0e-3, "p": 0.8},
+       "m_star_model": "linear_q",
+       "m_star_kwargs": {"m_0_star": -20.5, "q": 1.0, "z_ref": 0.1},
+       "alpha_model": "constant",
+       "alpha_kwargs": {"alpha": -1.1},
+   }
 
    faint_limits = [-17.0, -16.0, -15.0, -14.0]
    colors = cmr.take_cmap_colors(
@@ -498,12 +510,14 @@ about a much fainter underlying population.
    fig, ax = plt.subplots(figsize=(7.0, 5.0))
 
    for m_faint, color in zip(faint_limits, colors):
-       f_obs = lf.completeness.catalog_fraction(
+       f_obs = catalog_fraction(
            cosmo,
            z,
+           evolving_schechter,
            m_lim=24.5,
            m_bright=-24.0,
            m_faint=m_faint,
+       lf_kwargs=lf_kwargs,
        )
        ax.plot(
            z,
@@ -557,7 +571,11 @@ redshift range is safe for a magnitude-limited sample.
    import cmasher as cmr
    import pyccl as ccl
 
-   from lfkit import LuminosityFunction
+   from lfkit.models import evolving_schechter
+   from lfkit.lf import (
+       catalog_fraction,
+       out_of_catalog_fraction,
+   )
 
    LABEL_SIZE = 15
    TICK_SIZE = 13
@@ -577,24 +595,26 @@ redshift range is safe for a magnitude-limited sample.
    z = np.linspace(0.05, 1.2, 160)
    limits = np.linspace(22.0, 26.0, 120)
 
-   lf = LuminosityFunction.evolving_schechter(
-       phi_model="linear_p",
-       phi_kwargs={"phi_0_star": 1.0e-3, "p": 0.8},
-       m_star_model="linear_q",
-       m_star_kwargs={"m_0_star": -20.5, "q": 1.0, "z_ref": 0.1},
-       alpha_model="constant",
-       alpha_kwargs={"alpha": -1.1},
-   )
+   lf_kwargs = {
+       "phi_model": "linear_p",
+       "phi_kwargs": {"phi_0_star": 1.0e-3, "p": 0.8},
+       "m_star_model": "linear_q",
+       "m_star_kwargs": {"m_0_star": -20.5, "q": 1.0, "z_ref": 0.1},
+       "alpha_model": "constant",
+       "alpha_kwargs": {"alpha": -1.1},
+   }
 
    completeness = []
 
    for m_lim in limits:
-       f_obs = lf.completeness.catalog_fraction(
+       f_obs = catalog_fraction(
            cosmo,
            z,
+           evolving_schechter,
            m_lim=m_lim,
            m_bright=-24.0,
            m_faint=-14.0,
+       lf_kwargs=lf_kwargs,
        )
        completeness.append(f_obs)
 
@@ -660,7 +680,7 @@ The lower panel shows the residual relative to the reference cosmology,
    import cmasher as cmr
    import pyccl as ccl
 
-   from lfkit import LuminosityFunction
+   from lfkit.lf import absolute_magnitude_limit
 
    LABEL_SIZE = 15
    TICK_SIZE = 13
@@ -699,19 +719,10 @@ The lower panel shows the residual relative to the reference cosmology,
 
    z = np.linspace(0.05, 1.2, 250)
 
-   lf = LuminosityFunction.evolving_schechter(
-       phi_model="linear_p",
-       phi_kwargs={"phi_0_star": 1.0e-3, "p": 0.8},
-       m_star_model="linear_q",
-       m_star_kwargs={"m_0_star": -20.5, "q": 1.0, "z_ref": 0.1},
-       alpha_model="constant",
-       alpha_kwargs={"alpha": -1.1},
-   )
-
    m_limits = {}
 
    for label, cosmo in cosmologies.items():
-       m_limits[label] = lf.completeness.absolute_magnitude_limit(
+       m_limits[label] = absolute_magnitude_limit(
            cosmo,
            z,
            m_lim=24.5,
@@ -776,7 +787,11 @@ The lower panel shows the residual relative to the reference cosmology,
    import cmasher as cmr
    import pyccl as ccl
 
-   from lfkit import LuminosityFunction
+   from lfkit.models import evolving_schechter
+   from lfkit.lf import (
+       catalog_fraction,
+       out_of_catalog_fraction,
+   )
 
    LABEL_SIZE = 15
    TICK_SIZE = 13
@@ -821,24 +836,26 @@ The lower panel shows the residual relative to the reference cosmology,
 
    z = np.linspace(0.05, 1.2, 250)
 
-   lf = LuminosityFunction.evolving_schechter(
-       phi_model="linear_p",
-       phi_kwargs={"phi_0_star": 1.0e-3, "p": 0.8},
-       m_star_model="linear_q",
-       m_star_kwargs={"m_0_star": -20.5, "q": 1.0, "z_ref": 0.1},
-       alpha_model="constant",
-       alpha_kwargs={"alpha": -1.1},
-   )
+   lf_kwargs = {
+       "phi_model": "linear_p",
+       "phi_kwargs": {"phi_0_star": 1.0e-3, "p": 0.8},
+       "m_star_model": "linear_q",
+       "m_star_kwargs": {"m_0_star": -20.5, "q": 1.0, "z_ref": 0.1},
+       "alpha_model": "constant",
+       "alpha_kwargs": {"alpha": -1.1},
+   }
 
    completeness = {}
 
    for label, cosmo in cosmologies.items():
-       completeness[label] = lf.completeness.catalog_fraction(
+       completeness[label] = catalog_fraction(
            cosmo,
            z,
+           evolving_schechter,
            m_lim=24.5,
            m_bright=-24.0,
            m_faint=-14.0,
+       lf_kwargs=lf_kwargs,
        )
 
    reference_label = r"$\Omega_{\rm m}=0.30,\ h=0.70$"

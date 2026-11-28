@@ -5,12 +5,12 @@ from pathlib import Path
 import pyccl as ccl
 import cmasher as cmr
 
-from lfkit.api.corrections import Corrections
-from lfkit.utils.io import (
-    resolve_packaged_csv,
-    load_vizier_csv,
+from lfkit.corrections import make_poggianti_corrections
+from lfkit.corrections import (
+    POGGIANTI1997_PKG,
     available_pairs,
 )
+from lfkit.utils import load_packaged_csv
 
 output_dir = Path("output") / "plots" / "poggianti1997"
 output_dir.mkdir(parents=True, exist_ok=True)
@@ -34,8 +34,7 @@ cosmo = ccl.Cosmology(
 )
 
 # Discover available band/SED pairs from packaged CSV
-kcorr_csv = resolve_packaged_csv("kcorr.csv")
-ktab = load_vizier_csv(kcorr_csv)
+ktab = load_packaged_csv("kcorr.csv", pkg=POGGIANTI1997_PKG)
 pairs = available_pairs(ktab)
 
 method = "pchip"
@@ -45,7 +44,7 @@ for band, gal_types in pairs.items():
     for gal_type in gal_types:
         fig, ax = plt.subplots(figsize=(7, 5))
 
-        corr_original = Corrections.poggianti(
+        k_func, e_func_original = make_poggianti_corrections(
             band=band,
             gal_type=gal_type,
             cosmo=cosmo,
@@ -54,7 +53,7 @@ for band, gal_types in pairs.items():
             extrapolate=extrapolate,
             e_model="poggianti",  # explicit (default anyway)
         )
-        corr_mapped = Corrections.poggianti(
+        _, e_func_mapped = make_poggianti_corrections(
             band=band,
             gal_type=gal_type,
             cosmo=cosmo,
@@ -64,13 +63,12 @@ for band, gal_types in pairs.items():
             e_model="poggianti",
         )
 
-        K = corr_original.k(z)
-        E_original = corr_original.e(z)
-        E_mapped = corr_mapped.e(z)
+        K = k_func(z)
+        E_original = e_func_original(z)
+        E_mapped = e_func_mapped(z)
 
         KE_original = K + E_original
         KE_mapped = K + E_mapped
-        # or: KE_original = corr_original.ke(z); KE_mapped = corr_mapped.ke(z)
 
         # Plot
         lw = 3

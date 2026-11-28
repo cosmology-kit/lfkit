@@ -13,9 +13,9 @@ galaxies are exponentially rare.
 Standard Schechter luminosity function
 --------------------------------------
 
-A Schechter luminosity function can be created with
-:meth:`lfkit.LuminosityFunction.schechter`. The returned object evaluates
-:math:`\Phi(M)` through :meth:`lfkit.LuminosityFunction.phi`.
+A Schechter luminosity function can be evaluated directly using
+:func:`lfkit.lf.models.schechter.schechter`.
+The function returns :math:`\Phi(M)` for the supplied model parameters.
 
 The Schechter luminosity function is evaluated in absolute magnitude. A
 secondary *x*-axis can show the corresponding apparent magnitude at a fixed
@@ -29,21 +29,29 @@ luminosity distance using the LFKit magnitude converters.
    import matplotlib.pyplot as plt
    import cmasher as cmr
 
-   from lfkit import LuminosityFunction
+   from lfkit.models import schechter, double_schechter
+   from lfkit.photometry import (
+       apparent_magnitude_from_luminosity_distance,
+       absolute_magnitude_from_luminosity_distance,
+   )
+
 
    LABEL_SIZE = 15
    TICK_SIZE = 13
    TITLE_SIZE = 17
 
-   lf = LuminosityFunction.schechter(
-       phi_star=1.0e-3,
-       m_star=-20.5,
-       alpha=-1.1,
-   )
+   phi_star = 1.0e-3
+   m_star = -20.5
+   alpha = -1.1
 
    luminosity_distance_mpc = 3500.0
    absolute_mag = np.linspace(-24.0, -14.0, 500)
-   phi = lf.phi(absolute_mag)
+   phi = schechter(
+       absolute_mag,
+       phi_star=phi_star,
+       m_star=m_star,
+       alpha=alpha,
+   )
 
    fig, ax = plt.subplots(figsize=(7.2, 5.0))
    ax.plot(
@@ -56,11 +64,11 @@ luminosity distance using the LFKit magnitude converters.
    secax = ax.secondary_xaxis(
        "top",
        functions=(
-           lambda absolute_mag: lf.magnitudes.apparent_from_luminosity_distance(
+           lambda absolute_mag: apparent_magnitude_from_luminosity_distance(
                absolute_mag,
                luminosity_distance_mpc,
            ),
-           lambda apparent_mag: lf.magnitudes.absolute_from_luminosity_distance(
+           lambda apparent_mag: absolute_magnitude_from_luminosity_distance(
                apparent_mag,
                luminosity_distance_mpc,
            ),
@@ -98,7 +106,7 @@ faint magnitudes.
    import matplotlib.pyplot as plt
    import cmasher as cmr
 
-   from lfkit import LuminosityFunction
+   from lfkit.models import schechter, double_schechter
 
    LABEL_SIZE = 15
    TICK_SIZE = 13
@@ -112,14 +120,10 @@ faint magnitudes.
    fig, ax = plt.subplots(figsize=(7.0, 5.0))
 
    for alpha, color in zip(alphas, colors):
-       lf = LuminosityFunction.schechter(
-           phi_star=1.0e-3,
-           m_star=-20.5,
-           alpha=alpha,
-       )
+
        ax.plot(
            absolute_mag,
-           lf.phi(absolute_mag),
+           schechter(absolute_mag, phi_star=1.0e-3, m_star=-20.5, alpha=alpha),
            lw=3,
            color=color,
            label=rf"$\alpha={alpha}$",
@@ -153,26 +157,16 @@ population.
    import matplotlib.pyplot as plt
    import cmasher as cmr
 
-   from lfkit import LuminosityFunction
+   from lfkit.models import schechter, double_schechter
 
    LABEL_SIZE = 15
    TICK_SIZE = 13
    TITLE_SIZE = 17
    LEGEND_SIZE = 15
 
-   single = LuminosityFunction.schechter(
-       phi_star=1.0e-3,
-       m_star=-20.5,
-       alpha=-1.1,
-   )
 
-   double = LuminosityFunction.double_schechter(
-       phi_star=1.0e-3,
-       m_star=-20.5,
-       alpha=-1.1,
-       beta=-1.5,
-       m_transition=-19.5,
-   )
+
+
 
    absolute_mag = np.linspace(-24.0, -14.0, 500)
    colors = cmr.take_cmap_colors("cmr.guppy", 2, cmap_range=(0.0, 0.2))
@@ -180,14 +174,21 @@ population.
    fig, ax = plt.subplots(figsize=(7.0, 5.0))
    ax.plot(
        absolute_mag,
-       single.phi(absolute_mag),
+       schechter(absolute_mag, phi_star=1.0e-3, m_star=-20.5, alpha=-1.1),
        lw=3,
        color=colors[0],
        label="Schechter",
    )
    ax.plot(
        absolute_mag,
-       double.phi(absolute_mag),
+       double_schechter(
+           absolute_mag,
+           phi_star=1.0e-3,
+           m_star=-20.5,
+           alpha=-1.1,
+           beta=-1.5,
+           m_transition=-19.5,
+       ),
        lw=3,
        color=colors[1],
        label="Double Schechter",
@@ -220,21 +221,23 @@ on redshift through LFKit's registered parameter models.
    import matplotlib.pyplot as plt
    import cmasher as cmr
 
-   from lfkit import LuminosityFunction
+   from lfkit.models import schechter, double_schechter
 
    LABEL_SIZE = 15
    TICK_SIZE = 13
    TITLE_SIZE = 17
    LEGEND_SIZE = 15
 
-   lf = LuminosityFunction.evolving_schechter(
-       phi_model="linear_p",
-       phi_kwargs={"phi_0_star": 1.0e-3, "p": 0.7},
-       m_star_model="linear_q",
-       m_star_kwargs={"m_0_star": -20.5, "q": 0.8, "z_ref": 0.1},
-       alpha_model="constant",
-       alpha_kwargs={"alpha": -1.1},
-   )
+   from lfkit.models import evolving_schechter
+
+   evolution_kwargs = {
+       "phi_model": "linear_p",
+       "phi_kwargs": {"phi_0_star": 1.0e-3, "p": 0.7},
+       "m_star_model": "linear_q",
+       "m_star_kwargs": {"m_0_star": -20.5, "q": 0.8, "z_ref": 0.1},
+       "alpha_model": "constant",
+       "alpha_kwargs": {"alpha": -1.1},
+   }
 
    absolute_mag = np.linspace(-24.0, -14.0, 500)
    redshifts = [0.1, 0.6, 1.1]
@@ -245,7 +248,7 @@ on redshift through LFKit's registered parameter models.
    for z_value, color in zip(redshifts, colors):
        ax.plot(
            absolute_mag,
-           lf.phi(absolute_mag, z_value),
+           evolving_schechter(absolute_mag, z_value, **evolution_kwargs),
            lw=3,
            color=color,
            label=rf"$z={z_value}$",

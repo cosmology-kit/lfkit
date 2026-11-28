@@ -3,7 +3,7 @@
 import numpy as np
 import pytest
 
-import lfkit.luminosity_functions.redshift_density as lfrd
+import lfkit.lf.redshift_density as lfrd
 
 
 M_LIM = 26.0
@@ -150,7 +150,7 @@ def test_lf_integrated_number_density_applies_evolution_correction() -> None:
         evolution_correction=0.5,
     )
 
-    np.testing.assert_allclose(result, np.array([1.5, 1.5]))
+    np.testing.assert_allclose(result, np.array([0.5, 0.5]))
 
 
 def test_lf_integrated_number_density_accepts_array_corrections() -> None:
@@ -166,7 +166,7 @@ def test_lf_integrated_number_density_accepts_array_corrections() -> None:
         evolution_correction=np.array([0.0, 1.0]),
     )
 
-    np.testing.assert_allclose(result, np.array([1.0, 1.5]))
+    np.testing.assert_allclose(result, np.array([1.0, 0.0]))
 
 
 def test_lf_integrated_number_density_returns_zero_when_limit_is_too_bright() -> None:
@@ -493,7 +493,7 @@ def test_lf_weighted_redshift_density_forwards_corrections_to_lf_density() -> No
         normalize=False,
     )
 
-    np.testing.assert_allclose(result, np.array([1.0, 1.5]))
+    np.testing.assert_allclose(result, np.array([1.0, 0.0]))
 
 
 def test_lf_weighted_redshift_density_multiplies_lf_density_by_volume_weight(

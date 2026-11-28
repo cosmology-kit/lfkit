@@ -92,21 +92,35 @@ The conversion between apparent and absolute magnitude can be written as
 
 .. math::
 
-   M = m - \mu(z) - K(z) + E(z),
+   M = m - \mu(z) - K(z) - E(z),
 
 where:
 
-- :math:`M` is absolute magnitude,
+- :math:`M` is the rest-frame absolute magnitude at the reference
+  epoch when an evolution correction is applied,
 - :math:`m` is apparent magnitude,
 - :math:`\mu(z)` is the distance modulus,
 - :math:`K(z)` is the k-correction,
-- :math:`E(z)` is the evolution correction,
+- :math:`E(z)` is the signed evolution correction,
 - :math:`z` is redshift.
 
 The distance modulus encodes the effect of distance. The k-correction accounts
 for observing a redshifted galaxy spectrum through a fixed bandpass. The
 evolution correction accounts for intrinsic luminosity evolution of the galaxy
-population, depending on the convention adopted in the analysis.
+population.
+
+LFKit uses signed evolution corrections:
+
+.. math::
+
+   E(z) = M_{\rm evolved}(z) - M_{\rm ref}.
+
+Negative values describe intrinsic brightening relative to the reference
+epoch, while positive values describe intrinsic fading.
+When no evolution correction is applied, the conversion returns the
+rest-frame absolute magnitude at the observed epoch.
+
+For further details, see :doc:`corrections_overview`.
 
 
 Distance modulus and cosmological conventions
@@ -349,7 +363,7 @@ absolute magnitude space. The corresponding absolute magnitude limit is
 
    M_{\rm lim}(z)
    =
-   m_{\rm lim} - \mu(z) - K(z) + E(z).
+   m_{\rm lim} - \mu(z) - K(z) - E(z).
 
 Here:
 
@@ -357,7 +371,7 @@ Here:
 - :math:`m_{\rm lim}` is the apparent magnitude limit of the catalog,
 - :math:`\mu(z)` is the distance modulus,
 - :math:`K(z)` is the k-correction,
-- :math:`E(z)` is the evolution correction.
+- :math:`E(z)` is the signed evolution correction.
 
 The dependence on :math:`z` is important. The same apparent magnitude limit
 corresponds to different intrinsic luminosities at different redshifts. At
