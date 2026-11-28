@@ -14,13 +14,17 @@ integration while keeping halo model calculations outside LFKit.
 
 from __future__ import annotations
 
-from collections.abc import Callable
+from collections.abc import Callable, Mapping
 from typing import Any
 
 import numpy as np
 
 from lfkit.utils.integrators import integrate_between_variable_bounds
-from lfkit.utils.types import FloatArray, FloatInput
+from lfkit.utils.types import (
+    ConditionalParameter,
+    FloatArray,
+    FloatInput,
+)
 from lfkit.utils.validators import validate_array
 
 __all__ = [
@@ -41,6 +45,51 @@ def _validate_conditions(conditions: tuple[FloatInput, ...]) -> tuple[FloatArray
         validate_array(condition, name=f"condition_{i}")
         for i, condition in enumerate(conditions)
     )
+
+
+def _evaluate_weight(
+    weight: ConditionalParameter,
+    absolute_mag: FloatArray,
+    *conditions: FloatArray,
+    weight_kwargs: Mapping[str, Any] | None = None,
+) -> FloatArray:
+    """Evaluate finite weights for a conditional galaxy population.
+
+    Args:
+        weight: Numerical weight or callable accepting absolute magnitude
+            and conditioning variables.
+        absolute_mag: Absolute magnitude values.
+        *conditions: Conditioning-variable values.
+        weight_kwargs: Optional keyword arguments for the weight callable.
+
+    Returns:
+        Finite numerical weights, which may be positive, negative, or zero.
+
+    Raises:
+        TypeError: If weight_kwargs is not a mapping or keyword arguments
+            are supplied for a numerical weight.
+        ValueError: If the evaluated weights are non-finite.
+    """
+    if weight_kwargs is not None and not isinstance(weight_kwargs, Mapping):
+        raise TypeError("weight_kwargs must be a mapping or None.")
+
+    if callable(weight):
+        values = weight(
+            absolute_mag,
+            *conditions,
+            **(weight_kwargs or {}),
+        )
+    else:
+        if weight_kwargs:
+            raise TypeError("weight_kwargs requires a callable weight.")
+        values = weight
+
+    weight_arr = np.asarray(values, dtype=np.float64)
+
+    if not np.all(np.isfinite(weight_arr)):
+        raise ValueError("weight returned NaN or infinite values.")
+
+    return weight_arr
 
 
 def evaluate_conditional_luminosity_function(
@@ -140,7 +189,8 @@ def integrate_weighted_conditional_luminosity_function(
     absolute_mag: FloatInput,
     *conditions: FloatInput,
     conditional_lf: Callable[..., Any],
-    weight: Callable[..., Any],
+    weight: ConditionalParameter,
+    weight_kwargs: Mapping[str, Any] | None = None,
     axis: int = -1,
     conditional_lf_kwargs: dict[str, Any] | None = None,
 ) -> FloatArray:
@@ -151,8 +201,10 @@ def integrate_weighted_conditional_luminosity_function(
         *conditions: Values of one or more conditioning variables.
         conditional_lf: Callable returning ``Phi(M | x_1, x_2, ...)`` for
             absolute magnitude ``M`` and the supplied conditioning variables.
-        weight: Callable returning weights ``w(M, x_1, x_2, ...)`` for absolute
-            magnitude ``M`` and the supplied conditioning variables.
+        weight: Numerical weight or callable returning weights for absolute
+            magnitude and the supplied conditioning variables. Values must
+            be finite and broadcastable to the conditional LF values.
+        weight_kwargs: Optional keyword arguments for the weight callable.
         axis: Axis corresponding to the absolute magnitude grid.
         conditional_lf_kwargs: Optional dictionary of conditional LF model
             parameters.
@@ -181,13 +233,12 @@ def integrate_weighted_conditional_luminosity_function(
         ),
     )
 
-    weight_arr = np.asarray(
-        weight(absolute_mag_arr, *condition_arrays),
-        dtype=float,
+    weight_arr = _evaluate_weight(
+        weight,
+        absolute_mag_arr,
+        *condition_arrays,
+        weight_kwargs=weight_kwargs,
     )
-
-    if not np.all(np.isfinite(weight_arr)):
-        raise ValueError("weight returned NaN or infinite values.")
 
     weighted_phi = np.asarray(weight_arr * phi, dtype=float)
 
@@ -256,7 +307,8 @@ def conditional_number_density(
 def conditional_weighted_density(
     *conditions: FloatInput,
     conditional_lf: Callable[..., Any],
-    weight: Callable[..., Any],
+    weight: ConditionalParameter,
+    weight_kwargs: Mapping[str, Any] | None = None,
     m_bright: FloatInput,
     m_faint: FloatInput,
     n_m: int = 512,
@@ -271,8 +323,10 @@ def conditional_weighted_density(
     Args:
         *conditions: Values of one or more conditioning variables.
         conditional_lf: Conditional luminosity function model.
-        weight: Weight function of absolute magnitude and conditioning
-            variables.
+        weight: Numerical weight or callable accepting absolute magnitude
+            and conditioning variables. Values must be finite and broadcastable
+            to the magnitude integration grid.
+        weight_kwargs: Optional keyword arguments for the weight callable.
         m_bright: Bright absolute magnitude limit.
         m_faint: Faint absolute magnitude limit.
         n_m: Number of magnitude integration points.
@@ -300,13 +354,12 @@ def conditional_weighted_density(
             conditional_lf_kwargs=conditional_lf_kwargs,
         )
 
-        weight_arr = np.asarray(
-            weight(absolute_mag, *coordinates),
-            dtype=float,
+        weight_arr = _evaluate_weight(
+            weight,
+            absolute_mag,
+            *coordinates,
+            weight_kwargs=weight_kwargs,
         )
-
-        if not np.all(np.isfinite(weight_arr)):
-            raise ValueError("weight returned NaN or infinite values.")
 
         return np.asarray(phi * weight_arr, dtype=np.float64)
 

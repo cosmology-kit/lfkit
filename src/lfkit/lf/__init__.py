@@ -34,6 +34,7 @@ from lfkit.lf.integrals import (
     mean_luminosity,
     selection_fraction,
     selection_weighted_number_density,
+    smooth_magnitude_selection,
 )
 from lfkit.lf.redshift_density import (
     lf_integrated_number_density,
@@ -70,4 +71,5 @@ __all__ = [
     "red_fraction_from_luminosity_functions",
     "selection_fraction",
     "selection_weighted_number_density",
+    "smooth_magnitude_selection",
 ]

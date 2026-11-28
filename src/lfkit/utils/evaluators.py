@@ -2,7 +2,8 @@
 
 from __future__ import annotations
 
-from typing import Literal
+from collections.abc import Mapping
+from typing import Any, Literal
 
 import numpy as np
 
@@ -19,6 +20,7 @@ def evaluate_parameter(
     *coordinates: FloatInput,
     name: str = "parameter",
     domain: Literal["real", "positive", "non_negative"] = "real",
+    parameter_kwargs: Mapping[str, Any] | None = None,
 ) -> FloatArray:
     """Evaluate a numerical parameter or callable on broadcastable coordinates.
 
@@ -27,6 +29,7 @@ def evaluate_parameter(
         *coordinates: Independent variables passed to the callable.
         name: Parameter name used in error messages.
         domain: Allowed domain of the evaluated values.
+        parameter_kwargs: Optional keyword arguments for the callable.
 
     Returns:
         Finite float64 values broadcast to the common coordinate shape.
@@ -35,6 +38,8 @@ def evaluate_parameter(
     Raises:
         ValueError: If the domain is unsupported, the values are non-finite,
             the output shape is incompatible, or the domain is violated.
+        TypeError: If parameter_kwargs is not a mapping or keyword
+            arguments are supplied for a numerical parameter.
     """
     if domain not in ("real", "positive", "non_negative"):
         raise ValueError(f"Unsupported domain: {domain!r}.")
@@ -44,7 +49,15 @@ def evaluate_parameter(
         for i, coordinate in enumerate(coordinates)
     )
 
-    values = parameter(*arrays) if callable(parameter) else parameter
+    if parameter_kwargs is not None and not isinstance(parameter_kwargs, Mapping):
+        raise TypeError("parameter_kwargs must be a mapping or None.")
+
+    if callable(parameter):
+        values = parameter(*arrays, **(parameter_kwargs or {}))
+    else:
+        if parameter_kwargs:
+            raise TypeError("parameter_kwargs requires a callable parameter.")
+        values = parameter
     values_arr = validate_array(values, name=name)
 
     if arrays:

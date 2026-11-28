@@ -777,3 +777,245 @@ def test_conditional_density_public_exports() -> None:
 
     assert lf.conditional_number_density is conditional_number_density
     assert lf.conditional_weighted_density is conditional_weighted_density
+
+
+@pytest.mark.parametrize("weight", [-2.0, 0.0, 0.5, 1.0, 2.0])
+def test_conditional_density_numerical_weight(weight) -> None:
+    """Tests constant signed conditional weights."""
+    from lfkit.lf import conditional_weighted_density
+
+    def clf(magnitude, condition):
+        """Return a constant conditional luminosity function."""
+        return np.ones_like(magnitude)
+
+    result = conditional_weighted_density(
+        np.arange(1.0, 4.0),
+        conditional_lf=clf,
+        weight=weight,
+        m_bright=-24.0,
+        m_faint=-18.0,
+    )
+
+    np.testing.assert_allclose(result, 6.0 * weight)
+
+
+def test_conditional_density_array_weights() -> None:
+    """Tests conditioning-dependent numerical weights."""
+    from lfkit.lf import conditional_weighted_density
+
+    def clf(magnitude, condition):
+        """Return a constant conditional luminosity function."""
+        return np.ones_like(magnitude)
+
+    conditions = np.arange(1.0, 4.0)
+    weights = np.array([-1.0, 0.5, 2.0])
+
+    result = conditional_weighted_density(
+        conditions,
+        conditional_lf=clf,
+        weight=weights,
+        m_bright=-24.0,
+        m_faint=-18.0,
+    )
+
+    np.testing.assert_allclose(result, 6.0 * weights)
+
+
+def test_conditional_density_weight_kwargs() -> None:
+    """Tests parameterized weights with multiple conditioning variables."""
+    from lfkit.lf import conditional_weighted_density
+
+    def clf(magnitude, x, y):
+        """Return a constant conditional luminosity function."""
+        return np.ones_like(magnitude)
+
+    def weight(magnitude, x, y, *, amplitude):
+        """Return a scaled sum of conditioning variables."""
+        return amplitude * (x + y)
+
+    x = np.arange(1.0, 4.0)[:, None]
+    y = np.arange(1.0, 5.0)[None, :]
+
+    result = conditional_weighted_density(
+        x,
+        y,
+        conditional_lf=clf,
+        weight=weight,
+        weight_kwargs={"amplitude": 2.0},
+        m_bright=-24.0,
+        m_faint=-18.0,
+    )
+
+    assert result.shape == (3, 4)
+    np.testing.assert_allclose(result, 12.0 * (x + y))
+
+
+@pytest.mark.parametrize("axis", [0, -1])
+def test_explicit_conditional_weight_kwargs(axis) -> None:
+    """Tests parameterized conditional weights along different axes."""
+    from lfkit.lf import (
+        integrate_weighted_conditional_luminosity_function,
+    )
+
+    magnitude = np.linspace(-24.0, -18.0, 100)
+    conditions = np.arange(1.0, 4.0)
+
+    def clf(magnitude, condition):
+        """Return a conditional luminosity function grid."""
+        if axis == 0:
+            return np.ones_like(magnitude[:, None]) * condition
+        return condition[:, None] * np.ones_like(magnitude)
+
+    def weight(magnitude, condition, *, amplitude):
+        """Return a constant signed weight."""
+        return amplitude
+
+    result = integrate_weighted_conditional_luminosity_function(
+        magnitude,
+        conditions,
+        conditional_lf=clf,
+        weight=weight,
+        weight_kwargs={"amplitude": -2.0},
+        axis=axis,
+    )
+
+    np.testing.assert_allclose(result, -12.0 * conditions)
+
+
+@pytest.mark.parametrize("weight", [np.nan, np.inf, -np.inf])
+def test_conditional_density_invalid_numerical_weight(weight) -> None:
+    """Tests rejection of non-finite conditional weights."""
+    from lfkit.lf import conditional_weighted_density
+
+    def clf(magnitude, condition):
+        """Return a constant conditional luminosity function."""
+        return np.ones_like(magnitude)
+
+    with pytest.raises(ValueError, match="weight"):
+        conditional_weighted_density(
+            1.0,
+            conditional_lf=clf,
+            weight=weight,
+            m_bright=-24.0,
+            m_faint=-18.0,
+        )
+
+
+def test_conditional_density_rejects_numerical_weight_kwargs() -> None:
+    """Tests rejection of callable arguments for numerical weights."""
+    from lfkit.lf import conditional_weighted_density
+
+    def clf(magnitude, condition):
+        """Return a constant conditional luminosity function."""
+        return np.ones_like(magnitude)
+
+    with pytest.raises(TypeError, match="requires a callable"):
+        conditional_weighted_density(
+            1.0,
+            conditional_lf=clf,
+            weight=0.5,
+            weight_kwargs={"amplitude": 2.0},
+            m_bright=-24.0,
+            m_faint=-18.0,
+        )
+
+
+def test_conditional_density_rejects_invalid_weight_kwargs() -> None:
+    """Tests rejection of invalid weight keyword mappings."""
+    from lfkit.lf import conditional_weighted_density
+
+    def clf(magnitude, condition):
+        """Return a constant conditional luminosity function."""
+        return np.ones_like(magnitude)
+
+    with pytest.raises(TypeError, match="must be a mapping"):
+        conditional_weighted_density(
+            1.0,
+            conditional_lf=clf,
+            weight=0.5,
+            weight_kwargs=[],
+            m_bright=-24.0,
+            m_faint=-18.0,
+        )
+
+
+def test_conditional_density_smooth_selection() -> None:
+    """Tests conditional galaxy densities with smooth selection."""
+    from lfkit.lf import (
+        conditional_number_density,
+        conditional_weighted_density,
+        smooth_magnitude_selection,
+    )
+    from lfkit.models import conditionalize_lf_model, schechter
+
+    z = np.linspace(0.1, 2.0, 20)
+    magnitude = np.linspace(-24.0, -14.0, 1000)
+
+    clf = conditionalize_lf_model(schechter)
+
+    clf_kwargs = {
+        "phi_star": {
+            "model": "power_law",
+            "amplitude": 1e-3,
+            "exponent": 0.8,
+            "offset": 1.0,
+        },
+        "m_star": {
+            "model": "linear",
+            "intercept": -20.5,
+            "slope": -0.7,
+            "x_ref": 0.1,
+        },
+        "alpha": -1.1,
+    }
+
+    kwargs = {
+        "conditional_lf": clf,
+        "conditional_lf_kwargs": clf_kwargs,
+        "m_bright": -24.0,
+        "m_faint": -14.0,
+        "n_m": 1000,
+    }
+
+    result = conditional_weighted_density(
+        z,
+        weight=smooth_magnitude_selection,
+        weight_kwargs={
+            "m_limit": {
+                "model": "linear",
+                "intercept": -18.5,
+                "slope": -1.2,
+            },
+            "width": 0.35,
+        },
+        **kwargs,
+    )
+
+    total = conditional_number_density(z, **kwargs)
+
+    phi = clf(
+        magnitude[None, :],
+        z[:, None],
+        **clf_kwargs,
+    )
+
+    m_limit = -18.5 - 1.2 * z[:, None]
+
+    selection = 1.0 / (1.0 + np.exp((magnitude[None, :] - m_limit) / 0.35))
+
+    expected = np.trapezoid(
+        phi * selection,
+        x=magnitude,
+        axis=-1,
+    )
+
+    assert result.shape == z.shape
+    assert np.all(result >= 0.0)
+    assert np.all(result <= total)
+
+    np.testing.assert_allclose(
+        result,
+        expected,
+        rtol=1e-12,
+        atol=0.0,
+    )

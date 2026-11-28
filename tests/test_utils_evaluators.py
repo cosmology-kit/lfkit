@@ -204,3 +204,157 @@ def test_evaluate_parameter_rejects_unsupported_domain() -> None:
     """Tests rejection of unsupported domain names."""
     with pytest.raises(ValueError, match="Unsupported domain"):
         evaluate_parameter(1.0, domain="invalid")
+
+
+def test_evaluate_parameter_with_kwargs() -> None:
+    """Tests evaluation of a parameterized callable."""
+
+    def model(x, *, amplitude, slope):
+        """Return a linear parameter model."""
+        return amplitude + slope * x
+
+    x = np.arange(4.0)
+
+    result = evaluate_parameter(
+        model,
+        x,
+        parameter_kwargs={"amplitude": 2.0, "slope": 3.0},
+    )
+
+    np.testing.assert_allclose(result, [2.0, 5.0, 8.0, 11.0])
+
+
+def test_evaluate_parameter_kwargs_multiple_coordinates() -> None:
+    """Tests parameterized evaluation on broadcastable coordinates."""
+
+    def model(x, y, *, amplitude):
+        """Return a scaled sum of two coordinates."""
+        return amplitude * (x + y)
+
+    x = np.arange(3.0).reshape(3, 1)
+    y = np.arange(4.0).reshape(1, 4)
+
+    result = evaluate_parameter(
+        model,
+        x,
+        y,
+        parameter_kwargs={"amplitude": 2.0},
+    )
+
+    assert result.shape == (3, 4)
+    np.testing.assert_allclose(result, 2.0 * (x + y))
+
+
+def test_evaluate_parameter_kwargs_without_coordinates() -> None:
+    """Tests parameterized evaluation without independent variables."""
+
+    def model(*, amplitude):
+        """Return a constant amplitude."""
+        return amplitude
+
+    result = evaluate_parameter(
+        model,
+        parameter_kwargs={"amplitude": 3.0},
+    )
+
+    assert result.shape == ()
+    assert result == pytest.approx(3.0)
+
+
+def test_evaluate_parameter_kwargs_scalar_output() -> None:
+    """Tests broadcasting of parameterized scalar outputs."""
+
+    def model(x, *, amplitude):
+        """Return a constant amplitude."""
+        return amplitude
+
+    x = np.arange(5.0)
+
+    result = evaluate_parameter(
+        model,
+        x,
+        parameter_kwargs={"amplitude": 2.0},
+    )
+
+    assert result.shape == x.shape
+    np.testing.assert_allclose(result, 2.0)
+
+
+@pytest.mark.parametrize("kwargs", [None, {}])
+def test_evaluate_parameter_empty_kwargs(kwargs) -> None:
+    """Tests numerical parameters without callable arguments."""
+    result = evaluate_parameter(
+        2.0,
+        np.arange(3.0),
+        parameter_kwargs=kwargs,
+    )
+
+    np.testing.assert_allclose(result, 2.0)
+
+
+def test_evaluate_parameter_rejects_numeric_kwargs() -> None:
+    """Tests rejection of callable arguments for numerical parameters."""
+    with pytest.raises(TypeError, match="requires a callable"):
+        evaluate_parameter(
+            2.0,
+            parameter_kwargs={"amplitude": 3.0},
+        )
+
+
+@pytest.mark.parametrize("kwargs", [1.0, "invalid", []])
+def test_evaluate_parameter_rejects_invalid_kwargs(kwargs) -> None:
+    """Tests rejection of invalid parameter keyword mappings."""
+    with pytest.raises(TypeError, match="must be a mapping"):
+        evaluate_parameter(
+            2.0,
+            parameter_kwargs=kwargs,
+        )
+
+
+def test_evaluate_parameter_kwargs_preserves_domain() -> None:
+    """Tests domain validation for parameterized callables."""
+
+    def model(x, *, amplitude):
+        """Return a scaled coordinate."""
+        return amplitude * x
+
+    with pytest.raises(ValueError, match="must be non-negative"):
+        evaluate_parameter(
+            model,
+            np.arange(3.0),
+            parameter_kwargs={"amplitude": -1.0},
+            domain="non_negative",
+        )
+
+
+def test_evaluate_parameter_kwargs_preserves_configuration() -> None:
+    """Tests that parameter configurations remain unchanged."""
+
+    def model(x, *, amplitude):
+        """Return a scaled coordinate."""
+        return amplitude * x
+
+    kwargs = {"amplitude": 2.0}
+
+    evaluate_parameter(
+        model,
+        np.arange(3.0),
+        parameter_kwargs=kwargs,
+    )
+
+    assert kwargs == {"amplitude": 2.0}
+
+
+def test_evaluate_parameter_kwargs_rejects_nonfinite_output() -> None:
+    """Tests finite-value validation for parameterized callables."""
+
+    def model(x, *, amplitude):
+        """Return a scaled coordinate."""
+        return amplitude * x
+
+    with pytest.raises(ValueError, match="parameter"):
+        evaluate_parameter(
+            model,
+            np.arange(1.0, 4.0),
+            parameter_kwargs={"amplitude": np.inf},
+        )
