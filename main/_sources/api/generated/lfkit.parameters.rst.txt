@@ -1,4 +1,4 @@
-﻿lfkit.parameters
+lfkit.parameters
 ================
 
 .. automodule:: lfkit.parameters

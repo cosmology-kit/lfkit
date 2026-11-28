@@ -5,22 +5,27 @@
 |lfkitlogo| Luminosity function models
 ======================================
 
-This section introduces the luminosity function models exposed by
-:class:`lfkit.LuminosityFunction`. These models describe the abundance of
-galaxies as a function of magnitude, usually written as :math:`\Phi(M)`.
+This section introduces the luminosity function models available in
+:mod:`lfkit.lf.models`. These models describe the abundance of galaxies
+as a function of magnitude, usually written as :math:`\Phi(M)`.
 
-The examples focus on constructing, evaluating, visualizing, and comparing
-luminosity function models. Magnitude integrals, completeness calculations,
+The examples focus on evaluating, visualizing, and comparing luminosity
+function models. Magnitude integrals, completeness calculations,
 apparent magnitude limits, redshift-density weighting, and conditional
 luminosity functions are covered on separate pages.
 
-The API is centered on :class:`lfkit.LuminosityFunction`. A luminosity function
-object stores the chosen model and evaluates it through
-:meth:`lfkit.LuminosityFunction.phi`.
+LFKit provides a functional API in which luminosity function models are
+independent callables. Models can be imported directly from their
+implementation modules or retrieved by name using
+:func:`~lfkit.lf.registry.get_lf_model`.
 
-The number-density units follow the normalization supplied to the luminosity
-function. For example, if ``phi_star`` is supplied in
-:math:`{\rm Mpc}^{-3}\,{\rm mag}^{-1}`, then :math:`\Phi(M)` has units of
+Model parameters are supplied explicitly when evaluating a luminosity
+function. The same model callables can be passed to integration,
+completeness, population fraction, and redshift-density functions.
+
+The number-density units follow the normalization and mathematical
+definition of the chosen luminosity function. For magnitude-based
+luminosity functions, :math:`\Phi(M)` is typically expressed in
 :math:`{\rm Mpc}^{-3}\,{\rm mag}^{-1}`.
 
 .. toctree::

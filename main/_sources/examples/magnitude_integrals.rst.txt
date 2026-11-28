@@ -6,11 +6,10 @@
 ===============================
 
 This page shows how to integrate a bound
-:class:`lfkit.LuminosityFunction` over absolute magnitude.
+luminosity-function model over absolute magnitude.
 
-The examples use the ``lf.integrals`` namespace. These methods insert the
-luminosity function callable internally, so users only provide the redshift
-values, magnitude limits, and any optional weighting functions.
+The examples use the functional API in ``lfkit.lf.integrals``. Each function accepts
+a luminosity-function callable and its model parameters explicitly.
 
 Magnitude integrals are useful when a luminosity function is used to predict
 number densities, luminosity-weighted summaries, or selected fractions over a
@@ -44,14 +43,22 @@ science sample definition, or a test range used for model comparisons.
    import cmasher as cmr
    from matplotlib.ticker import LogLocator, LogFormatterMathtext
 
-   from lfkit import LuminosityFunction
+   from lfkit.models import evolving_schechter, schechter
+   from lfkit.lf import (
+       integrated_number_density,
+       cumulative_number_density,
+       integrated_luminosity_density,
+       mean_luminosity as calculate_mean_luminosity,
+       selection_weighted_number_density,
+   )
 
    LABEL_SIZE = 15
    TICK_SIZE = 13
    TITLE_SIZE = 17
    LEGEND_SIZE = 15
 
-   lf = LuminosityFunction.evolving_schechter(
+   lf_model = evolving_schechter
+   lf_kwargs = dict(
        phi_model="linear_p",
        phi_kwargs={"phi_0_star": 1.0e-3, "p": 0.7},
        m_star_model="linear_q",
@@ -62,18 +69,22 @@ science sample definition, or a test range used for model comparisons.
 
    redshift = np.linspace(0.05, 1.5, 180)
 
-   n_bright = lf.integrals.number_density(
+   n_bright = integrated_number_density(
        redshift,
+       lf_model,
        m_bright=-24.0,
        m_faint=-20.0,
        n_m=800,
+       lf_kwargs=lf_kwargs,
    )
 
-   n_total = lf.integrals.number_density(
+   n_total = integrated_number_density(
        redshift,
+       lf_model,
        m_bright=-24.0,
        m_faint=-16.0,
        n_m=800,
+       lf_kwargs=lf_kwargs,
    )
 
    red = cmr.take_cmap_colors("cmr.guppy", 3, cmap_range=(0.0, 0.2))[1]
@@ -130,13 +141,21 @@ this curve shows where most of the abundance is coming from in magnitude space.
    import matplotlib.pyplot as plt
    import cmasher as cmr
 
-   from lfkit import LuminosityFunction
+   from lfkit.models import evolving_schechter, schechter
+   from lfkit.lf import (
+       integrated_number_density,
+       cumulative_number_density,
+       integrated_luminosity_density,
+       mean_luminosity as calculate_mean_luminosity,
+       selection_weighted_number_density,
+   )
 
    LABEL_SIZE = 15
    TICK_SIZE = 13
    TITLE_SIZE = 17
 
-   lf = LuminosityFunction.schechter(
+   lf_model = schechter
+   lf_kwargs = dict(
        phi_star=1.0e-3,
        m_star=-20.5,
        alpha=-1.1,
@@ -144,11 +163,15 @@ this curve shows where most of the abundance is coming from in magnitude space.
 
    magnitude_limits = np.linspace(-23.0, -15.0, 120)
 
-   number_density = lf.integrals.number_density(
+   number_density = cumulative_number_density(
        0.0,
+       lf_model,
+       m_threshold=magnitude_limits,
        m_bright=-25.0,
-       m_faint=magnitude_limits,
+       m_faint=-15.0,
+       brighter_than=True,
        n_m=800,
+       lf_kwargs=lf_kwargs,
    )
 
    fig, ax = plt.subplots(figsize=(7.0, 5.0))
@@ -195,14 +218,22 @@ redshift for the same underlying luminosity function model.
    import matplotlib.pyplot as plt
    import cmasher as cmr
 
-   from lfkit import LuminosityFunction
+   from lfkit.models import evolving_schechter, schechter
+   from lfkit.lf import (
+       integrated_number_density,
+       cumulative_number_density,
+       integrated_luminosity_density,
+       mean_luminosity as calculate_mean_luminosity,
+       selection_weighted_number_density,
+   )
 
    LABEL_SIZE = 15
    TICK_SIZE = 13
    TITLE_SIZE = 17
    LEGEND_SIZE = 15
 
-   lf = LuminosityFunction.evolving_schechter(
+   lf_model = evolving_schechter
+   lf_kwargs = dict(
        phi_model="linear_p",
        phi_kwargs={"phi_0_star": 1.0e-3, "p": 0.7},
        m_star_model="linear_q",
@@ -213,18 +244,22 @@ redshift for the same underlying luminosity function model.
 
    redshift = np.linspace(0.05, 1.5, 180)
 
-   luminosity_density = lf.integrals.luminosity_density(
+   luminosity_density = integrated_luminosity_density(
        redshift,
+       lf_model,
        m_bright=-24.0,
        m_faint=-16.0,
        n_m=800,
+       lf_kwargs=lf_kwargs,
    )
 
-   mean_luminosity = lf.integrals.mean_luminosity(
+   mean_luminosity = calculate_mean_luminosity(
        redshift,
+       lf_model,
        m_bright=-24.0,
        m_faint=-16.0,
        n_m=800,
+       lf_kwargs=lf_kwargs,
    )
 
    red = cmr.take_cmap_colors("cmr.guppy", 3, cmap_range=(0.0, 0.2))[1]
@@ -277,14 +312,22 @@ retaining every galaxy equally.
    import cmasher as cmr
    from matplotlib.ticker import LogLocator, LogFormatterMathtext
 
-   from lfkit import LuminosityFunction
+   from lfkit.models import evolving_schechter, schechter
+   from lfkit.lf import (
+       integrated_number_density,
+       cumulative_number_density,
+       integrated_luminosity_density,
+       mean_luminosity as calculate_mean_luminosity,
+       selection_weighted_number_density,
+   )
 
    LABEL_SIZE = 15
    TICK_SIZE = 13
    TITLE_SIZE = 17
    LEGEND_SIZE = 15
 
-   lf = LuminosityFunction.evolving_schechter(
+   lf_model = evolving_schechter
+   lf_kwargs = dict(
        phi_model="linear_p",
        phi_kwargs={"phi_0_star": 1.0e-3, "p": 0.7},
        m_star_model="linear_q",
@@ -300,19 +343,23 @@ retaining every galaxy equally.
        width = 0.35
        return 1.0 / (1.0 + np.exp((absolute_mag - limiting_mag) / width))
 
-   n_total = lf.integrals.number_density(
+   n_total = integrated_number_density(
        redshift,
+       lf_model,
        m_bright=-24.0,
        m_faint=-14.0,
        n_m=800,
+       lf_kwargs=lf_kwargs,
    )
 
-   n_selected = lf.integrals.selection_weighted_number_density(
+   n_selected = selection_weighted_number_density(
        redshift,
+       lf_model,
        selection_fn=soft_selection,
        m_bright=-24.0,
        m_faint=-14.0,
        n_m=800,
+       lf_kwargs=lf_kwargs,
    )
 
    red = cmr.take_cmap_colors("cmr.guppy", 3, cmap_range=(0.0, 0.2))[1]
@@ -379,13 +426,21 @@ of the soft transition to represent a different survey selection.
    import matplotlib.pyplot as plt
    import cmasher as cmr
 
-   from lfkit import LuminosityFunction
+   from lfkit.models import evolving_schechter, schechter
+   from lfkit.lf import (
+       integrated_number_density,
+       cumulative_number_density,
+       integrated_luminosity_density,
+       mean_luminosity as calculate_mean_luminosity,
+       selection_weighted_number_density,
+   )
 
    LABEL_SIZE = 15
    TICK_SIZE = 13
    TITLE_SIZE = 17
 
-   lf = LuminosityFunction.evolving_schechter(
+   lf_model = evolving_schechter
+   lf_kwargs = dict(
        phi_model="linear_p",
        phi_kwargs={"phi_0_star": 1.0e-3, "p": 0.7},
        m_star_model="linear_q",
@@ -397,11 +452,13 @@ of the soft transition to represent a different survey selection.
    redshift = np.linspace(0.05, 1.5, 180)
    selection_thresholds = np.linspace(-22.0, -15.5, 160)
 
-   n_total = lf.integrals.number_density(
+   n_total = integrated_number_density(
        redshift,
+       lf_model,
        m_bright=-24.0,
        m_faint=-14.0,
        n_m=800,
+       lf_kwargs=lf_kwargs,
    )
 
    selected_fraction = []
@@ -413,12 +470,14 @@ of the soft transition to represent a different survey selection.
            width = 0.35
            return 1.0 / (1.0 + np.exp((absolute_mag - limiting_mag) / width))
 
-       n_selected = lf.integrals.selection_weighted_number_density(
+       n_selected = selection_weighted_number_density(
            redshift,
+           lf_model,
            selection_fn=soft_selection,
            m_bright=-24.0,
            m_faint=-14.0,
            n_m=800,
+           lf_kwargs=lf_kwargs,
        )
 
        selected_fraction.append(n_selected / n_total)
