@@ -1,10 +1,9 @@
-"""Unit tests for the ``lfkit.photometry.lf_redshift_density``."""
+"""Unit tests for LF-weighted redshift density utilities."""
 
 import numpy as np
 import pytest
 
 import lfkit.lf.redshift_density as lfrd
-
 
 M_LIM = 26.0
 M_BRIGHT = -5.0
@@ -58,7 +57,7 @@ def expected_absolute_magnitude_limit(
         - 5.0 * np.log10(luminosity_distance_mpc)
         - 25.0
         - k_correction
-        + evolution_correction
+        - evolution_correction
     )
 
 
@@ -257,7 +256,7 @@ def test_lf_integrated_number_density_rejects_bad_correction_shape() -> None:
     """Tests that corrections must broadcast to the redshift shape."""
     with pytest.raises(
         ValueError,
-        match="k_correction must be scalar or broadcastable to the shape of z",
+        match="k_correction must return values broadcastable to shape",
     ):
         lfrd.lf_integrated_number_density(
             [0.1, 0.2],
@@ -377,7 +376,9 @@ def test_lf_weighted_redshift_density_normalizes_on_multi_point_grid() -> None:
     assert np.trapezoid(result, x=z) == pytest.approx(1.0)
 
 
-def test_lf_weighted_redshift_density_accepts_scalar_redshift_without_normalizing() -> None:
+def test_lf_weighted_redshift_density_accepts_scalar_redshift_without_normalizing() -> (
+    None
+):
     """Tests scalar redshift input when normalization is disabled."""
     result = lfrd.lf_weighted_redshift_density(
         0.1,
@@ -394,7 +395,9 @@ def test_lf_weighted_redshift_density_accepts_scalar_redshift_without_normalizin
     assert result == pytest.approx(1.0)
 
 
-def test_lf_weighted_redshift_density_rejects_scalar_redshift_when_normalizing() -> None:
+def test_lf_weighted_redshift_density_rejects_scalar_redshift_when_normalizing() -> (
+    None
+):
     """Tests that scalar redshift input cannot be normalized."""
     with pytest.raises(ValueError, match="at least one dimensional"):
         lfrd.lf_weighted_redshift_density(
@@ -556,7 +559,7 @@ def test_optional_correction_array_rejects_unbroadcastable_array() -> None:
     """Tests that correction arrays must broadcast to redshift shape."""
     with pytest.raises(
         ValueError,
-        match="k_correction must be scalar or broadcastable to the shape of z",
+        match="k_correction must return values broadcastable to shape",
     ):
         lfrd._optional_correction_array(
             np.array([0.1, 0.2, 0.3]),
@@ -611,7 +614,9 @@ def test_optional_correction_array_accepts_column_broadcast() -> None:
     np.testing.assert_allclose(result, expected)
 
 
-def test_lf_weighted_redshift_density_rejects_zero_volume_weight_normalization() -> None:
+def test_lf_weighted_redshift_density_rejects_zero_volume_weight_normalization() -> (
+    None
+):
     """Tests that normalization rejects zero volume-weight density."""
 
     def zero_volume_weight(z: np.ndarray) -> np.ndarray:
@@ -630,3 +635,169 @@ def test_lf_weighted_redshift_density_rejects_zero_volume_weight_normalization()
             volume_weight_fn=zero_volume_weight,
             normalize=True,
         )
+
+
+@pytest.mark.parametrize("distance", [10.0, [10.0, 10.0]])
+def test_integrated_density_accepts_numerical_distance(distance) -> None:
+    """Tests numerical luminosity distance inputs."""
+    result = lfrd.lf_integrated_number_density(
+        [0.1, 0.2],
+        constant_lf,
+        m_lim=M_LIM,
+        m_bright=M_BRIGHT,
+        luminosity_distance_mpc_fn=distance,
+    )
+
+    np.testing.assert_allclose(result, [1.0, 1.0])
+
+
+def test_integrated_density_distance_array_matches_callable() -> None:
+    """Tests equivalence of tabulated and callable distances."""
+    z = np.linspace(0.1, 0.5, 50)
+
+    kwargs = {
+        "m_lim": M_LIM,
+        "m_bright": M_BRIGHT,
+    }
+
+    expected = lfrd.lf_integrated_number_density(
+        z,
+        constant_lf,
+        luminosity_distance_mpc_fn=linear_luminosity_distance,
+        **kwargs,
+    )
+
+    result = lfrd.lf_integrated_number_density(
+        z,
+        constant_lf,
+        luminosity_distance_mpc_fn=linear_luminosity_distance(z),
+        **kwargs,
+    )
+
+    np.testing.assert_allclose(result, expected, rtol=1e-12)
+
+
+@pytest.mark.parametrize("weight", [2.0, [2.0, 2.0]])
+def test_weighted_density_accepts_numerical_weights(weight) -> None:
+    """Tests numerical redshift weights."""
+    result = lfrd.lf_weighted_redshift_density(
+        [0.1, 0.2],
+        constant_lf,
+        m_lim=M_LIM,
+        m_bright=M_BRIGHT,
+        luminosity_distance_mpc_fn=10.0,
+        volume_weight_fn=weight,
+        normalize=False,
+    )
+
+    np.testing.assert_allclose(result, [2.0, 2.0])
+
+
+@pytest.mark.parametrize("normalize", [True, False])
+def test_weighted_density_arrays_match_callables(normalize: bool) -> None:
+    """Tests equivalence of numerical and callable cosmological inputs."""
+    z = np.linspace(0.1, 0.5, 50)
+
+    kwargs = {
+        "m_lim": M_LIM,
+        "m_bright": M_BRIGHT,
+        "normalize": normalize,
+    }
+
+    expected = lfrd.lf_weighted_redshift_density(
+        z,
+        constant_lf,
+        luminosity_distance_mpc_fn=linear_luminosity_distance,
+        volume_weight_fn=linear_volume_weight,
+        **kwargs,
+    )
+
+    result = lfrd.lf_weighted_redshift_density(
+        z,
+        constant_lf,
+        luminosity_distance_mpc_fn=linear_luminosity_distance(z),
+        volume_weight_fn=linear_volume_weight(z),
+        **kwargs,
+    )
+
+    np.testing.assert_allclose(result, expected, rtol=1e-12)
+
+
+@pytest.mark.parametrize("distance", [0.0, -1.0, np.nan, np.inf])
+def test_integrated_density_rejects_invalid_numerical_distance(distance) -> None:
+    """Tests the physical domain of numerical luminosity distances."""
+    with pytest.raises(ValueError):
+        lfrd.lf_integrated_number_density(
+            [0.1, 0.2],
+            constant_lf,
+            m_lim=M_LIM,
+            m_bright=M_BRIGHT,
+            luminosity_distance_mpc_fn=distance,
+        )
+
+
+@pytest.mark.parametrize("weight", [-1.0, np.nan, np.inf])
+def test_weighted_density_rejects_invalid_numerical_weight(weight) -> None:
+    """Tests the physical domain of numerical volume weights."""
+    with pytest.raises(ValueError):
+        lfrd.lf_weighted_redshift_density(
+            [0.1, 0.2],
+            constant_lf,
+            m_lim=M_LIM,
+            m_bright=M_BRIGHT,
+            luminosity_distance_mpc_fn=10.0,
+            volume_weight_fn=weight,
+            normalize=False,
+        )
+
+
+def test_weighted_density_normalizes_with_unit_weight() -> None:
+    """Tests normalized magnitude selection without volume weighting."""
+    z = np.linspace(0.1, 0.5, 50)
+
+    result = lfrd.lf_weighted_redshift_density(
+        z,
+        constant_lf,
+        m_lim=M_LIM,
+        m_bright=M_BRIGHT,
+        luminosity_distance_mpc_fn=10.0,
+        volume_weight_fn=1.0,
+        normalize=True,
+    )
+
+    np.testing.assert_allclose(result, 1.0 / (z[-1] - z[0]))
+    assert np.trapezoid(result, x=z) == pytest.approx(1.0)
+
+
+def test_weighted_density_with_astropy_cosmology() -> None:
+    """Tests LF redshift density with physical cosmological distances."""
+    from astropy.cosmology import Planck18
+
+    from lfkit.cosmology import (
+        differential_comoving_volume,
+        luminosity_distance_mpc,
+    )
+
+    z = np.linspace(0.05, 1.5, 200)
+
+    distance = luminosity_distance_mpc(Planck18, z)
+    volume = differential_comoving_volume(Planck18, z)
+
+    result = lfrd.lf_weighted_redshift_density(
+        z,
+        constant_lf,
+        m_lim=24.5,
+        m_bright=-24.0,
+        luminosity_distance_mpc_fn=distance,
+        volume_weight_fn=volume,
+        normalize=False,
+    )
+
+    m_faint = expected_absolute_magnitude_limit(24.5, distance)
+    expected = np.maximum(m_faint + 24.0, 0.0) * volume
+
+    assert result.shape == z.shape
+    assert np.all(np.isfinite(result))
+    assert np.all(result >= 0.0)
+
+    np.testing.assert_allclose(result, expected, rtol=1e-12)

@@ -13,8 +13,9 @@ absolute magnitude range implied by an apparent magnitude limit,
    \phi(M, z)\,dM.
 
 A second helper multiplies this integrated number density by a user supplied
-redshift or volume weight. Distance and volume quantities are supplied as
-callables, keeping the interface independent of any cosmology backend.
+redshift or volume weight. Distance and volume quantities may be supplied
+as numerical values, arrays, or callables, keeping the interface independent
+of any cosmology backend.
 
 Magnitude corrections are supplied as scalar or array-like values evaluated on
 the same redshift grid.
@@ -22,7 +23,6 @@ the same redshift grid.
 
 from __future__ import annotations
 
-from collections.abc import Callable
 from typing import Any
 
 import numpy as np
@@ -30,7 +30,12 @@ import numpy as np
 from lfkit.lf.integrals import integrated_number_density
 from lfkit.photometry.magnitudes import absolute_magnitude_from_luminosity_distance
 from lfkit.utils.evaluators import evaluate_parameter
-from lfkit.utils.types import FloatArray, FloatInput, LuminosityFunction
+from lfkit.utils.types import (
+    ConditionalParameter,
+    FloatArray,
+    FloatInput,
+    LuminosityFunction,
+)
 from lfkit.utils.validators import validate_array
 
 __all__ = [
@@ -51,7 +56,7 @@ def lf_integrated_number_density(
     m_lim: float,
     m_bright: float,
     n_m: int = 512,
-    luminosity_distance_mpc_fn: Callable[[FloatArray], FloatArray],
+    luminosity_distance_mpc_fn: ConditionalParameter,
     k_correction: FloatInput | None = None,
     evolution_correction: FloatInput | None = None,
     lf_kwargs: dict[str, Any] | None = None,
@@ -85,8 +90,8 @@ def lf_integrated_number_density(
         m_lim: Apparent magnitude limit of the catalog.
         m_bright: Bright absolute magnitude integration bound.
         n_m: Number of magnitude-grid points used for the integral.
-        luminosity_distance_mpc_fn: Callable returning luminosity distance in
-            Mpc as a function of redshift.
+        luminosity_distance_mpc_fn: Luminosity distance in Mpc, supplied as
+            a scalar, array, or callable of redshift.
         k_correction: Optional scalar or array-like k-correction values.
         evolution_correction: Optional scalar or array-like evolution-correction
             values.
@@ -154,8 +159,8 @@ def lf_weighted_redshift_density(
     m_lim: float,
     m_bright: float,
     n_m: int = 512,
-    luminosity_distance_mpc_fn: Callable[[FloatArray], FloatArray],
-    volume_weight_fn: Callable[[FloatArray], FloatArray],
+    luminosity_distance_mpc_fn: ConditionalParameter,
+    volume_weight_fn: ConditionalParameter,
     k_correction: FloatInput | None = None,
     evolution_correction: FloatInput | None = None,
     normalize: bool = True,
@@ -179,9 +184,10 @@ def lf_weighted_redshift_density(
         m_lim: Apparent magnitude limit of the catalog.
         m_bright: Bright absolute magnitude integration bound.
         n_m: Number of magnitude-grid points used for the integral.
-        luminosity_distance_mpc_fn: Callable returning luminosity distance in
-            Mpc as a function of redshift.
-        volume_weight_fn: Callable returning the redshift or volume weight.
+        luminosity_distance_mpc_fn: Luminosity distance in Mpc, supplied as
+            a scalar, array, or callable of redshift.
+        volume_weight_fn: Redshift or volume weight, supplied as a scalar,
+            array, or callable of redshift.
         k_correction: Optional scalar or array-like k-correction values.
         evolution_correction: Optional scalar or array-like evolution-correction
             values.
@@ -244,31 +250,19 @@ def _optional_correction_array(
     *,
     name: str,
 ) -> FloatArray:
-    """Return an optional correction broadcast to a redshift grid.
+    """Return an optional magnitude correction on a redshift grid.
 
     Args:
-        correction: Optional scalar or array-like correction value.
-        z: Redshift grid used as the target broadcast shape.
+        correction: Optional scalar or array-like correction values.
+        z: Redshift grid.
         name: Correction name used in validation errors.
 
     Returns:
-        Correction values broadcast to the shape of ``z``. If ``correction`` is
-        ``None``, returns zeros with the same shape as ``z``.
-
-    Raises:
-        ValueError: If ``correction`` is not scalar and cannot be broadcast to the
-            shape of ``z``.
+        Correction values broadcast to the redshift grid, or zeros
+        if no correction is supplied.
     """
-    if correction is None:
-        return np.zeros_like(z, dtype=float)
-
-    correction_arr = validate_array(correction, name=name)
-
-    try:
-        correction_b = np.broadcast_to(correction_arr, z.shape)
-    except ValueError as exc:
-        raise ValueError(
-            f"{name} must be scalar or broadcastable to the shape of z."
-        ) from exc
-
-    return np.asarray(correction_b, dtype=float)
+    return evaluate_parameter(
+        0.0 if correction is None else correction,
+        z,
+        name=name,
+    )
