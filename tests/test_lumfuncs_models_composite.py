@@ -88,7 +88,9 @@ def test_additive_lf_rejects_missing_components() -> None:
 
 def test_additive_lf_rejects_nonfinite_magnitudes() -> None:
     """Tests that additive_lf rejects non-finite magnitude values."""
-    with pytest.raises(ValueError, match="absolute_mag contains NaN or infinite values"):
+    with pytest.raises(
+        ValueError, match="absolute_mag contains NaN or infinite values"
+    ):
         additive_lf(
             np.array([-22.0, np.nan]),
             lambda mag: np.ones_like(mag),
@@ -208,7 +210,9 @@ def test_two_component_lf_preserves_array_shape() -> None:
 
 def test_two_component_lf_rejects_nonfinite_absolute_magnitude() -> None:
     """Tests that two_component_lf rejects non-finite absolute magnitudes."""
-    with pytest.raises(ValueError, match="absolute_mag contains NaN or infinite values"):
+    with pytest.raises(
+        ValueError, match="absolute_mag contains NaN or infinite values"
+    ):
         two_component_lf(
             np.array([-22.0, np.nan]),
             lognormal_mean_absolute_mag=-21.5,
@@ -235,7 +239,9 @@ def test_two_component_lf_rejects_nonfinite_lognormal_mean() -> None:
 
 def test_two_component_lf_rejects_zero_luminosity_fraction() -> None:
     """Tests that zero modified_luminosity_fraction is rejected."""
-    with pytest.raises(ValueError, match="modified_luminosity_fraction must be positive"):
+    with pytest.raises(
+        ValueError, match="modified_luminosity_fraction must be positive"
+    ):
         two_component_lf(
             np.array([-22.0, -21.0]),
             lognormal_mean_absolute_mag=-21.5,
@@ -248,7 +254,9 @@ def test_two_component_lf_rejects_zero_luminosity_fraction() -> None:
 
 def test_two_component_lf_rejects_negative_luminosity_fraction() -> None:
     """Tests that negative modified_luminosity_fraction is rejected."""
-    with pytest.raises(ValueError, match="modified_luminosity_fraction must be positive"):
+    with pytest.raises(
+        ValueError, match="modified_luminosity_fraction must be positive"
+    ):
         two_component_lf(
             np.array([-22.0, -21.0]),
             lognormal_mean_absolute_mag=-21.5,
@@ -365,3 +373,41 @@ def test_two_component_lf_zero_lognormal_amplitude_matches_modified_component() 
     )
 
     np.testing.assert_allclose(result, expected)
+
+
+def test_two_component_lf_broadcasts_conditioning_grid() -> None:
+    """Tests composite luminosity functions across conditioning grids."""
+    absolute_mag = np.linspace(-24.0, -14.0, 100)[None, :]
+    mean_mag = np.linspace(-22.0, -20.0, 20)[:, None]
+    phi_star = np.linspace(1e-3, 4e-3, 20)[:, None]
+
+    result = two_component_lf(
+        absolute_mag,
+        lognormal_mean_absolute_mag=mean_mag,
+        lognormal_sigma_log_luminosity=0.25,
+        lognormal_amplitude=6e-4,
+        modified_phi_star=phi_star,
+        modified_alpha=-1.1,
+        modified_luminosity_fraction=0.562,
+    )
+
+    modified_m_star = mean_mag + magnitude_difference_from_luminosity_ratio(0.562)
+
+    expected = lognormal_lf(
+        absolute_mag,
+        mean_absolute_mag=mean_mag,
+        sigma_log_luminosity=0.25,
+        amplitude=6e-4,
+    ) + apply_luminosity_cutoff(
+        absolute_mag,
+        base_lf=schechter,
+        phi_star=phi_star,
+        m_star=modified_m_star,
+        alpha=-1.1,
+    )
+
+    assert result.shape == (20, 100)
+    assert np.all(np.isfinite(result))
+    assert np.all(result >= 0.0)
+
+    np.testing.assert_allclose(result, expected, rtol=1e-12)

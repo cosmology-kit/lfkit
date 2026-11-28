@@ -171,8 +171,7 @@ def two_component_lf(
         alpha=modified_alpha,
     )
 
-    return additive_lf(
-        absolute_mag,
-        lambda mag: np.asarray(lognormal_phi, dtype=float),
-        lambda mag: np.asarray(modified_phi, dtype=float),
+    return np.asarray(lognormal_phi, dtype=float) + np.asarray(
+        modified_phi,
+        dtype=float,
     )
