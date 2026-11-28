@@ -382,3 +382,151 @@ def test_integrators_exports_expected_public_names() -> None:
     from lfkit.utils import integrators
 
     assert integrators.__all__ == ["integrate_between_variable_bounds"]
+
+
+def multivariate_integrand(
+    x: np.ndarray,
+    y: np.ndarray,
+    z: np.ndarray,
+) -> np.ndarray:
+    """Return a linear integrand with two conditioning coordinates."""
+    return x * y + z
+
+
+@pytest.mark.parametrize(
+    ("y", "z", "expected"),
+    [
+        (2.0, 3.0, 10.0),
+        ([1.0, 2.0], 3.0, [8.0, 10.0]),
+        (2.0, [1.0, 3.0], [6.0, 10.0]),
+        ([1.0, 2.0], [3.0, 4.0], [8.0, 12.0]),
+    ],
+)
+def test_integrate_multiple_coordinates(y, z, expected) -> None:
+    """Tests integration with multiple conditioning coordinates."""
+    result = integrate_between_variable_bounds(
+        y,
+        z,
+        lower=0.0,
+        upper=2.0,
+        integrand_fn=multivariate_integrand,
+        n_grid=64,
+    )
+
+    np.testing.assert_allclose(result, expected)
+
+
+def test_integrate_multiple_coordinate_grid() -> None:
+    """Tests integration over a broadcasted conditioning grid."""
+    y = np.array([[1.0], [2.0]])
+    z = np.array([3.0, 4.0, 5.0])
+
+    result = integrate_between_variable_bounds(
+        y,
+        z,
+        lower=0.0,
+        upper=2.0,
+        integrand_fn=multivariate_integrand,
+        n_grid=64,
+    )
+
+    expected = np.array(
+        [
+            [8.0, 10.0, 12.0],
+            [10.0, 12.0, 14.0],
+        ]
+    )
+
+    assert result.shape == (2, 3)
+    np.testing.assert_allclose(result, expected)
+
+
+def test_integrate_multiple_coordinates_variable_bounds() -> None:
+    """Tests integration with coordinate-dependent bounds."""
+    y = np.array([1.0, 2.0, 3.0])
+    z = np.array([2.0, 3.0, 4.0])
+    lower = np.array([0.0, 1.0, 2.0])
+    upper = np.array([2.0, 3.0, 4.0])
+
+    result = integrate_between_variable_bounds(
+        y,
+        z,
+        lower=lower,
+        upper=upper,
+        integrand_fn=multivariate_integrand,
+        n_grid=64,
+    )
+
+    expected = 0.5 * y * (upper**2 - lower**2) + z * (upper - lower)
+
+    np.testing.assert_allclose(result, expected)
+
+
+def test_integrate_multiple_coordinates_empty_intervals() -> None:
+    """Tests that empty intervals return zero for multiple coordinates."""
+    result = integrate_between_variable_bounds(
+        [1.0, 2.0, 3.0],
+        [2.0, 3.0, 4.0],
+        lower=[0.0, 2.0, 3.0],
+        upper=[2.0, 2.0, 1.0],
+        integrand_fn=multivariate_integrand,
+        n_grid=64,
+    )
+
+    np.testing.assert_allclose(result, [6.0, 0.0, 0.0])
+
+
+@pytest.mark.parametrize("coordinate", [np.nan, np.inf, -np.inf])
+def test_integrate_rejects_nonfinite_additional_coordinate(
+    coordinate,
+) -> None:
+    """Tests that additional conditioning coordinates must be finite."""
+    with pytest.raises(
+        ValueError,
+        match="coordinate_0 contains NaN or infinite values",
+    ):
+        integrate_between_variable_bounds(
+            1.0,
+            coordinate,
+            lower=0.0,
+            upper=2.0,
+            integrand_fn=multivariate_integrand,
+        )
+
+
+def test_integrate_rejects_incompatible_coordinates() -> None:
+    """Tests that conditioning coordinates must be broadcastable."""
+    with pytest.raises(ValueError):
+        integrate_between_variable_bounds(
+            np.ones(2),
+            np.ones(3),
+            lower=0.0,
+            upper=2.0,
+            integrand_fn=multivariate_integrand,
+        )
+
+
+def test_integrate_three_conditioning_coordinates() -> None:
+    """Tests integration with three conditioning coordinates."""
+
+    def integrand(
+        x: np.ndarray,
+        y: np.ndarray,
+        z: np.ndarray,
+        w: np.ndarray,
+    ) -> np.ndarray:
+        """Return a linear integrand with three conditioning coordinates."""
+        return x * y + z + w
+
+    result = integrate_between_variable_bounds(
+        2.0,
+        3.0,
+        4.0,
+        lower=0.0,
+        upper=2.0,
+        integrand_fn=integrand,
+        n_grid=64,
+    )
+
+    assert result.shape == ()
+    assert result == pytest.approx(18.0)
