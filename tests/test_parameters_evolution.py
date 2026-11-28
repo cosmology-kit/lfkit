@@ -5,6 +5,12 @@ from __future__ import annotations
 import numpy as np
 import pytest
 
+from lfkit.parameters import (
+    exponential10,
+    linear,
+    log_linear,
+    power_law,
+)
 from lfkit.parameters.evolution import (
     ALPHA_MODELS,
     M_STAR_MODELS,
@@ -719,3 +725,266 @@ def test_evaluate_lf_parameters_rejects_invalid_custom_outputs(
 
     with pytest.raises(ValueError, match=error):
         evaluate_lf_parameters(np.zeros(3), **kwargs)
+
+
+@pytest.mark.parametrize(
+    "model, kwargs, expected",
+    [
+        (
+            linear,
+            {"intercept": 2.0, "slope": 3.0},
+            [2.0, 5.0, 8.0],
+        ),
+        (
+            power_law,
+            {"amplitude": 2.0, "exponent": 2.0, "offset": 1.0},
+            [2.0, 8.0, 18.0],
+        ),
+        (
+            log_linear,
+            {"intercept": 2.0, "slope": 3.0},
+            [2.0, 5.0, 8.0],
+        ),
+        (
+            exponential10,
+            {"amplitude": 2.0, "exponent": 1.0},
+            [2.0, 20.0, 200.0],
+        ),
+    ],
+)
+def test_generic_evolution_values(model, kwargs, expected):
+    """Verify the mathematical values of generic evolution models."""
+    x = (
+        np.array([1.0, 10.0, 100.0])
+        if model is log_linear
+        else np.array([0.0, 1.0, 2.0])
+    )
+
+    np.testing.assert_allclose(model(x, **kwargs), expected)
+
+
+@pytest.mark.parametrize(
+    "model, kwargs",
+    [
+        (linear, {"intercept": 2.0, "slope": 0.5}),
+        (power_law, {"amplitude": 2.0, "exponent": 0.5}),
+        (log_linear, {"intercept": 2.0, "slope": 0.5}),
+        (exponential10, {"amplitude": 2.0, "exponent": 0.5}),
+    ],
+)
+@pytest.mark.parametrize("shape", [(), (4,), (2, 3), (2, 3, 4)])
+def test_generic_evolution_output_shape(model, kwargs, shape):
+    """Verify that evolution models preserve the coordinate shape."""
+    x = np.full(shape, 2.0)
+    result = model(x, **kwargs)
+
+    assert result.shape == shape
+    assert result.dtype == np.float64
+    assert np.all(np.isfinite(result))
+
+
+@pytest.mark.parametrize(
+    "model, kwargs, x",
+    [
+        (
+            linear,
+            {"intercept": 3.0, "slope": 2.0, "x_ref": 4.0},
+            4.0,
+        ),
+        (
+            power_law,
+            {
+                "amplitude": 3.0,
+                "exponent": 2.0,
+                "offset": 1.0,
+                "x_ref": 5.0,
+            },
+            4.0,
+        ),
+        (
+            log_linear,
+            {"intercept": 3.0, "slope": 2.0, "x_ref": 4.0},
+            4.0,
+        ),
+        (
+            exponential10,
+            {"amplitude": 3.0, "exponent": 2.0, "x_ref": 4.0},
+            4.0,
+        ),
+    ],
+)
+def test_generic_evolution_reference_value(model, kwargs, x):
+    """Verify the parameter value at the reference coordinate."""
+    np.testing.assert_allclose(model(x, **kwargs), 3.0)
+
+
+@pytest.mark.parametrize(
+    "model, kwargs, coefficient, expected",
+    [
+        (
+            linear,
+            {"slope": 1.0},
+            "intercept",
+            [[2.0, 3.0, 4.0], [3.0, 4.0, 5.0]],
+        ),
+        (
+            power_law,
+            {"exponent": 1.0},
+            "amplitude",
+            [[1.0, 2.0, 3.0], [2.0, 4.0, 6.0]],
+        ),
+        (
+            log_linear,
+            {"slope": 1.0},
+            "intercept",
+            [
+                [1.0, 1.0 + np.log10(2.0), 1.0 + np.log10(3.0)],
+                [2.0, 2.0 + np.log10(2.0), 2.0 + np.log10(3.0)],
+            ],
+        ),
+        (
+            exponential10,
+            {"exponent": 1.0},
+            "amplitude",
+            [[10.0, 100.0, 1000.0], [20.0, 200.0, 2000.0]],
+        ),
+    ],
+)
+def test_generic_evolution_broadcasting(model, kwargs, coefficient, expected):
+    """Verify broadcasting of array-valued evolution coefficients."""
+    x = np.broadcast_to(np.array([1.0, 2.0, 3.0]), (2, 3))
+    parameters = {
+        **kwargs,
+        coefficient: np.array([[1.0], [2.0]]),
+    }
+
+    np.testing.assert_allclose(model(x, **parameters), expected)
+
+
+@pytest.mark.parametrize(
+    "model, kwargs",
+    [
+        (linear, {"intercept": 2.0, "slope": 0.5}),
+        (power_law, {"amplitude": 2.0, "exponent": 0.5}),
+        (log_linear, {"intercept": 2.0, "slope": 0.5}),
+        (exponential10, {"amplitude": 2.0, "exponent": 0.5}),
+    ],
+)
+@pytest.mark.parametrize("invalid", [np.nan, np.inf, -np.inf])
+def test_generic_evolution_nonfinite_coordinate(model, kwargs, invalid):
+    """Reject non-finite independent variables."""
+    with pytest.raises(ValueError):
+        model(invalid, **kwargs)
+
+
+@pytest.mark.parametrize(
+    "model, kwargs",
+    [
+        (linear, {"intercept": np.nan, "slope": 1.0}),
+        (power_law, {"amplitude": 1.0, "exponent": np.inf}),
+        (log_linear, {"intercept": 1.0, "slope": np.nan}),
+        (exponential10, {"amplitude": np.inf, "exponent": 1.0}),
+    ],
+)
+def test_generic_evolution_nonfinite_coefficient(model, kwargs):
+    """Reject non-finite evolution coefficients."""
+    with pytest.raises(ValueError):
+        model(2.0, **kwargs)
+
+
+@pytest.mark.parametrize(
+    "model, kwargs",
+    [
+        (linear, {"intercept": [1.0, 2.0], "slope": 1.0}),
+        (power_law, {"amplitude": [1.0, 2.0], "exponent": 1.0}),
+        (log_linear, {"intercept": [1.0, 2.0], "slope": 1.0}),
+        (
+            exponential10,
+            {"amplitude": [1.0, 2.0], "exponent": 1.0},
+        ),
+    ],
+)
+def test_generic_evolution_incompatible_shape(model, kwargs):
+    """Reject coefficients incompatible with the coordinate shape."""
+    with pytest.raises(ValueError):
+        model(np.array([1.0, 2.0, 3.0]), **kwargs)
+
+
+@pytest.mark.parametrize("x_ref", [0.0, -1.0])
+@pytest.mark.parametrize(
+    "model, kwargs",
+    [
+        (power_law, {"amplitude": 1.0, "exponent": 2.0}),
+        (log_linear, {"intercept": 1.0, "slope": 2.0}),
+    ],
+)
+def test_generic_evolution_invalid_reference(model, kwargs, x_ref):
+    """Reject non-positive reference scales."""
+    with pytest.raises(ValueError):
+        model(2.0, x_ref=x_ref, **kwargs)
+
+
+@pytest.mark.parametrize("x", [0.0, -1.0])
+def test_log_linear_invalid_coordinate(x):
+    """Reject coordinates outside the logarithmic domain."""
+    with pytest.raises(ValueError):
+        log_linear(x, intercept=1.0, slope=2.0)
+
+
+@pytest.mark.parametrize(
+    "x, exponent",
+    [
+        (-1.0, 0.5),
+        (0.0, -1.0),
+    ],
+)
+def test_power_law_invalid_domain(x, exponent):
+    """Reject power laws without finite real-valued results."""
+    with pytest.raises(ValueError):
+        power_law(x, amplitude=1.0, exponent=exponent)
+
+
+@pytest.mark.parametrize(
+    "model, kwargs",
+    [
+        (linear, {"intercept": 1.0, "slope": 1e308}),
+        (power_law, {"amplitude": 1.0, "exponent": 1000.0}),
+        (log_linear, {"intercept": 1.0, "slope": 1e308}),
+        (exponential10, {"amplitude": 1.0, "exponent": 1000.0}),
+    ],
+)
+def test_generic_evolution_overflow(model, kwargs):
+    """Reject non-finite results caused by numerical overflow."""
+    with pytest.raises(ValueError):
+        model(100.0, **kwargs)
+
+
+def test_linear_magnitude_evolution_equivalence():
+    """Verify equivalence to characteristic magnitude evolution."""
+    z = np.linspace(0.0, 3.0, 50)
+
+    np.testing.assert_allclose(
+        linear(z, intercept=-20.5, slope=-0.7, x_ref=0.1),
+        m_star_linear_q(z, m_0_star=-20.5, q=0.7, z_ref=0.1),
+    )
+
+
+def test_linear_alpha_evolution_equivalence():
+    """Verify equivalence to faint-end slope evolution."""
+    z = np.linspace(0.0, 3.0, 50)
+
+    np.testing.assert_allclose(
+        linear(z, intercept=-1.1, slope=-0.2, x_ref=0.1),
+        alpha_linear(z, alpha_0=-1.1, alpha_1=-0.2, z_ref=0.1),
+    )
+
+
+def test_exponential_density_evolution_equivalence():
+    """Verify equivalence to Schechter density evolution."""
+    z = np.linspace(0.0, 3.0, 50)
+    p = 0.8
+
+    np.testing.assert_allclose(
+        exponential10(z, amplitude=1e-3, exponent=0.4 * p),
+        phi_star_linear_p(z, phi_0_star=1e-3, p=p),
+    )

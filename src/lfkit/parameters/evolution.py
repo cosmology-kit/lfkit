@@ -30,15 +30,166 @@ __all__ = [
     "alpha_linear",
     "available_lf_parameter_models",
     "evaluate_lf_parameters",
+    "exponential10",
     "get_parameter_model",
+    "linear",
+    "log_linear",
     "m_star_constant",
     "m_star_linear_q",
     "phi_star_constant",
     "phi_star_linear_p",
+    "power_law",
     "register_alpha_model",
     "register_m_star_model",
     "register_phi_star_model",
 ]
+
+
+def linear(
+    x: FloatInput,
+    *,
+    intercept: ParameterValue,
+    slope: ParameterValue,
+    x_ref: ParameterValue = 0.0,
+) -> FloatArray:
+    r"""Evaluate a linear parameter model.
+
+    .. math::
+
+       f(x) = a + b(x - x_0).
+
+    Args:
+        x: Independent variable.
+        intercept: Parameter value at the reference coordinate.
+        slope: Linear evolution coefficient.
+        x_ref: Reference coordinate.
+
+    Returns:
+        Linear parameter values evaluated at ``x``.
+
+    Raises:
+        ValueError: If the inputs or evaluated values are invalid.
+    """
+    x = validate_array(x, name="x")
+    intercept = evaluate_parameter(intercept, x, name="intercept")
+    slope = evaluate_parameter(slope, x, name="slope")
+    x_ref = evaluate_parameter(x_ref, x, name="x_ref")
+
+    with np.errstate(over="ignore", invalid="ignore"):
+        values = intercept + slope * (x - x_ref)
+
+    return evaluate_parameter(values, x)
+
+
+def power_law(
+    x: FloatInput,
+    *,
+    amplitude: ParameterValue,
+    exponent: ParameterValue,
+    offset: ParameterValue = 0.0,
+    x_ref: ParameterValue = 1.0,
+) -> FloatArray:
+    r"""Evaluate a power-law parameter model.
+
+    .. math::
+
+       f(x) = a \left(\frac{x+c}{x_0}\right)^b.
+
+    Args:
+        x: Independent variable.
+        amplitude: Parameter value where ``x + offset = x_ref``.
+        exponent: Power-law exponent.
+        offset: Additive shift of the independent variable.
+        x_ref: Positive reference scale.
+
+    Returns:
+        Power-law parameter values evaluated at ``x``.
+
+    Raises:
+        ValueError: If the inputs or evaluated values are invalid.
+    """
+    x = validate_array(x, name="x")
+    amplitude = evaluate_parameter(amplitude, x, name="amplitude")
+    exponent = evaluate_parameter(exponent, x, name="exponent")
+    offset = evaluate_parameter(offset, x, name="offset")
+    x_ref = evaluate_parameter(x_ref, x, name="x_ref", domain="positive")
+
+    with np.errstate(over="ignore", under="ignore", invalid="ignore", divide="ignore"):
+        values = amplitude * ((x + offset) / x_ref) ** exponent
+
+    return evaluate_parameter(values, x)
+
+
+def log_linear(
+    x: FloatInput,
+    *,
+    intercept: ParameterValue,
+    slope: ParameterValue,
+    x_ref: ParameterValue = 1.0,
+) -> FloatArray:
+    r"""Evaluate a parameter model linear in the base-10 logarithm.
+
+    .. math::
+
+       f(x) = a + b \log_{10}\left(\frac{x}{x_0}\right).
+
+    Args:
+        x: Positive independent variable.
+        intercept: Parameter value at the reference coordinate.
+        slope: Evolution coefficient per decade in ``x``.
+        x_ref: Positive reference coordinate.
+
+    Returns:
+        Log-linear parameter values evaluated at ``x``.
+
+    Raises:
+        ValueError: If the inputs or evaluated values are invalid.
+    """
+    x = evaluate_parameter(x, name="x", domain="positive")
+    intercept = evaluate_parameter(intercept, x, name="intercept")
+    slope = evaluate_parameter(slope, x, name="slope")
+    x_ref = evaluate_parameter(x_ref, x, name="x_ref", domain="positive")
+
+    with np.errstate(over="ignore", invalid="ignore", divide="ignore"):
+        values = intercept + slope * np.log10(x / x_ref)
+
+    return evaluate_parameter(values, x)
+
+
+def exponential10(
+    x: FloatInput,
+    *,
+    amplitude: ParameterValue,
+    exponent: ParameterValue,
+    x_ref: ParameterValue = 0.0,
+) -> FloatArray:
+    r"""Evaluate a base-10 exponential parameter model.
+
+    .. math::
+
+       f(x) = a 10^{b(x-x_0)}.
+
+    Args:
+        x: Independent variable.
+        amplitude: Parameter value at the reference coordinate.
+        exponent: Exponential evolution coefficient.
+        x_ref: Reference coordinate.
+
+    Returns:
+        Exponential parameter values evaluated at ``x``.
+
+    Raises:
+        ValueError: If the inputs or evaluated values are invalid.
+    """
+    x = validate_array(x, name="x")
+    amplitude = evaluate_parameter(amplitude, x, name="amplitude")
+    exponent = evaluate_parameter(exponent, x, name="exponent")
+    x_ref = evaluate_parameter(x_ref, x, name="x_ref")
+
+    with np.errstate(over="ignore", under="ignore", invalid="ignore"):
+        values = amplitude * 10.0 ** (exponent * (x - x_ref))
+
+    return evaluate_parameter(values, x)
 
 
 def phi_star_constant(
