@@ -9,6 +9,8 @@ from lfkit.lf.completeness import (
 )
 from lfkit.lf.conditional import conditionalize_lf_model
 from lfkit.lf.conditional_integrals import (
+    conditional_number_density,
+    conditional_weighted_density,
     evaluate_conditional_luminosity_function,
     integrate_conditional_luminosity_function,
     integrate_weighted_conditional_luminosity_function,
@@ -43,6 +45,8 @@ __all__ = [
     "blue_fraction_from_luminosity_functions",
     "catalog_fraction",
     "complement_fraction_from_luminosity_functions",
+    "conditional_number_density",
+    "conditional_weighted_density",
     "conditionalize_lf_model",
     "cumulative_number_density",
     "cumulative_selection_function",
