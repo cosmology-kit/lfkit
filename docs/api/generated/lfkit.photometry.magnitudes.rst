@@ -13,4 +13,3 @@ lfkit.photometry.magnitudes
       apparent_magnitude
       apparent_magnitude_from_luminosity_distance
       total_magnitude_correction
-

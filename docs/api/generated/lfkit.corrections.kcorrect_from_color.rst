@@ -9,4 +9,3 @@ lfkit.corrections.kcorrect\_from\_color
    .. autosummary::
 
       kcorrect_from_bandcolor
-

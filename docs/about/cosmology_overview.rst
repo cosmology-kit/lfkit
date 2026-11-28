@@ -195,12 +195,12 @@ Astropy cosmology objects can be passed directly to LFKit.
 
    from astropy.cosmology import FlatLambdaCDM
 
-   from lfkit.cosmology.background import (
+   from lfkit.cosmology import (
        differential_comoving_volume,
        expansion_rate,
    )
-   from lfkit.cosmology.distances import luminosity_distance_mpc
-   from lfkit.cosmology.times import (
+   from lfkit.cosmology import luminosity_distance_mpc
+   from lfkit.cosmology import (
        lookback_time_gyr,
        z_from_lookback_time,
    )
@@ -232,9 +232,9 @@ Install the optional dependency as described in :doc:`../installation`.
    import numpy as np
    import pyccl as ccl
 
-   from lfkit.cosmology.background import differential_comoving_volume
-   from lfkit.cosmology.distances import luminosity_distance_mpc
-   from lfkit.cosmology.times import lookback_time_gyr
+   from lfkit.cosmology import differential_comoving_volume
+   from lfkit.cosmology import luminosity_distance_mpc
+   from lfkit.cosmology import lookback_time_gyr
 
    cosmo = ccl.Cosmology(
        Omega_c=0.25,

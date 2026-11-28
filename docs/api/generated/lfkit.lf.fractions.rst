@@ -14,4 +14,3 @@ lfkit.lf.fractions
       population_densities_from_luminosity_functions
       red_blue_fractions_from_luminosity_functions
       red_fraction_from_luminosity_functions
-

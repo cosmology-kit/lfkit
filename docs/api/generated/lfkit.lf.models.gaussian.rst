@@ -10,4 +10,3 @@ lfkit.lf.models.gaussian
 
       gaussian_lf
       lognormal_lf
-

@@ -12,4 +12,3 @@ lfkit.utils.interpolation
       build_1d_interpolator
       linear_interp_extrap
       prep_strictly_increasing_xy
-

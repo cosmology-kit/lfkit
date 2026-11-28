@@ -20,4 +20,3 @@ lfkit.parameters.evolution
       register_alpha_model
       register_m_star_model
       register_phi_star_model
-

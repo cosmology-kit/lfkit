@@ -36,7 +36,7 @@ than an intrinsic absolute magnitude.
    import cmasher as cmr
    import pyccl as ccl
 
-   from lfkit.lf.models.schechter import schechter_from_m
+   from lfkit.models import schechter_from_m
 
    LABEL_SIZE = 15
    TICK_SIZE = 13
@@ -113,7 +113,7 @@ for finite input magnitudes and corrections.
    import matplotlib.pyplot as plt
    import cmasher as cmr
 
-   from lfkit.photometry.magnitudes import (
+   from lfkit.photometry import (
        absolute_magnitude_from_luminosity_distance,
        apparent_magnitude_from_luminosity_distance,
    )
@@ -181,7 +181,7 @@ increases toward more negative absolute magnitudes.
    import matplotlib.pyplot as plt
    import cmasher as cmr
 
-   from lfkit.photometry.luminosities import luminosity_ratio_from_magnitudes
+   from lfkit.photometry import luminosity_ratio_from_magnitudes
 
    LABEL_SIZE = 15
    TICK_SIZE = 13
@@ -224,7 +224,7 @@ of :math:`L_\star`.
 
    import numpy as np
 
-   from lfkit.photometry.luminosities import (
+   from lfkit.photometry import (
        luminosity_from_magnitude,
        magnitude_from_luminosity,
    )
@@ -266,7 +266,7 @@ a cosmology object.
 
    import numpy as np
 
-   from lfkit.photometry.magnitudes import (
+   from lfkit.photometry import (
        absolute_magnitude_from_luminosity_distance,
        apparent_magnitude_from_luminosity_distance,
    )
@@ -310,7 +310,7 @@ magnitude uncertainties into flux inverse variances.
 
    import numpy as np
 
-   from lfkit.photometry.fluxes import (
+   from lfkit.photometry import (
        mag_to_maggies,
        maggies_to_mag,
        magerr_to_ivar_maggies,

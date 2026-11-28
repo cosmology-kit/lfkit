@@ -23,7 +23,7 @@ galaxy type.
    import matplotlib.pyplot as plt
    import cmasher as cmr
 
-   from lfkit.corrections.evaluators import make_poggianti_corrections
+   from lfkit.corrections import make_poggianti_corrections
 
    # Build Poggianti correction callables
    k_func, e_func = make_poggianti_corrections(band="V", gal_type="E")
@@ -64,7 +64,7 @@ Compare two Poggianti galaxy types at fixed band.
    import matplotlib.pyplot as plt
    import cmasher as cmr
 
-   from lfkit.corrections.evaluators import make_poggianti_corrections
+   from lfkit.corrections import make_poggianti_corrections
 
    z = np.linspace(0.0, 1.5, 300)
 
@@ -102,7 +102,7 @@ Compare multiple Poggianti bands for a fixed galaxy type.
    import matplotlib.pyplot as plt
    import cmasher as cmr
 
-   from lfkit.corrections.evaluators import make_poggianti_corrections
+   from lfkit.corrections import make_poggianti_corrections
 
    z = np.linspace(0.0, 1.5, 300)
    bands = ["B", "V", "R", "I"]
@@ -139,7 +139,7 @@ for the same nominal output band.
    import matplotlib.pyplot as plt
    import cmasher as cmr
 
-   from lfkit.corrections.evaluators import (
+   from lfkit.corrections import (
        make_poggianti_corrections,
        make_kcorrect_correction,
    )
@@ -189,9 +189,9 @@ directly from the Poggianti backend.
 
 .. code-block:: python
 
-   import lfkit.corrections.poggianti1997 as pogg
+   from lfkit.corrections import load_poggianti1997_tables
 
-   z_k, kcorr, z_e, ecorr = pogg.load_poggianti1997_tables(band="V", sed="E")
+   z_k, kcorr, z_e, ecorr = load_poggianti1997_tables(band="V", sed="E")
 
    print("K table:", z_k[:5], kcorr[:5])
    print("E table:", z_e[:5], ecorr[:5)

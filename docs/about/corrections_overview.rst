@@ -175,7 +175,7 @@ For example:
 
 .. code-block:: python
 
-   from lfkit.corrections.evaluators import make_kcorrect_correction
+   from lfkit.corrections import make_kcorrect_correction
 
    k_func = make_kcorrect_correction(
        response_out="sdss_r0",
@@ -220,7 +220,7 @@ For example:
 
    import numpy as np
 
-   from lfkit.corrections.evaluators import (
+   from lfkit.corrections import (
        make_poggianti_corrections,
        evaluate_k_correction,
        evaluate_e_correction,
@@ -314,7 +314,7 @@ For Poggianti corrections:
 
 .. code-block:: python
 
-   from lfkit.corrections.evaluators import make_poggianti_corrections
+   from lfkit.corrections import make_poggianti_corrections
 
    k_func, e_func, metadata = make_poggianti_corrections(
        band="V",
@@ -326,7 +326,7 @@ For kcorrect-based corrections:
 
 .. code-block:: python
 
-   from lfkit.corrections.evaluators import make_kcorrect_correction
+   from lfkit.corrections import make_kcorrect_correction
 
    k_func, metadata = make_kcorrect_correction(
        response_out="sdss_r0",

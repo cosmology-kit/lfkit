@@ -9,4 +9,3 @@ lfkit.utils.integrators
    .. autosummary::
 
       integrate_between_variable_bounds
-

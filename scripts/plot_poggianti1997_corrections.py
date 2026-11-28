@@ -5,12 +5,12 @@ from pathlib import Path
 import pyccl as ccl
 import cmasher as cmr
 
-from lfkit.corrections.evaluators import make_poggianti_corrections
-from lfkit.corrections.poggianti1997 import (
+from lfkit.corrections import make_poggianti_corrections
+from lfkit.corrections import (
     POGGIANTI1997_PKG,
     available_pairs,
 )
-from lfkit.utils.io import load_packaged_csv
+from lfkit.utils import load_packaged_csv
 
 output_dir = Path("output") / "plots" / "poggianti1997"
 output_dir.mkdir(parents=True, exist_ok=True)

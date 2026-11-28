@@ -13,4 +13,3 @@ lfkit.lf.completeness
       missing_number_density
       observed_number_density
       out_of_catalog_fraction
-

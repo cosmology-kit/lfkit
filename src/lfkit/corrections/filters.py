@@ -183,3 +183,15 @@ def validate_coverage(
             f"Supported bands: {supported}. "
             "Provide response_map=... to extend."
         )
+
+
+__all__ = [
+    "DEFAULT_RESPONSE_MAP",
+    "KNOWN_FILTERSETS",
+    "list_supported",
+    "make_response_map",
+    "normalize_band",
+    "normalize_filterset",
+    "resolve_response_name",
+    "validate_coverage",
+]

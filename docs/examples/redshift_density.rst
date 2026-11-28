@@ -35,8 +35,8 @@ by an apparent magnitude limit.
    import matplotlib.pyplot as plt
    import cmasher as cmr
 
-   from lfkit.lf.models.schechter import evolving_schechter
-   from lfkit.lf.redshift_density import (
+   from lfkit.models import evolving_schechter
+   from lfkit.lf import (
        lf_integrated_number_density,
        lf_weighted_redshift_density,
    )
@@ -109,8 +109,8 @@ a user-provided redshift or volume weight.
    import matplotlib.pyplot as plt
    import cmasher as cmr
 
-   from lfkit.lf.models.schechter import evolving_schechter
-   from lfkit.lf.redshift_density import (
+   from lfkit.models import evolving_schechter
+   from lfkit.lf import (
        lf_integrated_number_density,
        lf_weighted_redshift_density,
    )
@@ -201,8 +201,8 @@ cosmology backend.
    import matplotlib.pyplot as plt
    import cmasher as cmr
 
-   from lfkit.lf.models.schechter import evolving_schechter
-   from lfkit.lf.redshift_density import (
+   from lfkit.models import evolving_schechter
+   from lfkit.lf import (
        lf_integrated_number_density,
        lf_weighted_redshift_density,
    )

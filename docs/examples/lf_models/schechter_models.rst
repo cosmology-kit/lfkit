@@ -29,8 +29,8 @@ luminosity distance using the LFKit magnitude converters.
    import matplotlib.pyplot as plt
    import cmasher as cmr
 
-   from lfkit.lf.models.schechter import schechter, double_schechter
-   from lfkit.photometry.magnitudes import (
+   from lfkit.models import schechter, double_schechter
+   from lfkit.photometry import (
        apparent_magnitude_from_luminosity_distance,
        absolute_magnitude_from_luminosity_distance,
    )
@@ -106,7 +106,7 @@ faint magnitudes.
    import matplotlib.pyplot as plt
    import cmasher as cmr
 
-   from lfkit.lf.models.schechter import schechter, double_schechter
+   from lfkit.models import schechter, double_schechter
 
    LABEL_SIZE = 15
    TICK_SIZE = 13
@@ -157,7 +157,7 @@ population.
    import matplotlib.pyplot as plt
    import cmasher as cmr
 
-   from lfkit.lf.models.schechter import schechter, double_schechter
+   from lfkit.models import schechter, double_schechter
 
    LABEL_SIZE = 15
    TICK_SIZE = 13
@@ -221,14 +221,14 @@ on redshift through LFKit's registered parameter models.
    import matplotlib.pyplot as plt
    import cmasher as cmr
 
-   from lfkit.lf.models.schechter import schechter, double_schechter
+   from lfkit.models import schechter, double_schechter
 
    LABEL_SIZE = 15
    TICK_SIZE = 13
    TITLE_SIZE = 17
    LEGEND_SIZE = 15
 
-   from lfkit.lf.models.schechter import evolving_schechter
+   from lfkit.models import evolving_schechter
 
    evolution_kwargs = {
        "phi_model": "linear_p",

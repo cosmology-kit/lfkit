@@ -10,4 +10,3 @@ lfkit.lf.redshift\_density
 
       lf_integrated_number_density
       lf_weighted_redshift_density
-

@@ -62,8 +62,8 @@ wants to study population evolution.
    import matplotlib.pyplot as plt
    import cmasher as cmr
 
-   from lfkit.lf.models.schechter import evolving_schechter
-   from lfkit.lf.fractions import (
+   from lfkit.models import evolving_schechter
+   from lfkit.lf import (
        fraction_from_luminosity_functions,
    )
 
@@ -152,8 +152,8 @@ subsample.
    import matplotlib.pyplot as plt
    import cmasher as cmr
 
-   from lfkit.lf.models.schechter import evolving_schechter
-   from lfkit.lf.fractions import (
+   from lfkit.models import evolving_schechter
+   from lfkit.lf import (
        complement_fraction_from_luminosity_functions,
        red_fraction_from_luminosity_functions,
    )
@@ -274,8 +274,8 @@ fraction implied by the chosen numerator and denominator models.
    import matplotlib.pyplot as plt
    import cmasher as cmr
 
-   from lfkit.lf.models.schechter import evolving_schechter
-   from lfkit.lf.fractions import (
+   from lfkit.models import evolving_schechter
+   from lfkit.lf import (
        complement_fraction_from_luminosity_functions,
        red_fraction_from_luminosity_functions,
    )
@@ -389,8 +389,8 @@ selected magnitude interval.
    import matplotlib.pyplot as plt
    import cmasher as cmr
 
-   from lfkit.lf.models.schechter import evolving_schechter
-   from lfkit.lf.fractions import (
+   from lfkit.models import evolving_schechter
+   from lfkit.lf import (
        fraction_from_luminosity_functions,
    )
 
@@ -490,8 +490,8 @@ part of the luminosity functions over the plotted magnitude range.
    import matplotlib.pyplot as plt
    import cmasher as cmr
 
-   from lfkit.lf.models.schechter import evolving_schechter
-   from lfkit.lf.fractions import (
+   from lfkit.models import evolving_schechter
+   from lfkit.lf import (
        red_fraction_from_luminosity_functions,
    )
 
@@ -581,8 +581,8 @@ are consistent with the expected total abundance.
    import matplotlib.pyplot as plt
    import cmasher as cmr
 
-   from lfkit.lf.models.schechter import evolving_schechter
-   from lfkit.lf.fractions import (
+   from lfkit.models import evolving_schechter
+   from lfkit.lf import (
        population_densities_from_luminosity_functions,
    )
 
@@ -693,8 +693,8 @@ chosen magnitude limits.
    import matplotlib.pyplot as plt
    import cmasher as cmr
 
-   from lfkit.lf.models.schechter import evolving_schechter
-   from lfkit.lf.fractions import (
+   from lfkit.models import evolving_schechter
+   from lfkit.lf import (
        red_fraction_from_luminosity_functions,
    )
 
@@ -812,8 +812,8 @@ and redshift.
    import matplotlib.pyplot as plt
    import cmasher as cmr
 
-   from lfkit.lf.models.saunders import saunders_lf
-   from lfkit.lf.fractions import (
+   from lfkit.models import saunders_lf
+   from lfkit.lf import (
        fraction_from_luminosity_functions,
    )
 

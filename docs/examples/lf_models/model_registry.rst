@@ -18,7 +18,7 @@ Available luminosity function models
 
 .. code-block:: python
 
-   from lfkit.lf.registry import available_lf_models
+   from lfkit.models import available_lf_models
 
    available_lf_models()
 
@@ -28,7 +28,7 @@ Available apparent magnitude models
 
 .. code-block:: python
 
-   from lfkit.lf.registry import available_lf_from_m_models
+   from lfkit.models import available_lf_from_m_models
 
    available_lf_from_m_models()
 
@@ -41,7 +41,7 @@ models for luminosity function parameters.
 
 .. testcode::
 
-   from lfkit.parameters.evolution import available_lf_parameter_models
+   from lfkit.parameters import available_lf_parameter_models
 
    models = available_lf_parameter_models()
 
@@ -61,8 +61,8 @@ associated with a registered luminosity function model name.
 
 .. testcode::
 
-   from lfkit.lf.registry import get_lf_model
-   from lfkit.lf.models.schechter import evolving_schechter
+   from lfkit.models import get_lf_model
+   from lfkit.models import evolving_schechter
 
    lf = get_lf_model("evolving_schechter")
 
@@ -81,8 +81,8 @@ apparent-magnitude evaluator associated with a registered model name.
 
 .. testcode::
 
-   from lfkit.lf.registry import get_lf_from_m_model
-   from lfkit.lf.models.schechter import schechter_from_m
+   from lfkit.models import get_lf_from_m_model
+   from lfkit.models import schechter_from_m
 
    lf_from_m = get_lf_from_m_model("schechter")
 
@@ -98,7 +98,7 @@ from its implementation module.
 
 .. code-block:: python
 
-   from lfkit.lf.models.schechter import evolving_schechter
+   from lfkit.models import evolving_schechter
 
 Both approaches provide the same model callable.
 No luminosity function object needs to be constructed.
@@ -112,6 +112,6 @@ the available model names.
 
 .. code-block:: python
 
-   from lfkit.lf.registry import get_lf_model
+   from lfkit.models import get_lf_model
 
    get_lf_model("unknown_model")

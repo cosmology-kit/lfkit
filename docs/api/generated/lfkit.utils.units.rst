@@ -11,4 +11,3 @@ lfkit.utils.units
       h0_km_s_mpc_to_gyr_inv
       km_per_mpc
       sec_per_gyr
-

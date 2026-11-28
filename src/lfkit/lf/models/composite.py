@@ -14,6 +14,7 @@ from lfkit.utils.types import FloatArray, FloatInput, ParameterValue
 from lfkit.utils.validators import validate_array
 
 __all__ = [
+    "additive_lf",
     "two_component_lf",
 ]
 

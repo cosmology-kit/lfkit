@@ -43,8 +43,8 @@ science sample definition, or a test range used for model comparisons.
    import cmasher as cmr
    from matplotlib.ticker import LogLocator, LogFormatterMathtext
 
-   from lfkit.lf.models.schechter import evolving_schechter, schechter
-   from lfkit.lf.integrals import (
+   from lfkit.models import evolving_schechter, schechter
+   from lfkit.lf import (
        integrated_number_density,
        cumulative_number_density,
        integrated_luminosity_density,
@@ -141,8 +141,8 @@ this curve shows where most of the abundance is coming from in magnitude space.
    import matplotlib.pyplot as plt
    import cmasher as cmr
 
-   from lfkit.lf.models.schechter import evolving_schechter, schechter
-   from lfkit.lf.integrals import (
+   from lfkit.models import evolving_schechter, schechter
+   from lfkit.lf import (
        integrated_number_density,
        cumulative_number_density,
        integrated_luminosity_density,
@@ -218,8 +218,8 @@ redshift for the same underlying luminosity function model.
    import matplotlib.pyplot as plt
    import cmasher as cmr
 
-   from lfkit.lf.models.schechter import evolving_schechter, schechter
-   from lfkit.lf.integrals import (
+   from lfkit.models import evolving_schechter, schechter
+   from lfkit.lf import (
        integrated_number_density,
        cumulative_number_density,
        integrated_luminosity_density,
@@ -312,8 +312,8 @@ retaining every galaxy equally.
    import cmasher as cmr
    from matplotlib.ticker import LogLocator, LogFormatterMathtext
 
-   from lfkit.lf.models.schechter import evolving_schechter, schechter
-   from lfkit.lf.integrals import (
+   from lfkit.models import evolving_schechter, schechter
+   from lfkit.lf import (
        integrated_number_density,
        cumulative_number_density,
        integrated_luminosity_density,
@@ -426,8 +426,8 @@ of the soft transition to represent a different survey selection.
    import matplotlib.pyplot as plt
    import cmasher as cmr
 
-   from lfkit.lf.models.schechter import evolving_schechter, schechter
-   from lfkit.lf.integrals import (
+   from lfkit.models import evolving_schechter, schechter
+   from lfkit.lf import (
        integrated_number_density,
        cumulative_number_density,
        integrated_luminosity_density,

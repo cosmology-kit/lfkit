@@ -10,4 +10,3 @@ lfkit.lf.models.composite
 
       additive_lf
       two_component_lf
-

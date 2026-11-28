@@ -13,4 +13,3 @@ lfkit.corrections.kcorrect\_grids
       kcorr_interpolators
       load_kcorr_package
       save_kcorr_package
-

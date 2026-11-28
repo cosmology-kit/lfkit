@@ -14,4 +14,3 @@ lfkit.lf.models.non\_parametric
       redshift_binned_lf
       redshift_tabulated_lf
       tabulated_lf
-

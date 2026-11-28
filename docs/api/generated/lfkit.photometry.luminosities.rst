@@ -14,4 +14,3 @@ lfkit.photometry.luminosities
       luminosity_weight_from_magnitude
       magnitude_difference_from_luminosity_ratio
       magnitude_from_luminosity
-

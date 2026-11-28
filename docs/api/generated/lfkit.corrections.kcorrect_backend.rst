@@ -9,4 +9,3 @@ lfkit.corrections.kcorrect\_backend
    .. autosummary::
 
       build_kcorrect
-

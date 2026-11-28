@@ -184,3 +184,12 @@ def write_kcorrect_response(
 
     np.savetxt(out_path, np.column_stack([wave_A, thr]), header=header)
     return str(name)
+
+
+__all__ = [
+    "discover_response_dir_auto",
+    "kcorrect_supports_response_dir",
+    "list_available_responses",
+    "require_responses",
+    "write_kcorrect_response",
+]

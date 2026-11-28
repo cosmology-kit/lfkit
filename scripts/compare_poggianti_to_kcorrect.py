@@ -97,7 +97,7 @@ def fit_kcorrect_coeffs_from_sed(
 ) -> np.ndarray:
     """Fit non-negative kcorrect template coefficients (NNLS) to a rest-frame SED."""
     from scipy.optimize import nnls  # local import (dev-only)
-    from lfkit.corrections.kcorrect_backend import build_kcorrect
+    from lfkit.corrections import build_kcorrect
 
     sed_wave_A = np.asarray(sed_wave_A, float)
     sed_flux = np.asarray(sed_flux, float)
@@ -161,7 +161,7 @@ def eval_kcorrect_k_of_z(
     response_dir: str | Path | None = None,
 ) -> tuple[np.ndarray, np.ndarray, dict[str, Any]]:
     """Evaluate kcorrect k(z) on a grid, returning only the finite-supported range."""
-    from lfkit.corrections.kcorrect_backend import build_kcorrect
+    from lfkit.corrections import build_kcorrect
 
     z = np.asarray(z, float)
     kc = build_kcorrect(
@@ -212,10 +212,13 @@ def eval_poggianti_k_of_z(
     extrapolate: bool = True,
 ) -> tuple[np.ndarray, dict[str, Any]]:
     """Evaluate Poggianti (1997) tabulated k(z) for (band, gal_type) on z grid."""
-    import lfkit.corrections.poggianti1997 as pogg  # local import (dev-only)
+    from lfkit.corrections import (
+        load_poggianti1997_tables,
+        make_kcorr_interpolator,
+    )
 
-    z_k, kcorr, _, _ = pogg.load_poggianti1997_tables(band=str(band), sed=str(gal_type))
-    k_interp = pogg.make_kcorr_interpolator(
+    z_k, kcorr, _, _ = load_poggianti1997_tables(band=str(band), sed=str(gal_type))
+    k_interp = make_kcorr_interpolator(
         np.asarray(z_k, float),
         np.asarray(kcorr, float),
         method=str(method),
@@ -233,10 +236,10 @@ def eval_poggianti_k_of_z(
 
 def main() -> None:
     # Load Poggianti sed.csv once
-    from lfkit.utils.io import load_vizier_csv, resolve_packaged_csv
+    from lfkit.corrections import POGGIANTI1997_PKG
+    from lfkit.utils import load_packaged_csv
 
-    sed_path = resolve_packaged_csv("sed.csv")
-    sed_tab = load_vizier_csv(sed_path)
+    sed_tab = load_packaged_csv("sed.csv", pkg=POGGIANTI1997_PKG)
 
     z_full = np.linspace(0.0, float(ZMAX), int(NZ))
 

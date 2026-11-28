@@ -20,8 +20,8 @@ import numpy as np
 import matplotlib.pyplot as plt
 import cmasher as cmr
 
-from lfkit.corrections.evaluators import make_kcorrect_correction
-from lfkit.corrections.color_anchors import fit_coeffs_from_bandcolor
+from lfkit.corrections import make_kcorrect_correction
+from lfkit.corrections import fit_coeffs_from_bandcolor
 
 
 def _safe_tag(x: str) -> str:

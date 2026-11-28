@@ -13,4 +13,3 @@ lfkit.corrections.responses
       list_available_responses
       require_responses
       write_kcorrect_response
-

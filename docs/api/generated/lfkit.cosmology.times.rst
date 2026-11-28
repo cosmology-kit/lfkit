@@ -10,4 +10,3 @@ lfkit.cosmology.times
 
       lookback_time_gyr
       z_from_lookback_time
-

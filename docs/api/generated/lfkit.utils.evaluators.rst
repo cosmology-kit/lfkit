@@ -9,4 +9,3 @@ lfkit.utils.evaluators
    .. autosummary::
 
       evaluate_parameter
-

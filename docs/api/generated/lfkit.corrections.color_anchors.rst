@@ -9,4 +9,3 @@ lfkit.corrections.color\_anchors
    .. autosummary::
 
       fit_coeffs_from_bandcolor
-

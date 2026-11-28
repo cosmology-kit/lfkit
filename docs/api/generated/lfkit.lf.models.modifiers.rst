@@ -9,4 +9,3 @@ lfkit.lf.models.modifiers
    .. autosummary::
 
       apply_luminosity_cutoff
-

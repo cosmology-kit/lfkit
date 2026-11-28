@@ -24,7 +24,7 @@ controls the width, and ``amplitude`` controls the total normalization.
    import matplotlib.pyplot as plt
    import cmasher as cmr
 
-   from lfkit.lf.models.gaussian import gaussian_lf, lognormal_lf
+   from lfkit.models import gaussian_lf, lognormal_lf
 
    LABEL_SIZE = 15
    TICK_SIZE = 13
@@ -79,7 +79,7 @@ naturally described in :math:`\log L`.
    import matplotlib.pyplot as plt
    import cmasher as cmr
 
-   from lfkit.lf.models.gaussian import gaussian_lf, lognormal_lf
+   from lfkit.models import gaussian_lf, lognormal_lf
 
    LABEL_SIZE = 15
    TICK_SIZE = 13

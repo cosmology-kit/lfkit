@@ -13,4 +13,3 @@ lfkit.cosmology.distances
       distance_modulus_from_luminosity_distance
       luminosity_distance_mpc
       transverse_comoving_distance_mpc
-

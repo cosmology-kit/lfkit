@@ -12,4 +12,3 @@ lfkit.lf.models.power\_law
       double_power_law_lf
       log_power_law_lf
       power_law_lf
-

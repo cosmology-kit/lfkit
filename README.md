@@ -46,7 +46,7 @@ Evaluate a Schechter luminosity function:
 ```python
 import numpy as np
 
-from lfkit.lf.models.schechter import schechter
+from lfkit.models import schechter
 
 magnitude = np.linspace(-24.0, -16.0, 200)
 
@@ -61,7 +61,7 @@ phi = schechter(
 Discover available luminosity function models:
 
 ```python
-from lfkit.lf.registry import available_lf_models, get_lf_model
+from lfkit.models import available_lf_models, get_lf_model
 
 print(available_lf_models())
 
@@ -73,7 +73,7 @@ Construct photometric corrections:
 ```python
 import numpy as np
 
-from lfkit.corrections.evaluators import make_poggianti_corrections
+from lfkit.corrections import make_poggianti_corrections
 
 k_func, e_func = make_poggianti_corrections(
     band="V",

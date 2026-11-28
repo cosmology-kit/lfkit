@@ -10,4 +10,3 @@ lfkit.lf.models.gamma
 
       gamma_lf
       generalized_gamma_lf
-

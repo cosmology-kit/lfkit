@@ -25,8 +25,8 @@ function with a suppressed bright end.
    import matplotlib.pyplot as plt
    import cmasher as cmr
 
-   from lfkit.lf.models.gaussian import lognormal_lf
-   from lfkit.lf.models.composite import two_component_lf
+   from lfkit.models import lognormal_lf
+   from lfkit.models import two_component_lf
 
    LABEL_SIZE = 15
    TICK_SIZE = 13
@@ -97,9 +97,9 @@ by a bright-end cutoff without changing the underlying model function.
 
    from functools import partial
 
-   from lfkit.lf.models.schechter import schechter, double_schechter
-   from lfkit.lf.models.power_law import double_power_law_lf
-   from lfkit.lf.models.modifiers import apply_luminosity_cutoff
+   from lfkit.models import schechter, double_schechter
+   from lfkit.models import double_power_law_lf
+   from lfkit.models import apply_luminosity_cutoff
 
    LABEL_SIZE = 15
    TICK_SIZE = 13

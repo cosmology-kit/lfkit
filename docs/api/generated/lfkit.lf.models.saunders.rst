@@ -12,4 +12,3 @@ lfkit.lf.models.saunders
       evolving_saunders_lf
       generalized_saunders_lf
       saunders_lf
-

@@ -73,8 +73,8 @@ population evolves.
    import matplotlib.pyplot as plt
    import cmasher as cmr
 
-   from lfkit.lf.conditional import conditionalize_lf_model
-   from lfkit.lf.models.schechter import schechter
+   from lfkit.models import conditionalize_lf_model
+   from lfkit.models import schechter
 
    LABEL_SIZE = 15
    TICK_SIZE = 13
@@ -146,8 +146,8 @@ problem with the chosen parameterization or redshift dependence.
    import matplotlib.pyplot as plt
    import cmasher as cmr
 
-   from lfkit.lf.conditional import conditionalize_lf_model
-   from lfkit.lf.models.schechter import schechter
+   from lfkit.models import conditionalize_lf_model
+   from lfkit.models import schechter
 
    LABEL_SIZE = 15
    TICK_SIZE = 13
@@ -231,8 +231,8 @@ normalization.
    import matplotlib.pyplot as plt
    import cmasher as cmr
 
-   from lfkit.lf.conditional import conditionalize_lf_model
-   from lfkit.lf.models.schechter import schechter
+   from lfkit.models import conditionalize_lf_model
+   from lfkit.models import schechter
 
    LABEL_SIZE = 15
    TICK_SIZE = 13
@@ -306,8 +306,8 @@ scale rather than a broad Schechter-like faint-end tail.
    import matplotlib.pyplot as plt
    import cmasher as cmr
 
-   from lfkit.lf.conditional import conditionalize_lf_model
-   from lfkit.lf.models.gaussian import lognormal_lf
+   from lfkit.models import conditionalize_lf_model
+   from lfkit.models import lognormal_lf
 
    LABEL_SIZE = 15
    TICK_SIZE = 13
@@ -379,8 +379,8 @@ The model therefore changes both in amplitude and in shape.
    import matplotlib.pyplot as plt
    import cmasher as cmr
 
-   from lfkit.lf.conditional import conditionalize_lf_model
-   from lfkit.lf.models.schechter import double_schechter
+   from lfkit.models import conditionalize_lf_model
+   from lfkit.models import double_schechter
 
    LABEL_SIZE = 15
    TICK_SIZE = 13
@@ -449,9 +449,9 @@ best suited to describe.
    import matplotlib.pyplot as plt
    import cmasher as cmr
 
-   from lfkit.lf.conditional import conditionalize_lf_model
-   from lfkit.lf.models.gaussian import lognormal_lf
-   from lfkit.lf.models.schechter import schechter
+   from lfkit.models import conditionalize_lf_model
+   from lfkit.models import lognormal_lf
+   from lfkit.models import schechter
 
    LABEL_SIZE = 15
    TICK_SIZE = 13
@@ -552,9 +552,9 @@ the broader component.
    import matplotlib.pyplot as plt
    import cmasher as cmr
 
-   from lfkit.lf.conditional import conditionalize_lf_model
-   from lfkit.lf.models.gaussian import lognormal_lf
-   from lfkit.lf.models.composite import two_component_lf
+   from lfkit.models import conditionalize_lf_model
+   from lfkit.models import lognormal_lf
+   from lfkit.models import two_component_lf
 
    LABEL_SIZE = 15
    TICK_SIZE = 13
@@ -641,8 +641,8 @@ direction.
    import matplotlib.pyplot as plt
    import cmasher as cmr
 
-   from lfkit.lf.conditional import conditionalize_lf_model
-   from lfkit.lf.models.composite import two_component_lf
+   from lfkit.models import conditionalize_lf_model
+   from lfkit.models import two_component_lf
 
    LABEL_SIZE = 15
    TICK_SIZE = 13
@@ -726,10 +726,10 @@ component in the two-component model.
    import matplotlib.pyplot as plt
    import cmasher as cmr
 
-   from lfkit.lf.conditional import conditionalize_lf_model
-   from lfkit.lf.models.gaussian import lognormal_lf
-   from lfkit.lf.models.composite import two_component_lf
-   from lfkit.lf.conditional_integrals import (
+   from lfkit.models import conditionalize_lf_model
+   from lfkit.models import lognormal_lf
+   from lfkit.models import two_component_lf
+   from lfkit.lf import (
        integrate_conditional_luminosity_function,
        integrate_weighted_conditional_luminosity_function,
    )
@@ -846,10 +846,10 @@ number densities alone.
    import matplotlib.pyplot as plt
    import cmasher as cmr
 
-   from lfkit.lf.conditional import conditionalize_lf_model
-   from lfkit.lf.models.gaussian import lognormal_lf
-   from lfkit.lf.models.composite import two_component_lf
-   from lfkit.lf.conditional_integrals import (
+   from lfkit.models import conditionalize_lf_model
+   from lfkit.models import lognormal_lf
+   from lfkit.models import two_component_lf
+   from lfkit.lf import (
        integrate_conditional_luminosity_function,
        integrate_weighted_conditional_luminosity_function,
    )
@@ -967,8 +967,8 @@ model predicts the largest abundance of galaxies.
    import matplotlib.pyplot as plt
    import cmasher as cmr
 
-   from lfkit.lf.conditional import conditionalize_lf_model
-   from lfkit.lf.models.composite import two_component_lf
+   from lfkit.models import conditionalize_lf_model
+   from lfkit.models import two_component_lf
 
    LABEL_SIZE = 15
    TICK_SIZE = 13
@@ -1052,8 +1052,8 @@ brighter and more abundant galaxies in this toy model.
    import matplotlib.pyplot as plt
    import cmasher as cmr
 
-   from lfkit.lf.conditional import conditionalize_lf_model
-   from lfkit.lf.models.gaussian import lognormal_lf
+   from lfkit.models import conditionalize_lf_model
+   from lfkit.models import lognormal_lf
 
    LABEL_SIZE = 15
    TICK_SIZE = 13
@@ -1138,9 +1138,9 @@ the selected population relative to the chosen reference luminosity.
    import matplotlib.pyplot as plt
    import cmasher as cmr
 
-   from lfkit.lf.conditional import conditionalize_lf_model
-   from lfkit.lf.models.composite import two_component_lf
-   from lfkit.lf.conditional_integrals import (
+   from lfkit.models import conditionalize_lf_model
+   from lfkit.models import two_component_lf
+   from lfkit.lf import (
        integrate_conditional_luminosity_function,
        integrate_weighted_conditional_luminosity_function,
    )
@@ -1240,9 +1240,9 @@ the selection.
    import matplotlib.pyplot as plt
    import cmasher as cmr
 
-   from lfkit.lf.conditional import conditionalize_lf_model
-   from lfkit.lf.models.composite import two_component_lf
-   from lfkit.lf.conditional_integrals import (
+   from lfkit.models import conditionalize_lf_model
+   from lfkit.models import two_component_lf
+   from lfkit.lf import (
        integrate_conditional_luminosity_function,
        integrate_weighted_conditional_luminosity_function,
    )
@@ -1365,9 +1365,9 @@ removes a larger fraction of the population.
    import matplotlib.pyplot as plt
    import cmasher as cmr
 
-   from lfkit.lf.conditional import conditionalize_lf_model
-   from lfkit.lf.models.composite import two_component_lf
-   from lfkit.lf.conditional_integrals import (
+   from lfkit.models import conditionalize_lf_model
+   from lfkit.models import two_component_lf
+   from lfkit.lf import (
        integrate_conditional_luminosity_function,
        integrate_weighted_conditional_luminosity_function,
    )

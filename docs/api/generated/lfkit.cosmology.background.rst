@@ -12,4 +12,3 @@ lfkit.cosmology.background
       dimensionless_hubble_parameter
       expansion_rate
       hubble_parameter
-

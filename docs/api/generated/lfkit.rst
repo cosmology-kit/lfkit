@@ -13,6 +13,7 @@
    corrections
    cosmology
    lf
+   models
    parameters
    photometry
    utils

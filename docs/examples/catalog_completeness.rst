@@ -51,7 +51,7 @@ higher on the plot.
    import cmasher as cmr
    import pyccl as ccl
 
-   from lfkit.lf.completeness import absolute_magnitude_limit
+   from lfkit.lf import absolute_magnitude_limit
 
    LABEL_SIZE = 15
    TICK_SIZE = 13
@@ -113,9 +113,9 @@ population described by the luminosity function, or only the bright tail of it.
    import cmasher as cmr
    import pyccl as ccl
 
-   from lfkit.lf.models.schechter import evolving_schechter
-   from lfkit.lf.integrals import integrated_number_density
-   from lfkit.lf.completeness import (
+   from lfkit.models import evolving_schechter
+   from lfkit.lf import integrated_number_density
+   from lfkit.lf import (
        observed_number_density,
        missing_number_density,
    )
@@ -218,8 +218,8 @@ catalog contains only a small fraction of the intrinsic galaxy population.
    import cmasher as cmr
    import pyccl as ccl
 
-   from lfkit.lf.models.schechter import evolving_schechter
-   from lfkit.lf.completeness import (
+   from lfkit.models import evolving_schechter
+   from lfkit.lf import (
        catalog_fraction,
        out_of_catalog_fraction,
    )
@@ -312,8 +312,8 @@ incomplete.
    import cmasher as cmr
    import pyccl as ccl
 
-   from lfkit.lf.models.schechter import evolving_schechter
-   from lfkit.lf.completeness import (
+   from lfkit.models import evolving_schechter
+   from lfkit.lf import (
        catalog_fraction,
        out_of_catalog_fraction,
    )
@@ -399,7 +399,7 @@ boundary.
    import cmasher as cmr
    import pyccl as ccl
 
-   from lfkit.lf.completeness import absolute_magnitude_limit
+   from lfkit.lf import absolute_magnitude_limit
 
    LABEL_SIZE = 15
    TICK_SIZE = 13
@@ -468,8 +468,8 @@ about a much fainter underlying population.
    import cmasher as cmr
    import pyccl as ccl
 
-   from lfkit.lf.models.schechter import evolving_schechter
-   from lfkit.lf.completeness import (
+   from lfkit.models import evolving_schechter
+   from lfkit.lf import (
        catalog_fraction,
        out_of_catalog_fraction,
    )
@@ -571,8 +571,8 @@ redshift range is safe for a magnitude-limited sample.
    import cmasher as cmr
    import pyccl as ccl
 
-   from lfkit.lf.models.schechter import evolving_schechter
-   from lfkit.lf.completeness import (
+   from lfkit.models import evolving_schechter
+   from lfkit.lf import (
        catalog_fraction,
        out_of_catalog_fraction,
    )
@@ -680,7 +680,7 @@ The lower panel shows the residual relative to the reference cosmology,
    import cmasher as cmr
    import pyccl as ccl
 
-   from lfkit.lf.completeness import absolute_magnitude_limit
+   from lfkit.lf import absolute_magnitude_limit
 
    LABEL_SIZE = 15
    TICK_SIZE = 13
@@ -787,8 +787,8 @@ The lower panel shows the residual relative to the reference cosmology,
    import cmasher as cmr
    import pyccl as ccl
 
-   from lfkit.lf.models.schechter import evolving_schechter
-   from lfkit.lf.completeness import (
+   from lfkit.models import evolving_schechter
+   from lfkit.lf import (
        catalog_fraction,
        out_of_catalog_fraction,
    )

@@ -110,3 +110,13 @@ def get_lf_from_m_model(name: str) -> Callable:
             f"No apparent-magnitude evaluator for {name!r}. "
             f"Available models: {available}."
         ) from exc
+
+
+__all__ = [
+    "LF_FROM_M_MODELS",
+    "LF_MODELS",
+    "available_lf_from_m_models",
+    "available_lf_models",
+    "get_lf_from_m_model",
+    "get_lf_model",
+]

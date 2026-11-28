@@ -24,7 +24,7 @@ straight-line trend when shown on a logarithmic :math:`\Phi(M)` axis.
    import matplotlib.pyplot as plt
    import cmasher as cmr
 
-   from lfkit.lf.models.power_law import (
+   from lfkit.models import (
        broken_power_law_lf,
        double_power_law_lf,
        log_power_law_lf,
@@ -84,7 +84,7 @@ and faint sides need different behaviour without using a Schechter cutoff.
    import matplotlib.pyplot as plt
    import cmasher as cmr
 
-   from lfkit.lf.models.power_law import (
+   from lfkit.models import (
        broken_power_law_lf,
        double_power_law_lf,
        log_power_law_lf,
@@ -168,7 +168,7 @@ logarithmic space.
    import matplotlib.pyplot as plt
    import cmasher as cmr
 
-   from lfkit.lf.models.power_law import (
+   from lfkit.models import (
        broken_power_law_lf,
        double_power_law_lf,
        log_power_law_lf,

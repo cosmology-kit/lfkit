@@ -19,4 +19,3 @@ lfkit.lf.models.schechter
       schechter_cumulative_evolving
       schechter_from_m
       truncated_schechter
-

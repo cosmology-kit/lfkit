@@ -299,3 +299,12 @@ def load_kcorr_package(path: str | Path) -> dict[str, Any]:
                 for label in metadata["anchors"]
             },
         }
+
+
+__all__ = [
+    "build_kcorr_grid_package",
+    "compute_k_table",
+    "kcorr_interpolators",
+    "load_kcorr_package",
+    "save_kcorr_package",
+]

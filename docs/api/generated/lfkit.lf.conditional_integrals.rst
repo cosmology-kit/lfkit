@@ -11,4 +11,3 @@ lfkit.lf.conditional\_integrals
       evaluate_conditional_luminosity_function
       integrate_conditional_luminosity_function
       integrate_weighted_conditional_luminosity_function
-

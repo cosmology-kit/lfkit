@@ -26,7 +26,7 @@ rest-frame color constraint and evaluate :math:`k(z)` in a single output band.
    import matplotlib.pyplot as plt
    import cmasher as cmr
 
-   from lfkit.corrections.evaluators import make_kcorrect_correction
+   from lfkit.corrections import make_kcorrect_correction
 
    # Colors
    cmap = "cmr.guppy"
@@ -72,7 +72,7 @@ color constraint (which changes the implied SED mixture).
    import matplotlib.pyplot as plt
    import cmasher as cmr
 
-   from lfkit.corrections.evaluators import make_kcorrect_correction
+   from lfkit.corrections import make_kcorrect_correction
 
    # Colors
    cmap = "cmr.guppy"
@@ -132,7 +132,7 @@ In this example we keep the same rest-frame color constraint, but evaluate
    import matplotlib.pyplot as plt
    import cmasher as cmr
 
-   from lfkit.corrections.evaluators import make_kcorrect_correction
+   from lfkit.corrections import make_kcorrect_correction
 
    # Colors
    cmap = "cmr.guppy"
@@ -191,7 +191,7 @@ therefore :math:`k(z)`.
    import matplotlib.pyplot as plt
    import cmasher as cmr
 
-   from lfkit.corrections.evaluators import make_kcorrect_correction
+   from lfkit.corrections import make_kcorrect_correction
 
    # Colors
    cmap = "cmr.guppy"
@@ -262,7 +262,7 @@ skips that survey so docs builds do not fail.
    import matplotlib.pyplot as plt
    import cmasher as cmr
 
-   from lfkit.corrections.evaluators import make_kcorrect_correction
+   from lfkit.corrections import make_kcorrect_correction
 
    # Colors
    cmap = "cmr.guppy"
@@ -331,7 +331,7 @@ installation. LFKit can auto-discover the installed response directory.
 
 .. code-block:: python
 
-   from lfkit.corrections.responses import (
+   from lfkit.corrections import (
        discover_response_dir_auto,
        list_available_responses,
    )
@@ -362,7 +362,7 @@ metadata dictionary returned by the correction factory.
    import matplotlib.pyplot as plt
    import cmasher as cmr
 
-   from lfkit.corrections.evaluators import make_kcorrect_correction
+   from lfkit.corrections import make_kcorrect_correction
 
    # Colors
    cmap = "cmr.guppy"
@@ -412,7 +412,7 @@ your choice, then point LFKit/kcorrect at that directory via ``response_dir=...`
 
    import numpy as np
 
-   from lfkit.corrections.responses import (
+   from lfkit.corrections import (
        write_kcorrect_response,
        list_available_responses,
        require_responses,
@@ -438,7 +438,7 @@ your choice, then point LFKit/kcorrect at that directory via ``response_dir=...`
    require_responses([name], response_dir=out_dir)
 
    # Use it as an output response in make_kcorrect_correction(...)
-   from lfkit.corrections.evaluators import make_kcorrect_correction
+   from lfkit.corrections import make_kcorrect_correction
 
    k_func = make_kcorrect_correction(
        response_out=name,

@@ -41,7 +41,7 @@ For example, a Schechter model can be imported directly:
 
 .. code-block:: python
 
-   from lfkit.lf.models.schechter import schechter
+   from lfkit.models import schechter
 
    lf = schechter
 
@@ -55,8 +55,8 @@ Alternatively, the same model can be retrieved from the model registry:
 
 .. testcode::
 
-   from lfkit.lf.registry import get_lf_model
-   from lfkit.lf.models.schechter import schechter
+   from lfkit.models import get_lf_model
+   from lfkit.models import schechter
 
    lf = get_lf_model("schechter")
 
@@ -445,7 +445,7 @@ For Poggianti corrections:
 
 .. code-block:: python
 
-   from lfkit.corrections.evaluators import make_poggianti_corrections
+   from lfkit.corrections import make_poggianti_corrections
 
    k_func, e_func = make_poggianti_corrections(
        band="V",
@@ -456,7 +456,7 @@ For kcorrect-based corrections:
 
 .. code-block:: python
 
-   from lfkit.corrections.evaluators import make_kcorrect_correction
+   from lfkit.corrections import make_kcorrect_correction
 
    k_func = make_kcorrect_correction(
        response_out="sdss_r0",
@@ -496,13 +496,13 @@ models and retrieving model callables by name.
 
 .. code-block:: python
 
-   from lfkit.lf.registry import (
+   from lfkit.models import (
        available_lf_models,
        available_lf_from_m_models,
        get_lf_model,
        get_lf_from_m_model,
    )
-   from lfkit.parameters.evolution import available_lf_parameter_models
+   from lfkit.parameters import available_lf_parameter_models
 
    available_lf_models()
    available_lf_from_m_models()
