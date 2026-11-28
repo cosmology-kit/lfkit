@@ -30,6 +30,7 @@ __all__ = [
     "alpha_linear",
     "available_lf_parameter_models",
     "evaluate_lf_parameters",
+    "evaluate_parameter_model",
     "exponential10",
     "get_parameter_model",
     "linear",
@@ -522,6 +523,45 @@ def register_alpha_model(
         model_kind="alpha",
         overwrite=overwrite,
     )
+
+
+def evaluate_parameter_model(
+    x: FloatInput,
+    *,
+    model: str,
+    **kwargs: ParameterValue,
+) -> FloatArray:
+    """Evaluate a named parameter-evolution model.
+
+    Args:
+        x: Independent variable.
+        model: Evolution model name. Supported models are
+            ``linear``, ``power_law``, ``log_linear``, and
+            ``exponential10``.
+        **kwargs: Parameters of the selected evolution model.
+
+    Returns:
+        Parameter values evaluated at ``x``.
+
+    Raises:
+        ValueError: If the model is unknown or its numerical
+            inputs or outputs are invalid.
+        TypeError: If the supplied model parameters are invalid.
+    """
+    models = {
+        "linear": linear,
+        "power_law": power_law,
+        "log_linear": log_linear,
+        "exponential10": exponential10,
+    }
+
+    parameter_model = get_parameter_model(
+        model,
+        models,
+        model_kind="parameter model",
+    )
+
+    return parameter_model(x, **kwargs)
 
 
 def evaluate_lf_parameters(

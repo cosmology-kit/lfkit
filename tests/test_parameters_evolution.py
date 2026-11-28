@@ -6,6 +6,7 @@ import numpy as np
 import pytest
 
 from lfkit.parameters import (
+    evaluate_parameter_model,
     exponential10,
     linear,
     log_linear,
@@ -988,3 +989,103 @@ def test_exponential_density_evolution_equivalence():
         exponential10(z, amplitude=1e-3, exponent=0.4 * p),
         phi_star_linear_p(z, phi_0_star=1e-3, p=p),
     )
+
+
+@pytest.mark.parametrize(
+    "model, kwargs, function",
+    [
+        (
+            "linear",
+            {"intercept": 2.0, "slope": 0.5},
+            linear,
+        ),
+        (
+            "power_law",
+            {"amplitude": 2.0, "exponent": 0.5},
+            power_law,
+        ),
+        (
+            "log_linear",
+            {"intercept": 2.0, "slope": 0.5},
+            log_linear,
+        ),
+        (
+            "exponential10",
+            {"amplitude": 2.0, "exponent": 0.5},
+            exponential10,
+        ),
+    ],
+)
+def test_evaluate_parameter_model_values(model, kwargs, function):
+    """Verify that named models reproduce direct model evaluations."""
+    x = np.linspace(1.0, 3.0, 10)
+
+    np.testing.assert_allclose(
+        evaluate_parameter_model(x, model=model, **kwargs),
+        function(x, **kwargs),
+    )
+
+
+def test_evaluate_parameter_model_configuration():
+    """Evaluate an evolution model from a parameter dictionary."""
+    x = np.array([0.0, 1.0, 2.0])
+    config = {
+        "model": "power_law",
+        "amplitude": 2.0,
+        "exponent": 2.0,
+        "offset": 1.0,
+    }
+
+    np.testing.assert_allclose(
+        evaluate_parameter_model(x, **config),
+        [2.0, 8.0, 18.0],
+    )
+
+
+def test_evaluate_parameter_model_unknown_model():
+    """Reject unsupported evolution model names."""
+    with pytest.raises(ValueError, match="Unknown parameter model"):
+        evaluate_parameter_model(1.0, model="unknown")
+
+
+def test_evaluate_parameter_model_missing_parameters():
+    """Reject incomplete evolution model parameters."""
+    with pytest.raises(TypeError):
+        evaluate_parameter_model(1.0, model="linear")
+
+
+def test_evaluate_parameter_model_unexpected_parameters():
+    """Reject unsupported evolution model parameters."""
+    with pytest.raises(TypeError):
+        evaluate_parameter_model(
+            1.0,
+            model="linear",
+            intercept=2.0,
+            slope=1.0,
+            unknown=3.0,
+        )
+
+
+def test_evaluate_parameter_model_invalid_values():
+    """Reject invalid numerical evolution parameters."""
+    with pytest.raises(ValueError):
+        evaluate_parameter_model(
+            1.0,
+            model="linear",
+            intercept=np.nan,
+            slope=1.0,
+        )
+
+
+def test_evaluate_parameter_model_preserves_configuration():
+    """Preserve the supplied parameter configuration."""
+    config = {
+        "model": "linear",
+        "intercept": 2.0,
+        "slope": 1.0,
+    }
+    original = config.copy()
+
+    evaluate_parameter_model(1.0, **config)
+
+    assert config == original
