@@ -477,3 +477,255 @@ def test_conditional_schechter_accepts_scalar_condition_with_callable_parameter(
 
     np.testing.assert_allclose(result, expected)
     assert result.dtype == np.float64
+
+
+def test_declarative_conditional_schechter():
+    """Verify a Schechter LF with declarative parameter evolution."""
+    magnitude = np.linspace(-24.0, -16.0, 100)
+    redshift = np.linspace(0.0, 2.0, 20)[:, None]
+
+    clf = conditionalize_lf_model(schechter)
+
+    result = clf(
+        magnitude,
+        redshift,
+        phi_star={
+            "model": "power_law",
+            "amplitude": 1e-3,
+            "exponent": 0.8,
+            "offset": 1.0,
+        },
+        m_star={
+            "model": "linear",
+            "intercept": -20.5,
+            "slope": -0.7,
+            "x_ref": 0.1,
+        },
+        alpha=-1.1,
+    )
+
+    expected = schechter(
+        magnitude,
+        phi_star=1e-3 * (1.0 + redshift) ** 0.8,
+        m_star=-20.5 - 0.7 * (redshift - 0.1),
+        alpha=-1.1,
+    )
+
+    assert result.shape == (20, 100)
+    np.testing.assert_allclose(result, expected)
+
+
+@pytest.mark.parametrize(
+    "condition, config, expected",
+    [
+        (
+            1.0,
+            {
+                "model": "linear",
+                "intercept": -20.0,
+                "slope": -0.5,
+            },
+            -20.5,
+        ),
+        (
+            2.0,
+            {
+                "model": "power_law",
+                "amplitude": -5.0,
+                "exponent": 2.0,
+            },
+            -20.0,
+        ),
+        (
+            10.0,
+            {
+                "model": "log_linear",
+                "intercept": -20.0,
+                "slope": -0.5,
+            },
+            -20.5,
+        ),
+        (
+            12.0,
+            {
+                "model": "exponential10",
+                "amplitude": -20.0,
+                "exponent": 0.3,
+                "x_ref": 12.0,
+            },
+            -20.0,
+        ),
+    ],
+)
+def test_declarative_conditional_models(condition, config, expected):
+    """Verify all supported declarative evolution models."""
+    magnitude = np.linspace(-24.0, -16.0, 50)
+    clf = conditionalize_lf_model(schechter)
+
+    result = clf(
+        magnitude,
+        condition,
+        phi_star=1e-3,
+        m_star=config,
+        alpha=-1.1,
+    )
+
+    reference = schechter(
+        magnitude,
+        phi_star=1e-3,
+        m_star=expected,
+        alpha=-1.1,
+    )
+
+    np.testing.assert_allclose(result, reference)
+
+
+def test_declarative_conditional_mixed_parameters():
+    """Support numerical, array, callable, and declarative parameters."""
+    magnitude = np.linspace(-24.0, -16.0, 50)
+    redshift = np.linspace(0.0, 2.0, 10)[:, None]
+    alpha = np.full_like(redshift, -1.1)
+
+    def density(z):
+        """Return the evolving LF normalization."""
+        return 1e-3 * (1.0 + z)
+
+    clf = conditionalize_lf_model(schechter)
+
+    result = clf(
+        magnitude,
+        redshift,
+        phi_star=density,
+        m_star={
+            "model": "linear",
+            "intercept": -20.0,
+            "slope": -0.5,
+        },
+        alpha=alpha,
+    )
+
+    expected = schechter(
+        magnitude,
+        phi_star=density(redshift),
+        m_star=-20.0 - 0.5 * redshift,
+        alpha=alpha,
+    )
+
+    np.testing.assert_allclose(result, expected)
+
+
+@pytest.mark.parametrize(
+    "config, error",
+    [
+        ({"model": "unknown"}, ValueError),
+        ({"model": "linear"}, TypeError),
+        (
+            {
+                "model": "linear",
+                "intercept": np.nan,
+                "slope": 1.0,
+            },
+            ValueError,
+        ),
+        (
+            {
+                "model": "linear",
+                "intercept": -20.0,
+                "slope": 1.0,
+                "unknown": 2.0,
+            },
+            TypeError,
+        ),
+    ],
+)
+def test_declarative_conditional_invalid_configuration(config, error):
+    """Reject invalid declarative parameter configurations."""
+    clf = conditionalize_lf_model(schechter)
+
+    with pytest.raises(error):
+        clf(
+            -20.0,
+            1.0,
+            phi_star=1e-3,
+            m_star=config,
+            alpha=-1.1,
+        )
+
+
+def test_declarative_conditional_multiple_conditions():
+    """Reject declarative models with multiple conditioning variables."""
+    clf = conditionalize_lf_model(schechter)
+
+    with pytest.raises(
+        ValueError,
+        match="exactly one conditioning variable",
+    ):
+        clf(
+            -20.0,
+            1.0,
+            12.0,
+            phi_star=1e-3,
+            m_star={
+                "model": "linear",
+                "intercept": -20.0,
+                "slope": -0.5,
+            },
+            alpha=-1.1,
+        )
+
+
+def test_declarative_conditional_preserves_configuration():
+    """Preserve the supplied evolution model configuration."""
+    config = {
+        "model": "linear",
+        "intercept": -20.0,
+        "slope": -0.5,
+    }
+    original = config.copy()
+
+    clf = conditionalize_lf_model(schechter)
+
+    clf(
+        -20.0,
+        1.0,
+        phi_star=1e-3,
+        m_star=config,
+        alpha=-1.1,
+    )
+
+    assert config == original
+
+
+def test_conditional_preserves_unrelated_mapping():
+    """Preserve mappings unrelated to parameter evolution."""
+    config = {"normalization": 2.0}
+
+    def model(magnitude, settings):
+        """Return a constant luminosity function."""
+        assert settings is config
+        return np.full_like(magnitude, settings["normalization"])
+
+    clf = conditionalize_lf_model(model)
+
+    np.testing.assert_allclose(
+        clf([-22.0, -20.0], 1.0, settings=config),
+        [2.0, 2.0],
+    )
+
+
+def test_declarative_conditional_negative_density():
+    """Reject negative LF normalization from an evolution model."""
+    clf = conditionalize_lf_model(schechter)
+
+    with pytest.raises(ValueError):
+        clf(
+            -20.0,
+            1.0,
+            phi_star={
+                "model": "linear",
+                "intercept": -1.0,
+                "slope": 0.0,
+            },
+            m_star=-20.0,
+            alpha=-1.1,
+        )

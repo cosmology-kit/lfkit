@@ -5,18 +5,19 @@ function models.
 
 A conditional luminosity function has the form ``Phi(M | x_1, x_2, ...)``,
 where ``M`` is absolute magnitude and the ``x_i`` are external conditioning
-variables. Callable model parameters are evaluated at the supplied conditioning
-variables before the wrapped luminosity function is evaluated.
+variables. Model parameters may be constant or depend on the supplied
+conditioning variables through named evolution models or custom callables.
 """
 
 from __future__ import annotations
 
-from collections.abc import Callable
+from collections.abc import Callable, Mapping
 from functools import wraps
 from typing import Any
 
 import numpy as np
 
+from lfkit.parameters import evaluate_parameter_model
 from lfkit.utils.types import FloatArray, FloatInput
 from lfkit.utils.validators import validate_array
 
@@ -26,9 +27,18 @@ def conditionalize_lf_model(
 ) -> Callable[..., FloatArray]:
     """Return a conditional version of a luminosity function model.
 
-    Callable keyword arguments are interpreted as parameter models and evaluated
-    as functions of the supplied conditioning variables. Non-callable keyword
-    arguments are passed through unchanged.
+    The conditional luminosity function describes the magnitude distribution
+    of a galaxy population at specified conditioning variables, such as
+    redshift, halo mass, or star formation rate.
+
+    Model parameters may be supplied as numerical values, arrays, named
+    evolution model dictionaries, or custom callables. Named evolution models
+    depend on one conditioning variable, while custom callables may depend
+    on multiple conditioning variables.
+
+    Evolution model dictionaries contain a ``model`` name and the parameters
+    of the selected evolution model. Other keyword arguments retain their
+    original meaning in the luminosity function model.
 
     Args:
         lf_model: Luminosity function model to wrap.
@@ -49,7 +59,18 @@ def conditionalize_lf_model(
 
         evaluated_kwargs: dict[str, Any] = {}
         for name, value in kwargs.items():
-            if callable(value):
+            if isinstance(value, Mapping) and "model" in value:
+                if len(condition_arrays) != 1:
+                    raise ValueError(
+                        "Declarative parameter models require exactly "
+                        "one conditioning variable."
+                    )
+
+                evaluated_kwargs[name] = evaluate_parameter_model(
+                    condition_arrays[0],
+                    **value,
+                )
+            elif callable(value):
                 evaluated_kwargs[name] = validate_array(
                     value(*condition_arrays),
                     name=name,
