@@ -29,9 +29,11 @@ __all__ = [
     "alpha_constant",
     "alpha_linear",
     "available_lf_parameter_models",
+    "double_power_law",
     "evaluate_lf_parameters",
     "evaluate_parameter_model",
     "exponential10",
+    "exponential10_quadratic",
     "get_parameter_model",
     "linear",
     "log_linear",
@@ -40,6 +42,7 @@ __all__ = [
     "phi_star_constant",
     "phi_star_linear_p",
     "power_law",
+    "quadratic",
     "register_alpha_model",
     "register_m_star_model",
     "register_phi_star_model",
@@ -189,6 +192,137 @@ def exponential10(
 
     with np.errstate(over="ignore", under="ignore", invalid="ignore"):
         values = amplitude * 10.0 ** (exponent * (x - x_ref))
+
+    return evaluate_parameter(values, x)
+
+
+def quadratic(
+    x: FloatInput,
+    *,
+    intercept: ParameterValue,
+    slope: ParameterValue,
+    curvature: ParameterValue,
+    x_ref: ParameterValue = 0.0,
+) -> FloatArray:
+    r"""Evaluate a quadratic parameter model.
+
+    .. math::
+
+       f(x) = a + b(x-x_0) + c(x-x_0)^2.
+
+    Args:
+        x: Independent variable.
+        intercept: Parameter value at the reference coordinate.
+        slope: Linear evolution coefficient.
+        curvature: Quadratic evolution coefficient.
+        x_ref: Reference coordinate.
+
+    Returns:
+        Quadratic parameter values evaluated at ``x``.
+
+    Raises:
+        ValueError: If the inputs or evaluated values are invalid.
+    """
+    x = validate_array(x, name="x")
+    intercept = evaluate_parameter(intercept, x, name="intercept")
+    slope = evaluate_parameter(slope, x, name="slope")
+    curvature = evaluate_parameter(curvature, x, name="curvature")
+    x_ref = evaluate_parameter(x_ref, x, name="x_ref")
+
+    with np.errstate(over="ignore", invalid="ignore"):
+        dx = x - x_ref
+        values = intercept + slope * dx + curvature * dx**2
+
+    return evaluate_parameter(values, x)
+
+
+def exponential10_quadratic(
+    x: FloatInput,
+    *,
+    amplitude: ParameterValue,
+    exponent: ParameterValue,
+    curvature: ParameterValue,
+    x_ref: ParameterValue = 0.0,
+) -> FloatArray:
+    r"""Evaluate a base-10 exponential with quadratic evolution.
+
+    .. math::
+
+       f(x) = a 10^{b(x-x_0)+c(x-x_0)^2}.
+
+    Args:
+        x: Independent variable.
+        amplitude: Parameter value at the reference coordinate.
+        exponent: Linear coefficient in the exponent.
+        curvature: Quadratic coefficient in the exponent.
+        x_ref: Reference coordinate.
+
+    Returns:
+        Exponential parameter values evaluated at ``x``.
+
+    Raises:
+        ValueError: If the inputs or evaluated values are invalid.
+    """
+    x = validate_array(x, name="x")
+    amplitude = evaluate_parameter(amplitude, x, name="amplitude")
+
+    log_evolution = quadratic(
+        x,
+        intercept=0.0,
+        slope=exponent,
+        curvature=curvature,
+        x_ref=x_ref,
+    )
+
+    with np.errstate(over="ignore", under="ignore", invalid="ignore"):
+        values = amplitude * 10.0**log_evolution
+
+    return evaluate_parameter(values, x)
+
+
+def double_power_law(
+    x: FloatInput,
+    *,
+    amplitude: ParameterValue,
+    low_slope: ParameterValue,
+    high_slope: ParameterValue,
+    x_ref: ParameterValue = 1.0,
+) -> FloatArray:
+    r"""Evaluate a smoothly transitioning double power-law relation.
+
+    .. math::
+
+       f(x) = a
+       \frac{(x/x_0)^p}{(1+x/x_0)^{p-q}}.
+
+    The relation approaches power laws with slopes ``low_slope``
+    and ``high_slope`` below and above the reference scale.
+
+    Args:
+        x: Positive independent variable.
+        amplitude: Overall normalization of the relation.
+        low_slope: Power-law slope below the reference scale.
+        high_slope: Power-law slope above the reference scale.
+        x_ref: Positive transition scale.
+
+    Returns:
+        Double power-law parameter values evaluated at ``x``.
+
+    Raises:
+        ValueError: If the inputs or evaluated values are invalid.
+    """
+    x = evaluate_parameter(x, name="x", domain="positive")
+    amplitude = evaluate_parameter(amplitude, x, name="amplitude")
+    low_slope = evaluate_parameter(low_slope, x, name="low_slope")
+    high_slope = evaluate_parameter(high_slope, x, name="high_slope")
+    x_ref = evaluate_parameter(x_ref, x, name="x_ref", domain="positive")
+
+    with np.errstate(over="ignore", under="ignore", invalid="ignore"):
+        log_ratio = np.log(x) - np.log(x_ref)
+        log_shape = low_slope * log_ratio - (low_slope - high_slope) * np.logaddexp(
+            0.0, log_ratio
+        )
+        values = amplitude * np.exp(log_shape)
 
     return evaluate_parameter(values, x)
 
@@ -536,8 +670,9 @@ def evaluate_parameter_model(
     Args:
         x: Independent variable.
         model: Evolution model name. Supported models are
-            ``linear``, ``power_law``, ``log_linear``, and
-            ``exponential10``.
+            ``linear``, ``power_law``, ``log_linear``,
+            ``exponential10``, ``quadratic``,
+            ``exponential10_quadratic``, and ``double_power_law``.
         **kwargs: Parameters of the selected evolution model.
 
     Returns:
@@ -553,6 +688,9 @@ def evaluate_parameter_model(
         "power_law": power_law,
         "log_linear": log_linear,
         "exponential10": exponential10,
+        "quadratic": quadratic,
+        "exponential10_quadratic": exponential10_quadratic,
+        "double_power_law": double_power_law,
     }
 
     parameter_model = get_parameter_model(

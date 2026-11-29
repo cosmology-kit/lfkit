@@ -6,11 +6,14 @@ import numpy as np
 import pytest
 
 from lfkit.parameters import (
+    double_power_law,
     evaluate_parameter_model,
     exponential10,
+    exponential10_quadratic,
     linear,
     log_linear,
     power_law,
+    quadratic,
 )
 from lfkit.parameters.evolution import (
     ALPHA_MODELS,
@@ -754,7 +757,7 @@ def test_evaluate_lf_parameters_rejects_invalid_custom_outputs(
     ],
 )
 def test_generic_evolution_values(model, kwargs, expected):
-    """Verify the mathematical values of generic evolution models."""
+    """Tests that the implementation correctly reproduces the mathematical values of generic evolution models."""
     x = (
         np.array([1.0, 10.0, 100.0])
         if model is log_linear
@@ -775,7 +778,7 @@ def test_generic_evolution_values(model, kwargs, expected):
 )
 @pytest.mark.parametrize("shape", [(), (4,), (2, 3), (2, 3, 4)])
 def test_generic_evolution_output_shape(model, kwargs, shape):
-    """Verify that evolution models preserve the coordinate shape."""
+    """Tests that evolution models preserve the coordinate shape."""
     x = np.full(shape, 2.0)
     result = model(x, **kwargs)
 
@@ -815,7 +818,7 @@ def test_generic_evolution_output_shape(model, kwargs, shape):
     ],
 )
 def test_generic_evolution_reference_value(model, kwargs, x):
-    """Verify the parameter value at the reference coordinate."""
+    """Tests that the implementation correctly reproduces the parameter value at the reference coordinate."""
     np.testing.assert_allclose(model(x, **kwargs), 3.0)
 
 
@@ -852,7 +855,7 @@ def test_generic_evolution_reference_value(model, kwargs, x):
     ],
 )
 def test_generic_evolution_broadcasting(model, kwargs, coefficient, expected):
-    """Verify broadcasting of array-valued evolution coefficients."""
+    """Tests that broadcasting works for array-valued evolution coefficients."""
     x = np.broadcast_to(np.array([1.0, 2.0, 3.0]), (2, 3))
     parameters = {
         **kwargs,
@@ -873,7 +876,7 @@ def test_generic_evolution_broadcasting(model, kwargs, coefficient, expected):
 )
 @pytest.mark.parametrize("invalid", [np.nan, np.inf, -np.inf])
 def test_generic_evolution_nonfinite_coordinate(model, kwargs, invalid):
-    """Reject non-finite independent variables."""
+    """Tests that the implementation rejects non-finite independent variables."""
     with pytest.raises(ValueError):
         model(invalid, **kwargs)
 
@@ -888,7 +891,7 @@ def test_generic_evolution_nonfinite_coordinate(model, kwargs, invalid):
     ],
 )
 def test_generic_evolution_nonfinite_coefficient(model, kwargs):
-    """Reject non-finite evolution coefficients."""
+    """Tests that the implementation rejects non-finite evolution coefficients."""
     with pytest.raises(ValueError):
         model(2.0, **kwargs)
 
@@ -906,7 +909,7 @@ def test_generic_evolution_nonfinite_coefficient(model, kwargs):
     ],
 )
 def test_generic_evolution_incompatible_shape(model, kwargs):
-    """Reject coefficients incompatible with the coordinate shape."""
+    """Tests that the implementation rejects coefficients incompatible with the coordinate shape."""
     with pytest.raises(ValueError):
         model(np.array([1.0, 2.0, 3.0]), **kwargs)
 
@@ -920,14 +923,14 @@ def test_generic_evolution_incompatible_shape(model, kwargs):
     ],
 )
 def test_generic_evolution_invalid_reference(model, kwargs, x_ref):
-    """Reject non-positive reference scales."""
+    """Tests that the implementation rejects non-positive reference scales."""
     with pytest.raises(ValueError):
         model(2.0, x_ref=x_ref, **kwargs)
 
 
 @pytest.mark.parametrize("x", [0.0, -1.0])
 def test_log_linear_invalid_coordinate(x):
-    """Reject coordinates outside the logarithmic domain."""
+    """Tests that the implementation rejects coordinates outside the logarithmic domain."""
     with pytest.raises(ValueError):
         log_linear(x, intercept=1.0, slope=2.0)
 
@@ -940,7 +943,7 @@ def test_log_linear_invalid_coordinate(x):
     ],
 )
 def test_power_law_invalid_domain(x, exponent):
-    """Reject power laws without finite real-valued results."""
+    """Tests that the implementation rejects power laws without finite real-valued results."""
     with pytest.raises(ValueError):
         power_law(x, amplitude=1.0, exponent=exponent)
 
@@ -955,13 +958,13 @@ def test_power_law_invalid_domain(x, exponent):
     ],
 )
 def test_generic_evolution_overflow(model, kwargs):
-    """Reject non-finite results caused by numerical overflow."""
+    """Tests that the implementation rejects non-finite results caused by numerical overflow."""
     with pytest.raises(ValueError):
         model(100.0, **kwargs)
 
 
 def test_linear_magnitude_evolution_equivalence():
-    """Verify equivalence to characteristic magnitude evolution."""
+    """Tests that the results agree with characteristic magnitude evolution."""
     z = np.linspace(0.0, 3.0, 50)
 
     np.testing.assert_allclose(
@@ -971,7 +974,7 @@ def test_linear_magnitude_evolution_equivalence():
 
 
 def test_linear_alpha_evolution_equivalence():
-    """Verify equivalence to faint-end slope evolution."""
+    """Tests that the results agree with faint-end slope evolution."""
     z = np.linspace(0.0, 3.0, 50)
 
     np.testing.assert_allclose(
@@ -981,7 +984,7 @@ def test_linear_alpha_evolution_equivalence():
 
 
 def test_exponential_density_evolution_equivalence():
-    """Verify equivalence to Schechter density evolution."""
+    """Tests that the results agree with Schechter density evolution."""
     z = np.linspace(0.0, 3.0, 50)
     p = 0.8
 
@@ -1017,7 +1020,7 @@ def test_exponential_density_evolution_equivalence():
     ],
 )
 def test_evaluate_parameter_model_values(model, kwargs, function):
-    """Verify that named models reproduce direct model evaluations."""
+    """Tests that named models reproduce direct model evaluations."""
     x = np.linspace(1.0, 3.0, 10)
 
     np.testing.assert_allclose(
@@ -1027,7 +1030,7 @@ def test_evaluate_parameter_model_values(model, kwargs, function):
 
 
 def test_evaluate_parameter_model_configuration():
-    """Evaluate an evolution model from a parameter dictionary."""
+    """Tests that the implementation evaluates an evolution model from a parameter dictionary."""
     x = np.array([0.0, 1.0, 2.0])
     config = {
         "model": "power_law",
@@ -1043,19 +1046,19 @@ def test_evaluate_parameter_model_configuration():
 
 
 def test_evaluate_parameter_model_unknown_model():
-    """Reject unsupported evolution model names."""
+    """Tests that the implementation rejects unsupported evolution model names."""
     with pytest.raises(ValueError, match="Unknown parameter model"):
         evaluate_parameter_model(1.0, model="unknown")
 
 
 def test_evaluate_parameter_model_missing_parameters():
-    """Reject incomplete evolution model parameters."""
+    """Tests that the implementation rejects incomplete evolution model parameters."""
     with pytest.raises(TypeError):
         evaluate_parameter_model(1.0, model="linear")
 
 
 def test_evaluate_parameter_model_unexpected_parameters():
-    """Reject unsupported evolution model parameters."""
+    """Tests that the implementation rejects unsupported evolution model parameters."""
     with pytest.raises(TypeError):
         evaluate_parameter_model(
             1.0,
@@ -1067,7 +1070,7 @@ def test_evaluate_parameter_model_unexpected_parameters():
 
 
 def test_evaluate_parameter_model_invalid_values():
-    """Reject invalid numerical evolution parameters."""
+    """Tests that the implementation rejects invalid numerical evolution parameters."""
     with pytest.raises(ValueError):
         evaluate_parameter_model(
             1.0,
@@ -1078,7 +1081,7 @@ def test_evaluate_parameter_model_invalid_values():
 
 
 def test_evaluate_parameter_model_preserves_configuration():
-    """Preserve the supplied parameter configuration."""
+    """Tests that the implementation preserves the supplied parameter configuration."""
     config = {
         "model": "linear",
         "intercept": 2.0,
@@ -1089,3 +1092,256 @@ def test_evaluate_parameter_model_preserves_configuration():
     evaluate_parameter_model(1.0, **config)
 
     assert config == original
+
+
+def test_quadratic_reference_formula():
+    """Tests that the implementation correctly reproduces quadratic evolution against its mathematical definition."""
+    x = np.linspace(-5.0, 5.0, 100)
+    dx = x - 1.5
+
+    actual = quadratic(
+        x,
+        intercept=2.0,
+        slope=0.5,
+        curvature=-0.2,
+        x_ref=1.5,
+    )
+
+    expected = 2.0 + 0.5 * dx - 0.2 * dx**2
+
+    np.testing.assert_allclose(actual, expected, rtol=1e-12)
+
+
+def test_quadratic_linear_limit():
+    """Tests that zero curvature recovers linear evolution."""
+    x = np.linspace(-5.0, 5.0, 100)
+
+    actual = quadratic(
+        x,
+        intercept=2.0,
+        slope=0.5,
+        curvature=0.0,
+        x_ref=1.5,
+    )
+
+    expected = linear(
+        x,
+        intercept=2.0,
+        slope=0.5,
+        x_ref=1.5,
+    )
+
+    np.testing.assert_allclose(actual, expected, rtol=1e-12)
+
+
+def test_exponential10_quadratic_reference_formula():
+    """Tests that the implementation correctly reproduces exponential quadratic evolution against its definition."""
+    x = np.linspace(-5.0, 5.0, 100)
+    dx = x - 1.5
+
+    actual = exponential10_quadratic(
+        x,
+        amplitude=0.01,
+        exponent=0.5,
+        curvature=-0.2,
+        x_ref=1.5,
+    )
+
+    expected = 0.01 * 10.0 ** (0.5 * dx - 0.2 * dx**2)
+
+    np.testing.assert_allclose(actual, expected, rtol=1e-12)
+
+
+def test_exponential10_quadratic_linear_limit():
+    """Tests that zero curvature recovers exponential evolution."""
+    x = np.linspace(-5.0, 5.0, 100)
+
+    actual = exponential10_quadratic(
+        x,
+        amplitude=0.01,
+        exponent=0.5,
+        curvature=0.0,
+        x_ref=1.5,
+    )
+
+    expected = exponential10(
+        x,
+        amplitude=0.01,
+        exponent=0.5,
+        x_ref=1.5,
+    )
+
+    np.testing.assert_allclose(actual, expected, rtol=1e-12)
+
+
+@pytest.mark.parametrize(
+    "low_slope, high_slope",
+    [
+        (3.0, 0.5),
+        (0.5, 3.0),
+        (-2.0, -0.5),
+        (2.0, -1.0),
+        (0.0, 0.0),
+    ],
+)
+def test_double_power_law_reference_formula(low_slope, high_slope):
+    """Tests that the implementation correctly reproduces double power laws for different slope combinations."""
+    x = np.geomspace(1e-4, 1e4, 200)
+    ratio = x / 2.0
+
+    actual = double_power_law(
+        x,
+        amplitude=3.0,
+        low_slope=low_slope,
+        high_slope=high_slope,
+        x_ref=2.0,
+    )
+
+    expected = 3.0 * ratio**low_slope / (1.0 + ratio) ** (low_slope - high_slope)
+
+    np.testing.assert_allclose(
+        actual,
+        expected,
+        rtol=1e-12,
+        atol=0.0,
+    )
+
+
+@pytest.mark.parametrize("slope", [-2.0, 0.0, 0.5, 2.0])
+def test_double_power_law_equal_slopes(slope):
+    """Tests that equal slopes recover a single power law."""
+    x = np.geomspace(1e-4, 1e4, 200)
+
+    actual = double_power_law(
+        x,
+        amplitude=3.0,
+        low_slope=slope,
+        high_slope=slope,
+        x_ref=2.0,
+    )
+
+    expected = power_law(
+        x,
+        amplitude=3.0,
+        exponent=slope,
+        x_ref=2.0,
+    )
+
+    np.testing.assert_allclose(actual, expected, rtol=1e-12)
+
+
+def test_double_power_law_asymptotic_slopes():
+    """Tests that the implementation correctly reproduces the low- and high-coordinate asymptotic slopes."""
+    x = np.array([1e-10, 1e-9, 1e9, 1e10])
+
+    values = double_power_law(
+        x,
+        amplitude=3.0,
+        low_slope=2.0,
+        high_slope=0.5,
+    )
+
+    slopes = np.diff(np.log10(values)) / np.diff(np.log10(x))
+
+    np.testing.assert_allclose(
+        slopes[[0, -1]],
+        [2.0, 0.5],
+        rtol=1e-8,
+    )
+
+
+def test_double_power_law_reference_normalization():
+    """Tests that the implementation correctly reproduces the normalization at the transition coordinate."""
+    actual = double_power_law(
+        2.0,
+        amplitude=3.0,
+        low_slope=2.0,
+        high_slope=0.5,
+        x_ref=2.0,
+    )
+
+    expected = 3.0 / 2.0**1.5
+
+    np.testing.assert_allclose(actual, expected, rtol=1e-12)
+
+
+@pytest.mark.parametrize("x", [0.0, -1.0])
+def test_double_power_law_invalid_coordinate(x):
+    """Tests that the implementation rejects non-positive independent variables."""
+    with pytest.raises(ValueError):
+        double_power_law(
+            x,
+            amplitude=1.0,
+            low_slope=2.0,
+            high_slope=0.5,
+        )
+
+
+def test_double_power_law_large_coordinate():
+    """Tests that the implementation correctly reproduces finite results when direct powers would overflow."""
+    x = np.array([1e100, 1e200, 1e300])
+
+    actual = double_power_law(
+        x,
+        amplitude=1.0,
+        low_slope=4.0,
+        high_slope=0.5,
+    )
+
+    np.testing.assert_allclose(
+        actual,
+        np.sqrt(x),
+        rtol=1e-12,
+    )
+
+
+def test_quadratic_broadcasting():
+    """Tests that broadcasting works for quadratic coefficients."""
+    x = np.broadcast_to(np.arange(3.0), (2, 3))
+    curvature = np.array([[0.1], [-0.2]])
+
+    actual = quadratic(
+        x,
+        intercept=2.0,
+        slope=0.5,
+        curvature=curvature,
+    )
+
+    expected = 2.0 + 0.5 * x + curvature * x**2
+
+    np.testing.assert_allclose(actual, expected)
+
+
+def test_exponential10_quadratic_broadcasting():
+    """Tests that broadcasting works for exponential quadratic coefficients."""
+    x = np.broadcast_to(np.arange(3.0), (2, 3))
+    curvature = np.array([[0.1], [-0.2]])
+
+    actual = exponential10_quadratic(
+        x,
+        amplitude=2.0,
+        exponent=0.5,
+        curvature=curvature,
+    )
+
+    expected = 2.0 * 10.0 ** (0.5 * x + curvature * x**2)
+
+    np.testing.assert_allclose(actual, expected)
+
+
+def test_double_power_law_broadcasting():
+    """Tests that broadcasting works for double power-law coefficients."""
+    x = np.broadcast_to(np.array([0.5, 1.0, 2.0]), (2, 3))
+    low_slope = np.array([[1.0], [2.0]])
+    high_slope = np.array([[0.5], [-0.5]])
+
+    actual = double_power_law(
+        x,
+        amplitude=2.0,
+        low_slope=low_slope,
+        high_slope=high_slope,
+    )
+
+    expected = 2.0 * x**low_slope / (1.0 + x) ** (low_slope - high_slope)
+
+    np.testing.assert_allclose(actual, expected)
