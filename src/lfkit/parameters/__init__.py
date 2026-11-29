@@ -1,9 +1,6 @@
 """Public interface for luminosity function parameter evolution."""
 
 from lfkit.parameters.evolution import (
-    ALPHA_MODELS,
-    M_STAR_MODELS,
-    PHI_STAR_MODELS,
     alpha_constant,
     alpha_linear,
     available_lf_parameter_models,
@@ -12,7 +9,6 @@ from lfkit.parameters.evolution import (
     evaluate_parameter_model,
     exponential10,
     exponential10_quadratic,
-    get_parameter_model,
     linear,
     log_linear,
     m_star_constant,
@@ -27,9 +23,6 @@ from lfkit.parameters.evolution import (
 )
 
 __all__ = [
-    "ALPHA_MODELS",
-    "M_STAR_MODELS",
-    "PHI_STAR_MODELS",
     "alpha_constant",
     "alpha_linear",
     "available_lf_parameter_models",
@@ -38,7 +31,6 @@ __all__ = [
     "evaluate_parameter_model",
     "exponential10",
     "exponential10_quadratic",
-    "get_parameter_model",
     "linear",
     "log_linear",
     "m_star_constant",

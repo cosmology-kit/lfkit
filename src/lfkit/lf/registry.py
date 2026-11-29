@@ -4,14 +4,11 @@ from __future__ import annotations
 
 from collections.abc import Callable
 
-from lfkit.lf.models.gamma import gamma_lf, generalized_gamma_lf
 from lfkit.lf.models.gaussian import gaussian_lf, lognormal_lf
 from lfkit.lf.models.non_parametric import (
     binned_lf,
-    distance_binned_lf,
-    distance_tabulated_lf,
-    redshift_binned_lf,
-    redshift_tabulated_lf,
+    conditional_binned_lf,
+    conditional_tabulated_lf,
     tabulated_lf,
 )
 from lfkit.lf.models.power_law import (
@@ -40,15 +37,11 @@ from lfkit.lf.models.schechter import (
 )
 
 LF_MODELS: dict[str, Callable] = {
-    "gamma": gamma_lf,
-    "generalized_gamma": generalized_gamma_lf,
     "gaussian": gaussian_lf,
     "lognormal": lognormal_lf,
     "binned": binned_lf,
-    "distance_binned": distance_binned_lf,
-    "distance_tabulated": distance_tabulated_lf,
-    "redshift_binned": redshift_binned_lf,
-    "redshift_tabulated": redshift_tabulated_lf,
+    "conditional_binned": conditional_binned_lf,
+    "conditional_tabulated": conditional_tabulated_lf,
     "tabulated": tabulated_lf,
     "broken_power_law": broken_power_law_lf,
     "double_power_law": double_power_law_lf,

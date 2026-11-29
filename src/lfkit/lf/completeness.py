@@ -24,11 +24,11 @@ from typing import Any
 
 import numpy as np
 
-from lfkit.cosmology.background import dimensionless_hubble_parameter
 from lfkit.lf.integrals import (
     integrated_number_density as _integrated_number_density,
 )
 from lfkit.photometry.magnitudes import absolute_magnitude
+from lfkit.utils.numerics import safe_divide
 from lfkit.utils.types import (
     Cosmology,
     FloatArray,
@@ -68,9 +68,8 @@ def absolute_magnitude_limit(
         cosmo_obj: An Astropy or PyCCL cosmology object.
         z: Redshift value or array-like of redshift values.
         m_lim: Apparent magnitude limit of the catalog.
-        h: Optional dimensionless Hubble parameter used in the
-            distance-modulus convention. If not provided, this is read from
-            the cosmology object.
+        h: Optional dimensionless Hubble parameter for h-scaled
+            absolute magnitudes. If None, use physical absolute magnitudes.
         k_correction: Optional k-correction term(s).
         e_correction: Optional evolution-correction term(s).
 
@@ -85,16 +84,11 @@ def absolute_magnitude_limit(
     if not np.isfinite(m_lim):
         raise ValueError("m_lim must be finite.")
 
-    h_resolved = dimensionless_hubble_parameter(cosmo_obj) if h is None else h
-
-    if not np.isfinite(h_resolved) or h_resolved <= 0.0:
-        raise ValueError("h must be finite and positive.")
-
     return absolute_magnitude(
         cosmo_obj,
         z_arr,
         m_lim,
-        h=h_resolved,
+        h=h,
         k_correction=k_correction,
         e_correction=e_correction,
     )
@@ -133,8 +127,8 @@ def observed_number_density(
         m_bright: Bright absolute magnitude bound of the LF model.
         m_faint: Faint absolute magnitude bound of the LF model.
         n_m: Number of magnitude-grid points used for the integral.
-        h: Optional dimensionless Hubble parameter used in the
-            distance-modulus convention.
+        h: Optional dimensionless Hubble parameter for h-scaled
+            absolute magnitudes. If None, use physical absolute magnitudes.
         k_correction: Optional k-correction term(s).
         e_correction: Optional evolution-correction term(s).
         lf_kwargs: Optional dictionary of LF model parameters.
@@ -162,7 +156,7 @@ def observed_number_density(
         m_bright=m_bright,
         m_faint=observed_upper,
         n_m=n_m,
-        **({"lf_kwargs": lf_kwargs} if lf_kwargs is not None else {}),
+        lf_kwargs=lf_kwargs,
     )
 
 
@@ -199,8 +193,8 @@ def missing_number_density(
         m_bright: Bright absolute magnitude bound of the LF model.
         m_faint: Faint absolute magnitude bound of the LF model.
         n_m: Number of magnitude-grid points used for the integral.
-        h: Optional dimensionless Hubble parameter used in the
-            distance-modulus convention.
+        h: Optional dimensionless Hubble parameter for h-scaled
+            absolute magnitudes. If None, use physical absolute magnitudes.
         k_correction: Optional k-correction term(s).
         e_correction: Optional evolution-correction term(s).
         lf_kwargs: Optional dictionary of LF model parameters.
@@ -228,7 +222,7 @@ def missing_number_density(
         m_bright=missing_lower,
         m_faint=m_faint,
         n_m=n_m,
-        **({"lf_kwargs": lf_kwargs} if lf_kwargs is not None else {}),
+        lf_kwargs=lf_kwargs,
     )
 
 
@@ -256,6 +250,8 @@ def catalog_fraction(
         \frac{n_{\mathrm{obs}}(z)}
              {n_{\mathrm{obs}}(z) + n_{\mathrm{miss}}(z)}.
 
+    Returns zero wherever the total population density is zero.
+
     Args:
         cosmo_obj: An Astropy or PyCCL cosmology object.
         z: Redshift value or array-like of redshift values.
@@ -264,8 +260,8 @@ def catalog_fraction(
         m_bright: Bright absolute magnitude bound of the LF model.
         m_faint: Faint absolute magnitude bound of the LF model.
         n_m: Number of magnitude-grid points used for the integral.
-        h: Optional dimensionless Hubble parameter used in the
-            distance-modulus convention.
+        h: Optional dimensionless Hubble parameter for h-scaled
+            absolute magnitudes. If None, use physical absolute magnitudes.
         k_correction: Optional k-correction term(s).
         e_correction: Optional evolution-correction term(s).
         lf_kwargs: Optional dictionary of LF model parameters.
@@ -284,7 +280,7 @@ def catalog_fraction(
         h=h,
         k_correction=k_correction,
         e_correction=e_correction,
-        **({"lf_kwargs": lf_kwargs} if lf_kwargs is not None else {}),
+        lf_kwargs=lf_kwargs,
     )
 
     missing = missing_number_density(
@@ -298,10 +294,10 @@ def catalog_fraction(
         h=h,
         k_correction=k_correction,
         e_correction=e_correction,
-        **({"lf_kwargs": lf_kwargs} if lf_kwargs is not None else {}),
+        lf_kwargs=lf_kwargs,
     )
 
-    return _fraction(observed, observed + missing)
+    return safe_divide(observed, observed + missing)
 
 
 def out_of_catalog_fraction(
@@ -324,7 +320,11 @@ def out_of_catalog_fraction(
 
     .. math::
 
-        f_{\mathrm{miss}}(z) = 1 - f_{\mathrm{obs}}(z).
+        f_{\mathrm{miss}}(z) =
+        \frac{n_{\mathrm{miss}}(z)}
+             {n_{\mathrm{obs}}(z) + n_{\mathrm{miss}}(z)}.
+
+    Returns zero wherever the total population density is zero.
 
     Args:
         cosmo_obj: An Astropy or PyCCL cosmology object.
@@ -334,8 +334,8 @@ def out_of_catalog_fraction(
         m_bright: Bright absolute magnitude bound of the LF model.
         m_faint: Faint absolute magnitude bound of the LF model.
         n_m: Number of magnitude-grid points used for the integral.
-        h: Optional dimensionless Hubble parameter used in the
-            distance-modulus convention.
+        h: Optional dimensionless Hubble parameter for h-scaled
+            absolute magnitudes. If None, use physical absolute magnitudes.
         k_correction: Optional k-correction term(s).
         e_correction: Optional evolution-correction term(s).
         lf_kwargs: Optional dictionary of LF model parameters.
@@ -343,7 +343,7 @@ def out_of_catalog_fraction(
     Returns:
         NumPy array of out-of-catalog fractions.
     """
-    completeness = catalog_fraction(
+    observed = observed_number_density(
         cosmo_obj,
         z,
         lf,
@@ -354,23 +354,21 @@ def out_of_catalog_fraction(
         h=h,
         k_correction=k_correction,
         e_correction=e_correction,
-        **({"lf_kwargs": lf_kwargs} if lf_kwargs is not None else {}),
+        lf_kwargs=lf_kwargs,
     )
 
-    return np.asarray(1.0 - completeness, dtype=float)
+    missing = missing_number_density(
+        cosmo_obj,
+        z,
+        lf,
+        m_lim=m_lim,
+        m_bright=m_bright,
+        m_faint=m_faint,
+        n_m=n_m,
+        h=h,
+        k_correction=k_correction,
+        e_correction=e_correction,
+        lf_kwargs=lf_kwargs,
+    )
 
-
-def _fraction(
-    numerator: FloatArray,
-    denominator: FloatArray,
-) -> FloatArray:
-    r"""Return a clipped fraction with safe zero-denominator handling."""
-    with np.errstate(divide="ignore", invalid="ignore"):
-        result = np.divide(
-            numerator,
-            denominator,
-            out=np.zeros_like(numerator, dtype=float),
-            where=denominator > 0.0,
-        )
-
-    return np.asarray(np.clip(result, 0.0, 1.0), dtype=float)
+    return safe_divide(missing, observed + missing)

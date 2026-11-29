@@ -10,7 +10,7 @@ with a specific response configuration.
 
 The wrapper also ensures that requested filter response names exist before
 initializing the backend and allows optional use of custom response
-directories when supported by the installed kcorrect version.
+directories through native support or response registration.
 """
 
 from __future__ import annotations
@@ -21,8 +21,62 @@ from pathlib import Path
 from typing import Any
 
 import kcorrect.kcorrect as kk
+import numpy as np
 
-from .responses import require_responses
+from .responses import (
+    _register_custom_responses,
+    require_responses,
+)
+
+
+def _validate_kcorrect_range(
+    redshift_range: tuple[float, float],
+    z: np.ndarray,
+    *,
+    band_shift: float | None,
+    anchor_z0: bool,
+    z_phot: float | None = None,
+) -> None:
+    """Validate the interpolation domain required for K-corrections.
+
+    Args:
+        redshift_range: Internal backend interpolation bounds.
+        z: Requested correction redshifts.
+        band_shift: Output passband shift.
+        anchor_z0: Whether to subtract the zero-redshift correction.
+        z_phot: Photometric redshift used for coefficient fitting.
+
+    Raises:
+        ValueError: If the backend domain cannot support the requested
+            correction or reference evaluations.
+    """
+    lower, upper = map(float, redshift_range)
+
+    if not np.isfinite([lower, upper]).all() or lower >= upper:
+        raise ValueError("redshift_range must contain finite, increasing bounds.")
+
+    shift = 0.0 if band_shift is None else float(band_shift)
+
+    if not np.isfinite(shift) or shift <= -1.0:
+        raise ValueError("band_shift must be finite and greater than -1.")
+
+    required = {
+        "evaluation redshift minimum": float(np.min(z)),
+        "evaluation redshift maximum": float(np.max(z)),
+        "output passband reference": shift,
+    }
+
+    if anchor_z0:
+        required["zero-redshift normalization"] = 0.0
+
+    if z_phot is not None:
+        required["photometric fitting redshift"] = float(z_phot)
+
+    for label, value in required.items():
+        if not np.isfinite(value) or not lower <= value <= upper:
+            raise ValueError(
+                f"redshift_range={redshift_range} does not cover {label} ({value})."
+            )
 
 
 def _kc_cache_key(
@@ -83,10 +137,27 @@ def _build_kcorrect_cached(key: tuple) -> kk.Kcorrect:
     else:
         response_dir = Path(rdir_key)
 
-    # validate response names exist
-    require_responses(list(responses_in), response_dir)
-    require_responses(list(responses_out), response_dir)
-    require_responses(list(responses_map), response_dir)
+    if response_dir is not None:
+        require_responses(list(responses_in), response_dir)
+        require_responses(list(responses_out), response_dir)
+        require_responses(list(responses_map), response_dir)
+    else:
+        from kcorrect.response import ResponseDict
+
+        registry = ResponseDict()
+
+        for responses in (
+            responses_in,
+            responses_out,
+            responses_map,
+        ):
+            native = [
+                name
+                for name in responses
+                if not (name.startswith("lfkit_") and name in registry)
+            ]
+            if native:
+                require_responses(native, None)
 
     kwargs: dict[str, Any] = {
         "responses": list(responses_in),
@@ -136,6 +207,24 @@ def build_kcorrect(
         responses_out = responses_in
     if responses_map is None:
         responses_map = responses_in
+
+    if response_dir is not None:
+        sig = inspect.signature(kk.Kcorrect)
+
+        if "response_dir" not in sig.parameters:
+            resolved = _register_custom_responses(
+                [
+                    *responses_in,
+                    *responses_out,
+                    *responses_map,
+                ],
+                Path(response_dir).resolve(),
+            )
+
+            responses_in = [resolved[name] for name in responses_in]
+            responses_out = [resolved[name] for name in responses_out]
+            responses_map = [resolved[name] for name in responses_map]
+            response_dir = None
 
     key = _kc_cache_key(
         responses_in=tuple(map(str, responses_in)),

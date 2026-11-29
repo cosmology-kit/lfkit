@@ -198,3 +198,18 @@ def test_invalid_redshift(function, z):
 
     with pytest.raises(ValueError):
         function(cosmology, z)
+
+
+@pytest.mark.parametrize(
+    ("distance", "h", "expected"),
+    [
+        (1e300, 1e100, 2025.0),
+        (1e-300, 1e-100, -1975.0),
+    ],
+)
+def test_distance_modulus_extreme_h_rescaling(distance, h, expected):
+    """Tests that distance modulus avoids intermediate overflow and underflow."""
+    result = distance_modulus_from_luminosity_distance(distance, h=h)
+
+    assert np.isfinite(result)
+    np.testing.assert_allclose(result, expected, rtol=1e-12)

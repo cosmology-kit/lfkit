@@ -19,9 +19,11 @@ All examples use the public LFKit namespaces.
    :hidden:
 
    lf_models/index
+   parameter_evolution
    conditional_luminosity_function
    magnitude_integrals
    magnitudes_and_luminosities
+   cosmology
    redshift_density
    fractions
    catalog_completeness
@@ -90,8 +92,11 @@ Which tool do I need?
    * - Evaluate luminosity functions
      - ``schechter`` and other models
      - :doc:`lf_models/index`
+   * - Model parameter evolution
+     - ``evaluate_parameter_model``, ``evaluate_lf_parameters``
+     - :doc:`parameter_evolution`
    * - Combine galaxy populations
-     - ``additive_lf``
+     - ``composite_lf``
      - :doc:`lf_models/composite_models`
    * - Construct conditional luminosity functions
      - ``make_conditional_lf``
@@ -115,7 +120,7 @@ Which tool do I need?
      - ``selection_weighted_number_density``
      - :doc:`magnitude_integrals`
    * - Compute galaxy population fractions
-     - ``fraction_from_lf``
+     - ``fraction``
      - :doc:`fractions`
    * - Estimate catalog completeness
      - ``catalog_fraction``
@@ -129,6 +134,9 @@ Which tool do I need?
    * - Convert magnitudes and luminosities
      - ``luminosity_from_magnitude``
      - :doc:`magnitudes_and_luminosities`
+   * - Compute cosmological distances, volumes, and times
+     - ``luminosity_distance_mpc``, ``differential_comoving_volume``
+     - :doc:`cosmology`
    * - Construct kcorrect-based corrections
      - ``make_kcorrect_correction``
      - :doc:`kcorrect_examples`
@@ -156,11 +164,27 @@ Example pages
          **Luminosity function models**
 
       Evaluate and compare luminosity function models, including
-      generalized Schechter models and additive populations.
+      generalized Schechter models and composite populations.
 
       .. card-footer::
 
          *API:* ``lfkit.models``
+
+   .. grid-item-card::
+      :link: parameter_evolution
+      :link-type: doc
+      :shadow: md
+
+      .. card-header::
+
+         **Parameter evolution**
+
+      Evaluate generic parameter models and specialized redshift
+      evolution of luminosity function parameters.
+
+      .. card-footer::
+
+         *API:* ``lfkit.parameters``
 
    .. grid-item-card::
       :link: magnitude_integrals
@@ -209,6 +233,22 @@ Example pages
       .. card-footer::
 
          *API:* ``lfkit.photometry``
+
+   .. grid-item-card::
+      :link: cosmology
+      :link-type: doc
+      :shadow: md
+
+      .. card-header::
+
+         **Cosmology**
+
+      Compute expansion histories, cosmological distances,
+      survey volumes, and lookback times.
+
+      .. card-footer::
+
+         *API:* ``lfkit.cosmology``
 
    .. grid-item-card::
       :link: redshift_density

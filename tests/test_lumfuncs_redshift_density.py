@@ -49,7 +49,7 @@ def expected_absolute_magnitude_limit(
     luminosity_distance_mpc: np.ndarray,
     *,
     k_correction: float | np.ndarray = 0.0,
-    evolution_correction: float | np.ndarray = 0.0,
+    e_correction: float | np.ndarray = 0.0,
 ) -> np.ndarray:
     """Return the expected absolute magnitude limit for test inputs."""
     return (
@@ -57,7 +57,7 @@ def expected_absolute_magnitude_limit(
         - 5.0 * np.log10(luminosity_distance_mpc)
         - 25.0
         - k_correction
-        - evolution_correction
+        - e_correction
     )
 
 
@@ -69,7 +69,7 @@ def test_lf_integrated_number_density_integrates_to_absolute_magnitude_limit() -
         m_lim=M_LIM,
         m_bright=M_BRIGHT,
         n_m=64,
-        luminosity_distance_mpc_fn=constant_luminosity_distance,
+        luminosity_distance_mpc=constant_luminosity_distance,
     )
 
     np.testing.assert_allclose(result, np.array([1.0, 1.0]))
@@ -83,7 +83,7 @@ def test_lf_integrated_number_density_preserves_lf_amplitude() -> None:
         m_lim=M_LIM,
         m_bright=M_BRIGHT,
         n_m=64,
-        luminosity_distance_mpc_fn=constant_luminosity_distance,
+        luminosity_distance_mpc=constant_luminosity_distance,
     )
 
     np.testing.assert_allclose(result, np.array([2.0, 2.0]))
@@ -97,7 +97,7 @@ def test_lf_integrated_number_density_accepts_scalar_redshift() -> None:
         m_lim=M_LIM,
         m_bright=M_BRIGHT,
         n_m=64,
-        luminosity_distance_mpc_fn=constant_luminosity_distance,
+        luminosity_distance_mpc=constant_luminosity_distance,
     )
 
     assert result.shape == ()
@@ -116,7 +116,7 @@ def test_lf_integrated_number_density_uses_luminosity_distance_function() -> Non
         m_lim=M_LIM,
         m_bright=M_BRIGHT,
         n_m=64,
-        luminosity_distance_mpc_fn=linear_luminosity_distance,
+        luminosity_distance_mpc=linear_luminosity_distance,
     )
 
     np.testing.assert_allclose(result, m_faint - M_BRIGHT)
@@ -130,7 +130,7 @@ def test_lf_integrated_number_density_applies_k_correction() -> None:
         m_lim=M_LIM,
         m_bright=M_BRIGHT,
         n_m=64,
-        luminosity_distance_mpc_fn=constant_luminosity_distance,
+        luminosity_distance_mpc=constant_luminosity_distance,
         k_correction=0.5,
     )
 
@@ -145,8 +145,8 @@ def test_lf_integrated_number_density_applies_evolution_correction() -> None:
         m_lim=M_LIM,
         m_bright=M_BRIGHT,
         n_m=64,
-        luminosity_distance_mpc_fn=constant_luminosity_distance,
-        evolution_correction=0.5,
+        luminosity_distance_mpc=constant_luminosity_distance,
+        e_correction=0.5,
     )
 
     np.testing.assert_allclose(result, np.array([0.5, 0.5]))
@@ -160,9 +160,9 @@ def test_lf_integrated_number_density_accepts_array_corrections() -> None:
         m_lim=M_LIM,
         m_bright=M_BRIGHT,
         n_m=64,
-        luminosity_distance_mpc_fn=constant_luminosity_distance,
+        luminosity_distance_mpc=constant_luminosity_distance,
         k_correction=np.array([0.0, 0.5]),
-        evolution_correction=np.array([0.0, 1.0]),
+        e_correction=np.array([0.0, 1.0]),
     )
 
     np.testing.assert_allclose(result, np.array([1.0, 0.0]))
@@ -176,7 +176,7 @@ def test_lf_integrated_number_density_returns_zero_when_limit_is_too_bright() ->
         m_lim=20.0,
         m_bright=M_BRIGHT,
         n_m=64,
-        luminosity_distance_mpc_fn=constant_luminosity_distance,
+        luminosity_distance_mpc=constant_luminosity_distance,
     )
 
     np.testing.assert_allclose(result, np.array([0.0, 0.0]))
@@ -190,7 +190,7 @@ def test_lf_integrated_number_density_rejects_negative_redshift() -> None:
             constant_lf,
             m_lim=M_LIM,
             m_bright=M_BRIGHT,
-            luminosity_distance_mpc_fn=constant_luminosity_distance,
+            luminosity_distance_mpc=constant_luminosity_distance,
         )
 
 
@@ -202,7 +202,7 @@ def test_lf_integrated_number_density_rejects_nonfinite_m_lim() -> None:
             constant_lf,
             m_lim=np.inf,
             m_bright=M_BRIGHT,
-            luminosity_distance_mpc_fn=constant_luminosity_distance,
+            luminosity_distance_mpc=constant_luminosity_distance,
         )
 
 
@@ -214,7 +214,7 @@ def test_lf_integrated_number_density_rejects_nonfinite_m_bright() -> None:
             constant_lf,
             m_lim=M_LIM,
             m_bright=np.nan,
-            luminosity_distance_mpc_fn=constant_luminosity_distance,
+            luminosity_distance_mpc=constant_luminosity_distance,
         )
 
 
@@ -231,7 +231,7 @@ def test_lf_integrated_number_density_rejects_nonpositive_luminosity_distance() 
             constant_lf,
             m_lim=M_LIM,
             m_bright=M_BRIGHT,
-            luminosity_distance_mpc_fn=bad_luminosity_distance,
+            luminosity_distance_mpc=bad_luminosity_distance,
         )
 
 
@@ -248,7 +248,7 @@ def test_lf_integrated_number_density_rejects_nonfinite_luminosity_distance() ->
             constant_lf,
             m_lim=M_LIM,
             m_bright=M_BRIGHT,
-            luminosity_distance_mpc_fn=bad_luminosity_distance,
+            luminosity_distance_mpc=bad_luminosity_distance,
         )
 
 
@@ -263,21 +263,21 @@ def test_lf_integrated_number_density_rejects_bad_correction_shape() -> None:
             constant_lf,
             m_lim=M_LIM,
             m_bright=M_BRIGHT,
-            luminosity_distance_mpc_fn=constant_luminosity_distance,
+            luminosity_distance_mpc=constant_luminosity_distance,
             k_correction=np.array([0.0, 0.1, 0.2]),
         )
 
 
 def test_lf_integrated_number_density_rejects_nonfinite_correction() -> None:
     """Tests that corrections must be finite."""
-    with pytest.raises(ValueError, match="evolution_correction contains NaN"):
+    with pytest.raises(ValueError, match="e_correction contains NaN"):
         lfrd.lf_integrated_number_density(
             [0.1, 0.2],
             constant_lf,
             m_lim=M_LIM,
             m_bright=M_BRIGHT,
-            luminosity_distance_mpc_fn=constant_luminosity_distance,
-            evolution_correction=np.array([0.0, np.nan]),
+            luminosity_distance_mpc=constant_luminosity_distance,
+            e_correction=np.array([0.0, np.nan]),
         )
 
 
@@ -294,6 +294,7 @@ def test_lf_integrated_number_density_calls_integral_with_expected_bounds(
         m_bright: float,
         m_faint: np.ndarray,
         n_m: int,
+        lf_kwargs: dict | None = None,
     ) -> np.ndarray:
         calls["z"] = z
         calls["lf"] = lf
@@ -314,7 +315,7 @@ def test_lf_integrated_number_density_calls_integral_with_expected_bounds(
         m_lim=M_LIM,
         m_bright=M_BRIGHT,
         n_m=123,
-        luminosity_distance_mpc_fn=constant_luminosity_distance,
+        luminosity_distance_mpc=constant_luminosity_distance,
     )
 
     np.testing.assert_allclose(result, np.array([10.0, 20.0]))
@@ -333,8 +334,8 @@ def test_lf_weighted_redshift_density_returns_unnormalized_density() -> None:
         m_lim=M_LIM,
         m_bright=M_BRIGHT,
         n_m=64,
-        luminosity_distance_mpc_fn=constant_luminosity_distance,
-        volume_weight_fn=linear_volume_weight,
+        luminosity_distance_mpc=constant_luminosity_distance,
+        volume_weight=linear_volume_weight,
         normalize=False,
     )
 
@@ -349,8 +350,8 @@ def test_lf_weighted_redshift_density_normalizes_density() -> None:
         m_lim=M_LIM,
         m_bright=M_BRIGHT,
         n_m=64,
-        luminosity_distance_mpc_fn=constant_luminosity_distance,
-        volume_weight_fn=linear_volume_weight,
+        luminosity_distance_mpc=constant_luminosity_distance,
+        volume_weight=linear_volume_weight,
         normalize=True,
     )
 
@@ -368,8 +369,8 @@ def test_lf_weighted_redshift_density_normalizes_on_multi_point_grid() -> None:
         m_lim=M_LIM,
         m_bright=M_BRIGHT,
         n_m=64,
-        luminosity_distance_mpc_fn=constant_luminosity_distance,
-        volume_weight_fn=linear_volume_weight,
+        luminosity_distance_mpc=constant_luminosity_distance,
+        volume_weight=linear_volume_weight,
         normalize=True,
     )
 
@@ -386,8 +387,8 @@ def test_lf_weighted_redshift_density_accepts_scalar_redshift_without_normalizin
         m_lim=M_LIM,
         m_bright=M_BRIGHT,
         n_m=64,
-        luminosity_distance_mpc_fn=constant_luminosity_distance,
-        volume_weight_fn=constant_volume_weight,
+        luminosity_distance_mpc=constant_luminosity_distance,
+        volume_weight=constant_volume_weight,
         normalize=False,
     )
 
@@ -406,8 +407,8 @@ def test_lf_weighted_redshift_density_rejects_scalar_redshift_when_normalizing()
             m_lim=M_LIM,
             m_bright=M_BRIGHT,
             n_m=64,
-            luminosity_distance_mpc_fn=constant_luminosity_distance,
-            volume_weight_fn=constant_volume_weight,
+            luminosity_distance_mpc=constant_luminosity_distance,
+            volume_weight=constant_volume_weight,
             normalize=True,
         )
 
@@ -420,8 +421,8 @@ def test_lf_weighted_redshift_density_rejects_negative_redshift() -> None:
             constant_lf,
             m_lim=M_LIM,
             m_bright=M_BRIGHT,
-            luminosity_distance_mpc_fn=constant_luminosity_distance,
-            volume_weight_fn=constant_volume_weight,
+            luminosity_distance_mpc=constant_luminosity_distance,
+            volume_weight=constant_volume_weight,
         )
 
 
@@ -438,8 +439,8 @@ def test_lf_weighted_redshift_density_rejects_negative_volume_weight() -> None:
             constant_lf,
             m_lim=M_LIM,
             m_bright=M_BRIGHT,
-            luminosity_distance_mpc_fn=constant_luminosity_distance,
-            volume_weight_fn=bad_volume_weight,
+            luminosity_distance_mpc=constant_luminosity_distance,
+            volume_weight=bad_volume_weight,
             normalize=False,
         )
 
@@ -457,8 +458,8 @@ def test_lf_weighted_redshift_density_rejects_nonfinite_volume_weight() -> None:
             constant_lf,
             m_lim=M_LIM,
             m_bright=M_BRIGHT,
-            luminosity_distance_mpc_fn=constant_luminosity_distance,
-            volume_weight_fn=bad_volume_weight,
+            luminosity_distance_mpc=constant_luminosity_distance,
+            volume_weight=bad_volume_weight,
             normalize=False,
         )
 
@@ -475,8 +476,8 @@ def test_lf_weighted_redshift_density_rejects_zero_normalization() -> None:
             m_lim=M_LIM,
             m_bright=M_BRIGHT,
             n_m=64,
-            luminosity_distance_mpc_fn=constant_luminosity_distance,
-            volume_weight_fn=constant_volume_weight,
+            luminosity_distance_mpc=constant_luminosity_distance,
+            volume_weight=constant_volume_weight,
             normalize=True,
         )
 
@@ -489,10 +490,10 @@ def test_lf_weighted_redshift_density_forwards_corrections_to_lf_density() -> No
         m_lim=M_LIM,
         m_bright=M_BRIGHT,
         n_m=64,
-        luminosity_distance_mpc_fn=constant_luminosity_distance,
-        volume_weight_fn=constant_volume_weight,
+        luminosity_distance_mpc=constant_luminosity_distance,
+        volume_weight=constant_volume_weight,
         k_correction=np.array([0.0, 0.5]),
-        evolution_correction=np.array([0.0, 1.0]),
+        e_correction=np.array([0.0, 1.0]),
         normalize=False,
     )
 
@@ -514,8 +515,8 @@ def test_lf_weighted_redshift_density_multiplies_lf_density_by_volume_weight(
         constant_lf,
         m_lim=M_LIM,
         m_bright=M_BRIGHT,
-        luminosity_distance_mpc_fn=constant_luminosity_distance,
-        volume_weight_fn=linear_volume_weight,
+        luminosity_distance_mpc=constant_luminosity_distance,
+        volume_weight=linear_volume_weight,
         normalize=False,
     )
 
@@ -568,12 +569,6 @@ def test_optional_correction_array_rejects_unbroadcastable_array() -> None:
         )
 
 
-def test_api_aliases_cover_public_exports() -> None:
-    """Tests that public redshift-density functions are included in API aliases."""
-    missing_aliases = set(lfrd.__all__) - set(lfrd.__api_aliases__)
-    assert missing_aliases == set()
-
-
 def test_lf_integrated_number_density_rejects_nonfinite_redshift() -> None:
     """Tests that non-finite redshifts are rejected."""
     with pytest.raises(ValueError, match="z contains NaN or infinite values"):
@@ -582,7 +577,7 @@ def test_lf_integrated_number_density_rejects_nonfinite_redshift() -> None:
             constant_lf,
             m_lim=M_LIM,
             m_bright=M_BRIGHT,
-            luminosity_distance_mpc_fn=constant_luminosity_distance,
+            luminosity_distance_mpc=constant_luminosity_distance,
         )
 
 
@@ -594,8 +589,8 @@ def test_lf_weighted_redshift_density_rejects_nonfinite_redshift() -> None:
             constant_lf,
             m_lim=M_LIM,
             m_bright=M_BRIGHT,
-            luminosity_distance_mpc_fn=constant_luminosity_distance,
-            volume_weight_fn=constant_volume_weight,
+            luminosity_distance_mpc=constant_luminosity_distance,
+            volume_weight=constant_volume_weight,
             normalize=False,
         )
 
@@ -631,8 +626,8 @@ def test_lf_weighted_redshift_density_rejects_zero_volume_weight_normalization()
             constant_lf,
             m_lim=M_LIM,
             m_bright=M_BRIGHT,
-            luminosity_distance_mpc_fn=constant_luminosity_distance,
-            volume_weight_fn=zero_volume_weight,
+            luminosity_distance_mpc=constant_luminosity_distance,
+            volume_weight=zero_volume_weight,
             normalize=True,
         )
 
@@ -645,7 +640,7 @@ def test_integrated_density_accepts_numerical_distance(distance) -> None:
         constant_lf,
         m_lim=M_LIM,
         m_bright=M_BRIGHT,
-        luminosity_distance_mpc_fn=distance,
+        luminosity_distance_mpc=distance,
     )
 
     np.testing.assert_allclose(result, [1.0, 1.0])
@@ -663,14 +658,14 @@ def test_integrated_density_distance_array_matches_callable() -> None:
     expected = lfrd.lf_integrated_number_density(
         z,
         constant_lf,
-        luminosity_distance_mpc_fn=linear_luminosity_distance,
+        luminosity_distance_mpc=linear_luminosity_distance,
         **kwargs,
     )
 
     result = lfrd.lf_integrated_number_density(
         z,
         constant_lf,
-        luminosity_distance_mpc_fn=linear_luminosity_distance(z),
+        luminosity_distance_mpc=linear_luminosity_distance(z),
         **kwargs,
     )
 
@@ -685,8 +680,8 @@ def test_weighted_density_accepts_numerical_weights(weight) -> None:
         constant_lf,
         m_lim=M_LIM,
         m_bright=M_BRIGHT,
-        luminosity_distance_mpc_fn=10.0,
-        volume_weight_fn=weight,
+        luminosity_distance_mpc=10.0,
+        volume_weight=weight,
         normalize=False,
     )
 
@@ -707,16 +702,16 @@ def test_weighted_density_arrays_match_callables(normalize: bool) -> None:
     expected = lfrd.lf_weighted_redshift_density(
         z,
         constant_lf,
-        luminosity_distance_mpc_fn=linear_luminosity_distance,
-        volume_weight_fn=linear_volume_weight,
+        luminosity_distance_mpc=linear_luminosity_distance,
+        volume_weight=linear_volume_weight,
         **kwargs,
     )
 
     result = lfrd.lf_weighted_redshift_density(
         z,
         constant_lf,
-        luminosity_distance_mpc_fn=linear_luminosity_distance(z),
-        volume_weight_fn=linear_volume_weight(z),
+        luminosity_distance_mpc=linear_luminosity_distance(z),
+        volume_weight=linear_volume_weight(z),
         **kwargs,
     )
 
@@ -732,7 +727,7 @@ def test_integrated_density_rejects_invalid_numerical_distance(distance) -> None
             constant_lf,
             m_lim=M_LIM,
             m_bright=M_BRIGHT,
-            luminosity_distance_mpc_fn=distance,
+            luminosity_distance_mpc=distance,
         )
 
 
@@ -745,8 +740,8 @@ def test_weighted_density_rejects_invalid_numerical_weight(weight) -> None:
             constant_lf,
             m_lim=M_LIM,
             m_bright=M_BRIGHT,
-            luminosity_distance_mpc_fn=10.0,
-            volume_weight_fn=weight,
+            luminosity_distance_mpc=10.0,
+            volume_weight=weight,
             normalize=False,
         )
 
@@ -760,8 +755,8 @@ def test_weighted_density_normalizes_with_unit_weight() -> None:
         constant_lf,
         m_lim=M_LIM,
         m_bright=M_BRIGHT,
-        luminosity_distance_mpc_fn=10.0,
-        volume_weight_fn=1.0,
+        luminosity_distance_mpc=10.0,
+        volume_weight=1.0,
         normalize=True,
     )
 
@@ -788,8 +783,8 @@ def test_weighted_density_with_astropy_cosmology() -> None:
         constant_lf,
         m_lim=24.5,
         m_bright=-24.0,
-        luminosity_distance_mpc_fn=distance,
-        volume_weight_fn=volume,
+        luminosity_distance_mpc=distance,
+        volume_weight=volume,
         normalize=False,
     )
 
@@ -799,5 +794,47 @@ def test_weighted_density_with_astropy_cosmology() -> None:
     assert result.shape == z.shape
     assert np.all(np.isfinite(result))
     assert np.all(result >= 0.0)
+
+    np.testing.assert_allclose(result, expected, rtol=1e-12)
+
+
+@pytest.mark.parametrize("normalize", [True, False])
+def test_callable_corrections_match_arrays(normalize: bool) -> None:
+    """Tests that callable and tabulated magnitude corrections give equivalent redshift densities."""
+    from lfkit.parameters import linear
+
+    z = np.linspace(0.1, 0.5, 50)
+
+    def k_correction(redshift):
+        """Return a positive redshift-dependent k-correction."""
+        return linear(redshift, intercept=0.0, slope=0.5)
+
+    def e_correction(redshift):
+        """Return a negative redshift-dependent evolution correction."""
+        return linear(redshift, intercept=0.0, slope=-0.3)
+
+    kwargs = {
+        "m_lim": M_LIM,
+        "m_bright": M_BRIGHT,
+        "luminosity_distance_mpc": 10.0,
+        "volume_weight": 1.0,
+        "normalize": normalize,
+    }
+
+    result = lfrd.lf_weighted_redshift_density(
+        z,
+        constant_lf,
+        k_correction=k_correction,
+        e_correction=e_correction,
+        **kwargs,
+    )
+
+    expected = lfrd.lf_weighted_redshift_density(
+        z,
+        constant_lf,
+        k_correction=k_correction(z),
+        e_correction=e_correction(z),
+        **kwargs,
+    )
 
     np.testing.assert_allclose(result, expected, rtol=1e-12)

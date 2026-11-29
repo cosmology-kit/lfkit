@@ -153,8 +153,18 @@ The corresponding absolute magnitude is
    M_h = M - 5\log_{10}(h).
 
 LFKit supports both conventions through the optional ``h`` argument
-in its magnitude conversion functions. By default, no rescaling
-is applied.
+in its magnitude conversion functions, apparent-magnitude luminosity
+function models, catalog completeness utilities, magnitude-window
+integrals, and redshift-density calculations.
+
+The default ``h=None`` uses physical absolute magnitudes, as does
+``h=1.0``. An explicit positive value of ``h`` selects the corresponding
+Hubble-scaled magnitude convention.
+
+The luminosity function parameters and absolute magnitude bounds must
+be expressed in the same convention. Magnitude rescaling does not
+automatically change luminosity units, luminosity function normalizations,
+or number density units.
 
 The conversions accept either a cosmology object and redshift or
 a directly supplied luminosity distance. Both interfaces use the
@@ -210,9 +220,20 @@ The corresponding inverse variance is
    \mathrm{ivar}_f =
    \frac{1}{\sigma_f^2}.
 
-Non-positive or non-finite propagated uncertainties receive zero
-inverse variance. Inverse variances that cannot be represented
-as finite floating-point values are also masked.
+The inverse variance can equivalently be expressed as
+
+.. math::
+
+   \mathrm{ivar}_f =
+   \frac{10^{0.8m_{\mathrm{AB}}}}
+   {(0.4\ln 10)^2\sigma_m^2}.
+
+Non-finite magnitudes and non-positive or non-finite magnitude
+uncertainties receive zero inverse variance. Inverse variances
+outside the representable floating-point range are also masked.
+
+A zero inverse variance indicates that a measurement receives no
+statistical weight. It does not imply zero measured flux.
 
 This propagation assumes small magnitude uncertainties and does
 not account for covariance between photometric bands.

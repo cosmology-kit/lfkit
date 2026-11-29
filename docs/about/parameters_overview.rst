@@ -17,6 +17,9 @@ Generic models can describe dependencies on redshift, halo mass,
 stellar mass, environment, or other physical quantities without
 assuming a particular luminosity function model.
 
+See :doc:`../examples/parameter_evolution` for executable examples
+and visual comparisons of the available models.
+
 
 Generic parameter evolution
 ---------------------------

@@ -209,7 +209,7 @@ def test_integrated_number_density_rejects_unbroadcastable_lf_values() -> None:
 def test_lf_weighted_integral_applies_constant_weight() -> None:
     """Tests that weighted LF integration applies a constant weight."""
 
-    def weight_fn(m_abs: np.ndarray, z: np.ndarray) -> np.ndarray:
+    def weight(m_abs: np.ndarray, z: np.ndarray) -> np.ndarray:
         """Return constant weights."""
         return 3.0 * np.ones_like(np.broadcast_arrays(m_abs, z)[0], dtype=float)
 
@@ -218,7 +218,7 @@ def test_lf_weighted_integral_applies_constant_weight() -> None:
         constant_lf,
         m_bright=-24.0,
         m_faint=-18.0,
-        weight_fn=weight_fn,
+        weight=weight,
         n_m=64,
     )
 
@@ -228,7 +228,7 @@ def test_lf_weighted_integral_applies_constant_weight() -> None:
 def test_lf_weighted_integral_applies_magnitude_weight() -> None:
     """Tests that weighted LF integration supports magnitude-dependent weights."""
 
-    def weight_fn(m_abs: np.ndarray, z: np.ndarray) -> np.ndarray:
+    def weight(m_abs: np.ndarray, z: np.ndarray) -> np.ndarray:
         """Return a positive magnitude-dependent weight."""
         return np.asarray(m_abs + 25.0, dtype=float)
 
@@ -237,7 +237,7 @@ def test_lf_weighted_integral_applies_magnitude_weight() -> None:
         constant_lf,
         m_bright=-24.0,
         m_faint=-18.0,
-        weight_fn=weight_fn,
+        weight=weight,
         n_m=128,
     )
 
@@ -251,31 +251,32 @@ def test_lf_weighted_integral_rejects_nonfinite_weight_values() -> None:
         """Return non-finite weights."""
         return np.full_like(m_abs, np.nan, dtype=float)
 
-    with pytest.raises(ValueError, match="weight_fn contains NaN or infinite values"):
+    with pytest.raises(ValueError, match="weight contains NaN or infinite values"):
         li.lf_weighted_integral(
             [0.1, 0.2],
             constant_lf,
             m_bright=-24.0,
             m_faint=-18.0,
-            weight_fn=bad_weight_fn,
+            weight=bad_weight_fn,
         )
 
 
-def test_lf_weighted_integral_rejects_negative_weight_values() -> None:
-    """Tests that negative weight values are rejected."""
+def test_lf_weighted_integral_accepts_negative_weight_values() -> None:
+    """Tests that negative weights produce signed LF integrals."""
 
-    def bad_weight_fn(m_abs: np.ndarray, z: np.ndarray) -> np.ndarray:
+    def weight(m_abs: np.ndarray, z: np.ndarray) -> np.ndarray:
         """Return negative weights."""
         return -np.ones_like(m_abs, dtype=float)
 
-    with pytest.raises(ValueError, match="weight_fn must be non-negative"):
-        li.lf_weighted_integral(
-            [0.1, 0.2],
-            constant_lf,
-            m_bright=-24.0,
-            m_faint=-18.0,
-            weight_fn=bad_weight_fn,
-        )
+    result = li.lf_weighted_integral(
+        [0.1, 0.2],
+        constant_lf,
+        m_bright=-24.0,
+        m_faint=-18.0,
+        weight=weight,
+    )
+
+    np.testing.assert_allclose(result, [-6.0, -6.0])
 
 
 def test_lf_weighted_integral_rejects_unbroadcastable_weight_values() -> None:
@@ -287,21 +288,21 @@ def test_lf_weighted_integral_rejects_unbroadcastable_weight_values() -> None:
 
     with pytest.raises(
         ValueError,
-        match="weight_fn must return values broadcastable",
+        match="weight must return values broadcastable",
     ):
         li.lf_weighted_integral(
             [0.1, 0.2],
             constant_lf,
             m_bright=-24.0,
             m_faint=-18.0,
-            weight_fn=bad_weight_fn,
+            weight=bad_weight_fn,
         )
 
 
 def test_selection_weighted_number_density_matches_weighted_integral() -> None:
     """Tests that selection-weighted density applies the selection function."""
 
-    def selection_fn(m_abs: np.ndarray, z: np.ndarray) -> np.ndarray:
+    def selection(m_abs: np.ndarray, z: np.ndarray) -> np.ndarray:
         """Return a constant fifty-percent selection."""
         return 0.5 * np.ones_like(np.broadcast_arrays(m_abs, z)[0], dtype=float)
 
@@ -310,7 +311,7 @@ def test_selection_weighted_number_density_matches_weighted_integral() -> None:
         double_lf,
         m_bright=-24.0,
         m_faint=-18.0,
-        selection_fn=selection_fn,
+        selection=selection,
         n_m=64,
     )
 
@@ -506,7 +507,7 @@ def test_magnitude_window_number_density_uses_absolute_bounds() -> None:
 def test_magnitude_window_density_supports_mixed_bounds() -> None:
     """Tests that the implementation correctly handles magnitude-window density with one apparent and one absolute bound."""
 
-    def luminosity_distance_mpc_fn(z: np.ndarray) -> np.ndarray:
+    def luminosity_distance_mpc(z: np.ndarray) -> np.ndarray:
         """Return a constant luminosity distance."""
         return 10.0 * np.ones_like(z, dtype=float)
 
@@ -515,7 +516,7 @@ def test_magnitude_window_density_supports_mixed_bounds() -> None:
         constant_lf,
         m_bright=-24.0,
         apparent_m_faint=12.0,
-        luminosity_distance_mpc_fn=luminosity_distance_mpc_fn,
+        luminosity_distance_mpc=luminosity_distance_mpc,
         n_m=64,
     )
 
@@ -567,7 +568,7 @@ def test_magnitude_window_density_requires_distance_for_apparent_bounds() -> Non
     """Tests that apparent magnitude bounds require a distance callable."""
     with pytest.raises(
         ValueError,
-        match="luminosity_distance_mpc_fn is required",
+        match="luminosity_distance_mpc is required",
     ):
         li.magnitude_window_number_density(
             0.1,
@@ -580,15 +581,15 @@ def test_magnitude_window_density_requires_distance_for_apparent_bounds() -> Non
 def test_magnitude_window_number_density_applies_k_and_e_corrections() -> None:
     """Tests that the implementation correctly handles apparent magnitude conversion with K- and E-corrections."""
 
-    def luminosity_distance_mpc_fn(z: np.ndarray) -> np.ndarray:
+    def luminosity_distance_mpc(z: np.ndarray) -> np.ndarray:
         """Return a constant luminosity distance."""
         return 10.0 * np.ones_like(z, dtype=float)
 
-    def k_correction_fn(z: np.ndarray) -> np.ndarray:
+    def k_correction(z: np.ndarray) -> np.ndarray:
         """Return a constant K-correction."""
         return 1.0 * np.ones_like(z, dtype=float)
 
-    def e_correction_fn(z: np.ndarray) -> np.ndarray:
+    def e_correction(z: np.ndarray) -> np.ndarray:
         """Return a constant E-correction."""
         return 0.5 * np.ones_like(z, dtype=float)
 
@@ -597,9 +598,9 @@ def test_magnitude_window_number_density_applies_k_and_e_corrections() -> None:
         constant_lf,
         m_bright=-24.0,
         apparent_m_faint=12.0,
-        luminosity_distance_mpc_fn=luminosity_distance_mpc_fn,
-        k_correction_fn=k_correction_fn,
-        e_correction_fn=e_correction_fn,
+        luminosity_distance_mpc=luminosity_distance_mpc,
+        k_correction=k_correction,
+        e_correction=e_correction,
         n_m=64,
     )
 
@@ -810,12 +811,6 @@ def test_private_bind_lf_wraps_redshift_dependent_model() -> None:
     np.testing.assert_allclose(result, np.array([12.0, 24.0]))
 
 
-def test_api_aliases_cover_public_exports() -> None:
-    """Tests that public integral functions are included in API aliases."""
-    missing_aliases = set(li.__all__) - set(li.__api_aliases__)
-    assert missing_aliases == set()
-
-
 def test_luminosity_weight_rejects_nonfinite_absolute_mag() -> None:
     """Tests that luminosity weights reject non-finite magnitudes."""
     with pytest.raises(
@@ -834,7 +829,7 @@ def test_luminosity_weight_clips_extreme_values() -> None:
 def test_lf_weighted_integral_accepts_scalar_weight_output() -> None:
     """Tests that scalar weight outputs broadcast over the LF grid."""
 
-    def weight_fn(m_abs: np.ndarray, z: np.ndarray) -> float:
+    def weight(m_abs: np.ndarray, z: np.ndarray) -> float:
         return 2.0
 
     result = li.lf_weighted_integral(
@@ -842,7 +837,7 @@ def test_lf_weighted_integral_accepts_scalar_weight_output() -> None:
         constant_lf,
         m_bright=-24.0,
         m_faint=-18.0,
-        weight_fn=weight_fn,
+        weight=weight,
         n_m=64,
     )
 
@@ -852,16 +847,16 @@ def test_lf_weighted_integral_accepts_scalar_weight_output() -> None:
 def test_selection_weighted_number_density_rejects_negative_selection() -> None:
     """Tests that negative selection values are rejected."""
 
-    def selection_fn(m_abs: np.ndarray, z: np.ndarray) -> np.ndarray:
+    def selection(m_abs: np.ndarray, z: np.ndarray) -> np.ndarray:
         return -np.ones_like(m_abs, dtype=float)
 
-    with pytest.raises(ValueError, match="weight_fn must be non-negative"):
+    with pytest.raises(ValueError, match="selection must lie between 0 and 1"):
         li.selection_weighted_number_density(
             [0.1, 0.2],
             constant_lf,
             m_bright=-24.0,
             m_faint=-18.0,
-            selection_fn=selection_fn,
+            selection=selection,
         )
 
 
@@ -883,41 +878,41 @@ def test_magnitude_window_number_density_rejects_duplicate_faint_bounds() -> Non
 def test_magnitude_window_density_rejects_nonpositive_luminosity_distance() -> None:
     """Tests that apparent bounds reject non-positive luminosity distances."""
 
-    def luminosity_distance_mpc_fn(z: np.ndarray) -> np.ndarray:
+    def luminosity_distance_mpc(z: np.ndarray) -> np.ndarray:
         return np.zeros_like(z, dtype=float)
 
     with pytest.raises(
         ValueError,
-        match="luminosity_distance_mpc_fn must be positive",
+        match="luminosity_distance_mpc must be positive",
     ):
         li.magnitude_window_number_density(
             [0.1, 0.2],
             constant_lf,
             apparent_m_bright=18.0,
             m_faint=-18.0,
-            luminosity_distance_mpc_fn=luminosity_distance_mpc_fn,
+            luminosity_distance_mpc=luminosity_distance_mpc,
         )
 
 
 def test_magnitude_window_density_rejects_nonfinite_k_correction() -> None:
     """Tests that non-finite K-corrections are rejected."""
 
-    def luminosity_distance_mpc_fn(z: np.ndarray) -> np.ndarray:
+    def luminosity_distance_mpc(z: np.ndarray) -> np.ndarray:
         return 10.0 * np.ones_like(z, dtype=float)
 
-    def k_correction_fn(z: np.ndarray) -> np.ndarray:
+    def k_correction(z: np.ndarray) -> np.ndarray:
         return np.full_like(z, np.nan, dtype=float)
 
     with pytest.raises(
-        ValueError, match="k_correction_fn contains NaN or infinite values"
+        ValueError, match="k_correction contains NaN or infinite values"
     ):
         li.magnitude_window_number_density(
             [0.1, 0.2],
             constant_lf,
             apparent_m_bright=18.0,
             m_faint=-18.0,
-            luminosity_distance_mpc_fn=luminosity_distance_mpc_fn,
-            k_correction_fn=k_correction_fn,
+            luminosity_distance_mpc=luminosity_distance_mpc,
+            k_correction=k_correction,
         )
 
 
@@ -936,13 +931,13 @@ def test_luminosity_weight_matches_photometry(
     m_reference,
 ) -> None:
     """Tests that consistent results are obtained from LF and photometric luminosity weights."""
-    from lfkit.photometry import luminosity_weight_from_magnitude
+    from lfkit.photometry import luminosity_ratio
 
     result = li.luminosity_weight(
         magnitudes,
         m_reference=m_reference,
     )
-    expected = luminosity_weight_from_magnitude(
+    expected = luminosity_ratio(
         magnitudes,
         reference_magnitude=m_reference,
     )
@@ -967,7 +962,7 @@ def test_luminosity_weight_is_independent_of_redshift() -> None:
     np.testing.assert_array_equal(result, expected)
 
 
-@pytest.mark.parametrize("weight", [0.0, 0.5, 1.0, 2.0])
+@pytest.mark.parametrize("weight", [-2.0, -1.0, 0.0, 0.5, 1.0, 2.0])
 def test_weighted_integral_numerical_weight(weight) -> None:
     """Tests that the implementation correctly handles number density with constant numerical weights."""
     from lfkit.models import schechter
@@ -988,7 +983,7 @@ def test_weighted_integral_numerical_weight(weight) -> None:
     result = li.lf_weighted_integral(
         z,
         schechter,
-        weight_fn=weight,
+        weight=weight,
         **kwargs,
     )
 
@@ -1017,7 +1012,7 @@ def test_weighted_integral_array_weights() -> None:
     result = li.lf_weighted_integral(
         z,
         schechter,
-        weight_fn=weights,
+        weight=weights,
         **kwargs,
     )
 
@@ -1043,7 +1038,7 @@ def test_weighted_integral_luminosity_kwargs(m_reference) -> None:
     result = li.lf_weighted_integral(
         z,
         schechter,
-        weight_fn=li.luminosity_weight,
+        weight=li.luminosity_weight,
         weight_kwargs={"m_reference": m_reference},
         **kwargs,
     )
@@ -1080,7 +1075,7 @@ def test_selection_weighted_density_kwargs() -> None:
     result = li.selection_weighted_number_density(
         z,
         schechter,
-        selection_fn=selection,
+        selection=selection,
         selection_kwargs={"fraction": 0.75},
         **kwargs,
     )
@@ -1090,7 +1085,7 @@ def test_selection_weighted_density_kwargs() -> None:
     np.testing.assert_allclose(result, 0.75 * expected)
 
 
-@pytest.mark.parametrize("weight", [-1.0, np.nan, np.inf])
+@pytest.mark.parametrize("weight", [np.nan, np.inf, -np.inf])
 def test_weighted_integral_invalid_numerical_weight(weight) -> None:
     """Tests that the implementation rejects invalid ordinary LF weights."""
     from lfkit.models import schechter
@@ -1101,7 +1096,7 @@ def test_weighted_integral_invalid_numerical_weight(weight) -> None:
             schechter,
             m_bright=-24.0,
             m_faint=-18.0,
-            weight_fn=weight,
+            weight=weight,
             lf_kwargs={
                 "phi_star": 1e-3,
                 "m_star": -20.5,
@@ -1120,7 +1115,7 @@ def test_weighted_integral_rejects_numerical_weight_kwargs() -> None:
             schechter,
             m_bright=-24.0,
             m_faint=-18.0,
-            weight_fn=0.5,
+            weight=0.5,
             weight_kwargs={"amplitude": 2.0},
             lf_kwargs={
                 "phi_star": 1e-3,
@@ -1359,7 +1354,7 @@ def test_smooth_selection_integral_analytic(width) -> None:
     result = li.selection_weighted_number_density(
         np.linspace(0.1, 2.0, 10),
         constant_lf,
-        selection_fn=li.smooth_magnitude_selection,
+        selection=li.smooth_magnitude_selection,
         selection_kwargs={
             "m_limit": -20.0,
             "width": width,
@@ -1394,7 +1389,7 @@ def test_smooth_selection_integral_declarative_threshold() -> None:
         z,
         schechter,
         lf_kwargs=lf_kwargs,
-        selection_fn=li.smooth_magnitude_selection,
+        selection=li.smooth_magnitude_selection,
         selection_kwargs={
             "m_limit": {
                 "model": "linear",
@@ -1425,4 +1420,197 @@ def test_smooth_selection_integral_declarative_threshold() -> None:
         expected,
         rtol=1e-12,
         atol=0.0,
+    )
+
+
+@pytest.mark.parametrize("selection", [0.0, 0.25, 0.5, 1.0])
+def test_selection_probability_bounds(selection) -> None:
+    """Tests that valid selection probabilities scale the number density."""
+    result = li.selection_weighted_number_density(
+        [0.1, 0.2],
+        constant_lf,
+        m_bright=-24.0,
+        m_faint=-18.0,
+        selection=selection,
+    )
+
+    np.testing.assert_allclose(result, 6.0 * selection)
+
+
+@pytest.mark.parametrize("selection", [-0.1, 1.1, 2.0])
+def test_selection_rejects_invalid_probabilities(selection) -> None:
+    """Tests that selection probabilities outside the unit interval are rejected."""
+    with pytest.raises(ValueError, match="must lie between 0 and 1"):
+        li.selection_weighted_number_density(
+            [0.1, 0.2],
+            constant_lf,
+            m_bright=-24.0,
+            m_faint=-18.0,
+            selection=selection,
+        )
+
+
+@pytest.mark.parametrize("selection", [np.nan, np.inf, -np.inf])
+def test_selection_rejects_nonfinite_probabilities(selection) -> None:
+    """Tests that non-finite selection probabilities are rejected."""
+    with pytest.raises(ValueError, match="selection"):
+        li.selection_weighted_number_density(
+            0.5,
+            constant_lf,
+            m_bright=-24.0,
+            m_faint=-18.0,
+            selection=selection,
+        )
+
+
+def test_signed_magnitude_dependent_weight() -> None:
+    """Tests that signed magnitude-dependent weights give the expected integral."""
+
+    def weight(magnitude, redshift):
+        """Return a weight that changes sign within the integration range."""
+        return magnitude + 22.0
+
+    result = li.lf_weighted_integral(
+        [0.1, 0.2],
+        constant_lf,
+        m_bright=-24.0,
+        m_faint=-18.0,
+        weight=weight,
+    )
+
+    np.testing.assert_allclose(result, 6.0)
+
+
+def test_signed_array_weights() -> None:
+    """Tests that signed numerical weights broadcast across redshift."""
+    weights = np.array([-2.0, 0.0, 3.0])
+
+    result = li.lf_weighted_integral(
+        [0.1, 0.2, 0.3],
+        constant_lf,
+        m_bright=-24.0,
+        m_faint=-18.0,
+        weight=weights,
+    )
+
+    np.testing.assert_allclose(result, 6.0 * weights)
+
+
+def test_weighted_integral_rejects_none() -> None:
+    """Tests that a required weight cannot be None."""
+    with pytest.raises(TypeError, match="weight"):
+        li.lf_weighted_integral(
+            0.5,
+            constant_lf,
+            m_bright=-24.0,
+            m_faint=-18.0,
+            weight=None,
+        )
+
+
+def test_selection_rejects_none() -> None:
+    """Tests that a required selection probability cannot be None."""
+    with pytest.raises(TypeError, match="selection"):
+        li.selection_weighted_number_density(
+            0.5,
+            constant_lf,
+            m_bright=-24.0,
+            m_faint=-18.0,
+            selection=None,
+        )
+
+
+@pytest.mark.parametrize(
+    "selected_bright, selected_faint",
+    [
+        (-25.0, -20.0),
+        (-22.0, -17.0),
+        (-25.0, -17.0),
+        (-28.0, -25.0),
+        (-17.0, -15.0),
+    ],
+)
+def test_selection_fraction_rejects_outside_windows(
+    selected_bright,
+    selected_faint,
+) -> None:
+    """Tests that nonempty selected windows must lie within the total window."""
+    with pytest.raises(ValueError, match="must lie within"):
+        li.selection_fraction(
+            0.5,
+            constant_lf,
+            m_selected_bright=selected_bright,
+            m_selected_faint=selected_faint,
+            m_total_bright=-24.0,
+            m_total_faint=-18.0,
+        )
+
+
+def test_selection_fraction_rejects_outside_array_window() -> None:
+    """Tests that containment is enforced for every redshift-dependent window."""
+    with pytest.raises(ValueError, match="must lie within"):
+        li.selection_fraction(
+            [0.1, 0.2, 0.3],
+            constant_lf,
+            m_selected_bright=[-23.0, -25.0, -21.0],
+            m_selected_faint=-18.0,
+            m_total_bright=-24.0,
+            m_total_faint=-18.0,
+        )
+
+
+@pytest.mark.parametrize(
+    "selected_bright, selected_faint",
+    [
+        (-20.0, -20.0),
+        (-18.0, -22.0),
+        (-26.0, -26.0),
+        (-16.0, -16.0),
+    ],
+)
+def test_selection_fraction_empty_windows(
+    selected_bright,
+    selected_faint,
+) -> None:
+    """Tests that empty selected magnitude windows return zero."""
+    result = li.selection_fraction(
+        [0.1, 0.2],
+        constant_lf,
+        m_selected_bright=selected_bright,
+        m_selected_faint=selected_faint,
+        m_total_bright=-24.0,
+        m_total_faint=-18.0,
+    )
+
+    np.testing.assert_array_equal(result, [0.0, 0.0])
+
+
+def test_selection_fraction_identical_windows() -> None:
+    """Tests that identical nonempty magnitude windows give unit fractions."""
+    result = li.selection_fraction(
+        [0.1, 0.2],
+        linear_magnitude_lf,
+        m_selected_bright=-24.0,
+        m_selected_faint=-18.0,
+        m_total_bright=-24.0,
+        m_total_faint=-18.0,
+    )
+
+    np.testing.assert_allclose(result, 1.0)
+
+
+def test_selection_fraction_variable_total_windows() -> None:
+    """Tests that selection fractions support varying parent magnitude windows."""
+    result = li.selection_fraction(
+        [0.1, 0.2, 0.3],
+        constant_lf,
+        m_selected_bright=-22.0,
+        m_selected_faint=-20.0,
+        m_total_bright=[-24.0, -23.0, -22.0],
+        m_total_faint=-18.0,
+    )
+
+    np.testing.assert_allclose(
+        result,
+        [2.0 / 6.0, 2.0 / 5.0, 2.0 / 4.0],
     )

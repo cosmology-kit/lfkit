@@ -7,12 +7,12 @@ from pathlib import Path
 from typing import Any, Literal, overload
 
 import numpy as np
-from numpy.typing import ArrayLike, NDArray
+from numpy.typing import ArrayLike
 
 import lfkit.corrections.poggianti1997 as pogg
 from lfkit.utils.interpolation import as_1d_finite_grid, build_1d_interpolator
+from lfkit.utils.types import FloatArray
 
-FloatArray = NDArray[np.float64]
 CorrectionFunction = Callable[[ArrayLike], ArrayLike]
 Metadata = dict[str, Any]
 

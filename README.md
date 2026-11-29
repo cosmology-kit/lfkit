@@ -20,7 +20,7 @@ effects, and cosmological calculations.
 
 - **Luminosity functions:** Schechter, Gaussian, power-law, Saunders, gamma,
   and non-parametric models, including generalized bright-end cutoffs
-  and additive galaxy populations.
+  and composite galaxy populations.
 - **Conditional luminosity functions:** models with one or more conditioning
   variables, central and satellite populations, Cacciato CLFs,
   and halo occupation statistics.

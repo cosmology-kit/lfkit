@@ -12,7 +12,7 @@ from lfkit.lf import (
     luminosity_weight,
     make_conditional_lf,
 )
-from lfkit.models import additive_lf, lognormal_lf, schechter
+from lfkit.models import composite_lf, lognormal_lf, schechter
 
 pytestmark = pytest.mark.benchmark
 
@@ -90,7 +90,7 @@ def test_composite_conditional_lf_matches_reference(
         ),
     ]
 
-    clf = make_conditional_lf(additive_lf)
+    clf = make_conditional_lf(composite_lf)
 
     result = clf(
         absolute_mag,
@@ -204,7 +204,7 @@ def test_composite_conditional_density_matches_reference(
     ]
 
     kwargs = {
-        "conditional_lf": make_conditional_lf(additive_lf),
+        "conditional_lf": make_conditional_lf(composite_lf),
         "conditional_lf_kwargs": {"components": components},
         "m_bright": m_bright,
         "m_faint": m_faint,

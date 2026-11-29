@@ -9,10 +9,10 @@ Composite models combine multiple luminosity function components. They are
 useful when a population is better described as a mixture rather than by one
 single analytic shape.
 
-Additive luminosity functions
------------------------------
+Composite luminosity functions
+------------------------------
 
-The :func:`lfkit.models.additive_lf` model combines any number of
+The :func:`lfkit.models.composite_lf` model combines any number of
 independently parameterized luminosity functions.
 
 Each component can have a different functional form and its own
@@ -27,7 +27,7 @@ population with a generalized bright-end cutoff.
    import matplotlib.pyplot as plt
    import cmasher as cmr
 
-   from lfkit.models import additive_lf, lognormal_lf, schechter
+   from lfkit.models import composite_lf, lognormal_lf, schechter
    from lfkit.photometry import magnitude_difference_from_luminosity_ratio
 
    LABEL_SIZE = 15
@@ -81,7 +81,7 @@ population with a generalized bright-end cutoff.
    )
    ax.plot(
        absolute_mag,
-       additive_lf(absolute_mag, components=components),
+       composite_lf(absolute_mag, components=components),
        lw=3,
        color=colors[2],
        label="Total luminosity function",

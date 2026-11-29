@@ -8,9 +8,9 @@ lfkit.lf.fractions
 
    .. autosummary::
 
-      blue_fraction_from_lf
-      complement_fraction_from_lf
-      fraction_from_lf
-      population_densities_from_lf
-      red_blue_fractions_from_lf
-      red_fraction_from_lf
+      blue_fraction
+      complement_fraction
+      fraction
+      population_densities
+      red_blue
+      red_fraction

@@ -6,17 +6,17 @@ import numpy as np
 import pytest
 
 from lfkit.lf.models.composite import (
-    additive_lf,
+    composite_lf,
 )
 from lfkit.lf.models.gaussian import lognormal_lf
 from lfkit.lf.models.schechter import schechter
 
 
-def test_additive_lf_sums_single_component() -> None:
-    """Tests that additive_lf returns a single component unchanged."""
+def test_composite_lf_sums_single_component() -> None:
+    """Tests that composite_lf returns a single component unchanged."""
     absolute_mag = np.array([-22.0, -21.0, -20.0])
 
-    result = additive_lf(
+    result = composite_lf(
         absolute_mag,
         lambda mag: np.ones_like(mag),
     )
@@ -24,11 +24,11 @@ def test_additive_lf_sums_single_component() -> None:
     np.testing.assert_allclose(result, np.ones_like(absolute_mag))
 
 
-def test_additive_lf_sums_multiple_components() -> None:
-    """Tests that additive_lf sums several component functions."""
+def test_composite_lf_sums_multiple_components() -> None:
+    """Tests that composite_lf sums several component functions."""
     absolute_mag = np.array([-22.0, -21.0, -20.0])
 
-    result = additive_lf(
+    result = composite_lf(
         absolute_mag,
         lambda mag: np.ones_like(mag),
         lambda mag: 2.0 * np.ones_like(mag),
@@ -39,9 +39,9 @@ def test_additive_lf_sums_multiple_components() -> None:
     np.testing.assert_allclose(result, expected)
 
 
-def test_additive_lf_accepts_scalar_input() -> None:
-    """Tests that additive_lf accepts scalar magnitude input."""
-    result = additive_lf(
+def test_composite_lf_accepts_scalar_input() -> None:
+    """Tests that composite_lf accepts scalar magnitude input."""
+    result = composite_lf(
         -21.0,
         lambda mag: np.ones_like(mag),
         lambda mag: 2.0 * np.ones_like(mag),
@@ -51,11 +51,11 @@ def test_additive_lf_accepts_scalar_input() -> None:
     np.testing.assert_allclose(result, np.array(3.0))
 
 
-def test_additive_lf_preserves_array_shape() -> None:
-    """Tests that additive_lf preserves the input magnitude shape."""
+def test_composite_lf_preserves_array_shape() -> None:
+    """Tests that composite_lf preserves the input magnitude shape."""
     absolute_mag = np.array([[-23.0, -22.0], [-21.0, -20.0]])
 
-    result = additive_lf(
+    result = composite_lf(
         absolute_mag,
         lambda mag: np.ones_like(mag),
         lambda mag: mag + 25.0,
@@ -64,9 +64,9 @@ def test_additive_lf_preserves_array_shape() -> None:
     assert result.shape == absolute_mag.shape
 
 
-def test_additive_lf_returns_float_array() -> None:
-    """Tests that additive_lf returns a floating-point array."""
-    result = additive_lf(
+def test_composite_lf_returns_float_array() -> None:
+    """Tests that composite_lf returns a floating-point array."""
+    result = composite_lf(
         np.array([-22, -21, -20]),
         lambda mag: np.ones_like(mag, dtype=int),
     )
@@ -74,31 +74,31 @@ def test_additive_lf_returns_float_array() -> None:
     assert result.dtype.kind == "f"
 
 
-def test_additive_lf_rejects_missing_components() -> None:
-    """Tests that additive_lf requires at least one component."""
+def test_composite_lf_rejects_missing_components() -> None:
+    """Tests that composite_lf requires at least one component."""
     with pytest.raises(
         ValueError,
         match="At least one luminosity function component is required",
     ):
-        additive_lf(np.array([-22.0, -21.0]))
+        composite_lf(np.array([-22.0, -21.0]))
 
 
-def test_additive_lf_rejects_nonfinite_magnitudes() -> None:
-    """Tests that additive_lf rejects non-finite magnitude values."""
+def test_composite_lf_rejects_nonfinite_magnitudes() -> None:
+    """Tests that composite_lf rejects non-finite magnitude values."""
     with pytest.raises(
         ValueError, match="absolute_mag contains NaN or infinite values"
     ):
-        additive_lf(
+        composite_lf(
             np.array([-22.0, np.nan]),
             lambda mag: np.ones_like(mag),
         )
 
 
-def test_additive_lf_supports_broadcastable_scalar_component() -> None:
-    """Tests that additive_lf supports scalar component outputs."""
+def test_composite_lf_supports_broadcastable_scalar_component() -> None:
+    """Tests that composite_lf supports scalar component outputs."""
     absolute_mag = np.array([-22.0, -21.0, -20.0])
 
-    result = additive_lf(
+    result = composite_lf(
         absolute_mag,
         lambda mag: 1.0,
         lambda mag: np.ones_like(mag),
@@ -108,7 +108,7 @@ def test_additive_lf_supports_broadcastable_scalar_component() -> None:
 
 
 @pytest.mark.parametrize("n_components", [1, 2, 3, 5])
-def test_additive_lf_accepts_parameterized_components(
+def test_composite_lf_accepts_parameterized_components(
     n_components: int,
 ) -> None:
     """Tests that the implementation correctly handles composition of independently parameterized luminosity functions."""
@@ -126,14 +126,14 @@ def test_additive_lf_accepts_parameterized_components(
 
     components = [(schechter, params) for params in parameters]
 
-    result = additive_lf(absolute_mag, *components)
+    result = composite_lf(absolute_mag, *components)
 
     expected = sum(schechter(absolute_mag, **params) for params in parameters)
 
     np.testing.assert_allclose(result, expected, rtol=1e-12)
 
 
-def test_additive_lf_combines_different_model_families() -> None:
+def test_composite_lf_combines_different_model_families() -> None:
     """Tests that the implementation correctly handles composition of distinct luminosity function families."""
     absolute_mag = np.linspace(-24.0, -16.0, 100)
 
@@ -150,7 +150,7 @@ def test_additive_lf_combines_different_model_families() -> None:
         "cutoff_power": 2.0,
     }
 
-    result = additive_lf(
+    result = composite_lf(
         absolute_mag,
         (lognormal_lf, central_kwargs),
         (schechter, satellite_kwargs),
@@ -163,7 +163,7 @@ def test_additive_lf_combines_different_model_families() -> None:
     np.testing.assert_allclose(result, expected, rtol=1e-12)
 
 
-def test_additive_lf_accepts_mixed_component_types() -> None:
+def test_composite_lf_accepts_mixed_component_types() -> None:
     """Tests that the implementation correctly handles composition of callable and parameterized components."""
     absolute_mag = np.linspace(-24.0, -16.0, 100)
 
@@ -173,7 +173,7 @@ def test_additive_lf_accepts_mixed_component_types() -> None:
         "alpha": -1.18,
     }
 
-    result = additive_lf(
+    result = composite_lf(
         absolute_mag,
         np.ones_like,
         (schechter, parameters),
@@ -184,7 +184,7 @@ def test_additive_lf_accepts_mixed_component_types() -> None:
     np.testing.assert_allclose(result, expected, rtol=1e-12)
 
 
-def test_additive_lf_broadcasts_conditioning_grid() -> None:
+def test_composite_lf_broadcasts_conditioning_grid() -> None:
     """Tests that the implementation correctly handles composition across independently varying conditioning grids."""
     absolute_mag = np.linspace(-24.0, -16.0, 100)[None, :]
 
@@ -201,7 +201,7 @@ def test_additive_lf_broadcasts_conditioning_grid() -> None:
         "cutoff_power": 2.0,
     }
 
-    result = additive_lf(
+    result = composite_lf(
         absolute_mag,
         (lognormal_lf, central_kwargs),
         (schechter, satellite_kwargs),
@@ -218,7 +218,7 @@ def test_additive_lf_broadcasts_conditioning_grid() -> None:
     np.testing.assert_allclose(result, expected, rtol=1e-12)
 
 
-def test_additive_lf_parameterized_scalar_input() -> None:
+def test_composite_lf_parameterized_scalar_input() -> None:
     """Tests that the implementation correctly handles scalar evaluation of parameterized components."""
     parameters = {
         "phi_star": 0.004,
@@ -226,7 +226,7 @@ def test_additive_lf_parameterized_scalar_input() -> None:
         "alpha": -1.18,
     }
 
-    result = additive_lf(
+    result = composite_lf(
         -21.0,
         (schechter, parameters),
         (schechter, parameters),
@@ -242,7 +242,7 @@ def test_additive_lf_parameterized_scalar_input() -> None:
     )
 
 
-def test_additive_lf_preserves_parameter_dictionary() -> None:
+def test_composite_lf_preserves_parameter_dictionary() -> None:
     """Tests that composition does not modify model parameters."""
     parameters = {
         "phi_star": 0.004,
@@ -253,7 +253,7 @@ def test_additive_lf_preserves_parameter_dictionary() -> None:
 
     original = parameters.copy()
 
-    additive_lf(-21.0, (schechter, parameters))
+    composite_lf(-21.0, (schechter, parameters))
 
     assert parameters == original
 
@@ -271,34 +271,34 @@ def test_additive_lf_preserves_parameter_dictionary() -> None:
         (schechter, {}, {}),
     ],
 )
-def test_additive_lf_rejects_invalid_components(component) -> None:
+def test_composite_lf_rejects_invalid_components(component) -> None:
     """Tests that malformed component specifications are rejected."""
     with pytest.raises(TypeError, match="Component 0"):
-        additive_lf(-21.0, component)
+        composite_lf(-21.0, component)
 
 
-def test_additive_lf_rejects_negative_component() -> None:
+def test_composite_lf_rejects_negative_component() -> None:
     """Tests that individual luminosity functions must be nonnegative."""
     with pytest.raises(ValueError, match="returned negative values"):
-        additive_lf(
+        composite_lf(
             np.array([1.0, 2.0]),
             np.negative,
         )
 
 
 @pytest.mark.parametrize("value", [np.nan, np.inf, -np.inf])
-def test_additive_lf_rejects_nonfinite_component(
+def test_composite_lf_rejects_nonfinite_component(
     value: float,
 ) -> None:
     """Tests that component values must be finite."""
     with pytest.raises(ValueError, match="component_0"):
-        additive_lf(
+        composite_lf(
             np.array([-22.0, -21.0]),
             (np.full_like, {"fill_value": value}),
         )
 
 
-def test_additive_lf_rejects_incompatible_component_shapes() -> None:
+def test_composite_lf_rejects_incompatible_component_shapes() -> None:
     """Tests that incompatible component grids cannot be combined."""
     absolute_mag = np.linspace(-24.0, -16.0, 100)[None, :]
 
@@ -309,7 +309,7 @@ def test_additive_lf_rejects_incompatible_component_shapes() -> None:
     }
 
     with pytest.raises(ValueError):
-        additive_lf(
+        composite_lf(
             absolute_mag,
             (
                 schechter,
@@ -329,7 +329,7 @@ def test_additive_lf_rejects_incompatible_component_shapes() -> None:
 
 
 @pytest.mark.parametrize("container", [list, tuple])
-def test_additive_lf_accepts_keyword_components(container) -> None:
+def test_composite_lf_accepts_keyword_components(container) -> None:
     """Tests that the implementation correctly handles keyword-based composition of luminosity functions."""
     mag = np.linspace(-24.0, -16.0, 100)
 
@@ -349,15 +349,15 @@ def test_additive_lf_accepts_keyword_components(container) -> None:
     )
 
     np.testing.assert_array_equal(
-        additive_lf(mag, components=components),
-        additive_lf(mag, *components),
+        composite_lf(mag, components=components),
+        composite_lf(mag, *components),
     )
 
 
-def test_additive_lf_rejects_mixed_interfaces() -> None:
+def test_composite_lf_rejects_mixed_interfaces() -> None:
     """Tests that ambiguous component specifications are rejected."""
     with pytest.raises(ValueError, match="not both"):
-        additive_lf(
+        composite_lf(
             -21.0,
             np.ones_like,
             components=[np.ones_like],
@@ -365,18 +365,18 @@ def test_additive_lf_rejects_mixed_interfaces() -> None:
 
 
 @pytest.mark.parametrize("components", [[], ()])
-def test_additive_lf_rejects_empty_keyword_components(
+def test_composite_lf_rejects_empty_keyword_components(
     components,
 ) -> None:
     """Tests that keyword composition requires at least one component."""
     with pytest.raises(ValueError, match="At least one"):
-        additive_lf(-21.0, components=components)
+        composite_lf(-21.0, components=components)
 
 
 @pytest.mark.parametrize("components", [1.0, "schechter", {}, np.ones_like])
-def test_additive_lf_rejects_invalid_keyword_components(
+def test_composite_lf_rejects_invalid_keyword_components(
     components,
 ) -> None:
     """Tests that keyword components must form a sequence."""
     with pytest.raises(TypeError, match="components must be a sequence"):
-        additive_lf(-21.0, components=components)
+        composite_lf(-21.0, components=components)

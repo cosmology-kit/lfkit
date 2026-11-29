@@ -11,20 +11,20 @@ conditioning variables through named evolution models or custom callables.
 
 from __future__ import annotations
 
-from collections.abc import Callable, Mapping
+from collections.abc import Mapping
 from functools import wraps
 from typing import Any
 
 import numpy as np
 
 from lfkit.parameters import evaluate_parameter_model
-from lfkit.utils.types import FloatArray, FloatInput
+from lfkit.utils.types import FloatArray, FloatInput, LuminosityFunction
 from lfkit.utils.validators import validate_array
 
 
 def make_conditional_lf(
-    lf_model: Callable[..., FloatArray],
-) -> Callable[..., FloatArray]:
+    lf_model: LuminosityFunction,
+) -> LuminosityFunction:
     """Return a conditional version of a luminosity function model.
 
     The conditional luminosity function describes the magnitude distribution
@@ -73,6 +73,7 @@ def make_conditional_lf(
         phi = lf_model(absolute_mag_arr, **evaluated_kwargs)
         return _validate_lf_output(phi, name=lf_model.__name__)
 
+    conditional_model._lfkit_conditional = True
     return conditional_model
 
 

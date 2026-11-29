@@ -23,6 +23,39 @@ in :math:`{\rm Mpc}^{-3}`, the luminosity function has units of
 densities have units of :math:`{\rm Mpc}^{-3}`.
 
 
+Weighted integration
+--------------------
+
+A general weighted luminosity function integral has the form
+
+.. math::
+
+   I_w(z) =
+   \int_{M_{\rm bright}}^{M_{\rm faint}}
+   w(M,z)\,\phi(M,z)\,\mathrm{d}M.
+
+The weight determines which property of the galaxy population is integrated.
+LFKit provides the following functions in ``lfkit.lf``:
+
+* ``integrated_number_density`` integrates the luminosity function without
+  additional weighting.
+* ``lf_weighted_integral`` accepts arbitrary finite real weights, including
+  positive, negative, and zero values.
+* ``integrated_luminosity_density`` weights galaxies by their luminosity
+  relative to a reference luminosity.
+* ``selection_weighted_number_density`` weights galaxies by their selection
+  probability, which must lie between zero and one.
+
+Weights may be numerical scalars, arrays, or callables.
+Callable parameters can be supplied through the corresponding keyword
+argument dictionary.
+
+General weights are not restricted to probabilities.
+For example, inverse-completeness weights greater than one and signed
+statistical weights can be used with ``lf_weighted_integral``.
+The luminosity function itself must remain finite and non-negative.
+
+
 Integrated number density
 -------------------------
 
@@ -211,7 +244,7 @@ redshift for the same underlying luminosity function model.
    from lfkit.models import evolving_schechter
    from lfkit.lf import (
        integrated_luminosity_density,
-       mean_luminosity as calculate_mean_luminosity,
+       mean_luminosity,
    )
 
    LABEL_SIZE = 15
@@ -240,7 +273,7 @@ redshift for the same underlying luminosity function model.
        lf_kwargs=lf_kwargs,
    )
 
-   mean_luminosity = calculate_mean_luminosity(
+   mean_luminosity_arr = mean_luminosity(
        redshift,
        lf_model,
        m_bright=-24.0,
@@ -262,7 +295,7 @@ redshift for the same underlying luminosity function model.
    )
    ax.plot(
        redshift,
-       mean_luminosity / mean_luminosity[0],
+       mean_luminosity_arr / mean_luminosity_arr[0],
        lw=3,
        color=blue,
        label="Mean luminosity",
@@ -279,16 +312,42 @@ redshift for the same underlying luminosity function model.
 Selection-weighted number density
 ---------------------------------
 
-Selection weights can be applied directly through the integrals API. This is
-useful when a sample is not selected by a hard magnitude cut alone, but instead
-has a gradual completeness, targeting, or selection probability.
+Selection probabilities can be applied directly through the integrals API.
+This is useful when a sample is not selected by a hard magnitude cut alone,
+but instead has a gradual completeness or targeting probability.
+
+The selected number density is
+
+.. math::
+
+   n_{\rm sel}(z) =
+   \int_{M_{\rm bright}}^{M_{\rm faint}}
+   S(M,z)\,\phi(M,z)\,\mathrm{d}M,
+
+where the selection probability satisfies
+
+.. math::
+
+   0 \leq S(M,z) \leq 1.
+
+Consequently, the selected number density satisfies
+
+.. math::
+
+   0 \leq n_{\rm sel}(z) \leq n(z),
+
+where :math:`n(z)` is the unweighted number density over the same magnitude
+range.
+
+Values outside the unit interval are rejected rather than clipped.
 
 This example uses the built-in ``smooth_magnitude_selection`` function
 with a redshift-dependent limiting magnitude and a fixed transition width.
 The limiting magnitude is configured using a named parameter evolution model.
-Custom selection callables are also supported. The selected number density is lower than the total number density
-because the selection downweights part of the magnitude range instead of
-retaining every galaxy equally.
+Custom selection callables are also supported.
+The selected number density is lower than the total number density in this
+example because the selection downweights part of the magnitude range
+instead of retaining every galaxy equally.
 
 .. plot::
    :include-source: True
@@ -335,7 +394,7 @@ retaining every galaxy equally.
    n_selected = selection_weighted_number_density(
        redshift,
        lf_model,
-       selection_fn=smooth_magnitude_selection,
+       selection=smooth_magnitude_selection,
        selection_kwargs={
            "m_limit": {
                "model": "linear",
@@ -378,8 +437,8 @@ retaining every galaxy equally.
    plt.tight_layout()
 
 
-Selection fraction
-------------------
+Fraction retained by a soft selection
+-------------------------------------
 
 The selected fraction is the ratio between the selection-weighted number density
 and the total number density over the same reference magnitude range. It is a
@@ -453,7 +512,7 @@ of the soft transition to represent a different survey selection.
        n_selected = selection_weighted_number_density(
            redshift,
            lf_model,
-           selection_fn=smooth_magnitude_selection,
+           selection=smooth_magnitude_selection,
            selection_kwargs={
                "m_limit": {
                    "model": "linear",
@@ -516,5 +575,451 @@ of the soft transition to represent a different survey selection.
    cbar = fig.colorbar(mesh, ax=ax)
    cbar.set_label("Selected fraction", fontsize=LABEL_SIZE)
    cbar.ax.tick_params(labelsize=TICK_SIZE)
+
+   plt.tight_layout()
+
+
+Luminosity weights and weighted integrals
+-----------------------------------------
+
+The luminosity weight associated with an absolute magnitude is
+
+.. math::
+
+   w_L(M) = \frac{L(M)}{L_{\rm ref}}
+          = 10^{-0.4(M-M_{\rm ref})}.
+
+Brighter galaxies receive larger luminosity weights.
+
+The general ``lf_weighted_integral`` function can be combined with
+``luminosity_weight`` to calculate luminosity density directly.
+This is equivalent to using ``integrated_luminosity_density`` with
+the same reference magnitude and integration bounds.
+
+.. plot::
+   :include-source: True
+   :width: 760
+
+   import numpy as np
+   import matplotlib.pyplot as plt
+   import cmasher as cmr
+
+   from lfkit.models import evolving_schechter
+   from lfkit.lf import (
+       luminosity_weight,
+       lf_weighted_integral,
+       integrated_luminosity_density,
+   )
+
+   lf_kwargs = {
+       "phi_model": "linear_p",
+       "phi_kwargs": {"phi_0_star": 1.0e-3, "p": 0.7},
+       "m_star_model": "linear_q",
+       "m_star_kwargs": {"m_0_star": -20.5, "q": 0.8, "z_ref": 0.1},
+       "alpha_model": "constant",
+       "alpha_kwargs": {"alpha": -1.1},
+   }
+
+   magnitude = np.linspace(-24.0, -16.0, 300)
+   redshift = np.linspace(0.05, 1.5, 180)
+   m_reference = -20.5
+
+   weights = luminosity_weight(
+       magnitude,
+       m_reference=m_reference,
+   )
+
+   weighted_density = lf_weighted_integral(
+       redshift,
+       evolving_schechter,
+       m_bright=-24.0,
+       m_faint=-16.0,
+       weight=luminosity_weight,
+       weight_kwargs={"m_reference": m_reference},
+       n_m=800,
+       lf_kwargs=lf_kwargs,
+   )
+
+   luminosity_density = integrated_luminosity_density(
+       redshift,
+       evolving_schechter,
+       m_bright=-24.0,
+       m_faint=-16.0,
+       m_reference=m_reference,
+       n_m=800,
+       lf_kwargs=lf_kwargs,
+   )
+
+   colors = cmr.take_cmap_colors("cmr.guppy", 3)
+
+   fig, axes = plt.subplots(1, 2, figsize=(12.0, 4.8))
+
+   axes[0].plot(magnitude, weights, color=colors[0], lw=3)
+   axes[0].axvline(m_reference, color="gray", ls="--")
+   axes[0].set_yscale("log")
+   axes[0].set_xlabel("Absolute magnitude $M$", fontsize=15)
+   axes[0].set_ylabel(r"$L/L_{\rm ref}$", fontsize=15)
+   axes[0].set_title("Luminosity weights", fontsize=17)
+
+   axes[1].plot(
+       redshift,
+       weighted_density,
+       color=colors[0],
+       lw=3,
+       label="General weighted integral",
+   )
+   axes[1].plot(
+       redshift,
+       luminosity_density,
+       color=colors[2],
+       lw=2,
+       ls="--",
+       label="Luminosity density",
+   )
+   axes[1].set_xlabel("Redshift $z$", fontsize=15)
+   axes[1].set_ylabel(
+       r"Luminosity density [$L_{\rm ref}\,\mathrm{Mpc}^{-3}$]",
+       fontsize=15,
+   )
+   axes[1].set_title("Equivalent weighted integrals", fontsize=17)
+   axes[1].legend(fontsize=12)
+
+   for ax in axes:
+       ax.tick_params(labelsize=13)
+
+   plt.tight_layout()
+
+
+Hard magnitude selection fractions
+----------------------------------
+
+A hard magnitude selection retains all galaxies within a specified
+magnitude window.
+
+The fraction of galaxies retained relative to a reference magnitude
+range is
+
+.. math::
+
+   f_{\rm sel}(z) =
+   \frac{
+       \int_{M_{\rm sel,bright}}^{M_{\rm sel,faint}}
+       \phi(M,z)\,\mathrm{d}M
+   }{
+       \int_{M_{\rm tot,bright}}^{M_{\rm tot,faint}}
+       \phi(M,z)\,\mathrm{d}M
+   }.
+
+The selected window must lie within the reference window whenever
+the selected window is nonempty.
+
+The ``selection_fraction`` function evaluates a finite magnitude
+window, while ``cumulative_selection_function`` evaluates the
+fraction brighter or fainter than a magnitude threshold.
+
+The brighter and fainter cumulative fractions sum to one, up to
+numerical integration accuracy, when the reference number density
+is positive.
+
+.. plot::
+   :include-source: True
+   :width: 760
+
+   import numpy as np
+   import matplotlib.pyplot as plt
+   import cmasher as cmr
+
+   from lfkit.models import evolving_schechter
+   from lfkit.lf import (
+       selection_fraction,
+       cumulative_selection_function,
+   )
+
+   lf_kwargs = {
+       "phi_model": "linear_p",
+       "phi_kwargs": {"phi_0_star": 1.0e-3, "p": 0.7},
+       "m_star_model": "linear_q",
+       "m_star_kwargs": {"m_0_star": -20.5, "q": 0.8, "z_ref": 0.1},
+       "alpha_model": "constant",
+       "alpha_kwargs": {"alpha": -1.1},
+   }
+
+   redshift = np.linspace(0.05, 1.5, 180)
+   thresholds = np.linspace(-24.0, -16.0, 250)
+   colors = cmr.take_cmap_colors("cmr.guppy", 3)
+
+   fig, axes = plt.subplots(1, 2, figsize=(12.0, 4.8))
+
+   for faint_limit, color in zip(
+       [-21.0, -19.0, -17.0],
+       colors,
+   ):
+       selected = selection_fraction(
+           redshift,
+           evolving_schechter,
+           m_selected_bright=-24.0,
+           m_selected_faint=faint_limit,
+           m_total_bright=-24.0,
+           m_total_faint=-16.0,
+           n_m=800,
+           lf_kwargs=lf_kwargs,
+       )
+
+       axes[0].plot(
+           redshift,
+           selected,
+           color=color,
+           lw=3,
+           label=fr"$M_{{\rm faint}}={faint_limit:.0f}$",
+       )
+
+   for brighter_than, color, label in zip(
+       [True, False],
+       [colors[0], colors[2]],
+       ["Brighter", "Fainter"],
+   ):
+       cumulative = cumulative_selection_function(
+           0.5,
+           evolving_schechter,
+           m_threshold=thresholds,
+           m_bright=-24.0,
+           m_faint=-16.0,
+           brighter_than=brighter_than,
+           n_m=800,
+           lf_kwargs=lf_kwargs,
+       )
+
+       axes[1].plot(
+           thresholds,
+           cumulative,
+           color=color,
+           lw=3,
+           label=label,
+       )
+
+   axes[0].set_xlabel("Redshift $z$", fontsize=15)
+   axes[0].set_title("Finite-window fractions", fontsize=17)
+
+   axes[1].set_xlabel("Magnitude threshold", fontsize=15)
+   axes[1].set_title("Cumulative fractions at $z=0.5$", fontsize=17)
+
+   for ax in axes:
+       ax.set_ylabel("Selected fraction", fontsize=15)
+       ax.set_ylim(-0.02, 1.02)
+       ax.tick_params(labelsize=13)
+       ax.legend(fontsize=12)
+
+   plt.tight_layout()
+
+
+Smooth magnitude selection probabilities
+----------------------------------------
+
+A smooth selection replaces a sharp magnitude threshold with a
+continuous probability of retaining a galaxy.
+
+LFKit provides a logistic selection function,
+
+.. math::
+
+   S(M,z) =
+   \frac{1}{
+       1+\exp[(M-M_{\rm lim}(z))/w]
+   },
+
+where :math:`M_{\rm lim}(z)` is the magnitude at which the
+selection probability equals one half and :math:`w` controls
+the transition width.
+
+Smaller widths produce sharper transitions.
+The limiting magnitude may be constant or depend on a conditioning
+variable through a named parameter evolution model.
+
+.. plot::
+   :include-source: True
+   :width: 760
+
+   import numpy as np
+   import matplotlib.pyplot as plt
+   import cmasher as cmr
+
+   from lfkit.lf import smooth_magnitude_selection
+
+   magnitude = np.linspace(-24.0, -14.0, 400)
+   colors = cmr.take_cmap_colors("cmr.guppy", 3)
+
+   fig, axes = plt.subplots(1, 2, figsize=(12.0, 4.8))
+
+   for width, color in zip([0.1, 0.35, 0.8], colors):
+       selection = smooth_magnitude_selection(
+           magnitude,
+           m_limit=-19.0,
+           width=width,
+       )
+
+       axes[0].plot(
+           magnitude,
+           selection,
+           color=color,
+           lw=3,
+           label=f"Width = {width}",
+       )
+
+   for redshift, color in zip([0.1, 0.7, 1.5], colors):
+       selection = smooth_magnitude_selection(
+           magnitude,
+           redshift,
+           m_limit={
+               "model": "linear",
+               "intercept": -18.5,
+               "slope": -1.2,
+           },
+           width=0.35,
+       )
+
+       axes[1].plot(
+           magnitude,
+           selection,
+           color=color,
+           lw=3,
+           label=fr"$z={redshift}$",
+       )
+
+   axes[0].set_title("Transition width", fontsize=17)
+   axes[1].set_title("Redshift-dependent selection", fontsize=17)
+
+   for ax in axes:
+       ax.axhline(0.5, color="gray", ls="--", alpha=0.5)
+       ax.set_xlabel("Absolute magnitude $M$", fontsize=15)
+       ax.set_ylabel("Selection probability", fontsize=15)
+       ax.set_ylim(-0.02, 1.02)
+       ax.tick_params(labelsize=13)
+       ax.legend(fontsize=12)
+
+   plt.tight_layout()
+
+
+Apparent and absolute magnitude windows
+---------------------------------------
+
+Galaxy samples can be defined using absolute magnitude bounds,
+apparent magnitude bounds, or a combination of both.
+
+An apparent magnitude bound is converted to absolute magnitude
+according to
+
+.. math::
+
+   M(z) = m-\mu(z)-K(z)-E(z),
+
+where
+
+.. math::
+
+   \mu(z) =
+   5\log_{10}\left(\frac{D_L(z)}{\mathrm{Mpc}}\right)+25.
+
+The ``magnitude_window_number_density`` function performs this
+conversion and integrates the luminosity function over the
+resulting absolute magnitude interval.
+
+Each bound must be supplied either as an absolute magnitude or
+as an apparent magnitude, but not both.
+Empty magnitude windows return zero.
+
+The following example uses the Planck18 cosmology and neglects
+K-corrections and evolution corrections to isolate the effect
+of the magnitude selection.
+
+.. plot::
+   :include-source: True
+   :width: 520
+
+   import numpy as np
+   import matplotlib.pyplot as plt
+   import cmasher as cmr
+
+   from astropy.cosmology import Planck18
+
+   from lfkit.cosmology import luminosity_distance_mpc
+   from lfkit.models import evolving_schechter
+   from lfkit.lf import magnitude_window_number_density
+
+   lf_kwargs = {
+       "phi_model": "linear_p",
+       "phi_kwargs": {"phi_0_star": 1.0e-3, "p": 0.7},
+       "m_star_model": "linear_q",
+       "m_star_kwargs": {"m_0_star": -20.5, "q": 0.8, "z_ref": 0.1},
+       "alpha_model": "constant",
+       "alpha_kwargs": {"alpha": -1.1},
+   }
+
+   redshift = np.linspace(0.05, 1.5, 180)
+   distance = luminosity_distance_mpc(Planck18, redshift)
+
+   n_absolute = magnitude_window_number_density(
+       redshift,
+       evolving_schechter,
+       m_bright=-24.0,
+       m_faint=-18.0,
+       n_m=800,
+       lf_kwargs=lf_kwargs,
+   )
+
+   n_apparent = magnitude_window_number_density(
+       redshift,
+       evolving_schechter,
+       apparent_m_bright=18.0,
+       apparent_m_faint=24.0,
+       luminosity_distance_mpc=distance,
+       n_m=800,
+       lf_kwargs=lf_kwargs,
+   )
+
+   n_mixed = magnitude_window_number_density(
+       redshift,
+       evolving_schechter,
+       m_bright=-24.0,
+       apparent_m_faint=24.0,
+       luminosity_distance_mpc=distance,
+       n_m=800,
+       lf_kwargs=lf_kwargs,
+   )
+
+   colors = cmr.take_cmap_colors("cmr.guppy", 3)
+
+   fig, ax = plt.subplots(figsize=(7.0, 5.0))
+
+   ax.plot(
+       redshift,
+       n_absolute,
+       color=colors[0],
+       lw=3,
+       label="Absolute magnitude window",
+   )
+   ax.plot(
+       redshift,
+       n_apparent,
+       color=colors[1],
+       lw=3,
+       label="Apparent magnitude window",
+   )
+   ax.plot(
+       redshift,
+       n_mixed,
+       color=colors[2],
+       lw=3,
+       label="Mixed magnitude window",
+   )
+
+   ax.set_yscale("log")
+   ax.set_xlabel("Redshift $z$", fontsize=15)
+   ax.set_ylabel(
+       r"Number density [$\mathrm{Mpc}^{-3}$]",
+       fontsize=15,
+   )
+   ax.set_title("Magnitude-selected galaxy populations", fontsize=17)
+   ax.tick_params(labelsize=13)
+   ax.legend(fontsize=12)
 
    plt.tight_layout()

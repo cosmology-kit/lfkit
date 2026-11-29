@@ -34,8 +34,26 @@ named evolution models.
 The built-in evolution models include ``linear``, ``power_law``,
 ``log_linear``, ``exponential10``, ``quadratic``,
 ``exponential10_quadratic``, and ``double_power_law``. Conditional luminosity functions
-can be integrated using ``conditional_number_density`` and
-``conditional_weighted_density`` from ``lfkit.lf``.
+can be evaluated and integrated using the public functions in
+``lfkit.lf``.
+
+Two complementary integration interfaces are available:
+
+* ``evaluate_conditional_lf`` evaluates a conditional luminosity
+  function on supplied coordinates.
+* ``integrate_conditional_lf`` integrates over an explicit magnitude grid.
+* ``integrate_weighted_conditional_lf`` integrates a weighted conditional
+  luminosity function over an explicit magnitude grid.
+* ``conditional_number_density`` integrates between supplied magnitude limits.
+* ``conditional_weighted_density`` integrates a weighted conditional
+  luminosity function between supplied magnitude limits.
+
+The explicit-grid interface is useful when magnitude coordinates are
+already available, including nonuniform grids. The integration axis
+must correspond to the magnitude dimension.
+
+The magnitude-limit interface constructs the integration grid internally
+and supports magnitude limits that vary with the conditioning variables.
 
 The examples below use redshift as the conditioning variable because this is
 the most common use case for luminosity function evolution. In that case,
@@ -48,7 +66,7 @@ The examples include:
 * a conditional Schechter luminosity function,
 * a conditional Schechter model using declarative parameter evolution,
 * a lognormal component,
-* an additive lognormal plus generalized Schechter model,
+* a composite lognormal plus generalized Schechter model,
 * integrated number densities and component fractions,
 * a halo-mass conditional example,
 * selection-limited number densities,
@@ -154,6 +172,9 @@ Conditional Schechter surface
 
 The same conditional luminosity function model can be evaluated over the full
 magnitude-redshift plane rather than at a few selected redshifts.
+The ``evaluate_conditional_lf`` function evaluates the model on
+the supplied magnitude and redshift coordinates and validates the
+resulting luminosity function values.
 
 The filled colour scale shows :math:`\log_{10}\Phi(M \mid z)`. The contours
 mark constant abundance levels. This view is useful for checking the global
@@ -171,6 +192,7 @@ problem with the chosen parameterization or redshift dependence.
 
    from lfkit.models import make_conditional_lf
    from lfkit.models import schechter
+   from lfkit.lf import evaluate_conditional_lf
 
    LABEL_SIZE = 15
    TICK_SIZE = 13
@@ -198,8 +220,14 @@ problem with the chosen parameterization or redshift dependence.
        "alpha": -1.1,
    }
 
-   phi = np.clip(lf(mag_grid, z_grid, **lf_kwargs), 1.0e-8, 1.0e-1)
-   log_phi = np.log10(phi)
+   phi = evaluate_conditional_lf(
+       mag_grid,
+       z_grid,
+       conditional_lf=lf,
+       conditional_lf_kwargs=lf_kwargs,
+   )
+
+   log_phi = np.log10(np.clip(phi, 1.0e-8, 1.0e-1))
 
    fig, ax = plt.subplots(figsize=(7.2, 5.0))
 
@@ -613,7 +641,7 @@ best suited to describe.
 Composite conditional LF
 ------------------------
 
-The additive luminosity function can combine any number of components.
+The composite luminosity function can combine any number of components.
 Here, a lognormal component is combined with a generalized Schechter
 component. This is useful
 when one component is intended to describe a relatively narrow population and
@@ -633,7 +661,7 @@ the broader component.
    import cmasher as cmr
 
    from lfkit.models import make_conditional_lf
-   from lfkit.models import additive_lf, lognormal_lf, schechter
+   from lfkit.models import composite_lf, lognormal_lf, schechter
 
    LABEL_SIZE = 15
    TICK_SIZE = 13
@@ -664,7 +692,7 @@ the broader component.
        },
    }
 
-   total_lf = make_conditional_lf(additive_lf)
+   total_lf = make_conditional_lf(composite_lf)
    schechter_lf_kwargs = {
        "phi_star": {
            "model": "power_law",
@@ -750,7 +778,7 @@ direction.
    import cmasher as cmr
 
    from lfkit.models import make_conditional_lf
-   from lfkit.models import additive_lf, lognormal_lf, schechter
+   from lfkit.models import composite_lf, lognormal_lf, schechter
 
    LABEL_SIZE = 15
    TICK_SIZE = 13
@@ -766,7 +794,7 @@ direction.
        cmap_range=(0.0, 0.2),
    )
 
-   lf = make_conditional_lf(additive_lf)
+   lf = make_conditional_lf(composite_lf)
    lognormal_lf_kwargs = {
        "mean_absolute_mag": {
            "model": "linear",
@@ -857,6 +885,16 @@ galaxies inside the chosen magnitude range as a function of redshift.
 The ``conditional_number_density`` function evaluates this integral directly
 from the conditioning values and magnitude limits.
 
+Alternatively, ``integrate_conditional_lf`` integrates over an
+explicitly supplied magnitude grid. In this example, the redshift
+array has shape ``(n_z, 1)`` and the magnitude array has shape
+``(n_m,)``. Broadcasting produces a luminosity function array of
+shape ``(n_z, n_m)``.
+
+Integrating along the last axis returns one number density per
+redshift. Both integration interfaces agree when they use the
+same magnitude grid.
+
 This example integrates the lognormal component and the full two-component
 model. The gap between the curves shows the contribution from the broader
 component in the two-component model.
@@ -870,8 +908,11 @@ component in the two-component model.
    import cmasher as cmr
 
    from lfkit.models import make_conditional_lf
-   from lfkit.models import additive_lf, lognormal_lf, schechter
-   from lfkit.lf import conditional_number_density
+   from lfkit.models import composite_lf, lognormal_lf, schechter
+   from lfkit.lf import (
+       conditional_number_density,
+       integrate_conditional_lf,
+   )
 
    LABEL_SIZE = 15
    TICK_SIZE = 13
@@ -900,7 +941,7 @@ component in the two-component model.
        },
    }
 
-   total_lf = make_conditional_lf(additive_lf)
+   total_lf = make_conditional_lf(composite_lf)
    schechter_lf_kwargs = {
        "phi_star": {
            "model": "power_law",
@@ -945,6 +986,22 @@ component in the two-component model.
        m_bright=-24.0,
        m_faint=-14.0,
        n_m=800,
+   )
+
+   absolute_mag = np.linspace(-24.0, -14.0, 800)
+
+   n_total_grid = integrate_conditional_lf(
+       absolute_mag,
+       redshift[:, None],
+       conditional_lf=total_lf,
+       conditional_lf_kwargs=total_lf_kwargs,
+       axis=-1,
+   )
+
+   np.testing.assert_allclose(
+       n_total_grid,
+       n_total,
+       rtol=1.0e-12,
    )
 
    fig, ax = plt.subplots(figsize=(7.0, 5.0))
@@ -998,7 +1055,7 @@ number densities alone.
    import cmasher as cmr
 
    from lfkit.models import make_conditional_lf
-   from lfkit.models import additive_lf, lognormal_lf, schechter
+   from lfkit.models import composite_lf, lognormal_lf, schechter
    from lfkit.lf import conditional_number_density
 
    LABEL_SIZE = 15
@@ -1028,7 +1085,7 @@ number densities alone.
        },
    }
 
-   total_lf = make_conditional_lf(additive_lf)
+   total_lf = make_conditional_lf(composite_lf)
    schechter_lf_kwargs = {
        "phi_star": {
            "model": "power_law",
@@ -1127,7 +1184,7 @@ model predicts the largest abundance of galaxies.
    import cmasher as cmr
 
    from lfkit.models import make_conditional_lf
-   from lfkit.models import additive_lf, lognormal_lf, schechter
+   from lfkit.models import composite_lf, lognormal_lf, schechter
 
    LABEL_SIZE = 15
    TICK_SIZE = 13
@@ -1138,7 +1195,7 @@ model predicts the largest abundance of galaxies.
 
    mag_grid, z_grid = np.meshgrid(absolute_mag, redshift)
 
-   lf = make_conditional_lf(additive_lf)
+   lf = make_conditional_lf(composite_lf)
    lognormal_lf_kwargs = {
        "mean_absolute_mag": {
            "model": "linear",
@@ -1312,10 +1369,31 @@ brighter and more abundant galaxies in this toy model.
 Mean luminosity ratio from a conditional luminosity function
 ------------------------------------------------------------
 
-Weighted integrals can be used to compute luminosity-weighted summary
-statistics of a conditional luminosity function. Instead of only counting
-galaxies, the integral can weight each magnitude by a physically meaningful
-quantity.
+Weighted integrals can be used to compute summary statistics of a
+conditional luminosity function. Instead of only counting galaxies, the
+integral can weight each magnitude by a physically meaningful quantity.
+
+For a general set of conditioning variables :math:`\boldsymbol{x}`, the
+weighted integral is
+
+.. math::
+
+   I_w(\boldsymbol{x}) =
+   \int_{M_{\rm bright}}^{M_{\rm faint}}
+   w(M,\boldsymbol{x})\,
+   \Phi(M\mid\boldsymbol{x})\,\mathrm{d}M.
+
+The functions ``conditional_weighted_density`` and
+``integrate_weighted_conditional_lf`` accept arbitrary finite real weights,
+including positive, negative, and zero values.
+
+The former integrates between specified magnitude limits, while the latter
+integrates over an explicitly supplied magnitude grid.
+
+Both follow the same weighting convention as ``lf_weighted_integral``.
+When a weight represents a physical selection probability, its values should
+lie between zero and one. General conditional weighted integrals do not
+enforce this probability constraint.
 
 For example, the mean luminosity ratio relative to a reference magnitude is
 
@@ -1335,6 +1413,11 @@ function. The numerator is a luminosity-weighted integral and the
 denominator is the number density. Their ratio gives the average luminosity of
 the selected population relative to the chosen reference luminosity.
 
+The example also evaluates the weighted integral using
+``integrate_weighted_conditional_lf`` on an explicit magnitude grid.
+The two weighted integration interfaces produce equivalent results
+when evaluated on the same grid.
+
 .. plot::
    :include-source: True
    :width: 520
@@ -1344,10 +1427,11 @@ the selected population relative to the chosen reference luminosity.
    import cmasher as cmr
 
    from lfkit.models import make_conditional_lf
-   from lfkit.models import additive_lf, lognormal_lf, schechter
+   from lfkit.models import composite_lf, lognormal_lf, schechter
    from lfkit.lf import (
        conditional_number_density,
        conditional_weighted_density,
+       integrate_weighted_conditional_lf,
        luminosity_weight,
    )
 
@@ -1358,7 +1442,7 @@ the selected population relative to the chosen reference luminosity.
    redshift = np.linspace(0.05, 1.5, 180)
    reference_mag = -20.5
 
-   lf = make_conditional_lf(additive_lf)
+   lf = make_conditional_lf(composite_lf)
    lognormal_lf_kwargs = {
        "mean_absolute_mag": {
            "model": "linear",
@@ -1423,6 +1507,24 @@ the selected population relative to the chosen reference luminosity.
        n_m=800,
    )
 
+   absolute_mag = np.linspace(-24.0, -14.0, 800)
+
+   weighted_luminosity_grid = integrate_weighted_conditional_lf(
+       absolute_mag,
+       redshift[:, None],
+       conditional_lf=lf,
+       conditional_lf_kwargs=lf_kwargs,
+       weight=luminosity_weight,
+       weight_kwargs={"m_reference": reference_mag},
+       axis=-1,
+   )
+
+   np.testing.assert_allclose(
+       weighted_luminosity_grid,
+       weighted_luminosity_ratio,
+       rtol=1.0e-12,
+   )
+
    mean_luminosity_ratio = weighted_luminosity_ratio / number_density
 
    fig, ax = plt.subplots(figsize=(7.0, 5.0))
@@ -1464,7 +1566,7 @@ the selection.
    import cmasher as cmr
 
    from lfkit.models import make_conditional_lf
-   from lfkit.models import additive_lf, lognormal_lf, schechter
+   from lfkit.models import composite_lf, lognormal_lf, schechter
    from lfkit.lf import conditional_number_density
 
    LABEL_SIZE = 15
@@ -1474,7 +1576,7 @@ the selection.
 
    redshift = np.linspace(0.05, 1.5, 180)
 
-   lf = make_conditional_lf(additive_lf)
+   lf = make_conditional_lf(composite_lf)
    lognormal_lf_kwargs = {
        "mean_absolute_mag": {
            "model": "linear",
@@ -1604,7 +1706,7 @@ removes a larger fraction of the population.
    import cmasher as cmr
 
    from lfkit.models import make_conditional_lf
-   from lfkit.models import additive_lf, lognormal_lf, schechter
+   from lfkit.models import composite_lf, lognormal_lf, schechter
    from lfkit.lf import conditional_number_density
 
    LABEL_SIZE = 15
@@ -1613,7 +1715,7 @@ removes a larger fraction of the population.
 
    redshift = np.linspace(0.05, 1.5, 180)
 
-   lf = make_conditional_lf(additive_lf)
+   lf = make_conditional_lf(composite_lf)
    lognormal_lf_kwargs = {
        "mean_absolute_mag": {
            "model": "linear",

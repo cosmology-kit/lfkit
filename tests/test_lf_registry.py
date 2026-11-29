@@ -16,15 +16,11 @@ from lfkit.lf.models.schechter import (
 )
 
 EXPECTED_LF_MODELS = {
-    "gamma",
-    "generalized_gamma",
     "gaussian",
     "lognormal",
     "binned",
-    "distance_binned",
-    "distance_tabulated",
-    "redshift_binned",
-    "redshift_tabulated",
+    "conditional_binned",
+    "conditional_tabulated",
     "tabulated",
     "broken_power_law",
     "double_power_law",

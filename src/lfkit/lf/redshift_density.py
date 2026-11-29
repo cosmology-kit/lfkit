@@ -17,8 +17,8 @@ redshift or volume weight. Distance and volume quantities may be supplied
 as numerical values, arrays, or callables, keeping the interface independent
 of any cosmology backend.
 
-Magnitude corrections are supplied as scalar or array-like values evaluated on
-the same redshift grid.
+Magnitude corrections may be supplied as scalars, arrays, or callables
+evaluated on the same redshift grid.
 """
 
 from __future__ import annotations
@@ -43,11 +43,6 @@ __all__ = [
     "lf_weighted_redshift_density",
 ]
 
-__api_aliases__ = {
-    "lf_integrated_number_density": "integrated_number_density",
-    "lf_weighted_redshift_density": "weighted",
-}
-
 
 def lf_integrated_number_density(
     z: FloatInput,
@@ -56,9 +51,10 @@ def lf_integrated_number_density(
     m_lim: float,
     m_bright: float,
     n_m: int = 512,
-    luminosity_distance_mpc_fn: ConditionalParameter,
-    k_correction: FloatInput | None = None,
-    evolution_correction: FloatInput | None = None,
+    luminosity_distance_mpc: ConditionalParameter,
+    h: float | None = None,
+    k_correction: ConditionalParameter | None = None,
+    e_correction: ConditionalParameter | None = None,
     lf_kwargs: dict[str, Any] | None = None,
 ) -> FloatArray:
     r"""Return LF-integrated number density as a function of redshift.
@@ -86,15 +82,17 @@ def lf_integrated_number_density(
 
     Args:
         z: Redshift value or array-like of redshift values.
-        lf: Luminosity-function callable with signature ``lf(M, z)``.
+        lf: Static or redshift-dependent luminosity function.
         m_lim: Apparent magnitude limit of the catalog.
         m_bright: Bright absolute magnitude integration bound.
         n_m: Number of magnitude-grid points used for the integral.
-        luminosity_distance_mpc_fn: Luminosity distance in Mpc, supplied as
+        luminosity_distance_mpc: Luminosity distance in Mpc, supplied as
             a scalar, array, or callable of redshift.
-        k_correction: Optional scalar or array-like k-correction values.
-        evolution_correction: Optional scalar or array-like evolution-correction
-            values.
+        h: Optional dimensionless Hubble parameter for h-scaled
+            absolute magnitudes. If None, use physical absolute magnitudes.
+        k_correction: Optional scalar, array, or callable k-correction.
+        e_correction: Optional scalar, array, or callable evolution
+            correction.
         lf_kwargs: Optional dictionary of luminosity-function model parameters.
 
     Returns:
@@ -102,7 +100,7 @@ def lf_integrated_number_density(
 
     Raises:
         ValueError: If any redshift value is negative, if ``m_lim`` or
-            ``m_bright`` is not finite, if ``luminosity_distance_mpc_fn`` returns
+            ``m_bright`` is not finite, if ``luminosity_distance_mpc`` returns
             invalid values, or if the magnitude integration bounds are invalid.
     """
     z_arr = validate_array(z, name="z")
@@ -117,9 +115,9 @@ def lf_integrated_number_density(
         raise ValueError("m_bright must be finite.")
 
     luminosity_distance = evaluate_parameter(
-        luminosity_distance_mpc_fn,
+        luminosity_distance_mpc,
         z_arr,
-        name="luminosity_distance_mpc_fn",
+        name="luminosity_distance_mpc",
         domain="positive",
     )
 
@@ -129,17 +127,18 @@ def lf_integrated_number_density(
         name="k_correction",
     )
 
-    evolution_correction_arr = _optional_correction_array(
-        evolution_correction,
+    e_correction_arr = _optional_correction_array(
+        e_correction,
         z_arr,
-        name="evolution_correction",
+        name="e_correction",
     )
 
     m_faint = absolute_magnitude_from_luminosity_distance(
         m_lim,
         luminosity_distance,
+        h=h,
         k_correction=k_correction_arr,
-        e_correction=evolution_correction_arr,
+        e_correction=e_correction_arr,
     )
 
     return integrated_number_density(
@@ -148,7 +147,7 @@ def lf_integrated_number_density(
         m_bright=m_bright,
         m_faint=m_faint,
         n_m=n_m,
-        **({"lf_kwargs": lf_kwargs} if lf_kwargs is not None else {}),
+        lf_kwargs=lf_kwargs,
     )
 
 
@@ -159,10 +158,11 @@ def lf_weighted_redshift_density(
     m_lim: float,
     m_bright: float,
     n_m: int = 512,
-    luminosity_distance_mpc_fn: ConditionalParameter,
-    volume_weight_fn: ConditionalParameter,
-    k_correction: FloatInput | None = None,
-    evolution_correction: FloatInput | None = None,
+    luminosity_distance_mpc: ConditionalParameter,
+    volume_weight: ConditionalParameter,
+    h: float | None = None,
+    k_correction: ConditionalParameter | None = None,
+    e_correction: ConditionalParameter | None = None,
     normalize: bool = True,
     lf_kwargs: dict[str, Any] | None = None,
 ) -> FloatArray:
@@ -176,31 +176,37 @@ def lf_weighted_redshift_density(
         \int_{M_{\mathrm{bright}}}^{M_{\mathrm{lim}}(z)}
         \phi(M, z)\,dM,
 
-    where ``W(z)`` is supplied by ``volume_weight_fn``.
+    where ``W(z)`` is supplied by ``volume_weight``.
 
     Args:
         z: Redshift value or array-like of redshift values.
-        lf: Luminosity-function callable with signature ``lf(M, z)``.
+        lf: Static or redshift-dependent luminosity function.
         m_lim: Apparent magnitude limit of the catalog.
         m_bright: Bright absolute magnitude integration bound.
         n_m: Number of magnitude-grid points used for the integral.
-        luminosity_distance_mpc_fn: Luminosity distance in Mpc, supplied as
+        luminosity_distance_mpc: Luminosity distance in Mpc, supplied as
             a scalar, array, or callable of redshift.
-        volume_weight_fn: Redshift or volume weight, supplied as a scalar,
+        volume_weight: Redshift or volume weight, supplied as a scalar,
             array, or callable of redshift.
-        k_correction: Optional scalar or array-like k-correction values.
-        evolution_correction: Optional scalar or array-like evolution-correction
-            values.
+        h: Optional dimensionless Hubble parameter for h-scaled
+            absolute magnitudes. If None, use physical absolute magnitudes.
+        k_correction: Optional scalar, array, or callable k-correction.
+        e_correction: Optional scalar, array, or callable evolution
+            correction.
         normalize: If True, normalize the returned curve to integrate to one
-            over ``z``.
+            over the supplied redshift range. Use a one-dimensional,
+            increasing redshift grid for normalization.
         lf_kwargs: Optional dictionary of luminosity-function model parameters.
 
     Returns:
-        NumPy array of LF-weighted redshift-density values.
+        NumPy array of LF-weighted redshift-density values. Without
+        normalization, the units are determined by the luminosity-function
+        number density and the supplied volume weight. A normalized curve
+        represents a probability density per unit redshift.
 
     Raises:
         ValueError: If any redshift value is negative, if the luminosity function
-            number density cannot be evaluated, if ``volume_weight_fn`` returns
+            number density cannot be evaluated, if ``volume_weight`` returns
             negative or non-finite values, or if normalization is requested but the
             integral over redshift is not positive and finite.
     """
@@ -215,20 +221,21 @@ def lf_weighted_redshift_density(
         m_lim=m_lim,
         m_bright=m_bright,
         n_m=n_m,
-        luminosity_distance_mpc_fn=luminosity_distance_mpc_fn,
+        luminosity_distance_mpc=luminosity_distance_mpc,
+        h=h,
         k_correction=k_correction,
-        evolution_correction=evolution_correction,
-        **({"lf_kwargs": lf_kwargs} if lf_kwargs is not None else {}),
+        e_correction=e_correction,
+        lf_kwargs=lf_kwargs,
     )
 
-    volume_weight = evaluate_parameter(
-        volume_weight_fn,
+    volume_weight_arr = evaluate_parameter(
+        volume_weight,
         z_arr,
-        name="volume_weight_fn",
+        name="volume_weight",
         domain="non_negative",
     )
 
-    nz = n_lf * volume_weight
+    nz = n_lf * volume_weight_arr
 
     if normalize:
         norm = np.trapezoid(nz, x=z_arr)
@@ -245,7 +252,7 @@ def lf_weighted_redshift_density(
 
 
 def _optional_correction_array(
-    correction: FloatInput | None,
+    correction: ConditionalParameter | None,
     z: FloatArray,
     *,
     name: str,
@@ -253,7 +260,7 @@ def _optional_correction_array(
     """Return an optional magnitude correction on a redshift grid.
 
     Args:
-        correction: Optional scalar or array-like correction values.
+        correction: Optional scalar, array, or callable correction.
         z: Redshift grid.
         name: Correction name used in validation errors.
 

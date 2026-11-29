@@ -245,8 +245,8 @@ therefore :math:`k(z)`.
 
 
 
-Cross-survey example: SDSS vs DECam vs HSC
-------------------------------------------
+Cross-survey example: SDSS vs DECam vs Suprime-Cam
+--------------------------------------------------
 
 In this example we evaluate :math:`k(z)` for multiple surveys (different output
 response curves) while keeping the same SDSS rest-frame color anchor.
@@ -277,12 +277,12 @@ skips that survey so docs builds do not fail.
    surveys = [
        ("SDSS", "sdss_r0"),
        ("DECam", "decam_r"),
-       ("HSC", "subaru_suprimecam_r"),
+       ("Suprime-Cam", "subaru_suprimecam_r"),
    ]
 
-   markers = {"SDSS": "o", "DECam": "s", "HSC": "^"}
+   markers = {"SDSS": "o", "DECam": "s", "Suprime-Cam": "^"}
 
-   z = np.linspace(0.0, 2.5, 700)
+   z = np.linspace(0.0, 2.0, 700)
 
    plt.figure(figsize=(8.0, 5.6))
 
@@ -447,4 +447,3 @@ your choice, then point LFKit/kcorrect at that directory via ``response_dir=...`
        response_dir=out_dir,
        anchor_z0=True,
    )
-

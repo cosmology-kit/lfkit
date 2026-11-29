@@ -2,35 +2,37 @@
 
 from __future__ import annotations
 
+from unittest.mock import Mock
+
 import numpy as np
 import pytest
 
 from lfkit.parameters import (
+    alpha_constant,
+    alpha_linear,
+    available_lf_parameter_models,
     double_power_law,
+    evaluate_lf_parameters,
     evaluate_parameter_model,
     exponential10,
     exponential10_quadratic,
     linear,
     log_linear,
-    power_law,
-    quadratic,
-)
-from lfkit.parameters.evolution import (
-    ALPHA_MODELS,
-    M_STAR_MODELS,
-    PHI_STAR_MODELS,
-    alpha_constant,
-    alpha_linear,
-    available_lf_parameter_models,
-    evaluate_lf_parameters,
-    get_parameter_model,
     m_star_constant,
     m_star_linear_q,
     phi_star_constant,
     phi_star_linear_p,
+    power_law,
+    quadratic,
     register_alpha_model,
     register_m_star_model,
     register_phi_star_model,
+)
+from lfkit.parameters.evolution import (
+    _ALPHA_MODELS,
+    _M_STAR_MODELS,
+    _PHI_STAR_MODELS,
+    _get_parameter_model,
 )
 
 
@@ -124,10 +126,10 @@ def test_alpha_linear_matches_expected_formula() -> None:
 
 
 def test_get_parameter_model_returns_registered_model() -> None:
-    """Tests that get_parameter_model returns the correct registered callable."""
-    model = get_parameter_model(
+    """Tests that _get_parameter_model returns the correct registered callable."""
+    model = _get_parameter_model(
         "constant",
-        PHI_STAR_MODELS,
+        _PHI_STAR_MODELS,
         model_kind="phi_model",
     )
 
@@ -135,21 +137,21 @@ def test_get_parameter_model_returns_registered_model() -> None:
 
 
 def test_get_parameter_model_raises_for_unknown_model() -> None:
-    """Tests that get_parameter_model raises a helpful error for unknown models."""
+    """Tests that _get_parameter_model raises a helpful error for unknown models."""
     with pytest.raises(ValueError, match="Unknown phi_model 'bad_model'"):
-        get_parameter_model(
+        _get_parameter_model(
             "bad_model",
-            PHI_STAR_MODELS,
+            _PHI_STAR_MODELS,
             model_kind="phi_model",
         )
 
 
 def test_get_parameter_model_lists_available_models_in_error() -> None:
-    """Tests that get_parameter_model includes available model names in the error."""
+    """Tests that _get_parameter_model includes available model names in the error."""
     with pytest.raises(ValueError) as exc_info:
-        get_parameter_model(
+        _get_parameter_model(
             "not_real",
-            M_STAR_MODELS,
+            _M_STAR_MODELS,
             model_kind="m_star_model",
         )
 
@@ -269,9 +271,9 @@ def test_evaluate_lf_parameters_raises_for_unknown_alpha_model() -> None:
 
 def test_model_registries_contain_expected_keys() -> None:
     """Tests that the model registries contain the expected built-in model names."""
-    assert set(PHI_STAR_MODELS) == {"constant", "linear_p"}
-    assert set(M_STAR_MODELS) == {"constant", "linear_q"}
-    assert set(ALPHA_MODELS) == {"constant", "linear"}
+    assert set(_PHI_STAR_MODELS) == {"constant", "linear_p"}
+    assert set(_M_STAR_MODELS) == {"constant", "linear_q"}
+    assert set(_ALPHA_MODELS) == {"constant", "linear"}
 
 
 def test_scalar_input_returns_numpy_array() -> None:
@@ -307,16 +309,16 @@ def test_register_phi_star_model_adds_custom_model() -> None:
 
     try:
         z = np.array([0.0, 0.5, 1.0])
-        model = get_parameter_model(
+        model = _get_parameter_model(
             "custom_phi_test",
-            PHI_STAR_MODELS,
+            _PHI_STAR_MODELS,
             model_kind="phi_model",
         )
         result = model(z, amplitude=3.0e-3)
 
         np.testing.assert_allclose(result, np.array([3.0e-3, 3.0e-3, 3.0e-3]))
     finally:
-        PHI_STAR_MODELS.pop("custom_phi_test", None)
+        _PHI_STAR_MODELS.pop("custom_phi_test", None)
 
 
 def test_register_m_star_model_adds_custom_model() -> None:
@@ -329,16 +331,16 @@ def test_register_m_star_model_adds_custom_model() -> None:
 
     try:
         z = np.array([0.0, 0.5, 1.0])
-        model = get_parameter_model(
+        model = _get_parameter_model(
             "custom_m_star_test",
-            M_STAR_MODELS,
+            _M_STAR_MODELS,
             model_kind="m_star_model",
         )
         result = model(z, base=-20.0, slope=-1.0)
 
         np.testing.assert_allclose(result, np.array([-20.0, -20.5, -21.0]))
     finally:
-        M_STAR_MODELS.pop("custom_m_star_test", None)
+        _M_STAR_MODELS.pop("custom_m_star_test", None)
 
 
 def test_register_alpha_model_adds_custom_model() -> None:
@@ -351,16 +353,16 @@ def test_register_alpha_model_adds_custom_model() -> None:
 
     try:
         z = np.array([0.0, 0.5, 1.0])
-        model = get_parameter_model(
+        model = _get_parameter_model(
             "custom_alpha_test",
-            ALPHA_MODELS,
+            _ALPHA_MODELS,
             model_kind="alpha_model",
         )
         result = model(z, alpha=-1.4)
 
         np.testing.assert_allclose(result, np.array([-1.4, -1.4, -1.4]))
     finally:
-        ALPHA_MODELS.pop("custom_alpha_test", None)
+        _ALPHA_MODELS.pop("custom_alpha_test", None)
 
 
 def test_evaluate_lf_parameters_uses_registered_custom_models() -> None:
@@ -396,9 +398,9 @@ def test_evaluate_lf_parameters_uses_registered_custom_models() -> None:
         np.testing.assert_allclose(m_star, np.array([-20.0, -20.5, -21.0]))
         np.testing.assert_allclose(alpha, np.array([-1.2, -1.2, -1.2]))
     finally:
-        PHI_STAR_MODELS.pop("eval_custom_phi_test", None)
-        M_STAR_MODELS.pop("eval_custom_m_star_test", None)
-        ALPHA_MODELS.pop("eval_custom_alpha_test", None)
+        _PHI_STAR_MODELS.pop("eval_custom_phi_test", None)
+        _M_STAR_MODELS.pop("eval_custom_m_star_test", None)
+        _ALPHA_MODELS.pop("eval_custom_alpha_test", None)
 
 
 def test_register_parameter_model_raises_for_empty_name() -> None:
@@ -429,7 +431,7 @@ def test_register_parameter_model_raises_for_duplicate_without_overwrite() -> No
         with pytest.raises(ValueError, match="already registered"):
             register_phi_star_model("duplicate_phi_test", custom_model)
     finally:
-        PHI_STAR_MODELS.pop("duplicate_phi_test", None)
+        _PHI_STAR_MODELS.pop("duplicate_phi_test", None)
 
 
 def test_register_parameter_model_allows_duplicate_with_overwrite() -> None:
@@ -447,11 +449,11 @@ def test_register_parameter_model_allows_duplicate_with_overwrite() -> None:
         register_phi_star_model("overwrite_phi_test", second_model, overwrite=True)
 
         z = np.array([0.0, 0.5])
-        result = PHI_STAR_MODELS["overwrite_phi_test"](z)
+        result = _PHI_STAR_MODELS["overwrite_phi_test"](z)
 
         np.testing.assert_allclose(result, np.array([2.0, 2.0]))
     finally:
-        PHI_STAR_MODELS.pop("overwrite_phi_test", None)
+        _PHI_STAR_MODELS.pop("overwrite_phi_test", None)
 
 
 def test_parameter_models_raise_for_non_finite_redshift() -> None:
@@ -524,7 +526,7 @@ def test_available_lf_parameter_models_includes_registered_custom_model() -> Non
         result = available_lf_parameter_models()
         assert "zzz_custom_phi_test" in result["phi_star"]
     finally:
-        PHI_STAR_MODELS.pop("zzz_custom_phi_test", None)
+        _PHI_STAR_MODELS.pop("zzz_custom_phi_test", None)
 
 
 @pytest.mark.parametrize(
@@ -676,9 +678,9 @@ def test_evolution_models_reject_nonfinite_results(model, kwargs):
 
 def test_evaluate_lf_parameters_broadcasts_custom_scalar_models(monkeypatch):
     """Tests that registered scalar outputs broadcast over redshift."""
-    monkeypatch.setitem(PHI_STAR_MODELS, "scalar", lambda z: 1e-3)
-    monkeypatch.setitem(M_STAR_MODELS, "scalar", lambda z: -20.0)
-    monkeypatch.setitem(ALPHA_MODELS, "scalar", lambda z: -1.2)
+    monkeypatch.setitem(_PHI_STAR_MODELS, "scalar", Mock(return_value=1e-3))
+    monkeypatch.setitem(_M_STAR_MODELS, "scalar", Mock(return_value=-20.0))
+    monkeypatch.setitem(_ALPHA_MODELS, "scalar", Mock(return_value=-1.2))
 
     z = np.zeros((2, 3))
 
@@ -702,20 +704,20 @@ def test_evaluate_lf_parameters_broadcasts_custom_scalar_models(monkeypatch):
 @pytest.mark.parametrize(
     "registry,model_kind,output,error",
     [
-        (PHI_STAR_MODELS, "phi_model", -1.0, "non-negative"),
-        (PHI_STAR_MODELS, "phi_model", np.nan, "NaN or infinite"),
-        (M_STAR_MODELS, "m_star_model", np.inf, "NaN or infinite"),
-        (ALPHA_MODELS, "alpha_model", np.nan, "NaN or infinite"),
-        (PHI_STAR_MODELS, "phi_model", np.ones(4), "broadcastable"),
-        (M_STAR_MODELS, "m_star_model", np.ones(4), "broadcastable"),
-        (ALPHA_MODELS, "alpha_model", np.ones(4), "broadcastable"),
+        (_PHI_STAR_MODELS, "phi_model", -1.0, "non-negative"),
+        (_PHI_STAR_MODELS, "phi_model", np.nan, "NaN or infinite"),
+        (_M_STAR_MODELS, "m_star_model", np.inf, "NaN or infinite"),
+        (_ALPHA_MODELS, "alpha_model", np.nan, "NaN or infinite"),
+        (_PHI_STAR_MODELS, "phi_model", np.ones(4), "broadcastable"),
+        (_M_STAR_MODELS, "m_star_model", np.ones(4), "broadcastable"),
+        (_ALPHA_MODELS, "alpha_model", np.ones(4), "broadcastable"),
     ],
 )
 def test_evaluate_lf_parameters_rejects_invalid_custom_outputs(
     monkeypatch, registry, model_kind, output, error
 ):
     """Tests that registered models must return valid parameter values."""
-    monkeypatch.setitem(registry, "invalid_output", lambda z, **kwargs: output)
+    monkeypatch.setitem(registry, "invalid_output", Mock(return_value=output))
 
     kwargs = {
         "phi_model": "constant",

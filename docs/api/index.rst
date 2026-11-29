@@ -16,7 +16,7 @@ The public API is organized into the following namespaces.
    * - Namespace
      - Purpose
    * - :mod:`lfkit.models`
-     - Luminosity function models, additive populations, conditional
+     - Luminosity function models, composite populations, conditional
        models, Cacciato CLFs, and model discovery.
    * - :mod:`lfkit.lf`
      - Luminosity function integration, conditional integration,

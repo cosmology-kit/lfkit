@@ -30,7 +30,7 @@ import numpy as np
 
 from lfkit.utils.interpolation import Interpolator, build_1d_interpolator
 
-from .kcorrect_backend import build_kcorrect
+from .kcorrect_backend import _validate_kcorrect_range, build_kcorrect
 
 
 def compute_k_table(
@@ -64,44 +64,48 @@ def compute_k_table(
         c = np.asarray(coeffs, float).reshape(-1)
 
         rows: list[np.ndarray] = []
-        nband: int | None = None
 
         for zi in z:
-            zi = float(zi)
-
-            if zi == 0.0 and anchor_z0:
-                if nband is None:
-                    if band_shift is None:
-                        test = kc.kcorrect(redshift=1e-6, coeffs=c)
-                    else:
-                        test = kc.kcorrect(
-                            redshift=1e-6, coeffs=c, band_shift=float(band_shift)
-                        )
-                    nband = int(np.asarray(test, float).size)
-                kcorr = np.zeros(nband, dtype=float)
+            if band_shift is None:
+                kcorr = kc.kcorrect(redshift=float(zi), coeffs=c)
             else:
-                if band_shift is None:
-                    kcorr = kc.kcorrect(redshift=zi, coeffs=c)
-                else:
-                    kcorr = kc.kcorrect(
-                        redshift=zi, coeffs=c, band_shift=float(band_shift)
-                    )
-                kcorr = np.asarray(kcorr, float)
-                if nband is None:
-                    nband = int(kcorr.size)
+                kcorr = kc.kcorrect(
+                    redshift=float(zi),
+                    coeffs=c,
+                    band_shift=float(band_shift),
+                )
 
-            rows.append(np.asarray(kcorr, float))
+            rows.append(np.asarray(kcorr, dtype=float))
 
         karr = np.vstack(rows)
+
         if karr.shape[0] != z.size:
             raise ValueError(
                 f"BUG: built K with Nz={karr.shape[0]} but z has Nz={z.size}"
             )
 
         if anchor_z0:
+            if band_shift is None:
+                k_zero = kc.kcorrect(redshift=0.0, coeffs=c)
+            else:
+                k_zero = kc.kcorrect(
+                    redshift=0.0,
+                    coeffs=c,
+                    band_shift=float(band_shift),
+                )
+
+            k_zero = np.asarray(k_zero, dtype=float).reshape(-1)
+
+            if k_zero.size != karr.shape[1]:
+                raise ValueError(f"Invalid K(0) shape for anchor={label!r}.")
+
+            if not np.all(np.isfinite(k_zero)):
+                raise ValueError(f"Non-finite K(0) for anchor={label!r}.")
+
             if not np.any(np.isfinite(karr)):
                 raise ValueError(f"All-NaN K grid for anchor={label!r}.")
-            karr = karr - karr[0:1, :]
+
+            karr = karr - k_zero[None, :]
 
         out[str(label)] = karr
 
@@ -119,6 +123,7 @@ def build_kcorr_grid_package(
     response_dir: str | None = None,
     redshift_range: tuple[float, float] = (0.0, 3.5),
     nredshift: int = 4000,
+    anchor_z0: bool = True,
 ) -> dict[str, Any]:
     """Build a packaged k(z) grid for a set of anchors.
 
@@ -137,6 +142,18 @@ def build_kcorr_grid_package(
         responses_out = responses_in
     if responses_map is None:
         responses_map = responses_in
+
+    z_grid = np.asarray(z_grid, dtype=float)
+
+    if z_grid.ndim != 1 or z_grid.size < 2 or not np.all(np.isfinite(z_grid)):
+        raise ValueError("z_grid must be a finite 1D array with >=2 points.")
+
+    _validate_kcorrect_range(
+        redshift_range,
+        z_grid,
+        band_shift=band_shift,
+        anchor_z0=anchor_z0,
+    )
 
     kc = build_kcorrect(
         responses_in=responses_in,
@@ -160,20 +177,24 @@ def build_kcorr_grid_package(
         if float(np.sum(c)) <= 0:
             raise ValueError(f"{label}: coeffs sum <= 0.")
 
-    z_grid = np.asarray(z_grid, float)
     K = compute_k_table(
         kc=kc,
         z_grid=z_grid,
         coeffs_by_anchor=coeffs_by_anchor,
         band_shift=band_shift,
-        anchor_z0=True,
+        anchor_z0=anchor_z0,
     )
 
     return {
         "meta": {
             "backend": "kcorrect",
             "band_shift": band_shift,
+            "anchor_z0": bool(anchor_z0),
             "redshift_range": (float(z_grid[0]), float(z_grid[-1])),
+            "backend_redshift_range": (
+                float(redshift_range[0]),
+                float(redshift_range[1]),
+            ),
             "nredshift": int(nredshift),
             "response_dir": str(response_dir) if response_dir is not None else None,
         },

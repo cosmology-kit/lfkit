@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import numpy as np
+import pytest
 
 from lfkit.corrections.kcorrect_grids import (
     kcorr_interpolators,
@@ -11,10 +12,11 @@ from lfkit.corrections.kcorrect_grids import (
 )
 
 
-def test_save_and_load_kcorr_package_roundtrip(tmp_path):
+@pytest.mark.parametrize("anchor_z0", [False, True])
+def test_save_and_load_kcorr_package_roundtrip(tmp_path, anchor_z0):
     """Tests that save_kcorr_package and load_kcorr_package roundtrip core fields and shapes."""
     pkg = {
-        "meta": {"tag": "x"},
+        "meta": {"tag": "x", "anchor_z0": anchor_z0},
         "z": np.array([0.0, 0.1, 0.2]),
         "responses_in": ["bessell_V"],
         "responses_out": ["bessell_V"],
@@ -37,7 +39,8 @@ def test_save_and_load_kcorr_package_roundtrip(tmp_path):
     assert loaded["responses_map"] == pkg["responses_map"]
     for t in pkg["anchors"]:
         assert np.allclose(loaded["K"][t], pkg["K"][t])
-    assert loaded["meta"]["tag"] == "x"
+    assert loaded["meta"] == pkg["meta"]
+    assert loaded["meta"]["anchor_z0"] is anchor_z0
 
 
 def test_save_kcorr_package_creates_parent_directories(tmp_path) -> None:

@@ -4,8 +4,6 @@ from __future__ import annotations
 
 from types import SimpleNamespace
 
-import pytest
-
 import lfkit.corrections.kcorrect_backend as backend
 
 
@@ -114,16 +112,29 @@ def test_build_kcorrect_with_response_dir(monkeypatch, tmp_path):
     assert calls["response_dir"] == str(tmp_path)
 
 
-def test_build_kcorrect_raises_if_response_dir_not_supported(monkeypatch, tmp_path):
-    """Tests that response_dir raises if kcorrect build does not support it."""
+def test_build_kcorrect_registers_custom_responses(monkeypatch, tmp_path):
+    """Tests that custom responses are registered without native directory support."""
+    calls = {}
 
     class DummyKC:
         def __init__(self, **kwargs):
-            pass
+            calls.update(kwargs)
+
+    def fake_register(responses, response_dir):
+        assert response_dir == tmp_path
+        return {"r": "lfkit_custom_r"}
 
     monkeypatch.setattr(backend.kk, "Kcorrect", DummyKC)
-    monkeypatch.setattr(backend, "require_responses", lambda *a, **k: None)
-
+    monkeypatch.setattr(
+        backend,
+        "_register_custom_responses",
+        fake_register,
+    )
+    monkeypatch.setattr(
+        backend,
+        "require_responses",
+        lambda *a, **k: None,
+    )
     monkeypatch.setattr(
         backend.inspect,
         "signature",
@@ -132,11 +143,15 @@ def test_build_kcorrect_raises_if_response_dir_not_supported(monkeypatch, tmp_pa
 
     backend._build_kcorrect_cached.cache_clear()
 
-    with pytest.raises(TypeError):
-        backend.build_kcorrect(
-            responses_in=["r"],
-            response_dir=tmp_path,
-        )
+    backend.build_kcorrect(
+        responses_in=["r"],
+        response_dir=tmp_path,
+    )
+
+    assert calls["responses"] == ["lfkit_custom_r"]
+    assert calls["responses_out"] == ["lfkit_custom_r"]
+    assert calls["responses_map"] == ["lfkit_custom_r"]
+    assert "response_dir" not in calls
 
 
 def test_build_kcorrect_is_cached(monkeypatch):
@@ -162,3 +177,254 @@ def test_build_kcorrect_is_cached(monkeypatch):
 
     assert a is b
     assert len(instances) == 1
+
+
+def test_custom_response_backend_cache(tmp_path):
+    """Tests that identical custom responses reuse cached backend instances."""
+    import numpy as np
+
+    from lfkit.corrections import (
+        build_kcorrect,
+        write_kcorrect_response,
+    )
+
+    wave = np.linspace(3500.0, 10000.0, 501)
+    throughput = np.exp(-0.5 * ((wave - 6000.0) / 400.0) ** 2)
+
+    write_kcorrect_response(
+        name="custom_r",
+        wave_angst=wave,
+        throughput=throughput,
+        out_dir=tmp_path,
+    )
+
+    first = build_kcorrect(
+        responses_in=["custom_r"],
+        response_dir=tmp_path,
+        nredshift=100,
+    )
+
+    second = build_kcorrect(
+        responses_in=["custom_r"],
+        response_dir=tmp_path,
+        nredshift=100,
+    )
+
+    assert first is second
+
+
+def test_custom_response_overwrite_invalidates_backend(tmp_path):
+    """Tests that changing a response file produces a new backend."""
+    import numpy as np
+
+    from lfkit.corrections import (
+        build_kcorrect,
+        write_kcorrect_response,
+    )
+
+    wave = np.linspace(3500.0, 10000.0, 501)
+    instances = []
+    values = []
+
+    for center in (4800.0, 7600.0):
+        throughput = np.exp(-0.5 * ((wave - center) / 400.0) ** 2)
+
+        write_kcorrect_response(
+            name="custom_r",
+            wave_angst=wave,
+            throughput=throughput,
+            out_dir=tmp_path,
+        )
+
+        kc = build_kcorrect(
+            responses_in=["custom_r"],
+            response_dir=tmp_path,
+            nredshift=200,
+        )
+
+        nt = kc.templates.restframe_flux.shape[0]
+        coeffs = np.full(nt, 1.0 / nt)
+
+        instances.append(kc)
+        values.append(kc.kcorrect(redshift=0.5, coeffs=coeffs))
+
+    assert instances[0] is not instances[1]
+    assert np.max(np.abs(values[0] - values[1])) > 1e-3
+
+
+def test_custom_response_mixed_with_native(tmp_path):
+    """Tests that native and custom responses can be used together."""
+    import numpy as np
+
+    from lfkit.corrections import (
+        build_kcorrect,
+        write_kcorrect_response,
+    )
+
+    wave = np.linspace(3500.0, 10000.0, 501)
+    throughput = np.exp(-0.5 * ((wave - 6000.0) / 400.0) ** 2)
+
+    write_kcorrect_response(
+        name="custom_r",
+        wave_angst=wave,
+        throughput=throughput,
+        out_dir=tmp_path,
+    )
+
+    kc = build_kcorrect(
+        responses_in=["sdss_g0", "custom_r"],
+        responses_out=["custom_r"],
+        responses_map=["custom_r"],
+        response_dir=tmp_path,
+        nredshift=200,
+    )
+
+    nt = kc.templates.restframe_flux.shape[0]
+    coeffs = np.full(nt, 1.0 / nt)
+
+    result = kc.kcorrect(redshift=0.5, coeffs=coeffs)
+
+    assert result.shape == (1,)
+    assert np.all(np.isfinite(result))
+
+
+def test_custom_response_directory_isolation(tmp_path):
+    """Tests that same-name responses in different directories remain independent."""
+    import numpy as np
+
+    from lfkit.corrections import (
+        build_kcorrect,
+        write_kcorrect_response,
+    )
+
+    wave = np.linspace(3500.0, 10000.0, 501)
+    instances = []
+
+    for directory, center in (
+        ("a", 4800.0),
+        ("b", 7600.0),
+        ("c", 4800.0),
+    ):
+        response_dir = tmp_path / directory
+        throughput = np.exp(-0.5 * ((wave - center) / 400.0) ** 2)
+
+        write_kcorrect_response(
+            name="custom_r",
+            wave_angst=wave,
+            throughput=throughput,
+            out_dir=response_dir,
+        )
+
+        instances.append(
+            build_kcorrect(
+                responses_in=["custom_r"],
+                response_dir=response_dir,
+                nredshift=200,
+            )
+        )
+
+    assert instances[0] is not instances[1]
+    assert instances[0] is instances[2]
+
+    nt = instances[0].templates.restframe_flux.shape[0]
+    coeffs = np.full(nt, 1.0 / nt)
+
+    first = instances[0].kcorrect(
+        redshift=0.5,
+        coeffs=coeffs,
+    )
+    second = instances[1].kcorrect(
+        redshift=0.5,
+        coeffs=coeffs,
+    )
+
+    assert np.max(np.abs(first - second)) > 1e-3
+
+
+def test_custom_response_preserves_native_filter(tmp_path):
+    """Tests that custom responses cannot overwrite native backend filters."""
+    import numpy as np
+
+    from lfkit.corrections import (
+        build_kcorrect,
+        write_kcorrect_response,
+    )
+
+    native = build_kcorrect(
+        responses_in=["sdss_r0"],
+        nredshift=200,
+    )
+
+    nt = native.templates.restframe_flux.shape[0]
+    coeffs = np.full(nt, 1.0 / nt)
+
+    expected = native.kcorrect(
+        redshift=0.5,
+        coeffs=coeffs,
+    ).copy()
+
+    wave = np.linspace(3500.0, 10000.0, 501)
+    throughput = np.exp(-0.5 * ((wave - 7600.0) / 400.0) ** 2)
+
+    write_kcorrect_response(
+        name="sdss_r0",
+        wave_angst=wave,
+        throughput=throughput,
+        out_dir=tmp_path,
+    )
+
+    custom = build_kcorrect(
+        responses_in=["sdss_r0"],
+        response_dir=tmp_path,
+        nredshift=200,
+    )
+
+    assert custom is not native
+
+    actual = custom.kcorrect(
+        redshift=0.5,
+        coeffs=coeffs,
+    )
+
+    assert np.max(np.abs(actual - expected)) > 1e-3
+
+    restored = build_kcorrect(
+        responses_in=["sdss_r0"],
+        nredshift=200,
+    )
+
+    assert restored is native
+
+    np.testing.assert_array_equal(
+        restored.kcorrect(
+            redshift=0.5,
+            coeffs=coeffs,
+        ),
+        expected,
+    )
+
+
+def test_custom_response_missing_filter(tmp_path):
+    """Tests that missing custom and native responses raise an informative error."""
+    import pytest
+
+    from lfkit.corrections import build_kcorrect
+
+    with pytest.raises(ValueError, match="Missing kcorrect responses"):
+        build_kcorrect(
+            responses_in=["nonexistent_lfkit_filter"],
+            response_dir=tmp_path,
+        )
+
+
+def test_custom_response_missing_directory(tmp_path):
+    """Tests that nonexistent custom response directories are rejected."""
+    import pytest
+
+    from lfkit.corrections import build_kcorrect
+
+    with pytest.raises(FileNotFoundError, match="response_dir"):
+        build_kcorrect(
+            responses_in=["sdss_r0"],
+            response_dir=tmp_path / "missing",
+        )

@@ -1,4 +1,4 @@
-"""Unit tests for the ``lfkit.photometry.catalog_completeness``."""
+"""Unit tests for catalog completeness."""
 
 import numpy as np
 import pytest
@@ -262,7 +262,7 @@ def test_catalog_fraction_returns_observed_fraction(
 def test_out_of_catalog_fraction_returns_missing_fraction(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    """Tests that out-of-catalog fraction is one minus completeness."""
+    """Tests that out-of-catalog fraction returns missing over total density."""
     monkeypatch.setattr(
         cc,
         "absolute_magnitude_limit",
@@ -384,6 +384,7 @@ def test_observed_number_density_uses_internal_lf_integral(
         m_bright: float | np.ndarray,
         m_faint: float | np.ndarray,
         n_m: int,
+        lf_kwargs: dict | None = None,
     ) -> np.ndarray:
         calls["z"] = z
         calls["lf"] = lf
@@ -433,6 +434,7 @@ def test_missing_number_density_uses_internal_lf_integral(
         m_bright: float | np.ndarray,
         m_faint: float | np.ndarray,
         n_m: int,
+        lf_kwargs: dict | None = None,
     ) -> np.ndarray:
         calls["z"] = z
         calls["lf"] = lf
@@ -463,10 +465,10 @@ def test_missing_number_density_uses_internal_lf_integral(
     assert calls["n_m"] == 321
 
 
-def test_absolute_magnitude_limit_reads_h_from_cosmology(
+def test_absolute_magnitude_limit_defaults_to_physical_magnitudes(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    """Tests that h is read from the cosmology object when not provided."""
+    """Tests that omitted h preserves physical absolute magnitudes."""
     calls = {}
 
     def fake_absolute_magnitude(
@@ -492,7 +494,7 @@ def test_absolute_magnitude_limit_reads_h_from_cosmology(
     )
 
     np.testing.assert_allclose(result, np.array([-20.0, -19.0]))
-    assert calls["h"] == pytest.approx(0.68)
+    assert calls["h"] is None
 
 
 def test_absolute_magnitude_limit_explicit_h_overrides_cosmology(
@@ -527,31 +529,25 @@ def test_absolute_magnitude_limit_explicit_h_overrides_cosmology(
     assert calls["h"] == pytest.approx(0.72)
 
 
-def test_absolute_magnitude_limit_rejects_missing_h() -> None:
-    """Tests that missing h raises a clear error."""
-    with pytest.raises(
-        ValueError,
-        match="Could not read h from the cosmology object",
-    ):
-        cc.absolute_magnitude_limit(object(), [0.1, 0.2], m_lim=24.5)
-
-
-def test_absolute_magnitude_limit_rejects_nonfinite_h() -> None:
-    """Tests that non-finite explicit h is rejected."""
+@pytest.mark.parametrize("h", [np.inf, -np.inf, np.nan, 0.0, -0.7])
+def test_absolute_magnitude_limit_rejects_invalid_h(cosmology, h):
+    """Tests that invalid explicit Hubble parameters are rejected."""
     with pytest.raises(ValueError, match="h must be finite"):
         cc.absolute_magnitude_limit(
-            object(),
+            cosmology,
             [0.1, 0.2],
             m_lim=24.5,
-            h=np.inf,
+            h=h,
         )
 
 
 def test_absolute_magnitude_limit_with_cosmology(cosmology):
-    """Tests that catalog magnitude limits use the cosmological Hubble parameter."""
-    from lfkit.cosmology.background import dimensionless_hubble_parameter
-    from lfkit.cosmology.distances import luminosity_distance_mpc
-    from lfkit.lf.completeness import absolute_magnitude_limit
+    """Tests that catalog magnitude limits support both magnitude conventions."""
+    from lfkit.cosmology import (
+        dimensionless_hubble_parameter,
+        luminosity_distance_mpc,
+    )
+    from lfkit.lf import absolute_magnitude_limit
 
     z = np.array([0.1, 0.5, 1.0])
     m_lim = 24.0
@@ -559,10 +555,102 @@ def test_absolute_magnitude_limit_with_cosmology(cosmology):
     h = dimensionless_hubble_parameter(cosmology)
     distance = luminosity_distance_mpc(cosmology, z)
 
-    expected = m_lim - 5.0 * np.log10(distance * h) - 25.0
+    expected_physical = m_lim - 5.0 * np.log10(distance) - 25.0
+    expected_scaled = expected_physical - 5.0 * np.log10(h)
 
     np.testing.assert_allclose(
         absolute_magnitude_limit(cosmology, z, m_lim=m_lim),
-        expected,
+        expected_physical,
         rtol=1e-12,
     )
+
+    np.testing.assert_allclose(
+        absolute_magnitude_limit(cosmology, z, m_lim=m_lim, h=1.0),
+        expected_physical,
+        rtol=1e-12,
+    )
+
+    np.testing.assert_allclose(
+        absolute_magnitude_limit(cosmology, z, m_lim=m_lim, h=h),
+        expected_scaled,
+        rtol=1e-12,
+    )
+
+
+@pytest.mark.parametrize(
+    ("observed", "missing", "expected_obs", "expected_miss"),
+    [
+        (10.0, 0.0, 1.0, 0.0),
+        (0.0, 10.0, 0.0, 1.0),
+        (8.0, 2.0, 0.8, 0.2),
+        (2.0, 8.0, 0.2, 0.8),
+        (0.0, 0.0, 0.0, 0.0),
+    ],
+)
+def test_catalog_fraction_population_limits(
+    monkeypatch,
+    observed,
+    missing,
+    expected_obs,
+    expected_miss,
+) -> None:
+    """Tests that catalog fractions handle all population limits consistently."""
+    monkeypatch.setattr(
+        cc,
+        "observed_number_density",
+        lambda *args, **kwargs: np.asarray(observed),
+    )
+    monkeypatch.setattr(
+        cc,
+        "missing_number_density",
+        lambda *args, **kwargs: np.asarray(missing),
+    )
+
+    kwargs = {
+        "m_lim": 24.5,
+        "m_bright": -24.0,
+        "m_faint": -18.0,
+    }
+
+    f_obs = cc.catalog_fraction(object(), 0.1, constant_lf, **kwargs)
+    f_miss = cc.out_of_catalog_fraction(object(), 0.1, constant_lf, **kwargs)
+
+    assert f_obs.shape == ()
+    assert f_miss.shape == ()
+
+    assert f_obs == pytest.approx(expected_obs)
+    assert f_miss == pytest.approx(expected_miss)
+
+
+def test_catalog_fractions_mixed_population_densities(
+    monkeypatch,
+) -> None:
+    """Tests that catalog fractions handle mixed empty and nonempty populations."""
+    observed = np.array([0.0, 10.0, 0.0, 8.0, 2.0])
+    missing = np.array([0.0, 0.0, 10.0, 2.0, 8.0])
+
+    monkeypatch.setattr(
+        cc,
+        "observed_number_density",
+        lambda *args, **kwargs: observed,
+    )
+    monkeypatch.setattr(
+        cc,
+        "missing_number_density",
+        lambda *args, **kwargs: missing,
+    )
+
+    z = np.linspace(0.1, 1.0, 5)
+
+    kwargs = {
+        "m_lim": 24.5,
+        "m_bright": -24.0,
+        "m_faint": -18.0,
+    }
+
+    f_obs = cc.catalog_fraction(object(), z, constant_lf, **kwargs)
+    f_miss = cc.out_of_catalog_fraction(object(), z, constant_lf, **kwargs)
+
+    np.testing.assert_allclose(f_obs, [0.0, 1.0, 0.0, 0.8, 0.2])
+    np.testing.assert_allclose(f_miss, [0.0, 0.0, 1.0, 0.2, 0.8])
+    np.testing.assert_allclose(f_obs + f_miss, [0.0, 1.0, 1.0, 1.0, 1.0])

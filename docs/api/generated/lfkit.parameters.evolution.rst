@@ -16,7 +16,6 @@ lfkit.parameters.evolution
       evaluate_parameter_model
       exponential10
       exponential10_quadratic
-      get_parameter_model
       linear
       log_linear
       m_star_constant

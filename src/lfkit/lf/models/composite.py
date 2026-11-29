@@ -2,26 +2,24 @@
 
 from __future__ import annotations
 
-from collections.abc import Callable, Mapping, Sequence
+from collections.abc import Mapping, Sequence
 from typing import Any
 
 import numpy as np
 
-from lfkit.utils.types import FloatArray, FloatInput
+from lfkit.utils.types import FloatArray, FloatInput, LuminosityFunction
 from lfkit.utils.validators import validate_array
 
 __all__ = [
-    "additive_lf",
+    "composite_lf",
 ]
 
 
-def additive_lf(
+def composite_lf(
     absolute_mag: FloatInput,
-    *lf_components: (
-        Callable[..., FloatArray] | tuple[Callable[..., FloatArray], Mapping[str, Any]]
-    ),
+    *lf_components: (LuminosityFunction | tuple[LuminosityFunction, Mapping[str, Any]]),
     components: Sequence[
-        Callable[..., FloatArray] | tuple[Callable[..., FloatArray], Mapping[str, Any]]
+        LuminosityFunction | tuple[LuminosityFunction, Mapping[str, Any]]
     ]
     | None = None,
 ) -> FloatArray:

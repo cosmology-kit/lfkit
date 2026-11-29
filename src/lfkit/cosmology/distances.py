@@ -115,13 +115,16 @@ def distance_modulus_from_luminosity_distance(
         allow_negative=False,
     )
 
-    if h is not None:
-        if not np.isfinite(h) or h <= 0.0:
-            raise ValueError("h must be finite and positive.")
-        distance = distance * h
+    if h is not None and (not np.isfinite(h) or h <= 0.0):
+        raise ValueError("h must be finite and positive.")
 
     with np.errstate(divide="ignore"):
-        return np.asarray(5.0 * np.log10(distance) + 25.0, dtype=float)
+        log_distance = np.log10(distance)
+
+    if h is not None:
+        log_distance = log_distance + np.log10(h)
+
+    return np.asarray(5.0 * log_distance + 25.0, dtype=float)
 
 
 def distance_modulus(

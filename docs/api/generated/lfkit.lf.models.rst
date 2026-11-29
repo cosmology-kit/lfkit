@@ -12,7 +12,6 @@ lfkit.lf.models
 
    cacciato
    composite
-   gamma
    gaussian
    modifiers
    non_parametric

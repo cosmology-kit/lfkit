@@ -169,6 +169,7 @@ def test_evaluate_parameter_rejects_nonfinite_coordinates(value) -> None:
         ("real", [-1.0, 0.0, 1.0]),
         ("positive", [1.0, 2.0, 3.0]),
         ("non_negative", [0.0, 1.0, 2.0]),
+        ("probability", [0.0, 0.5, 1.0]),
     ],
 )
 def test_evaluate_parameter_accepts_valid_domain(domain, values) -> None:
@@ -186,6 +187,8 @@ def test_evaluate_parameter_accepts_valid_domain(domain, values) -> None:
         ("positive", [0.0, 1.0, 2.0], "must be positive"),
         ("positive", [-1.0, 1.0, 2.0], "must be positive"),
         ("non_negative", [-1.0, 0.0, 1.0], "must be non-negative"),
+        ("probability", [-0.1, 0.5, 1.0], "must lie between 0 and 1"),
+        ("probability", [0.0, 0.5, 1.1], "must lie between 0 and 1"),
     ],
 )
 def test_evaluate_parameter_rejects_invalid_domain(

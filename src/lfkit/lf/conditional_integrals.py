@@ -14,7 +14,7 @@ integration while keeping halo model calculations outside LFKit.
 
 from __future__ import annotations
 
-from collections.abc import Callable, Mapping
+from collections.abc import Mapping
 from typing import Any
 
 import numpy as np
@@ -24,6 +24,7 @@ from lfkit.utils.types import (
     ConditionalParameter,
     FloatArray,
     FloatInput,
+    LuminosityFunction,
 )
 from lfkit.utils.validators import validate_array
 
@@ -95,7 +96,7 @@ def _evaluate_weight(
 def evaluate_conditional_lf(
     absolute_mag: FloatInput,
     *conditions: FloatInput,
-    conditional_lf: Callable[..., Any],
+    conditional_lf: LuminosityFunction,
     conditional_lf_kwargs: dict[str, Any] | None = None,
 ) -> FloatArray:
     """Evaluate a conditional luminosity function.
@@ -143,7 +144,7 @@ def evaluate_conditional_lf(
 def integrate_conditional_lf(
     absolute_mag: FloatInput,
     *conditions: FloatInput,
-    conditional_lf: Callable[..., Any],
+    conditional_lf: LuminosityFunction,
     axis: int = -1,
     conditional_lf_kwargs: dict[str, Any] | None = None,
 ) -> FloatArray:
@@ -172,11 +173,7 @@ def integrate_conditional_lf(
         absolute_mag_arr,
         *conditions,
         conditional_lf=conditional_lf,
-        **(
-            {"conditional_lf_kwargs": conditional_lf_kwargs}
-            if conditional_lf_kwargs is not None
-            else {}
-        ),
+        conditional_lf_kwargs=conditional_lf_kwargs,
     )
 
     return np.asarray(
@@ -188,7 +185,7 @@ def integrate_conditional_lf(
 def integrate_weighted_conditional_lf(
     absolute_mag: FloatInput,
     *conditions: FloatInput,
-    conditional_lf: Callable[..., Any],
+    conditional_lf: LuminosityFunction,
     weight: ConditionalParameter,
     weight_kwargs: Mapping[str, Any] | None = None,
     axis: int = -1,
@@ -226,11 +223,7 @@ def integrate_weighted_conditional_lf(
         absolute_mag_arr,
         *condition_arrays,
         conditional_lf=conditional_lf,
-        **(
-            {"conditional_lf_kwargs": conditional_lf_kwargs}
-            if conditional_lf_kwargs is not None
-            else {}
-        ),
+        conditional_lf_kwargs=conditional_lf_kwargs,
     )
 
     weight_arr = _evaluate_weight(
@@ -250,7 +243,7 @@ def integrate_weighted_conditional_lf(
 
 def conditional_number_density(
     *conditions: FloatInput,
-    conditional_lf: Callable[..., Any],
+    conditional_lf: LuminosityFunction,
     m_bright: FloatInput,
     m_faint: FloatInput,
     n_m: int = 512,
@@ -306,7 +299,7 @@ def conditional_number_density(
 
 def conditional_weighted_density(
     *conditions: FloatInput,
-    conditional_lf: Callable[..., Any],
+    conditional_lf: LuminosityFunction,
     weight: ConditionalParameter,
     weight_kwargs: Mapping[str, Any] | None = None,
     m_bright: FloatInput,

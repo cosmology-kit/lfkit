@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import numpy as np
 
-from lfkit.lf.models.composite import additive_lf
+from lfkit.lf.models.composite import composite_lf
 from lfkit.lf.models.gaussian import lognormal_lf
 from lfkit.lf.models.schechter import schechter
 from lfkit.parameters import double_power_law, exponential10_quadratic
@@ -227,7 +227,7 @@ def cacciato_clf(
         x_ref=12.0,
     )
 
-    return additive_lf(
+    return composite_lf(
         absolute_mag,
         components=[
             (

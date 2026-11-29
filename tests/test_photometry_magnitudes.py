@@ -666,13 +666,6 @@ def test_magnitudes_exports_expected_public_names() -> None:
     assert set(magnitudes.__all__) == expected
 
 
-def test_magnitudes_api_aliases_match_public_functions() -> None:
-    """Tests that magnitudes API aliases point to public functions."""
-    for public_name in magnitudes.__api_aliases__:
-        assert public_name in magnitudes.__all__
-        assert callable(getattr(magnitudes, public_name))
-
-
 def test_magnitude_roundtrip_with_cosmology(cosmology):
     """Tests that magnitude conversions are invertible across cosmological backends."""
     z = np.array([0.1, 0.5, 1.0, 2.0])

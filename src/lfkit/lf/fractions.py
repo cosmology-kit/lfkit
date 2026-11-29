@@ -17,36 +17,61 @@ from lfkit.utils.types import FloatArray, FloatInput, LuminosityFunction
 from lfkit.utils.validators import validate_magnitude_range
 
 __all__ = [
-    "blue_fraction_from_lf",
-    "complement_fraction_from_lf",
-    "fraction_from_lf",
-    "population_densities_from_lf",
-    "red_blue_fractions_from_lf",
-    "red_fraction_from_lf",
+    "blue_fraction",
+    "complement_fraction",
+    "fraction",
+    "population_densities",
+    "red_blue",
+    "red_fraction",
 ]
 
-__api_aliases__ = {
-    "fraction_from_lf": "fraction",
-    "complement_fraction_from_lf": "complement_fraction",
-    "red_fraction_from_lf": "red_fraction",
-    "blue_fraction_from_lf": "blue_fraction",
-    "red_blue_fractions_from_lf": "red_blue",
-    "population_densities_from_lf": "population_densities",
-}
 
-
-def fraction_from_lf(
+def _population_and_total_densities(
     z: FloatInput,
-    numerator_lf: LuminosityFunction,
-    denominator_lf: LuminosityFunction,
+    population_lf: LuminosityFunction,
+    total_lf: LuminosityFunction,
+    *,
+    m_bright: FloatInput,
+    m_faint: FloatInput,
+    n_m: int,
+    population_lf_kwargs: dict[str, Any] | None,
+    total_lf_kwargs: dict[str, Any] | None,
+) -> tuple[FloatArray, FloatArray]:
+    """Return the integrated densities of selected and total populations."""
+    validate_magnitude_range(m_bright=m_bright, m_faint=m_faint)
+
+    population_density = integrated_number_density(
+        z,
+        population_lf,
+        m_bright=m_bright,
+        m_faint=m_faint,
+        n_m=n_m,
+        lf_kwargs=population_lf_kwargs,
+    )
+    total_density = integrated_number_density(
+        z,
+        total_lf,
+        m_bright=m_bright,
+        m_faint=m_faint,
+        n_m=n_m,
+        lf_kwargs=total_lf_kwargs,
+    )
+
+    return population_density, total_density
+
+
+def fraction(
+    z: FloatInput,
+    population_lf: LuminosityFunction,
+    total_lf: LuminosityFunction,
     *,
     m_bright: FloatInput,
     m_faint: FloatInput,
     n_m: int = 512,
-    numerator_lf_kwargs: dict[str, Any] | None = None,
-    denominator_lf_kwargs: dict[str, Any] | None = None,
+    population_lf_kwargs: dict[str, Any] | None = None,
+    total_lf_kwargs: dict[str, Any] | None = None,
 ) -> FloatArray:
-    r"""Return the LF number density fraction between two luminosity functions.
+    r"""Return the fraction of a selected galaxy population.
 
     This computes
 
@@ -55,67 +80,61 @@ def fraction_from_lf(
         f(z) =
         \frac{
             \int_{M_{\mathrm{bright}}}^{M_{\mathrm{faint}}}
-            \phi_{\mathrm{num}}(M,z)\,dM
+            \phi_{\mathrm{pop}}(M,z)\,\mathrm{d}M
         }{
             \int_{M_{\mathrm{bright}}}^{M_{\mathrm{faint}}}
-            \phi_{\mathrm{den}}(M,z)\,dM
+            \phi_{\mathrm{tot}}(M,z)\,\mathrm{d}M
         }.
 
     Args:
         z: Redshift value or array-like of redshift values.
-        numerator_lf: Numerator luminosity function callable with signature
+        population_lf: Selected population luminosity function callable with signature
             ``lf(M, z)``.
-        denominator_lf: Denominator luminosity function callable with signature
+        total_lf: Total population luminosity function callable with signature
             ``lf(M, z)``.
         m_bright: Bright absolute magnitude bound. May be scalar or array-like.
         m_faint: Faint absolute magnitude bound. May be scalar or array-like.
         n_m: Number of magnitude-grid points used for each integral.
+        population_lf_kwargs: Optional parameters for the selected population LF.
+        total_lf_kwargs: Optional parameters for the total population LF.
 
     Returns:
-        NumPy array of LF number density fractions. Entries are zero where the
-        denominator number density is zero.
+        NumPy array of population fractions. Entries are zero where the
+        total population number density is zero.
 
     Raises:
         ValueError: If redshift values are negative, if magnitude bounds are
             invalid, or if either luminosity function returns invalid values.
     """
-    validate_magnitude_range(m_bright=m_bright, m_faint=m_faint)
-
-    numerator_density = integrated_number_density(
+    population_density, total_density = _population_and_total_densities(
         z,
-        numerator_lf,
+        population_lf,
+        total_lf,
         m_bright=m_bright,
         m_faint=m_faint,
         n_m=n_m,
-        lf_kwargs=numerator_lf_kwargs,
-    )
-    denominator_density = integrated_number_density(
-        z,
-        denominator_lf,
-        m_bright=m_bright,
-        m_faint=m_faint,
-        n_m=n_m,
-        lf_kwargs=denominator_lf_kwargs,
+        population_lf_kwargs=population_lf_kwargs,
+        total_lf_kwargs=total_lf_kwargs,
     )
 
     return np.asarray(
-        safe_divide(numerator_density, denominator_density),
+        safe_divide(population_density, total_density),
         dtype=float,
     )
 
 
-def complement_fraction_from_lf(
+def complement_fraction(
     z: FloatInput,
-    numerator_lf: LuminosityFunction,
-    denominator_lf: LuminosityFunction,
+    population_lf: LuminosityFunction,
+    total_lf: LuminosityFunction,
     *,
     m_bright: FloatInput,
     m_faint: FloatInput,
     n_m: int = 512,
-    numerator_lf_kwargs: dict[str, Any] | None = None,
-    denominator_lf_kwargs: dict[str, Any] | None = None,
+    population_lf_kwargs: dict[str, Any] | None = None,
+    total_lf_kwargs: dict[str, Any] | None = None,
 ) -> FloatArray:
-    r"""Return one minus the LF number density fraction.
+    r"""Return the fraction outside a selected galaxy population.
 
     This computes
 
@@ -123,47 +142,53 @@ def complement_fraction_from_lf(
 
         f_{\mathrm{comp}}(z) = 1 - f(z),
 
-    where
+    wherever the total population number density is positive, where
 
     .. math::
 
         f(z) =
         \frac{
             \int_{M_{\mathrm{bright}}}^{M_{\mathrm{faint}}}
-            \phi_{\mathrm{num}}(M,z)\,dM
+            \phi_{\mathrm{pop}}(M,z)\,\mathrm{d}M
         }{
             \int_{M_{\mathrm{bright}}}^{M_{\mathrm{faint}}}
-            \phi_{\mathrm{den}}(M,z)\,dM
+            \phi_{\mathrm{tot}}(M,z)\,\mathrm{d}M
         }.
 
     Args:
         z: Redshift value or array-like of redshift values.
-        numerator_lf: Numerator luminosity function callable with signature
+        population_lf: Selected population luminosity function callable with signature
             ``lf(M, z)``.
-        denominator_lf: Denominator luminosity function callable with signature
+        total_lf: Total population luminosity function callable with signature
             ``lf(M, z)``.
         m_bright: Bright absolute magnitude bound. May be scalar or array-like.
         m_faint: Faint absolute magnitude bound. May be scalar or array-like.
         n_m: Number of magnitude-grid points used for each integral.
+        population_lf_kwargs: Optional parameters for the selected population LF.
+        total_lf_kwargs: Optional parameters for the total population LF.
 
     Returns:
-        NumPy array containing ``1 - numerator / denominator``.
+        NumPy array of remaining population fractions. Entries are zero
+        where the total population number density is zero.
     """
-    fraction = fraction_from_lf(
+    population_density, total_density = _population_and_total_densities(
         z,
-        numerator_lf,
-        denominator_lf,
+        population_lf,
+        total_lf,
         m_bright=m_bright,
         m_faint=m_faint,
         n_m=n_m,
-        numerator_lf_kwargs=numerator_lf_kwargs,
-        denominator_lf_kwargs=denominator_lf_kwargs,
+        population_lf_kwargs=population_lf_kwargs,
+        total_lf_kwargs=total_lf_kwargs,
     )
 
-    return np.asarray(1.0 - fraction, dtype=float)
+    return np.asarray(
+        safe_divide(total_density - population_density, total_density),
+        dtype=float,
+    )
 
 
-def red_fraction_from_lf(
+def red_fraction(
     z: FloatInput,
     red_lf: LuminosityFunction,
     total_lf: LuminosityFunction,
@@ -183,10 +208,10 @@ def red_fraction_from_lf(
         f_{\mathrm{red}}(z) =
         \frac{
             \int_{M_{\mathrm{bright}}}^{M_{\mathrm{faint}}}
-            \phi_{\mathrm{red}}(M,z)\,dM
+            \phi_{\mathrm{red}}(M,z)\,\mathrm{d}M
         }{
             \int_{M_{\mathrm{bright}}}^{M_{\mathrm{faint}}}
-            \phi_{\mathrm{tot}}(M,z)\,dM
+            \phi_{\mathrm{tot}}(M,z)\,\mathrm{d}M
         }.
 
     Args:
@@ -198,24 +223,26 @@ def red_fraction_from_lf(
         m_bright: Bright absolute magnitude bound. May be scalar or array-like.
         m_faint: Faint absolute magnitude bound. May be scalar or array-like.
         n_m: Number of magnitude-grid points used for each integral.
+        red_lf_kwargs: Optional parameters for the red population LF.
+        total_lf_kwargs: Optional parameters for the total population LF.
 
     Returns:
         NumPy array of red fractions. Entries are zero where the total number
         density is zero.
     """
-    return fraction_from_lf(
+    return fraction(
         z,
         red_lf,
         total_lf,
         m_bright=m_bright,
         m_faint=m_faint,
         n_m=n_m,
-        numerator_lf_kwargs=red_lf_kwargs,
-        denominator_lf_kwargs=total_lf_kwargs,
+        population_lf_kwargs=red_lf_kwargs,
+        total_lf_kwargs=total_lf_kwargs,
     )
 
 
-def blue_fraction_from_lf(
+def blue_fraction(
     z: FloatInput,
     blue_lf: LuminosityFunction,
     total_lf: LuminosityFunction,
@@ -235,10 +262,10 @@ def blue_fraction_from_lf(
         f_{\mathrm{blue}}(z) =
         \frac{
             \int_{M_{\mathrm{bright}}}^{M_{\mathrm{faint}}}
-            \phi_{\mathrm{blue}}(M,z)\,dM
+            \phi_{\mathrm{blue}}(M,z)\,\mathrm{d}M
         }{
             \int_{M_{\mathrm{bright}}}^{M_{\mathrm{faint}}}
-            \phi_{\mathrm{tot}}(M,z)\,dM
+            \phi_{\mathrm{tot}}(M,z)\,\mathrm{d}M
         }.
 
     Args:
@@ -250,24 +277,26 @@ def blue_fraction_from_lf(
         m_bright: Bright absolute magnitude bound. May be scalar or array-like.
         m_faint: Faint absolute magnitude bound. May be scalar or array-like.
         n_m: Number of magnitude-grid points used for each integral.
+        blue_lf_kwargs: Optional parameters for the blue population LF.
+        total_lf_kwargs: Optional parameters for the total population LF.
 
     Returns:
         NumPy array of blue fractions. Entries are zero where the total number
         density is zero.
     """
-    return fraction_from_lf(
+    return fraction(
         z,
         blue_lf,
         total_lf,
         m_bright=m_bright,
         m_faint=m_faint,
         n_m=n_m,
-        numerator_lf_kwargs=blue_lf_kwargs,
-        denominator_lf_kwargs=total_lf_kwargs,
+        population_lf_kwargs=blue_lf_kwargs,
+        total_lf_kwargs=total_lf_kwargs,
     )
 
 
-def red_blue_fractions_from_lf(
+def red_blue(
     z: FloatInput,
     red_lf: LuminosityFunction,
     blue_lf: LuminosityFunction,
@@ -302,7 +331,7 @@ def red_blue_fractions_from_lf(
 
         n_{\mathrm{red}}(z) =
         \int_{M_{\mathrm{bright}}}^{M_{\mathrm{faint}}}
-        \phi_{\mathrm{red}}(M,z)\,dM,
+        \phi_{\mathrm{red}}(M,z)\,\mathrm{d}M,
 
     and similarly for the blue luminosity function.
 
@@ -319,14 +348,14 @@ def red_blue_fractions_from_lf(
         blue_lf_kwargs: Optional parameters for the blue LF.
 
     Returns:
-        Tuple containing ``(red_fraction, blue_fraction)``. Entries are zero
+        Tuple containing ``(f_red, f_blue)``. Entries are zero
         where the combined red plus blue number density is zero.
 
     Raises:
         ValueError: If redshift values are negative, if magnitude bounds are
             invalid, or if either luminosity function returns invalid values.
     """
-    red_density, blue_density, total_density = population_densities_from_lf(
+    red_density, blue_density, total_density = population_densities(
         z,
         red_lf,
         blue_lf,
@@ -337,16 +366,16 @@ def red_blue_fractions_from_lf(
         second_lf_kwargs=blue_lf_kwargs,
     )
 
-    red_fraction = safe_divide(red_density, total_density)
-    blue_fraction = safe_divide(blue_density, total_density)
+    f_red = safe_divide(red_density, total_density)
+    f_blue = safe_divide(blue_density, total_density)
 
     return (
-        np.asarray(red_fraction, dtype=float),
-        np.asarray(blue_fraction, dtype=float),
+        np.asarray(f_red, dtype=float),
+        np.asarray(f_blue, dtype=float),
     )
 
 
-def population_densities_from_lf(
+def population_densities(
     z: FloatInput,
     first_lf: LuminosityFunction,
     second_lf: LuminosityFunction,
@@ -365,13 +394,13 @@ def population_densities_from_lf(
 
         n_1(z) =
         \int_{M_{\mathrm{bright}}}^{M_{\mathrm{faint}}}
-        \phi_1(M,z)\,dM,
+        \phi_1(M,z)\,\mathrm{d}M,
 
     .. math::
 
         n_2(z) =
         \int_{M_{\mathrm{bright}}}^{M_{\mathrm{faint}}}
-        \phi_2(M,z)\,dM,
+        \phi_2(M,z)\,\mathrm{d}M,
 
     and
 

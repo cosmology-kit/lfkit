@@ -8,4 +8,4 @@ lfkit.lf.models.composite
 
    .. autosummary::
 
-      additive_lf
+      composite_lf

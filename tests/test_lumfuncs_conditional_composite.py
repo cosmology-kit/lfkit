@@ -13,7 +13,7 @@ from lfkit.lf import (
     luminosity_weight,
 )
 from lfkit.models import (
-    additive_lf,
+    composite_lf,
     lognormal_lf,
     make_conditional_lf,
     schechter,
@@ -79,7 +79,7 @@ def test_conditional_composite_matches_reference(components) -> None:
     mag = np.linspace(-24.0, -14.0, 500)[None, :]
     mass = np.linspace(10.0, 15.0, 100)[:, None]
 
-    clf = make_conditional_lf(additive_lf)
+    clf = make_conditional_lf(composite_lf)
 
     result = clf(mag, mass, components=components)
 
@@ -96,7 +96,7 @@ def test_conditional_composite_matches_reference(components) -> None:
 
 def test_conditional_composite_accepts_scalar_input(components) -> None:
     """Tests that the implementation correctly handles conditional composition at scalar coordinates."""
-    clf = make_conditional_lf(additive_lf)
+    clf = make_conditional_lf(composite_lf)
 
     result = clf(-21.0, 12.0, components=components)
 
@@ -114,7 +114,7 @@ def test_conditional_composite_preserves_parameters(components) -> None:
     """Tests that conditional evaluation preserves model specifications."""
     original = deepcopy(components)
 
-    clf = make_conditional_lf(additive_lf)
+    clf = make_conditional_lf(composite_lf)
 
     clf(-21.0, 12.0, components=components)
     clf(-20.0, 13.0, components=components)
@@ -127,7 +127,7 @@ def test_conditional_composite_number_density(components) -> None:
     mag = np.linspace(-24.0, -14.0, 500)
     mass = np.linspace(10.0, 15.0, 100)
 
-    clf = make_conditional_lf(additive_lf)
+    clf = make_conditional_lf(composite_lf)
 
     result = conditional_number_density(
         mass,
@@ -154,7 +154,7 @@ def test_conditional_composite_weighted_density(components) -> None:
     mag = np.linspace(-24.0, -14.0, 500)
     mass = np.linspace(10.0, 15.0, 100)
 
-    clf = make_conditional_lf(additive_lf)
+    clf = make_conditional_lf(composite_lf)
 
     result = conditional_weighted_density(
         mass,
@@ -184,7 +184,7 @@ def test_conditional_composite_rejects_multiple_declarative_conditions(
     components,
 ) -> None:
     """Tests that the implementation correctly handles the conditioning requirements of named evolution models."""
-    clf = make_conditional_lf(additive_lf)
+    clf = make_conditional_lf(composite_lf)
 
     with pytest.raises(ValueError, match="exactly one conditioning"):
         clf(-21.0, 12.0, 0.5, components=components)
@@ -205,11 +205,11 @@ def test_conditional_composite_accepts_constant_parameters() -> None:
         ),
     ]
 
-    clf = make_conditional_lf(additive_lf)
+    clf = make_conditional_lf(composite_lf)
 
     np.testing.assert_array_equal(
         clf(mag, 12.0, components=components),
-        additive_lf(mag, components=components),
+        composite_lf(mag, components=components),
     )
 
 
@@ -231,7 +231,7 @@ def test_conditional_composite_accepts_multiple_conditions() -> None:
         ),
     ]
 
-    clf = make_conditional_lf(additive_lf)
+    clf = make_conditional_lf(composite_lf)
 
     result = clf(
         mag,

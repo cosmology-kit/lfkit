@@ -57,7 +57,7 @@ scaled by :math:`h`.
 This convention is useful when working with luminosity functions
 defined in terms of :math:`M-5\log_{10}h`.
 
-See :mod:`lfkit.cosmology.distances` for the corresponding functions.
+The corresponding functions are available from :mod:`lfkit.cosmology`.
 
 
 Expansion history
@@ -79,7 +79,7 @@ LFKit evaluates the expansion history using the supplied cosmology
 object, including its matter, radiation, curvature, and dark energy
 components as configured by the user.
 
-See :mod:`lfkit.cosmology.background`.
+These quantities are available from :mod:`lfkit.cosmology`.
 
 
 Comoving volume
@@ -137,7 +137,16 @@ LFKit also provides numerical inversion of the lookback-time relation,
 
    z = z(t_{\mathrm{lb}}),
 
-using interpolation over a monotonically increasing lookback-time grid.
+using linear interpolation over a monotonically increasing
+lookback-time grid.
+
+The grid extends from zero redshift to ``zmax`` and contains ``nz``
+samples. Increasing ``nz`` improves interpolation accuracy.
+Requested lookback times must lie within the supported grid range.
+
+For sufficiently smooth cosmological backgrounds, linear interpolation
+errors decrease approximately quadratically with the redshift grid
+spacing.
 
 This is useful when translating galaxy evolution models between
 different cosmological backgrounds.
@@ -145,15 +154,19 @@ different cosmological backgrounds.
 In particular, LFKit uses this functionality when remapping the
 Poggianti evolution correction tables.
 
-See :mod:`lfkit.cosmology.times`.
+Both transformations are available from :mod:`lfkit.cosmology`.
 
 
 Units and conventions
 ---------------------
 
-All public cosmology functions accept redshift rather than scale factor.
-Conversions to scale factor are handled internally when required by
-the cosmology backend.
+Redshift-dependent cosmology functions accept redshift rather than
+scale factor. Conversions to scale factor are handled internally when
+required by the cosmology backend.
+
+The dimensionless Hubble parameter is obtained directly from the
+cosmology object. Distance-based magnitude conversions and lookback-time
+inversion instead accept their corresponding physical quantities.
 
 .. list-table::
    :header-rows: 1
@@ -253,3 +266,11 @@ Install the optional dependency as described in :doc:`../installation`.
 The same LFKit functions can be used with either backend.
 Numerical agreement between backends depends on matching their
 cosmological parameters, physical assumptions, and numerical settings.
+
+
+Practical examples
+------------------
+
+See :doc:`../examples/cosmology` for executable examples of expansion
+histories, spatial curvature, magnitude conventions, survey volumes,
+and lookback-time inversion.

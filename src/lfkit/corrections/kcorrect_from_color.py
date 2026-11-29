@@ -20,7 +20,7 @@ from pathlib import Path
 import numpy as np
 
 from .color_anchors import fit_coeffs_from_bandcolor
-from .kcorrect_backend import build_kcorrect
+from .kcorrect_backend import _validate_kcorrect_range, build_kcorrect
 
 __all__ = [
     "kcorrect_from_bandcolor",
@@ -65,6 +65,14 @@ def kcorrect_from_bandcolor(
     if z.ndim != 1 or z.size < 2 or np.any(~np.isfinite(z)):
         raise ValueError("z must be a finite 1D array with >=2 points.")
 
+    _validate_kcorrect_range(
+        redshift_range,
+        z,
+        band_shift=band_shift,
+        anchor_z0=anchor_z0,
+        z_phot=z_phot,
+    )
+
     coeffs, _fit_responses = fit_coeffs_from_bandcolor(
         color=color,
         color_value=float(color_value),
@@ -105,7 +113,20 @@ def kcorrect_from_bandcolor(
         )
 
     if anchor_z0:
-        i0 = int(np.where(ok)[0][0])
-        K[ok] = K[ok] - K[i0]
+        if band_shift is None:
+            k_zero = kc.kcorrect(redshift=0.0, coeffs=coeffs)
+        else:
+            k_zero = kc.kcorrect(
+                redshift=0.0,
+                coeffs=coeffs,
+                band_shift=float(band_shift),
+            )
+
+        k_zero = float(np.asarray(k_zero, float)[0])
+
+        if not np.isfinite(k_zero):
+            raise ValueError("Cannot anchor K(z) to a non-finite K(0).")
+
+        K[ok] = K[ok] - k_zero
 
     return z[ok], K[ok]

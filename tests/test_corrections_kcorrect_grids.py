@@ -57,8 +57,8 @@ def test_compute_k_table_basic_behavior():
     assert out["a"].shape == (len(z), kc.nband)
 
 
-def test_compute_k_table_anchor_z0_zeroes_first_row():
-    """Tests that anchor_z0 subtracts the first row."""
+def test_compute_k_table_anchor_z0_normalizes_at_zero():
+    """Tests that anchor_z0 subtracts the correction at zero redshift."""
     kc = DummyKC()
 
     z = np.array([0.0, 1.0, 2.0])
@@ -205,3 +205,91 @@ def test_kcorr_interpolators_shape_mismatch():
 
     with pytest.raises(ValueError):
         grid.kcorr_interpolators(pkg)
+
+
+@pytest.mark.parametrize("band_shift", [None, 0.0, 0.1, 0.3])
+@pytest.mark.parametrize("anchor_z0", [False, True])
+def test_compute_k_table_grid_independence(band_shift, anchor_z0) -> None:
+    """Tests that multiband corrections are independent of the evaluation grid."""
+
+    class OffsetKC(DummyKC):
+        def kcorrect(self, redshift, coeffs, band_shift=None):
+            shift = 0.0 if band_shift is None else band_shift
+            offsets = np.array([0.3, -0.7]) + shift
+            slopes = np.array([1.0, 2.0])
+            return offsets + slopes * redshift
+
+    kc = OffsetKC()
+
+    z_full = np.linspace(0.0, 2.0, 21)
+    z_sub = z_full[5:]
+
+    kwargs = {
+        "kc": kc,
+        "coeffs_by_anchor": {"a": np.ones(3)},
+        "band_shift": band_shift,
+        "anchor_z0": anchor_z0,
+    }
+
+    full = grid.compute_k_table(z_grid=z_full, **kwargs)["a"]
+    sub = grid.compute_k_table(z_grid=z_sub, **kwargs)["a"]
+
+    np.testing.assert_allclose(sub, full[5:])
+
+    expected = z_full[:, None] * np.array([1.0, 2.0])
+
+    if not anchor_z0:
+        shift = 0.0 if band_shift is None else band_shift
+        expected += np.array([0.3, -0.7]) + shift
+
+    np.testing.assert_allclose(full, expected)
+
+
+def test_compute_k_table_rejects_nonfinite_reference() -> None:
+    """Tests that anchored correction grids reject non-finite reference values."""
+
+    class NonfiniteKC(DummyKC):
+        def kcorrect(self, redshift, coeffs, **kwargs):
+            if redshift == 0.0:
+                return np.array([0.0, np.nan])
+            return np.array([redshift, 2.0 * redshift])
+
+    with pytest.raises(ValueError, match="Non-finite K"):
+        grid.compute_k_table(
+            kc=NonfiniteKC(),
+            z_grid=np.linspace(0.1, 1.0, 10),
+            coeffs_by_anchor={"a": np.ones(3)},
+            anchor_z0=True,
+        )
+
+
+@pytest.mark.parametrize("anchor_z0", [False, True])
+def test_grid_package_preserves_normalization(monkeypatch, anchor_z0) -> None:
+    """Tests that grid packages preserve the requested normalization convention."""
+    from unittest.mock import Mock
+
+    class OffsetKC(DummyKC):
+        def kcorrect(self, redshift, coeffs, **kwargs):
+            return np.array([redshift + 0.5])
+
+    monkeypatch.setattr(
+        grid,
+        "build_kcorrect",
+        Mock(return_value=OffsetKC(nband=1)),
+    )
+
+    z = np.linspace(0.0, 1.0, 10)
+
+    pkg = grid.build_kcorr_grid_package(
+        responses_in=["r"],
+        responses_out=None,
+        responses_map=None,
+        coeffs_by_anchor={"a": np.ones(3)},
+        z_grid=z,
+        anchor_z0=anchor_z0,
+    )
+
+    expected = z if anchor_z0 else z + 0.5
+
+    assert pkg["meta"]["anchor_z0"] is anchor_z0
+    np.testing.assert_allclose(pkg["K"]["a"][:, 0], expected)

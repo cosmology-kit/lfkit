@@ -129,35 +129,77 @@ same physical effect.
 Color anchors and flux normalization
 ------------------------------------
 
-The kcorrect backend in ``lfkit`` constructs an SED mixture from a **single
-rest-frame two-band color constraint**
+The kcorrect backend in ``lfkit`` constructs an SED mixture using a
+two-band color constraint at the photometric reference redshift
+``z_phot``.
+
+For ``z_phot=0``, this is a rest-frame color constraint:
 
 .. math::
 
-   (m_a - m_b) = \mathrm{color\_value}.
+   m_a - m_b = \mathrm{color\_value}.
 
-Since magnitudes are logarithmic fluxes, this is equivalent to the flux-ratio
-constraint
+Since magnitudes are logarithmic fluxes, this is equivalent to
 
 .. math::
 
-   \frac{f_a}{f_b} = 10^{-0.4(m_a - m_b)}.
+   \frac{f_a}{f_b} = 10^{-0.4(m_a-m_b)}.
 
-This ratio constrains the **SED shape** between the two bands. However, a single
-color does not determine an absolute flux scale: multiplying the entire SED by a
-constant leaves the ratio unchanged.
+A single color constrains the relative flux between two bands but does
+not uniquely determine the full SED or its absolute normalization.
+The backend obtains a non-negative template mixture consistent with
+the supplied synthetic photometry.
 
-For numerical stability, the coefficient fit uses an internal flux
-normalization in one band (an “anchor” choice) to construct a concrete
-photometry vector for the solver.
+The ``anchor_mag`` parameter fixes an arbitrary flux amplitude.
+When ``anchor_band`` is either member of the color pair, changing
+the anchor magnitude or switching between those bands leaves the
+resulting k-correction invariant up to numerical precision.
 
-Importantly, for a **single color anchor** this normalization cancels out and
-does not affect the resulting :math:`k(z)` curve (up to numerical precision).
-In practice:
+If ``anchor_band`` is a distinct third band, LFKit assigns that band
+and the second color band the same synthetic magnitude.
+This introduces an additional zero-color constraint,
 
-- the **color** determines the SED shape (template mixture),
-- the internal normalization fixes only an arbitrary amplitude for fitting,
-- the resulting :math:`k(z)` depends only on the implied SED shape.
+.. math::
+
+   m_b-m_{\rm anchor}=0,
+
+which can change the inferred template mixture and k-correction.
+
+
+Zero-redshift normalization
+---------------------------
+
+LFKit supports both raw backend corrections and corrections normalized
+to zero at the present epoch.
+
+With ``anchor_z0=False``, the raw backend correction is preserved.
+
+With ``anchor_z0=True``, LFKit evaluates the backend explicitly at
+zero redshift and subtracts that reference value:
+
+.. math::
+
+   k_{\rm anchored}(z)
+   = k_{\rm raw}(z)-k_{\rm raw}(0).
+
+The normalization is independent of the requested evaluation grid,
+even when that grid does not contain zero redshift.
+
+For identical, unshifted input and output responses, the raw
+zero-redshift correction is normally zero.
+For shifted or different passbands, a nonzero reference correction
+may be physically meaningful.
+
+Use ``anchor_z0=False`` when the physical passband-dependent
+magnitude offset must be retained.
+Use normalized corrections only with a consistent absolute-magnitude
+and luminosity-function reference convention.
+
+The requested evaluation grid and the internal backend interpolation
+range are distinct.
+The kcorrect backend reconstructs rest-frame output photometry at
+zero redshift, so its internal interpolation domain must support
+the required reference evaluation.
 
 
 Response names in kcorrect
@@ -293,7 +335,7 @@ mixture from a single rest-frame two-band color constraint:
 
 - fit non-negative template coefficients consistent with the requested color,
 - evaluate :math:`k(z)` on a redshift grid for a chosen output response,
-- optionally enforce :math:`k(0)=0` via ``anchor_z0=True``,
+- optionally subtract the raw zero-redshift correction via ``anchor_z0=True``,
 - wrap the result in an interpolator for fast evaluation.
 
 The kcorrect backend provides :math:`k(z)` only (bandpass shifting). Physical

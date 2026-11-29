@@ -5,32 +5,75 @@
 |lfkitlogo| LF-weighted redshift density
 ========================================
 
-This page shows how to convert a luminosity function into a redshift-dependent
-selection or weighting factor.
+Luminosity functions can be used to predict the redshift dependence
+of magnitude-selected galaxy populations.
 
-The redshift density functions in ``lfkit.lf`` are useful when constructing
-LF-dependent redshift trends for survey forecasting. They combine an apparent
-magnitude limit with luminosity distances, integrate the luminosity function
-over the visible absolute magnitude range, and can optionally apply a
-redshift or volume weight.
+LFKit distinguishes the comoving number density of selected galaxies
+from their volume-weighted redshift distribution.
 
-Luminosity distances and volume weights can be supplied directly as arrays
-evaluated using the cosmology utilities in ``lfkit.cosmology``.
+For an apparent magnitude limit, the limiting absolute magnitude is
 
-This is not required to be a complete survey :math:`n(z)` by itself. It is the
-LF-dependent ingredient that can be combined with survey geometry, volume
-weights, or tomography code.
+.. math::
+
+   M_{\rm lim}(z) =
+   m_{\rm lim}
+   -5\log_{10}\left(\frac{D_L(z)}{\mathrm{Mpc}}\right)
+   -25-K(z)-E(z).
+
+The selected comoving number density is
+
+.. math::
+
+   n_{\rm gal}(z) =
+   \int_{M_{\rm bright}}^{M_{\rm lim}(z)}
+   \phi(M,z)\,\mathrm{d}M.
+
+The ``lf_integrated_number_density`` function evaluates this
+quantity directly. Its units follow the volume convention of
+the supplied luminosity function.
+
+Multiplying the number density by the differential comoving
+volume and an additional redshift selection probability gives
+
+.. math::
+
+   \frac{\mathrm{d}N}{\mathrm{d}z}
+   =
+   n_{\rm gal}(z)
+   \frac{\mathrm{d}V}{\mathrm{d}z}
+   S(z).
+
+The ``lf_weighted_redshift_density`` function applies a supplied
+redshift or volume weight and optionally normalizes the result,
+
+.. math::
+
+   p(z) =
+   \frac{\mathrm{d}N/\mathrm{d}z}
+   {\int_{z_{\min}}^{z_{\max}}
+   (\mathrm{d}N/\mathrm{d}z')\,\mathrm{d}z'}.
+
+Normalization is performed over the supplied redshift range.
+
+Luminosity distances and differential comoving volumes can be
+evaluated using the cosmology utilities in ``lfkit.cosmology``
+and supplied directly as arrays.
+
+A physical survey prediction requires consistent luminosity
+function and volume units, the appropriate survey footprint,
+and any additional observational selection effects.
 
 All examples below are executable via ``.. plot::``.
 
 
-Magnitude-limited LF redshift density
--------------------------------------
+Magnitude-limited number density
+--------------------------------
 
-This example computes the luminosity function number density selected
-by an apparent magnitude limit and normalizes its redshift dependence.
-A unit volume weight isolates the luminosity function contribution from
-cosmological volume effects.
+This example computes the comoving number density of galaxies
+selected by different apparent magnitude limits.
+No cosmological volume weighting or normalization is applied.
+Fainter apparent magnitude limits retain more galaxies at a given
+redshift.
 
 .. plot::
    :include-source: True
@@ -44,7 +87,7 @@ cosmological volume effects.
 
    from lfkit.cosmology import luminosity_distance_mpc
    from lfkit.models import evolving_schechter
-   from lfkit.lf import lf_weighted_redshift_density
+   from lfkit.lf import lf_integrated_number_density
 
    LABEL_SIZE = 15
    TICK_SIZE = 13
@@ -74,14 +117,12 @@ cosmological volume effects.
    fig, ax = plt.subplots(figsize=(7.0, 5.0))
 
    for m_lim, color in zip(limits, colors):
-       number_density = lf_weighted_redshift_density(
+       number_density = lf_integrated_number_density(
            redshift,
            lf_model,
            m_lim=m_lim,
            m_bright=-24.0,
-           luminosity_distance_mpc_fn=luminosity_distance,
-           volume_weight_fn=1.0,
-           normalize=True,
+           luminosity_distance_mpc=luminosity_distance,
            n_m=800,
            lf_kwargs=lf_kwargs,
        )
@@ -95,8 +136,8 @@ cosmological volume effects.
        )
 
    ax.set_xlabel("Redshift $z$", fontsize=LABEL_SIZE)
-   ax.set_ylabel("Normalized LF selection", fontsize=LABEL_SIZE)
-   ax.set_title("Magnitude-limited LF redshift density", fontsize=TITLE_SIZE)
+   ax.set_ylabel(r"Number density [$\mathrm{Mpc}^{-3}$]", fontsize=LABEL_SIZE)
+   ax.set_title("Magnitude-limited number density", fontsize=TITLE_SIZE)
    ax.tick_params(axis="both", labelsize=TICK_SIZE)
    ax.legend(frameon=True, fontsize=LEGEND_SIZE, loc="best")
    plt.tight_layout()
@@ -159,8 +200,8 @@ comoving volume of the Planck18 cosmology.
        lf_model,
        m_lim=24.0,
        m_bright=-24.0,
-       luminosity_distance_mpc_fn=luminosity_distance,
-       volume_weight_fn=1.0,
+       luminosity_distance_mpc=luminosity_distance,
+       volume_weight=1.0,
        normalize=True,
        n_m=800,
        lf_kwargs=lf_kwargs,
@@ -171,8 +212,8 @@ comoving volume of the Planck18 cosmology.
        lf_model,
        m_lim=24.0,
        m_bright=-24.0,
-       luminosity_distance_mpc_fn=luminosity_distance,
-       volume_weight_fn=volume_weight,
+       luminosity_distance_mpc=luminosity_distance,
+       volume_weight=volume_weight,
        normalize=True,
        n_m=800,
        lf_kwargs=lf_kwargs,
@@ -210,7 +251,7 @@ Cosmological volume and redshift selection
 
 A survey redshift distribution can include both cosmological volume and
 additional redshift-dependent selection effects. This example compares
-physical differential comoving volume with the same volume multiplied by
+differential comoving volume with the same volume multiplied by
 an illustrative exponential selection function.
 
 .. plot::
@@ -265,8 +306,8 @@ an illustrative exponential selection function.
        lf_model,
        m_lim=24.5,
        m_bright=-24.0,
-       luminosity_distance_mpc_fn=luminosity_distance,
-       volume_weight_fn=volume_weight,
+       luminosity_distance_mpc=luminosity_distance,
+       volume_weight=volume_weight,
        normalize=True,
        n_m=800,
        lf_kwargs=lf_kwargs,
@@ -277,8 +318,8 @@ an illustrative exponential selection function.
        lf_model,
        m_lim=24.5,
        m_bright=-24.0,
-       luminosity_distance_mpc_fn=luminosity_distance,
-       volume_weight_fn=tapered_volume_weight,
+       luminosity_distance_mpc=luminosity_distance,
+       volume_weight=tapered_volume_weight,
        normalize=True,
        n_m=800,
        lf_kwargs=lf_kwargs,

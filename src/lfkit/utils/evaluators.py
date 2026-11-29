@@ -19,7 +19,7 @@ def evaluate_parameter(
     parameter: ConditionalParameter,
     *coordinates: FloatInput,
     name: str = "parameter",
-    domain: Literal["real", "positive", "non_negative"] = "real",
+    domain: Literal["real", "positive", "non_negative", "probability"] = "real",
     parameter_kwargs: Mapping[str, Any] | None = None,
 ) -> FloatArray:
     """Evaluate a numerical parameter or callable on broadcastable coordinates.
@@ -28,7 +28,8 @@ def evaluate_parameter(
         parameter: Numerical value or callable accepting the coordinates.
         *coordinates: Independent variables passed to the callable.
         name: Parameter name used in error messages.
-        domain: Allowed domain of the evaluated values.
+        domain: Allowed domain of the evaluated values. The probability
+            domain requires values between zero and one, inclusive.
         parameter_kwargs: Optional keyword arguments for the callable.
 
     Returns:
@@ -41,7 +42,7 @@ def evaluate_parameter(
         TypeError: If parameter_kwargs is not a mapping or keyword
             arguments are supplied for a numerical parameter.
     """
-    if domain not in ("real", "positive", "non_negative"):
+    if domain not in ("real", "positive", "non_negative", "probability"):
         raise ValueError(f"Unsupported domain: {domain!r}.")
 
     arrays = tuple(
@@ -76,5 +77,8 @@ def evaluate_parameter(
 
     if domain == "non_negative" and np.any(values_arr < 0.0):
         raise ValueError(f"{name} must be non-negative.")
+
+    if domain == "probability" and np.any((values_arr < 0.0) | (values_arr > 1.0)):
+        raise ValueError(f"{name} must lie between 0 and 1.")
 
     return values_arr

@@ -30,7 +30,7 @@ viz = [
 
 docs = [
   "sphinx<9",
-  "sphinx-design",
+  "sphinx-design>=0.8.0",
   "sphinx-copybutton",
   "furo",
   "sphinx-multiversion",
