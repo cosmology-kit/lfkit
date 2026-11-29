@@ -6,19 +6,19 @@ import pytest
 from lfkit.lf.conditional_integrals import (
     conditional_number_density,
     conditional_weighted_density,
-    evaluate_conditional_luminosity_function,
-    integrate_conditional_luminosity_function,
-    integrate_weighted_conditional_luminosity_function,
+    evaluate_conditional_lf,
+    integrate_conditional_lf,
+    integrate_weighted_conditional_lf,
 )
 
 
-def test_evaluate_conditional_luminosity_function_accepts_scalar_inputs() -> None:
+def test_evaluate_conditional_lf_accepts_scalar_inputs() -> None:
     """Tests that scalar inputs are evaluated as float arrays."""
 
     def conditional_lf(absolute_mag, condition):
         return condition * np.exp(-0.1 * absolute_mag)
 
-    result = evaluate_conditional_luminosity_function(
+    result = evaluate_conditional_lf(
         -20.0,
         2.0,
         conditional_lf=conditional_lf,
@@ -32,7 +32,7 @@ def test_evaluate_conditional_luminosity_function_accepts_scalar_inputs() -> Non
     assert result == pytest.approx(expected)
 
 
-def test_evaluate_conditional_luminosity_function_accepts_array_inputs() -> None:
+def test_evaluate_conditional_lf_accepts_array_inputs() -> None:
     """Tests that array inputs are evaluated element-wise."""
 
     absolute_mag = np.array([-22.0, -21.0, -20.0])
@@ -41,7 +41,7 @@ def test_evaluate_conditional_luminosity_function_accepts_array_inputs() -> None
     def conditional_lf(absolute_mag, condition):
         return condition * (absolute_mag + 23.0)
 
-    result = evaluate_conditional_luminosity_function(
+    result = evaluate_conditional_lf(
         absolute_mag,
         condition,
         conditional_lf=conditional_lf,
@@ -53,7 +53,7 @@ def test_evaluate_conditional_luminosity_function_accepts_array_inputs() -> None
     assert result.dtype == np.float64
 
 
-def test_evaluate_conditional_luminosity_function_accepts_broadcastable_inputs() -> (
+def test_evaluate_conditional_lf_accepts_broadcastable_inputs() -> (
     None
 ):
     """Tests that broadcastable magnitude and condition arrays are supported."""
@@ -64,7 +64,7 @@ def test_evaluate_conditional_luminosity_function_accepts_broadcastable_inputs()
     def conditional_lf(absolute_mag, condition):
         return condition * (absolute_mag + 23.0)
 
-    result = evaluate_conditional_luminosity_function(
+    result = evaluate_conditional_lf(
         absolute_mag,
         condition,
         conditional_lf=conditional_lf,
@@ -81,7 +81,7 @@ def test_evaluate_conditional_luminosity_function_accepts_broadcastable_inputs()
     assert result.dtype == np.float64
 
 
-def test_evaluate_conditional_luminosity_function_rejects_non_finite_absolute_mag() -> (
+def test_evaluate_conditional_lf_rejects_non_finite_absolute_mag() -> (
     None
 ):
     """Tests that non-finite absolute magnitudes are rejected."""
@@ -92,14 +92,14 @@ def test_evaluate_conditional_luminosity_function_rejects_non_finite_absolute_ma
     with pytest.raises(
         ValueError, match="absolute_mag contains NaN or infinite values."
     ):
-        evaluate_conditional_luminosity_function(
+        evaluate_conditional_lf(
             [-22.0, np.nan, -20.0],
             1.0,
             conditional_lf=conditional_lf,
         )
 
 
-def test_evaluate_conditional_luminosity_function_rejects_non_finite_condition() -> (
+def test_evaluate_conditional_lf_rejects_non_finite_condition() -> (
     None
 ):
     """Tests that non-finite condition values are rejected."""
@@ -110,14 +110,14 @@ def test_evaluate_conditional_luminosity_function_rejects_non_finite_condition()
     with pytest.raises(
         ValueError, match="condition_0 contains NaN or infinite values."
     ):
-        evaluate_conditional_luminosity_function(
+        evaluate_conditional_lf(
             [-22.0, -21.0, -20.0],
             np.inf,
             conditional_lf=conditional_lf,
         )
 
 
-def test_evaluate_conditional_luminosity_function_rejects_non_finite_result() -> None:
+def test_evaluate_conditional_lf_rejects_non_finite_result() -> None:
     """Tests that non-finite conditional luminosity values are rejected."""
 
     def conditional_lf(absolute_mag, condition):
@@ -127,14 +127,14 @@ def test_evaluate_conditional_luminosity_function_rejects_non_finite_result() ->
         ValueError,
         match="conditional_lf returned NaN or infinite values.",
     ):
-        evaluate_conditional_luminosity_function(
+        evaluate_conditional_lf(
             [-22.0, -21.0, -20.0],
             1.0,
             conditional_lf=conditional_lf,
         )
 
 
-def test_evaluate_conditional_luminosity_function_rejects_negative_result() -> None:
+def test_evaluate_conditional_lf_rejects_negative_result() -> None:
     """Tests that negative conditional luminosity values are rejected."""
 
     def conditional_lf(absolute_mag, condition):
@@ -144,7 +144,7 @@ def test_evaluate_conditional_luminosity_function_rejects_negative_result() -> N
         ValueError,
         match="conditional_lf returned negative values, which are not allowed.",
     ):
-        evaluate_conditional_luminosity_function(
+        evaluate_conditional_lf(
             [-22.0, -21.0, -20.0],
             1.0,
             conditional_lf=conditional_lf,
@@ -152,7 +152,7 @@ def test_evaluate_conditional_luminosity_function_rejects_negative_result() -> N
 
 
 def test_integrate_conditional_lf_integrates_over_last_axis() -> None:
-    """Tests conditional luminosity function integration over magnitude."""
+    """Tests that the implementation correctly handles conditional luminosity function integration over magnitude."""
 
     absolute_mag = np.array([-22.0, -21.0, -20.0])
     condition = np.array([[1.0], [2.0]])
@@ -160,7 +160,7 @@ def test_integrate_conditional_lf_integrates_over_last_axis() -> None:
     def conditional_lf(absolute_mag, condition):
         return condition * (absolute_mag + 23.0)
 
-    result = integrate_conditional_luminosity_function(
+    result = integrate_conditional_lf(
         absolute_mag,
         condition,
         conditional_lf=conditional_lf,
@@ -182,7 +182,7 @@ def test_integrate_conditional_lf_integrates_over_last_axis() -> None:
 
 
 def test_integrate_conditional_lf_integrates_over_requested_axis() -> None:
-    """Tests conditional luminosity function integration over a custom axis."""
+    """Tests that the implementation correctly handles conditional luminosity function integration over a custom axis."""
 
     absolute_mag = np.array([-22.0, -21.0, -20.0])
     condition = np.array([[1.0, 2.0]])
@@ -190,7 +190,7 @@ def test_integrate_conditional_lf_integrates_over_requested_axis() -> None:
     def conditional_lf(absolute_mag, condition):
         return (absolute_mag[:, None] + 23.0) * condition
 
-    result = integrate_conditional_luminosity_function(
+    result = integrate_conditional_lf(
         absolute_mag,
         condition,
         conditional_lf=conditional_lf,
@@ -220,7 +220,7 @@ def test_integrate_conditional_lf_rejects_invalid_conditional_lf() -> None:
         ValueError,
         match="conditional_lf returned negative values, which are not allowed.",
     ):
-        integrate_conditional_luminosity_function(
+        integrate_conditional_lf(
             [-22.0, -21.0, -20.0],
             1.0,
             conditional_lf=conditional_lf,
@@ -228,7 +228,7 @@ def test_integrate_conditional_lf_rejects_invalid_conditional_lf() -> None:
 
 
 def test_integrate_weighted_conditional_lf_integrates_weighted_values() -> None:
-    """Tests weighted conditional luminosity function integration."""
+    """Tests that the implementation correctly handles weighted conditional luminosity function integration."""
 
     absolute_mag = np.array([-22.0, -21.0, -20.0])
     condition = np.array([[1.0], [2.0]])
@@ -239,7 +239,7 @@ def test_integrate_weighted_conditional_lf_integrates_weighted_values() -> None:
     def weight(absolute_mag, condition):
         return absolute_mag + 24.0
 
-    result = integrate_weighted_conditional_luminosity_function(
+    result = integrate_weighted_conditional_lf(
         absolute_mag,
         condition,
         conditional_lf=conditional_lf,
@@ -260,7 +260,7 @@ def test_integrate_weighted_conditional_lf_integrates_weighted_values() -> None:
 
 
 def test_integrate_weighted_conditional_lf_integrates_over_requested_axis() -> None:
-    """Tests weighted conditional LF integration over a custom axis."""
+    """Tests that the implementation correctly handles weighted conditional LF integration over a custom axis."""
 
     absolute_mag = np.array([-22.0, -21.0, -20.0])
     condition = np.array([[1.0, 2.0]])
@@ -271,7 +271,7 @@ def test_integrate_weighted_conditional_lf_integrates_over_requested_axis() -> N
     def weight(absolute_mag, condition):
         return absolute_mag[:, None] + 24.0
 
-    result = integrate_weighted_conditional_luminosity_function(
+    result = integrate_weighted_conditional_lf(
         absolute_mag,
         condition,
         conditional_lf=conditional_lf,
@@ -309,7 +309,7 @@ def test_integrate_weighted_conditional_lf_rejects_non_finite_weight() -> None:
         return np.array([1.0, np.inf, 3.0])
 
     with pytest.raises(ValueError, match="weight returned NaN or infinite values."):
-        integrate_weighted_conditional_luminosity_function(
+        integrate_weighted_conditional_lf(
             [-22.0, -21.0, -20.0],
             1.0,
             conditional_lf=conditional_lf,
@@ -328,7 +328,7 @@ def test_integrate_weighted_conditional_lf_allows_negative_weight() -> None:
     def weight(absolute_mag, condition):
         return np.array([1.0, -2.0, 3.0])
 
-    result = integrate_weighted_conditional_luminosity_function(
+    result = integrate_weighted_conditional_lf(
         absolute_mag,
         1.0,
         conditional_lf=conditional_lf,
@@ -354,7 +354,7 @@ def test_integrate_weighted_conditional_lf_rejects_invalid_conditional_lf() -> N
         ValueError,
         match="conditional_lf returned negative values, which are not allowed.",
     ):
-        integrate_weighted_conditional_luminosity_function(
+        integrate_weighted_conditional_lf(
             [-22.0, -21.0, -20.0],
             1.0,
             conditional_lf=conditional_lf,
@@ -368,7 +368,7 @@ def test_evaluate_conditional_lf_allows_zero_values() -> None:
     def conditional_lf(absolute_mag, condition):
         return np.zeros_like(absolute_mag, dtype=float)
 
-    result = evaluate_conditional_luminosity_function(
+    result = evaluate_conditional_lf(
         [-22.0, -21.0, -20.0],
         1.0,
         conditional_lf=conditional_lf,
@@ -386,7 +386,7 @@ def test_evaluate_conditional_lf_rejects_non_finite_broadcasted_condition() -> N
     with pytest.raises(
         ValueError, match="condition_0 contains NaN or infinite values."
     ):
-        evaluate_conditional_luminosity_function(
+        evaluate_conditional_lf(
             np.array([-22.0, -21.0, -20.0]),
             np.array([[1.0], [np.nan]]),
             conditional_lf=conditional_lf,
@@ -394,14 +394,14 @@ def test_evaluate_conditional_lf_rejects_non_finite_broadcasted_condition() -> N
 
 
 def test_integrate_conditional_lf_matches_constant_function_width() -> None:
-    """Tests integration of a constant conditional LF over magnitude width."""
+    """Tests that integration works for a constant conditional LF over magnitude width."""
 
     absolute_mag = np.array([-23.0, -22.0, -21.0, -20.0])
 
     def conditional_lf(absolute_mag, condition):
         return 2.0 * np.ones_like(absolute_mag)
 
-    result = integrate_conditional_luminosity_function(
+    result = integrate_conditional_lf(
         absolute_mag,
         1.0,
         conditional_lf=conditional_lf,
@@ -421,7 +421,7 @@ def test_integrate_weighted_conditional_lf_accepts_scalar_weight() -> None:
     def weight(absolute_mag, condition):
         return 2.0
 
-    result = integrate_weighted_conditional_luminosity_function(
+    result = integrate_weighted_conditional_lf(
         absolute_mag,
         1.0,
         conditional_lf=conditional_lf,
@@ -443,7 +443,7 @@ def test_integrate_weighted_conditional_lf_rejects_nan_weight() -> None:
         return np.array([1.0, np.nan, 3.0])
 
     with pytest.raises(ValueError, match="weight returned NaN or infinite values."):
-        integrate_weighted_conditional_luminosity_function(
+        integrate_weighted_conditional_lf(
             [-22.0, -21.0, -20.0],
             1.0,
             conditional_lf=conditional_lf,
@@ -484,7 +484,7 @@ def constant_weight(
     ],
 )
 def test_conditional_number_density_constant(condition, expected) -> None:
-    """Tests number density for a constant conditional LF."""
+    """Tests that the implementation correctly handles number density for a constant conditional LF."""
     result = conditional_number_density(
         condition,
         conditional_lf=constant_conditional_lf,
@@ -496,7 +496,7 @@ def test_conditional_number_density_constant(condition, expected) -> None:
 
 
 def test_conditional_number_density_linear() -> None:
-    """Tests number density against an analytical linear integral."""
+    """Tests that the implementation correctly handles number density against an analytical linear integral."""
     result = conditional_number_density(
         [1.0, 2.0, 3.0],
         conditional_lf=linear_conditional_lf,
@@ -508,7 +508,7 @@ def test_conditional_number_density_linear() -> None:
 
 
 def test_conditional_number_density_variable_bounds() -> None:
-    """Tests condition-dependent bright and faint magnitude limits."""
+    """Tests that the implementation correctly handles condition-dependent bright and faint magnitude limits."""
     result = conditional_number_density(
         [1.0, 2.0, 3.0],
         conditional_lf=constant_conditional_lf,
@@ -532,7 +532,7 @@ def test_conditional_number_density_empty_intervals() -> None:
 
 
 def test_conditional_number_density_broadcasting() -> None:
-    """Tests broadcasting of conditioning values and magnitude limits."""
+    """Tests that broadcasting works for conditioning values and magnitude limits."""
     condition = np.array([[1.0], [2.0]])
 
     result = conditional_number_density(
@@ -554,7 +554,7 @@ def test_conditional_number_density_broadcasting() -> None:
 
 
 def test_conditional_number_density_multiple_conditions() -> None:
-    """Tests number density with multiple conditioning variables."""
+    """Tests that the implementation correctly handles number density with multiple conditioning variables."""
 
     def model(magnitude, x, y):
         """Return a conditional LF depending on two variables."""
@@ -580,13 +580,13 @@ def test_conditional_number_density_multiple_conditions() -> None:
 
 
 def test_conditional_number_density_declarative_model() -> None:
-    """Tests bounded integration with declarative LF evolution."""
-    from lfkit.models import conditionalize_lf_model, schechter
+    """Tests that the implementation correctly handles bounded integration with declarative LF evolution."""
+    from lfkit.models import make_conditional_lf, schechter
 
     redshift = np.linspace(0.0, 2.0, 20)
     magnitude = np.linspace(-24.0, -18.0, 800)
 
-    clf = conditionalize_lf_model(schechter)
+    clf = make_conditional_lf(schechter)
 
     kwargs = {
         "phi_star": {
@@ -612,7 +612,7 @@ def test_conditional_number_density_declarative_model() -> None:
         n_m=800,
     )
 
-    expected = integrate_conditional_luminosity_function(
+    expected = integrate_conditional_lf(
         magnitude,
         redshift[:, None],
         conditional_lf=clf,
@@ -624,7 +624,7 @@ def test_conditional_number_density_declarative_model() -> None:
 
 
 def test_conditional_weighted_density_constant() -> None:
-    """Tests weighted density with a constant weight."""
+    """Tests that the implementation correctly handles weighted density with a constant weight."""
     result = conditional_weighted_density(
         [1.0, 2.0, 3.0],
         conditional_lf=constant_conditional_lf,
@@ -637,7 +637,7 @@ def test_conditional_weighted_density_constant() -> None:
 
 
 def test_conditional_weighted_density_variable_bounds() -> None:
-    """Tests weighted density with variable magnitude limits."""
+    """Tests that the implementation correctly handles weighted density with variable magnitude limits."""
     result = conditional_weighted_density(
         [1.0, 2.0, 3.0],
         conditional_lf=constant_conditional_lf,
@@ -650,7 +650,7 @@ def test_conditional_weighted_density_variable_bounds() -> None:
 
 
 def test_conditional_weighted_density_linear_weight() -> None:
-    """Tests weighted density against an analytical integral."""
+    """Tests that the implementation correctly handles weighted density against an analytical integral."""
 
     def weight(magnitude, condition):
         """Return a magnitude-dependent weight."""
@@ -686,7 +686,7 @@ def test_conditional_weighted_density_negative_weight() -> None:
 
 
 def test_conditional_weighted_density_empty_intervals() -> None:
-    """Tests weighted density for empty magnitude intervals."""
+    """Tests that the implementation correctly handles weighted density for empty magnitude intervals."""
     result = conditional_weighted_density(
         [1.0, 2.0],
         conditional_lf=constant_conditional_lf,
@@ -734,7 +734,7 @@ def test_conditional_density_requires_conditions(integrator, kwargs) -> None:
     ],
 )
 def test_conditional_density_invalid_bounds(bounds, message) -> None:
-    """Tests validation of magnitude bounds and integration resolution."""
+    """Tests that the implementation correctly handles validation of magnitude bounds and integration resolution."""
     with pytest.raises(ValueError, match=message):
         conditional_number_density(
             1.0,
@@ -744,7 +744,7 @@ def test_conditional_density_invalid_bounds(bounds, message) -> None:
 
 
 def test_conditional_density_negative_lf() -> None:
-    """Tests rejection of negative conditional LF values."""
+    """Tests that the implementation rejects negative conditional LF values."""
     with pytest.raises(ValueError, match="negative values"):
         conditional_number_density(
             -1.0,
@@ -755,7 +755,7 @@ def test_conditional_density_negative_lf() -> None:
 
 
 def test_conditional_weighted_density_nonfinite_weight() -> None:
-    """Tests rejection of non-finite weights."""
+    """Tests that the implementation rejects non-finite weights."""
 
     def weight(magnitude, condition):
         """Return a non-finite weight."""
@@ -772,7 +772,7 @@ def test_conditional_weighted_density_nonfinite_weight() -> None:
 
 
 def test_conditional_density_public_exports() -> None:
-    """Tests the public conditional density API."""
+    """Tests that the implementation correctly handles the public conditional density API."""
     from lfkit import lf
 
     assert lf.conditional_number_density is conditional_number_density
@@ -781,7 +781,7 @@ def test_conditional_density_public_exports() -> None:
 
 @pytest.mark.parametrize("weight", [-2.0, 0.0, 0.5, 1.0, 2.0])
 def test_conditional_density_numerical_weight(weight) -> None:
-    """Tests constant signed conditional weights."""
+    """Tests that the implementation correctly handles constant signed conditional weights."""
     from lfkit.lf import conditional_weighted_density
 
     def clf(magnitude, condition):
@@ -800,7 +800,7 @@ def test_conditional_density_numerical_weight(weight) -> None:
 
 
 def test_conditional_density_array_weights() -> None:
-    """Tests conditioning-dependent numerical weights."""
+    """Tests that the implementation correctly handles conditioning-dependent numerical weights."""
     from lfkit.lf import conditional_weighted_density
 
     def clf(magnitude, condition):
@@ -822,7 +822,7 @@ def test_conditional_density_array_weights() -> None:
 
 
 def test_conditional_density_weight_kwargs() -> None:
-    """Tests parameterized weights with multiple conditioning variables."""
+    """Tests that the implementation correctly handles parameterized weights with multiple conditioning variables."""
     from lfkit.lf import conditional_weighted_density
 
     def clf(magnitude, x, y):
@@ -852,9 +852,9 @@ def test_conditional_density_weight_kwargs() -> None:
 
 @pytest.mark.parametrize("axis", [0, -1])
 def test_explicit_conditional_weight_kwargs(axis) -> None:
-    """Tests parameterized conditional weights along different axes."""
+    """Tests that the implementation correctly handles parameterized conditional weights along different axes."""
     from lfkit.lf import (
-        integrate_weighted_conditional_luminosity_function,
+        integrate_weighted_conditional_lf,
     )
 
     magnitude = np.linspace(-24.0, -18.0, 100)
@@ -870,7 +870,7 @@ def test_explicit_conditional_weight_kwargs(axis) -> None:
         """Return a constant signed weight."""
         return amplitude
 
-    result = integrate_weighted_conditional_luminosity_function(
+    result = integrate_weighted_conditional_lf(
         magnitude,
         conditions,
         conditional_lf=clf,
@@ -884,7 +884,7 @@ def test_explicit_conditional_weight_kwargs(axis) -> None:
 
 @pytest.mark.parametrize("weight", [np.nan, np.inf, -np.inf])
 def test_conditional_density_invalid_numerical_weight(weight) -> None:
-    """Tests rejection of non-finite conditional weights."""
+    """Tests that the implementation rejects non-finite conditional weights."""
     from lfkit.lf import conditional_weighted_density
 
     def clf(magnitude, condition):
@@ -902,7 +902,7 @@ def test_conditional_density_invalid_numerical_weight(weight) -> None:
 
 
 def test_conditional_density_rejects_numerical_weight_kwargs() -> None:
-    """Tests rejection of callable arguments for numerical weights."""
+    """Tests that the implementation rejects callable arguments for numerical weights."""
     from lfkit.lf import conditional_weighted_density
 
     def clf(magnitude, condition):
@@ -921,7 +921,7 @@ def test_conditional_density_rejects_numerical_weight_kwargs() -> None:
 
 
 def test_conditional_density_rejects_invalid_weight_kwargs() -> None:
-    """Tests rejection of invalid weight keyword mappings."""
+    """Tests that the implementation rejects invalid weight keyword mappings."""
     from lfkit.lf import conditional_weighted_density
 
     def clf(magnitude, condition):
@@ -940,18 +940,18 @@ def test_conditional_density_rejects_invalid_weight_kwargs() -> None:
 
 
 def test_conditional_density_smooth_selection() -> None:
-    """Tests conditional galaxy densities with smooth selection."""
+    """Tests that the implementation correctly handles conditional galaxy densities with smooth selection."""
     from lfkit.lf import (
         conditional_number_density,
         conditional_weighted_density,
         smooth_magnitude_selection,
     )
-    from lfkit.models import conditionalize_lf_model, schechter
+    from lfkit.models import make_conditional_lf, schechter
 
     z = np.linspace(0.1, 2.0, 20)
     magnitude = np.linspace(-24.0, -14.0, 1000)
 
-    clf = conditionalize_lf_model(schechter)
+    clf = make_conditional_lf(schechter)
 
     clf_kwargs = {
         "phi_star": {

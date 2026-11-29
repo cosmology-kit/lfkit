@@ -33,7 +33,6 @@ __all__ = [
     "double_schechter_from_m",
     "evolving_schechter",
     "evolving_schechter_from_m",
-    "modified_schechter",
     "multi_schechter",
     "schechter",
     "schechter_cumulative",
@@ -49,14 +48,15 @@ def schechter(
     phi_star: ParameterValue,
     m_star: ParameterValue,
     alpha: ParameterValue,
+    cutoff_power: ParameterValue = 1.0,
 ) -> FloatArray:
-    r"""Return the standard Schechter luminosity function in magnitude space.
+    r"""Return a Schechter luminosity function with a flexible bright-end cutoff.
 
     This computes
 
     .. math::
 
-        \phi(M) = 0.4 \ln(10) \, \phi_\star \, x^{\alpha + 1} \exp(-x),
+        \phi(M) = 0.4 \ln(10) \, \phi_\star \, x^{\alpha + 1} \exp(-x^p),
 
     where
 
@@ -69,6 +69,8 @@ def schechter(
         phi_star: Schechter normalization.
         m_star: Characteristic magnitude.
         alpha: Faint-end slope. Can be a scalar or array-like.
+        cutoff_power: Positive bright-end cutoff exponent p. The default
+            of one recovers the standard Schechter form.
 
     Returns:
         NumPy array of luminosity function values evaluated at
@@ -80,6 +82,10 @@ def schechter(
 
     phi_star_arr = validate_array(phi_star, name="phi_star")
     alpha_arr = validate_array(alpha, name="alpha")
+    cutoff_power_arr = validate_array(cutoff_power, name="cutoff_power")
+
+    if np.any(cutoff_power_arr <= 0.0):
+        raise ValueError("cutoff_power must be positive.")
 
     if np.any(phi_star_arr < 0):
         raise ValueError("phi_star must be non-negative.")
@@ -89,7 +95,10 @@ def schechter(
 
     prefactor = 0.4 * np.log(10.0) * phi_star_arr
 
-    phi = prefactor * x ** (alpha_arr + 1.0) * np.exp(-x)
+    with np.errstate(over="ignore"):
+        cutoff = np.exp(-(x**cutoff_power_arr))
+
+    phi = prefactor * x ** (alpha_arr + 1.0) * cutoff
 
     return np.asarray(phi, dtype=float)
 
@@ -675,40 +684,6 @@ def schechter_cumulative_evolving(
 
     n_total = np.asarray(phi_star * total_gamma, dtype=float)
     return np.asarray(n_total - n_brighter, dtype=float)
-
-
-def modified_schechter(
-    absolute_mag: FloatInput,
-    *,
-    phi_star: ParameterValue,
-    m_star: ParameterValue,
-    alpha: ParameterValue,
-    beta: ParameterValue,
-) -> FloatArray:
-    r"""Return a modified Schechter luminosity function in magnitude space."""
-    absolute_mag = validate_array(absolute_mag, name="absolute_mag")
-    phi_star_arr = validate_array(phi_star, name="phi_star")
-    alpha_arr = validate_array(alpha, name="alpha")
-    beta_arr = validate_array(beta, name="beta")
-
-    if np.any(phi_star_arr < 0):
-        raise ValueError("phi_star must be non-negative.")
-
-    if np.any(phi_star_arr == 0):
-        warnings.warn("phi_star is zero; LF will be identically zero.", stacklevel=2)
-
-    if np.any(beta_arr <= 0.0):
-        raise ValueError("beta must be positive.")
-
-    x = luminosity_ratio(absolute_mag, m_star)
-    x = np.clip(x, 1e-300, 1e300)
-
-    prefactor = 0.4 * np.log(10.0) * beta_arr * phi_star_arr
-
-    return np.asarray(
-        prefactor * x ** (alpha_arr + 1.0) * np.exp(-(x**beta_arr)),
-        dtype=float,
-    )
 
 
 def truncated_schechter(

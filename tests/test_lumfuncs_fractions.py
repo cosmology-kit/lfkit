@@ -2,21 +2,20 @@
 
 from __future__ import annotations
 
+import numpy as np
 import pytest
 
-import numpy as np
-
 from lfkit.lf.fractions import (
-    blue_fraction_from_luminosity_functions,
-    complement_fraction_from_luminosity_functions,
-    fraction_from_luminosity_functions,
-    population_densities_from_luminosity_functions,
-    red_blue_fractions_from_luminosity_functions,
-    red_fraction_from_luminosity_functions,
+    blue_fraction_from_lf,
+    complement_fraction_from_lf,
+    fraction_from_lf,
+    population_densities_from_lf,
+    red_blue_fractions_from_lf,
+    red_fraction_from_lf,
 )
 
 
-def test_fraction_from_luminosity_functions_returns_constant_ratio() -> None:
+def test_fraction_from_lf_returns_constant_ratio() -> None:
     """Tests that LF fractions recover a constant normalization ratio."""
 
     def total_lf(absolute_mag, z):
@@ -30,7 +29,7 @@ def test_fraction_from_luminosity_functions_returns_constant_ratio() -> None:
 
     z = np.array([0.1, 0.5, 1.0])
 
-    frac = fraction_from_luminosity_functions(
+    frac = fraction_from_lf(
         z,
         red_lf,
         total_lf,
@@ -42,7 +41,7 @@ def test_fraction_from_luminosity_functions_returns_constant_ratio() -> None:
     np.testing.assert_allclose(frac, 0.35, rtol=1.0e-12, atol=1.0e-12)
 
 
-def test_red_fraction_from_luminosity_functions_returns_expected_ratio() -> None:
+def test_red_fraction_from_lf_returns_expected_ratio() -> None:
     """Tests that the red fraction helper returns the expected LF ratio."""
 
     def total_lf(absolute_mag, z):
@@ -56,7 +55,7 @@ def test_red_fraction_from_luminosity_functions_returns_expected_ratio() -> None
 
     z = np.array([0.2, 0.4, 0.8])
 
-    frac = red_fraction_from_luminosity_functions(
+    frac = red_fraction_from_lf(
         z,
         red_lf,
         total_lf,
@@ -68,7 +67,7 @@ def test_red_fraction_from_luminosity_functions_returns_expected_ratio() -> None
     np.testing.assert_allclose(frac, 0.6, rtol=1.0e-12, atol=1.0e-12)
 
 
-def test_blue_fraction_from_luminosity_functions_returns_expected_ratio() -> None:
+def test_blue_fraction_from_lf_returns_expected_ratio() -> None:
     """Tests that the blue fraction helper returns the expected LF ratio."""
 
     def total_lf(absolute_mag, z):
@@ -82,7 +81,7 @@ def test_blue_fraction_from_luminosity_functions_returns_expected_ratio() -> Non
 
     z = np.array([0.2, 0.4, 0.8])
 
-    frac = blue_fraction_from_luminosity_functions(
+    frac = blue_fraction_from_lf(
         z,
         blue_lf,
         total_lf,
@@ -94,7 +93,7 @@ def test_blue_fraction_from_luminosity_functions_returns_expected_ratio() -> Non
     np.testing.assert_allclose(frac, 0.4, rtol=1.0e-12, atol=1.0e-12)
 
 
-def test_fraction_from_luminosity_functions_returns_zero_for_zero_denominator() -> None:
+def test_fraction_from_lf_returns_zero_for_zero_denominator() -> None:
     """Tests that zero denominator density gives zero fraction."""
 
     def numerator_lf(absolute_mag, z):
@@ -105,7 +104,7 @@ def test_fraction_from_luminosity_functions_returns_zero_for_zero_denominator() 
 
     z = np.array([0.1, 0.5])
 
-    frac = fraction_from_luminosity_functions(
+    frac = fraction_from_lf(
         z,
         numerator_lf,
         denominator_lf,
@@ -117,7 +116,7 @@ def test_fraction_from_luminosity_functions_returns_zero_for_zero_denominator() 
     np.testing.assert_allclose(frac, np.zeros_like(z), rtol=0.0, atol=0.0)
 
 
-def test_red_fraction_from_luminosity_functions_accepts_scalar_redshift() -> None:
+def test_red_fraction_from_lf_accepts_scalar_redshift() -> None:
     """Tests that scalar redshift input is accepted."""
 
     def total_lf(absolute_mag, z):
@@ -129,7 +128,7 @@ def test_red_fraction_from_luminosity_functions_accepts_scalar_redshift() -> Non
             dtype=float,
         )
 
-    frac = red_fraction_from_luminosity_functions(
+    frac = red_fraction_from_lf(
         0.5,
         red_lf,
         total_lf,
@@ -141,7 +140,7 @@ def test_red_fraction_from_luminosity_functions_accepts_scalar_redshift() -> Non
     np.testing.assert_allclose(frac, 0.25, rtol=1.0e-12, atol=1.0e-12)
 
 
-def test_red_blue_fractions_from_luminosity_functions_return_expected_ratios() -> None:
+def test_red_blue_fractions_from_lf_return_expected_ratios() -> None:
     """Tests that red and blue LF fractions use red plus blue as the denominator."""
 
     def red_lf(absolute_mag, z):
@@ -158,7 +157,7 @@ def test_red_blue_fractions_from_luminosity_functions_return_expected_ratios() -
 
     z = np.array([0.1, 0.5, 1.0])
 
-    red_fraction, blue_fraction = red_blue_fractions_from_luminosity_functions(
+    red_fraction, blue_fraction = red_blue_fractions_from_lf(
         z,
         red_lf,
         blue_lf,
@@ -171,7 +170,7 @@ def test_red_blue_fractions_from_luminosity_functions_return_expected_ratios() -
     np.testing.assert_allclose(blue_fraction, 0.75, rtol=1.0e-12, atol=1.0e-12)
 
 
-def test_red_blue_fractions_from_luminosity_functions_zero_for_zero_total() -> None:
+def test_red_blue_fractions_from_lf_zero_for_zero_total() -> None:
     """Tests that red and blue fractions are zero when red plus blue is zero."""
 
     def red_lf(absolute_mag, z):
@@ -182,7 +181,7 @@ def test_red_blue_fractions_from_luminosity_functions_zero_for_zero_total() -> N
 
     z = np.array([0.1, 0.5])
 
-    red_fraction, blue_fraction = red_blue_fractions_from_luminosity_functions(
+    red_fraction, blue_fraction = red_blue_fractions_from_lf(
         z,
         red_lf,
         blue_lf,
@@ -195,7 +194,7 @@ def test_red_blue_fractions_from_luminosity_functions_zero_for_zero_total() -> N
     np.testing.assert_allclose(blue_fraction, np.zeros_like(z), rtol=0.0, atol=0.0)
 
 
-def test_complement_fraction_from_luminosity_functions_returns_expected_value() -> None:
+def test_complement_fraction_from_lf_returns_expected_value() -> None:
     """Tests that complement fractions return one minus the LF ratio."""
 
     def total_lf(absolute_mag, z):
@@ -209,7 +208,7 @@ def test_complement_fraction_from_luminosity_functions_returns_expected_value() 
 
     z = np.array([0.2, 0.4, 0.8])
 
-    frac = complement_fraction_from_luminosity_functions(
+    frac = complement_fraction_from_lf(
         z,
         red_lf,
         total_lf,
@@ -221,7 +220,7 @@ def test_complement_fraction_from_luminosity_functions_returns_expected_value() 
     np.testing.assert_allclose(frac, 0.4, rtol=1.0e-12, atol=1.0e-12)
 
 
-def test_population_densities_from_luminosity_functions_returns_expected_values() -> None:
+def test_population_densities_from_lf_returns_expected_values() -> None:
     """Tests that population densities return both densities and their sum."""
 
     def red_lf(absolute_mag, z):
@@ -238,7 +237,7 @@ def test_population_densities_from_luminosity_functions_returns_expected_values(
 
     z = np.array([0.1, 0.5, 1.0])
 
-    red_density, blue_density, total_density = population_densities_from_luminosity_functions(
+    red_density, blue_density, total_density = population_densities_from_lf(
         z,
         red_lf,
         blue_lf,
@@ -254,7 +253,7 @@ def test_population_densities_from_luminosity_functions_returns_expected_values(
     np.testing.assert_allclose(total_density, expected_width)
 
 
-def test_fraction_from_luminosity_functions_tracks_redshift_dependence() -> None:
+def test_fraction_from_lf_tracks_redshift_dependence() -> None:
     """Tests that LF fractions can vary with redshift."""
 
     def numerator_lf(absolute_mag, z):
@@ -267,7 +266,7 @@ def test_fraction_from_luminosity_functions_tracks_redshift_dependence() -> None
 
     z = np.array([0.0, 0.5, 1.0])
 
-    frac = fraction_from_luminosity_functions(
+    frac = fraction_from_lf(
         z,
         numerator_lf,
         denominator_lf,
@@ -281,7 +280,7 @@ def test_fraction_from_luminosity_functions_tracks_redshift_dependence() -> None
     np.testing.assert_allclose(frac, expected, rtol=1.0e-12, atol=1.0e-12)
 
 
-def test_fraction_from_luminosity_functions_tracks_magnitude_limit_dependence() -> None:
+def test_fraction_from_lf_tracks_magnitude_limit_dependence() -> None:
     """Tests that LF fractions respond to the chosen magnitude range."""
 
     def numerator_lf(absolute_mag, z):
@@ -294,7 +293,7 @@ def test_fraction_from_luminosity_functions_tracks_magnitude_limit_dependence() 
 
     z = 0.5
 
-    bright_selection = fraction_from_luminosity_functions(
+    bright_selection = fraction_from_lf(
         z,
         numerator_lf,
         denominator_lf,
@@ -303,7 +302,7 @@ def test_fraction_from_luminosity_functions_tracks_magnitude_limit_dependence() 
         n_m=512,
     )
 
-    faint_selection = fraction_from_luminosity_functions(
+    faint_selection = fraction_from_lf(
         z,
         numerator_lf,
         denominator_lf,
@@ -340,7 +339,7 @@ def test_complement_fraction_matches_one_minus_fraction() -> None:
 
     z = np.array([0.0, 0.5, 1.0])
 
-    fraction = fraction_from_luminosity_functions(
+    fraction = fraction_from_lf(
         z,
         selected_lf,
         total_lf,
@@ -349,7 +348,7 @@ def test_complement_fraction_matches_one_minus_fraction() -> None:
         n_m=128,
     )
 
-    complement = complement_fraction_from_luminosity_functions(
+    complement = complement_fraction_from_lf(
         z,
         selected_lf,
         total_lf,
@@ -379,7 +378,7 @@ def test_red_blue_fractions_sum_to_one_for_nonzero_total() -> None:
 
     z = np.array([0.0, 0.5, 1.0])
 
-    red_fraction, blue_fraction = red_blue_fractions_from_luminosity_functions(
+    red_fraction, blue_fraction = red_blue_fractions_from_lf(
         z,
         red_lf,
         blue_lf,
@@ -408,7 +407,7 @@ def test_population_densities_are_consistent_with_fraction() -> None:
 
     z = np.array([0.0, 0.5, 1.0])
 
-    fraction = fraction_from_luminosity_functions(
+    fraction = fraction_from_lf(
         z,
         red_lf,
         total_lf,
@@ -417,15 +416,13 @@ def test_population_densities_are_consistent_with_fraction() -> None:
         n_m=128,
     )
 
-    red_density, total_density, combined_density = (
-        population_densities_from_luminosity_functions(
-            z,
-            red_lf,
-            total_lf,
-            m_bright=-23.0,
-            m_faint=-18.0,
-            n_m=128,
-        )
+    red_density, total_density, combined_density = population_densities_from_lf(
+        z,
+        red_lf,
+        total_lf,
+        m_bright=-23.0,
+        m_faint=-18.0,
+        n_m=128,
     )
 
     np.testing.assert_allclose(
@@ -442,7 +439,7 @@ def test_population_densities_are_consistent_with_fraction() -> None:
     )
 
 
-def test_fraction_from_luminosity_functions_returns_finite_array() -> None:
+def test_fraction_from_lf_returns_finite_array() -> None:
     """Tests that array inputs return finite fraction values."""
 
     def numerator_lf(absolute_mag, z):
@@ -455,7 +452,7 @@ def test_fraction_from_luminosity_functions_returns_finite_array() -> None:
 
     z = np.linspace(0.0, 1.0, 5)
 
-    fraction = fraction_from_luminosity_functions(
+    fraction = fraction_from_lf(
         z,
         numerator_lf,
         denominator_lf,
@@ -468,14 +465,14 @@ def test_fraction_from_luminosity_functions_returns_finite_array() -> None:
     assert np.all(np.isfinite(fraction))
 
 
-def test_fraction_from_luminosity_functions_rejects_invalid_magnitude_range() -> None:
+def test_fraction_from_lf_rejects_invalid_magnitude_range() -> None:
     """Tests that the bright magnitude bound must be smaller than the faint bound."""
 
     def lf(absolute_mag, z):
         return np.ones_like(np.broadcast_arrays(absolute_mag, z)[0], dtype=float)
 
     with pytest.raises(ValueError, match="m_faint must be larger than m_bright"):
-        fraction_from_luminosity_functions(
+        fraction_from_lf(
             0.5,
             lf,
             lf,
@@ -485,14 +482,14 @@ def test_fraction_from_luminosity_functions_rejects_invalid_magnitude_range() ->
         )
 
 
-def test_fraction_from_luminosity_functions_rejects_equal_magnitude_bounds() -> None:
+def test_fraction_from_lf_rejects_equal_magnitude_bounds() -> None:
     """Tests that equal bright and faint magnitude bounds are rejected."""
 
     def lf(absolute_mag, z):
         return np.ones_like(np.broadcast_arrays(absolute_mag, z)[0], dtype=float)
 
     with pytest.raises(ValueError, match="m_faint must be larger than m_bright"):
-        fraction_from_luminosity_functions(
+        fraction_from_lf(
             0.5,
             lf,
             lf,
@@ -502,14 +499,14 @@ def test_fraction_from_luminosity_functions_rejects_equal_magnitude_bounds() -> 
         )
 
 
-def test_fraction_from_luminosity_functions_rejects_nonfinite_magnitude_bounds() -> None:
+def test_fraction_from_lf_rejects_nonfinite_magnitude_bounds() -> None:
     """Tests that non finite magnitude bounds are rejected."""
 
     def lf(absolute_mag, z):
         return np.ones_like(np.broadcast_arrays(absolute_mag, z)[0], dtype=float)
 
     with pytest.raises(ValueError, match="m_bright must be finite"):
-        fraction_from_luminosity_functions(
+        fraction_from_lf(
             0.5,
             lf,
             lf,
@@ -519,7 +516,7 @@ def test_fraction_from_luminosity_functions_rejects_nonfinite_magnitude_bounds()
         )
 
     with pytest.raises(ValueError, match="m_faint must be finite"):
-        fraction_from_luminosity_functions(
+        fraction_from_lf(
             0.5,
             lf,
             lf,
@@ -529,14 +526,14 @@ def test_fraction_from_luminosity_functions_rejects_nonfinite_magnitude_bounds()
         )
 
 
-def test_population_densities_from_luminosity_functions_rejects_invalid_magnitude_range() -> None:
+def test_population_densities_from_lf_rejects_invalid_magnitude_range() -> None:
     """Tests that population densities validate magnitude bounds."""
 
     def lf(absolute_mag, z):
         return np.ones_like(np.broadcast_arrays(absolute_mag, z)[0], dtype=float)
 
     with pytest.raises(ValueError, match="m_faint must be larger than m_bright"):
-        population_densities_from_luminosity_functions(
+        population_densities_from_lf(
             0.5,
             lf,
             lf,

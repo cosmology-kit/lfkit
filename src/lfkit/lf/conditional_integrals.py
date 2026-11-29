@@ -30,9 +30,9 @@ from lfkit.utils.validators import validate_array
 __all__ = [
     "conditional_number_density",
     "conditional_weighted_density",
-    "evaluate_conditional_luminosity_function",
-    "integrate_conditional_luminosity_function",
-    "integrate_weighted_conditional_luminosity_function",
+    "evaluate_conditional_lf",
+    "integrate_conditional_lf",
+    "integrate_weighted_conditional_lf",
 ]
 
 
@@ -92,7 +92,7 @@ def _evaluate_weight(
     return weight_arr
 
 
-def evaluate_conditional_luminosity_function(
+def evaluate_conditional_lf(
     absolute_mag: FloatInput,
     *conditions: FloatInput,
     conditional_lf: Callable[..., Any],
@@ -140,7 +140,7 @@ def evaluate_conditional_luminosity_function(
     return np.asarray(phi, dtype=np.float64)
 
 
-def integrate_conditional_luminosity_function(
+def integrate_conditional_lf(
     absolute_mag: FloatInput,
     *conditions: FloatInput,
     conditional_lf: Callable[..., Any],
@@ -168,7 +168,7 @@ def integrate_conditional_luminosity_function(
     """
     absolute_mag_arr = validate_array(absolute_mag, name="absolute_mag")
 
-    phi = evaluate_conditional_luminosity_function(
+    phi = evaluate_conditional_lf(
         absolute_mag_arr,
         *conditions,
         conditional_lf=conditional_lf,
@@ -185,7 +185,7 @@ def integrate_conditional_luminosity_function(
     )
 
 
-def integrate_weighted_conditional_luminosity_function(
+def integrate_weighted_conditional_lf(
     absolute_mag: FloatInput,
     *conditions: FloatInput,
     conditional_lf: Callable[..., Any],
@@ -222,7 +222,7 @@ def integrate_weighted_conditional_luminosity_function(
     absolute_mag_arr = validate_array(absolute_mag, name="absolute_mag")
     condition_arrays = _validate_conditions(conditions)
 
-    phi = evaluate_conditional_luminosity_function(
+    phi = evaluate_conditional_lf(
         absolute_mag_arr,
         *condition_arrays,
         conditional_lf=conditional_lf,
@@ -284,7 +284,7 @@ def conditional_number_density(
         absolute_mag: FloatArray,
         *coordinates: FloatArray,
     ) -> FloatArray:
-        return evaluate_conditional_luminosity_function(
+        return evaluate_conditional_lf(
             absolute_mag,
             *coordinates,
             conditional_lf=conditional_lf,
@@ -347,7 +347,7 @@ def conditional_weighted_density(
         absolute_mag: FloatArray,
         *coordinates: FloatArray,
     ) -> FloatArray:
-        phi = evaluate_conditional_luminosity_function(
+        phi = evaluate_conditional_lf(
             absolute_mag,
             *coordinates,
             conditional_lf=conditional_lf,

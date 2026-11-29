@@ -7,12 +7,9 @@ import pytest
 
 from lfkit.lf.models.composite import (
     additive_lf,
-    two_component_lf,
 )
 from lfkit.lf.models.gaussian import lognormal_lf
-from lfkit.lf.models.modifiers import apply_luminosity_cutoff
 from lfkit.lf.models.schechter import schechter
-from lfkit.photometry.luminosities import magnitude_difference_from_luminosity_ratio
 
 
 def test_additive_lf_sums_single_component() -> None:
@@ -110,300 +107,108 @@ def test_additive_lf_supports_broadcastable_scalar_component() -> None:
     np.testing.assert_allclose(result, 2.0 * np.ones_like(absolute_mag))
 
 
-def test_two_component_lf_matches_manual_component_sum_with_explicit_m_star() -> None:
-    """Tests that two_component_lf matches explicit lognormal plus modified Schechter sum."""
-    absolute_mag = np.array([-23.0, -22.0, -21.0, -20.0])
+@pytest.mark.parametrize("n_components", [1, 2, 3, 5])
+def test_additive_lf_accepts_parameterized_components(
+    n_components: int,
+) -> None:
+    """Tests that the implementation correctly handles composition of independently parameterized luminosity functions."""
+    absolute_mag = np.linspace(-24.0, -16.0, 100)
 
-    params = {
-        "lognormal_mean_absolute_mag": -21.5,
-        "lognormal_sigma_log_luminosity": 0.25,
-        "lognormal_amplitude": 1.7,
-        "modified_phi_star": 0.004,
-        "modified_m_star": -20.8,
-        "modified_alpha": -1.1,
+    parameters = [
+        {
+            "phi_star": 1e-3 * (i + 1),
+            "m_star": -21.0 + 0.2 * i,
+            "alpha": -1.1,
+            "cutoff_power": 1.0 + 0.5 * i,
+        }
+        for i in range(n_components)
+    ]
+
+    components = [(schechter, params) for params in parameters]
+
+    result = additive_lf(absolute_mag, *components)
+
+    expected = sum(schechter(absolute_mag, **params) for params in parameters)
+
+    np.testing.assert_allclose(result, expected, rtol=1e-12)
+
+
+def test_additive_lf_combines_different_model_families() -> None:
+    """Tests that the implementation correctly handles composition of distinct luminosity function families."""
+    absolute_mag = np.linspace(-24.0, -16.0, 100)
+
+    central_kwargs = {
+        "mean_absolute_mag": -21.0,
+        "sigma_log_luminosity": 0.157,
+        "amplitude": 1.0,
     }
 
-    result = two_component_lf(absolute_mag, **params)
+    satellite_kwargs = {
+        "phi_star": 0.004,
+        "m_star": -20.37,
+        "alpha": -1.18,
+        "cutoff_power": 2.0,
+    }
 
-    expected_lognormal = lognormal_lf(
+    result = additive_lf(
         absolute_mag,
-        mean_absolute_mag=params["lognormal_mean_absolute_mag"],
-        sigma_log_luminosity=params["lognormal_sigma_log_luminosity"],
-        amplitude=params["lognormal_amplitude"],
-    )
-    expected_modified = apply_luminosity_cutoff(
-        absolute_mag,
-        base_lf=schechter,
-        phi_star=params["modified_phi_star"],
-        m_star=params["modified_m_star"],
-        alpha=params["modified_alpha"],
-    )
-    expected = expected_lognormal + expected_modified
-
-    np.testing.assert_allclose(result, expected)
-
-
-def test_two_component_lf_infers_modified_m_star_from_luminosity_fraction() -> None:
-    """Tests that two_component_lf infers modified_m_star from the luminosity fraction."""
-    absolute_mag = np.array([-23.0, -22.0, -21.0, -20.0])
-    mean_mag = -21.5
-    luminosity_fraction = 0.562
-
-    result = two_component_lf(
-        absolute_mag,
-        lognormal_mean_absolute_mag=mean_mag,
-        lognormal_sigma_log_luminosity=0.25,
-        lognormal_amplitude=1.7,
-        modified_phi_star=0.004,
-        modified_alpha=-1.1,
-        modified_luminosity_fraction=luminosity_fraction,
+        (lognormal_lf, central_kwargs),
+        (schechter, satellite_kwargs),
     )
 
-    inferred_m_star = mean_mag + magnitude_difference_from_luminosity_ratio(
-        luminosity_fraction,
-    )
-    expected = lognormal_lf(
-        absolute_mag,
-        mean_absolute_mag=mean_mag,
-        sigma_log_luminosity=0.25,
-        amplitude=1.7,
-    ) + apply_luminosity_cutoff(
-        absolute_mag,
-        base_lf=schechter,
-        phi_star=0.004,
-        m_star=inferred_m_star,
-        alpha=-1.1,
+    expected = lognormal_lf(absolute_mag, **central_kwargs) + schechter(
+        absolute_mag, **satellite_kwargs
     )
 
-    np.testing.assert_allclose(result, expected)
+    np.testing.assert_allclose(result, expected, rtol=1e-12)
 
 
-def test_two_component_lf_accepts_scalar_magnitude_input() -> None:
-    """Tests that two_component_lf accepts scalar absolute magnitude input."""
-    result = two_component_lf(
-        -21.0,
-        lognormal_mean_absolute_mag=-21.5,
-        lognormal_sigma_log_luminosity=0.25,
-        modified_phi_star=0.004,
-        modified_alpha=-1.1,
+def test_additive_lf_accepts_mixed_component_types() -> None:
+    """Tests that the implementation correctly handles composition of callable and parameterized components."""
+    absolute_mag = np.linspace(-24.0, -16.0, 100)
+
+    parameters = {
+        "phi_star": 0.004,
+        "m_star": -21.0,
+        "alpha": -1.18,
+    }
+
+    result = additive_lf(
+        absolute_mag,
+        np.ones_like,
+        (schechter, parameters),
     )
 
-    assert np.shape(result) == ()
-    assert np.isfinite(result)
-    assert result >= 0.0
+    expected = 1.0 + schechter(absolute_mag, **parameters)
+
+    np.testing.assert_allclose(result, expected, rtol=1e-12)
 
 
-def test_two_component_lf_preserves_array_shape() -> None:
-    """Tests that two_component_lf preserves the absolute magnitude shape."""
-    absolute_mag = np.array([[-23.0, -22.0], [-21.0, -20.0]])
+def test_additive_lf_broadcasts_conditioning_grid() -> None:
+    """Tests that the implementation correctly handles composition across independently varying conditioning grids."""
+    absolute_mag = np.linspace(-24.0, -16.0, 100)[None, :]
 
-    result = two_component_lf(
+    central_kwargs = {
+        "mean_absolute_mag": np.linspace(-22.0, -20.0, 20)[:, None],
+        "sigma_log_luminosity": 0.157,
+        "amplitude": 1.0,
+    }
+
+    satellite_kwargs = {
+        "phi_star": np.linspace(1e-3, 4e-3, 20)[:, None],
+        "m_star": np.linspace(-21.5, -19.5, 20)[:, None],
+        "alpha": -1.18,
+        "cutoff_power": 2.0,
+    }
+
+    result = additive_lf(
         absolute_mag,
-        lognormal_mean_absolute_mag=-21.5,
-        lognormal_sigma_log_luminosity=0.25,
-        modified_phi_star=0.004,
-        modified_alpha=-1.1,
+        (lognormal_lf, central_kwargs),
+        (schechter, satellite_kwargs),
     )
 
-    assert result.shape == absolute_mag.shape
-
-
-def test_two_component_lf_rejects_nonfinite_absolute_magnitude() -> None:
-    """Tests that two_component_lf rejects non-finite absolute magnitudes."""
-    with pytest.raises(
-        ValueError, match="absolute_mag contains NaN or infinite values"
-    ):
-        two_component_lf(
-            np.array([-22.0, np.nan]),
-            lognormal_mean_absolute_mag=-21.5,
-            lognormal_sigma_log_luminosity=0.25,
-            modified_phi_star=0.004,
-            modified_alpha=-1.1,
-        )
-
-
-def test_two_component_lf_rejects_nonfinite_lognormal_mean() -> None:
-    """Tests that two_component_lf rejects non-finite lognormal mean magnitudes."""
-    with pytest.raises(
-        ValueError,
-        match="lognormal_mean_absolute_mag contains NaN or infinite values",
-    ):
-        two_component_lf(
-            np.array([-22.0, -21.0]),
-            lognormal_mean_absolute_mag=np.nan,
-            lognormal_sigma_log_luminosity=0.25,
-            modified_phi_star=0.004,
-            modified_alpha=-1.1,
-        )
-
-
-def test_two_component_lf_rejects_zero_luminosity_fraction() -> None:
-    """Tests that zero modified_luminosity_fraction is rejected."""
-    with pytest.raises(
-        ValueError, match="modified_luminosity_fraction must be positive"
-    ):
-        two_component_lf(
-            np.array([-22.0, -21.0]),
-            lognormal_mean_absolute_mag=-21.5,
-            lognormal_sigma_log_luminosity=0.25,
-            modified_phi_star=0.004,
-            modified_alpha=-1.1,
-            modified_luminosity_fraction=0.0,
-        )
-
-
-def test_two_component_lf_rejects_negative_luminosity_fraction() -> None:
-    """Tests that negative modified_luminosity_fraction is rejected."""
-    with pytest.raises(
-        ValueError, match="modified_luminosity_fraction must be positive"
-    ):
-        two_component_lf(
-            np.array([-22.0, -21.0]),
-            lognormal_mean_absolute_mag=-21.5,
-            lognormal_sigma_log_luminosity=0.25,
-            modified_phi_star=0.004,
-            modified_alpha=-1.1,
-            modified_luminosity_fraction=-0.5,
-        )
-
-
-def test_two_component_lf_rejects_nonfinite_luminosity_fraction() -> None:
-    """Tests that non-finite modified_luminosity_fraction is rejected."""
-    with pytest.raises(
-        ValueError,
-        match="modified_luminosity_fraction contains NaN or infinite values",
-    ):
-        two_component_lf(
-            np.array([-22.0, -21.0]),
-            lognormal_mean_absolute_mag=-21.5,
-            lognormal_sigma_log_luminosity=0.25,
-            modified_phi_star=0.004,
-            modified_alpha=-1.1,
-            modified_luminosity_fraction=np.nan,
-        )
-
-
-def test_two_component_lf_rejects_nonfinite_explicit_m_star() -> None:
-    """Tests that non-finite explicit modified_m_star values are rejected."""
-    with pytest.raises(
-        ValueError,
-        match="modified_m_star contains NaN or infinite values",
-    ):
-        two_component_lf(
-            np.array([-22.0, -21.0]),
-            lognormal_mean_absolute_mag=-21.5,
-            lognormal_sigma_log_luminosity=0.25,
-            modified_phi_star=0.004,
-            modified_m_star=np.inf,
-            modified_alpha=-1.1,
-        )
-
-
-def test_two_component_lf_explicit_m_star_overrides_bad_luminosity_fraction() -> None:
-    """Tests that modified_luminosity_fraction is ignored when modified_m_star is explicit."""
-    result = two_component_lf(
-        np.array([-22.0, -21.0]),
-        lognormal_mean_absolute_mag=-21.5,
-        lognormal_sigma_log_luminosity=0.25,
-        modified_phi_star=0.004,
-        modified_m_star=-20.8,
-        modified_alpha=-1.1,
-        modified_luminosity_fraction=np.nan,
-    )
-
-    assert np.all(np.isfinite(result))
-
-
-def test_two_component_lf_allows_array_lognormal_mean() -> None:
-    """Tests that array-valued lognormal means broadcast through the model."""
-    absolute_mag = np.array([-23.0, -22.0, -21.0])
-    mean_mag = np.array([-21.5, -21.0, -20.5])
-
-    result = two_component_lf(
-        absolute_mag,
-        lognormal_mean_absolute_mag=mean_mag,
-        lognormal_sigma_log_luminosity=0.25,
-        modified_phi_star=0.004,
-        modified_alpha=-1.1,
-    )
-
-    assert result.shape == absolute_mag.shape
-    assert np.all(np.isfinite(result))
-
-
-def test_two_component_lf_allows_array_luminosity_fraction() -> None:
-    """Tests that array-valued luminosity fractions broadcast through the model."""
-    absolute_mag = np.array([-23.0, -22.0, -21.0])
-    luminosity_fraction = np.array([0.5, 0.6, 0.7])
-
-    result = two_component_lf(
-        absolute_mag,
-        lognormal_mean_absolute_mag=-21.5,
-        lognormal_sigma_log_luminosity=0.25,
-        modified_phi_star=0.004,
-        modified_alpha=-1.1,
-        modified_luminosity_fraction=luminosity_fraction,
-    )
-
-    assert result.shape == absolute_mag.shape
-    assert np.all(np.isfinite(result))
-
-
-def test_two_component_lf_zero_lognormal_amplitude_matches_modified_component() -> None:
-    """Tests that zero lognormal amplitude leaves only the modified Schechter component."""
-    absolute_mag = np.array([-23.0, -22.0, -21.0])
-    modified_m_star = -20.8
-
-    result = two_component_lf(
-        absolute_mag,
-        lognormal_mean_absolute_mag=-21.5,
-        lognormal_sigma_log_luminosity=0.25,
-        lognormal_amplitude=0.0,
-        modified_phi_star=0.004,
-        modified_m_star=modified_m_star,
-        modified_alpha=-1.1,
-    )
-
-    expected = apply_luminosity_cutoff(
-        absolute_mag,
-        base_lf=schechter,
-        phi_star=0.004,
-        m_star=modified_m_star,
-        alpha=-1.1,
-    )
-
-    np.testing.assert_allclose(result, expected)
-
-
-def test_two_component_lf_broadcasts_conditioning_grid() -> None:
-    """Tests composite luminosity functions across conditioning grids."""
-    absolute_mag = np.linspace(-24.0, -14.0, 100)[None, :]
-    mean_mag = np.linspace(-22.0, -20.0, 20)[:, None]
-    phi_star = np.linspace(1e-3, 4e-3, 20)[:, None]
-
-    result = two_component_lf(
-        absolute_mag,
-        lognormal_mean_absolute_mag=mean_mag,
-        lognormal_sigma_log_luminosity=0.25,
-        lognormal_amplitude=6e-4,
-        modified_phi_star=phi_star,
-        modified_alpha=-1.1,
-        modified_luminosity_fraction=0.562,
-    )
-
-    modified_m_star = mean_mag + magnitude_difference_from_luminosity_ratio(0.562)
-
-    expected = lognormal_lf(
-        absolute_mag,
-        mean_absolute_mag=mean_mag,
-        sigma_log_luminosity=0.25,
-        amplitude=6e-4,
-    ) + apply_luminosity_cutoff(
-        absolute_mag,
-        base_lf=schechter,
-        phi_star=phi_star,
-        m_star=modified_m_star,
-        alpha=-1.1,
+    expected = lognormal_lf(absolute_mag, **central_kwargs) + schechter(
+        absolute_mag, **satellite_kwargs
     )
 
     assert result.shape == (20, 100)
@@ -411,3 +216,167 @@ def test_two_component_lf_broadcasts_conditioning_grid() -> None:
     assert np.all(result >= 0.0)
 
     np.testing.assert_allclose(result, expected, rtol=1e-12)
+
+
+def test_additive_lf_parameterized_scalar_input() -> None:
+    """Tests that the implementation correctly handles scalar evaluation of parameterized components."""
+    parameters = {
+        "phi_star": 0.004,
+        "m_star": -21.0,
+        "alpha": -1.18,
+    }
+
+    result = additive_lf(
+        -21.0,
+        (schechter, parameters),
+        (schechter, parameters),
+    )
+
+    assert isinstance(result, np.ndarray)
+    assert result.shape == ()
+
+    np.testing.assert_allclose(
+        result,
+        2.0 * schechter(-21.0, **parameters),
+        rtol=1e-12,
+    )
+
+
+def test_additive_lf_preserves_parameter_dictionary() -> None:
+    """Tests that composition does not modify model parameters."""
+    parameters = {
+        "phi_star": 0.004,
+        "m_star": -21.0,
+        "alpha": -1.18,
+        "cutoff_power": 2.0,
+    }
+
+    original = parameters.copy()
+
+    additive_lf(-21.0, (schechter, parameters))
+
+    assert parameters == original
+
+
+@pytest.mark.parametrize(
+    "component",
+    [
+        None,
+        1.0,
+        "schechter",
+        (schechter,),
+        (schechter, None),
+        (schechter, []),
+        ("schechter", {}),
+        (schechter, {}, {}),
+    ],
+)
+def test_additive_lf_rejects_invalid_components(component) -> None:
+    """Tests that malformed component specifications are rejected."""
+    with pytest.raises(TypeError, match="Component 0"):
+        additive_lf(-21.0, component)
+
+
+def test_additive_lf_rejects_negative_component() -> None:
+    """Tests that individual luminosity functions must be nonnegative."""
+    with pytest.raises(ValueError, match="returned negative values"):
+        additive_lf(
+            np.array([1.0, 2.0]),
+            np.negative,
+        )
+
+
+@pytest.mark.parametrize("value", [np.nan, np.inf, -np.inf])
+def test_additive_lf_rejects_nonfinite_component(
+    value: float,
+) -> None:
+    """Tests that component values must be finite."""
+    with pytest.raises(ValueError, match="component_0"):
+        additive_lf(
+            np.array([-22.0, -21.0]),
+            (np.full_like, {"fill_value": value}),
+        )
+
+
+def test_additive_lf_rejects_incompatible_component_shapes() -> None:
+    """Tests that incompatible component grids cannot be combined."""
+    absolute_mag = np.linspace(-24.0, -16.0, 100)[None, :]
+
+    parameters = {
+        "phi_star": 0.004,
+        "m_star": -21.0,
+        "alpha": -1.18,
+    }
+
+    with pytest.raises(ValueError):
+        additive_lf(
+            absolute_mag,
+            (
+                schechter,
+                {
+                    **parameters,
+                    "m_star": np.full((10, 1), -21.0),
+                },
+            ),
+            (
+                schechter,
+                {
+                    **parameters,
+                    "m_star": np.full((20, 1), -21.0),
+                },
+            ),
+        )
+
+
+@pytest.mark.parametrize("container", [list, tuple])
+def test_additive_lf_accepts_keyword_components(container) -> None:
+    """Tests that the implementation correctly handles keyword-based composition of luminosity functions."""
+    mag = np.linspace(-24.0, -16.0, 100)
+
+    components = container(
+        [
+            (
+                schechter,
+                {
+                    "phi_star": 0.004,
+                    "m_star": -21.0,
+                    "alpha": -1.18,
+                    "cutoff_power": 2.0,
+                },
+            ),
+            np.ones_like,
+        ]
+    )
+
+    np.testing.assert_array_equal(
+        additive_lf(mag, components=components),
+        additive_lf(mag, *components),
+    )
+
+
+def test_additive_lf_rejects_mixed_interfaces() -> None:
+    """Tests that ambiguous component specifications are rejected."""
+    with pytest.raises(ValueError, match="not both"):
+        additive_lf(
+            -21.0,
+            np.ones_like,
+            components=[np.ones_like],
+        )
+
+
+@pytest.mark.parametrize("components", [[], ()])
+def test_additive_lf_rejects_empty_keyword_components(
+    components,
+) -> None:
+    """Tests that keyword composition requires at least one component."""
+    with pytest.raises(ValueError, match="At least one"):
+        additive_lf(-21.0, components=components)
+
+
+@pytest.mark.parametrize("components", [1.0, "schechter", {}, np.ones_like])
+def test_additive_lf_rejects_invalid_keyword_components(
+    components,
+) -> None:
+    """Tests that keyword components must form a sequence."""
+    with pytest.raises(TypeError, match="components must be a sequence"):
+        additive_lf(-21.0, components=components)

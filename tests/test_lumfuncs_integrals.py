@@ -318,7 +318,7 @@ def test_selection_weighted_number_density_matches_weighted_integral() -> None:
 
 
 def test_integrated_luminosity_density_uses_reference_magnitude() -> None:
-    """Tests luminosity-density integration with relative luminosity weights."""
+    """Tests that the implementation correctly handles luminosity-density integration with relative luminosity weights."""
     result = li.integrated_luminosity_density(
         0.1,
         constant_lf,
@@ -374,7 +374,7 @@ def test_mean_luminosity_returns_zero_for_zero_number_density() -> None:
 
 
 def test_cumulative_number_density_brighter_than_threshold() -> None:
-    """Tests cumulative number density brighter than a threshold."""
+    """Tests that the implementation correctly handles cumulative number density brighter than a threshold."""
     result = li.cumulative_number_density(
         [0.1, 0.2],
         constant_lf,
@@ -389,7 +389,7 @@ def test_cumulative_number_density_brighter_than_threshold() -> None:
 
 
 def test_cumulative_number_density_fainter_than_threshold() -> None:
-    """Tests cumulative number density fainter than a threshold."""
+    """Tests that the implementation correctly handles cumulative number density fainter than a threshold."""
     result = li.cumulative_number_density(
         [0.1, 0.2],
         constant_lf,
@@ -491,7 +491,7 @@ def test_cumulative_number_density_rejects_negative_redshift() -> None:
 
 
 def test_magnitude_window_number_density_uses_absolute_bounds() -> None:
-    """Tests magnitude-window density with direct absolute magnitude bounds."""
+    """Tests that the implementation correctly handles magnitude-window density with direct absolute magnitude bounds."""
     result = li.magnitude_window_number_density(
         [0.1, 0.2],
         constant_lf,
@@ -504,7 +504,7 @@ def test_magnitude_window_number_density_uses_absolute_bounds() -> None:
 
 
 def test_magnitude_window_density_supports_mixed_bounds() -> None:
-    """Tests magnitude-window density with one apparent and one absolute bound."""
+    """Tests that the implementation correctly handles magnitude-window density with one apparent and one absolute bound."""
 
     def luminosity_distance_mpc_fn(z: np.ndarray) -> np.ndarray:
         """Return a constant luminosity distance."""
@@ -578,7 +578,7 @@ def test_magnitude_window_density_requires_distance_for_apparent_bounds() -> Non
 
 
 def test_magnitude_window_number_density_applies_k_and_e_corrections() -> None:
-    """Tests apparent magnitude conversion with K- and E-corrections."""
+    """Tests that the implementation correctly handles apparent magnitude conversion with K- and E-corrections."""
 
     def luminosity_distance_mpc_fn(z: np.ndarray) -> np.ndarray:
         """Return a constant luminosity distance."""
@@ -935,7 +935,7 @@ def test_luminosity_weight_matches_photometry(
     magnitudes,
     m_reference,
 ) -> None:
-    """Tests consistency between LF and photometric luminosity weights."""
+    """Tests that consistent results are obtained from LF and photometric luminosity weights."""
     from lfkit.photometry import luminosity_weight_from_magnitude
 
     result = li.luminosity_weight(
@@ -969,7 +969,7 @@ def test_luminosity_weight_is_independent_of_redshift() -> None:
 
 @pytest.mark.parametrize("weight", [0.0, 0.5, 1.0, 2.0])
 def test_weighted_integral_numerical_weight(weight) -> None:
-    """Tests number density with constant numerical weights."""
+    """Tests that the implementation correctly handles number density with constant numerical weights."""
     from lfkit.models import schechter
 
     z = np.linspace(0.1, 2.0, 10)
@@ -996,7 +996,7 @@ def test_weighted_integral_numerical_weight(weight) -> None:
 
 
 def test_weighted_integral_array_weights() -> None:
-    """Tests redshift-dependent numerical weights."""
+    """Tests that the implementation correctly handles redshift-dependent numerical weights."""
     from lfkit.models import schechter
 
     z = np.linspace(0.1, 2.0, 10)
@@ -1026,7 +1026,7 @@ def test_weighted_integral_array_weights() -> None:
 
 @pytest.mark.parametrize("m_reference", [-20.5, 0.0, 5.0])
 def test_weighted_integral_luminosity_kwargs(m_reference) -> None:
-    """Tests luminosity weighting with a reference magnitude."""
+    """Tests that the implementation correctly handles luminosity weighting with a reference magnitude."""
     from lfkit.models import schechter
 
     z = np.linspace(0.1, 2.0, 10)
@@ -1059,7 +1059,7 @@ def test_weighted_integral_luminosity_kwargs(m_reference) -> None:
 
 
 def test_selection_weighted_density_kwargs() -> None:
-    """Tests parameterized selection weights."""
+    """Tests that the implementation correctly handles parameterized selection weights."""
     from lfkit.models import schechter
 
     def selection(magnitude, redshift, *, fraction):
@@ -1092,7 +1092,7 @@ def test_selection_weighted_density_kwargs() -> None:
 
 @pytest.mark.parametrize("weight", [-1.0, np.nan, np.inf])
 def test_weighted_integral_invalid_numerical_weight(weight) -> None:
-    """Tests rejection of invalid ordinary LF weights."""
+    """Tests that the implementation rejects invalid ordinary LF weights."""
     from lfkit.models import schechter
 
     with pytest.raises(ValueError):
@@ -1111,7 +1111,7 @@ def test_weighted_integral_invalid_numerical_weight(weight) -> None:
 
 
 def test_weighted_integral_rejects_numerical_weight_kwargs() -> None:
-    """Tests rejection of callable arguments for numerical weights."""
+    """Tests that the implementation rejects callable arguments for numerical weights."""
     from lfkit.models import schechter
 
     with pytest.raises(TypeError, match="requires a callable"):
@@ -1131,7 +1131,7 @@ def test_weighted_integral_rejects_numerical_weight_kwargs() -> None:
 
 
 def test_smooth_magnitude_selection_matches_logistic() -> None:
-    """Tests the selection probability against the logistic expression."""
+    """Tests that the implementation correctly handles the selection probability against the logistic expression."""
     magnitude = np.linspace(-24.0, -14.0, 100)
     m_limit = -19.0
     width = 0.35
@@ -1153,7 +1153,7 @@ def test_smooth_magnitude_selection_midpoint(
     m_limit,
     width,
 ) -> None:
-    """Tests the selection probability at the limiting magnitude."""
+    """Tests that the implementation correctly handles the selection probability at the limiting magnitude."""
     result = li.smooth_magnitude_selection(
         m_limit,
         m_limit=m_limit,
@@ -1164,7 +1164,7 @@ def test_smooth_magnitude_selection_midpoint(
 
 
 def test_smooth_magnitude_selection_monotonicity() -> None:
-    """Tests decreasing selection probability towards faint magnitudes."""
+    """Tests that the implementation correctly handles decreasing selection probability towards faint magnitudes."""
     magnitude = np.linspace(-24.0, -14.0, 100)
 
     result = li.smooth_magnitude_selection(
@@ -1177,7 +1177,7 @@ def test_smooth_magnitude_selection_monotonicity() -> None:
 
 
 def test_smooth_magnitude_selection_extreme_magnitudes() -> None:
-    """Tests selection probabilities far from the limiting magnitude."""
+    """Tests that the implementation correctly handles selection probabilities far from the limiting magnitude."""
     result = li.smooth_magnitude_selection(
         [-2000.0, -19.0, 2000.0],
         m_limit=-19.0,
@@ -1188,7 +1188,7 @@ def test_smooth_magnitude_selection_extreme_magnitudes() -> None:
 
 
 def test_smooth_magnitude_selection_array_thresholds() -> None:
-    """Tests numerical conditioning-dependent magnitude thresholds."""
+    """Tests that the implementation correctly handles numerical conditioning-dependent magnitude thresholds."""
     magnitude = np.linspace(-24.0, -14.0, 100)[None, :]
     z = np.linspace(0.1, 2.0, 20)[:, None]
     m_limit = -18.5 - 1.2 * z
@@ -1207,7 +1207,7 @@ def test_smooth_magnitude_selection_array_thresholds() -> None:
 
 
 def test_smooth_magnitude_selection_array_widths() -> None:
-    """Tests conditioning-dependent selection widths."""
+    """Tests that the implementation correctly handles conditioning-dependent selection widths."""
     magnitude = np.linspace(-24.0, -14.0, 100)[None, :]
     z = np.linspace(0.1, 2.0, 20)[:, None]
     width = 0.1 + 0.2 * z
@@ -1225,7 +1225,7 @@ def test_smooth_magnitude_selection_array_widths() -> None:
 
 
 def test_smooth_magnitude_selection_callable_threshold() -> None:
-    """Tests callable magnitude thresholds."""
+    """Tests that the implementation correctly handles callable magnitude thresholds."""
 
     def threshold(z):
         """Return a redshift-dependent limiting magnitude."""
@@ -1250,7 +1250,7 @@ def test_smooth_magnitude_selection_callable_threshold() -> None:
 
 
 def test_smooth_magnitude_selection_declarative_threshold() -> None:
-    """Tests named parameter models for limiting magnitudes."""
+    """Tests that the implementation correctly handles named parameter models for limiting magnitudes."""
     magnitude = np.linspace(-24.0, -14.0, 100)[None, :]
     z = np.linspace(0.1, 2.0, 20)[:, None]
 
@@ -1283,7 +1283,7 @@ def test_smooth_magnitude_selection_declarative_threshold() -> None:
 
 @pytest.mark.parametrize("width", [0.0, -0.1, np.nan, np.inf])
 def test_smooth_magnitude_selection_invalid_width(width) -> None:
-    """Tests rejection of invalid selection widths."""
+    """Tests that the implementation rejects invalid selection widths."""
     with pytest.raises(ValueError, match="width"):
         li.smooth_magnitude_selection(
             -19.0,
@@ -1294,7 +1294,7 @@ def test_smooth_magnitude_selection_invalid_width(width) -> None:
 
 @pytest.mark.parametrize("m_limit", [np.nan, np.inf, -np.inf])
 def test_smooth_magnitude_selection_invalid_threshold(m_limit) -> None:
-    """Tests rejection of non-finite limiting magnitudes."""
+    """Tests that the implementation rejects non-finite limiting magnitudes."""
     with pytest.raises(ValueError, match="m_limit"):
         li.smooth_magnitude_selection(
             -19.0,
@@ -1306,7 +1306,7 @@ def test_smooth_magnitude_selection_invalid_threshold(m_limit) -> None:
 def test_smooth_magnitude_selection_invalid_magnitude(
     magnitude,
 ) -> None:
-    """Tests rejection of non-finite absolute magnitudes."""
+    """Tests that the implementation rejects non-finite absolute magnitudes."""
     with pytest.raises(ValueError, match="absolute_mag"):
         li.smooth_magnitude_selection(
             magnitude,
@@ -1315,7 +1315,7 @@ def test_smooth_magnitude_selection_invalid_magnitude(
 
 
 def test_smooth_magnitude_selection_requires_condition() -> None:
-    """Tests conditioning requirements for named threshold models."""
+    """Tests that the implementation correctly handles conditioning requirements for named threshold models."""
     with pytest.raises(ValueError, match="conditioning variable"):
         li.smooth_magnitude_selection(
             -19.0,
@@ -1328,7 +1328,7 @@ def test_smooth_magnitude_selection_requires_condition() -> None:
 
 
 def test_smooth_magnitude_selection_callable_requires_condition() -> None:
-    """Tests conditioning requirements for callable thresholds."""
+    """Tests that the implementation correctly handles conditioning requirements for callable thresholds."""
 
     def threshold(z):
         """Return a redshift-dependent limiting magnitude."""
@@ -1342,7 +1342,7 @@ def test_smooth_magnitude_selection_callable_requires_condition() -> None:
 
 
 def test_smooth_magnitude_selection_public_export() -> None:
-    """Tests the public selection function interface."""
+    """Tests that the implementation correctly handles the public selection function interface."""
     from lfkit.lf import smooth_magnitude_selection
 
     assert smooth_magnitude_selection is li.smooth_magnitude_selection
@@ -1350,7 +1350,7 @@ def test_smooth_magnitude_selection_public_export() -> None:
 
 @pytest.mark.parametrize("width", [0.01, 0.35, 1.0])
 def test_smooth_selection_integral_analytic(width) -> None:
-    """Tests smooth selection against an analytical integral."""
+    """Tests that the implementation correctly handles smooth selection against an analytical integral."""
 
     def constant_lf(magnitude):
         """Return a constant luminosity function."""
@@ -1378,7 +1378,7 @@ def test_smooth_selection_integral_analytic(width) -> None:
 
 
 def test_smooth_selection_integral_declarative_threshold() -> None:
-    """Tests selected galaxy densities with evolving magnitude limits."""
+    """Tests that the implementation correctly handles selected galaxy densities with evolving magnitude limits."""
     from lfkit.models import schechter
 
     z = np.linspace(0.1, 2.0, 20)

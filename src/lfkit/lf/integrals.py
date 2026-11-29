@@ -449,8 +449,7 @@ def smooth_magnitude_selection(
 
 def luminosity_weight(
     absolute_mag: FloatInput,
-    _z: FloatInput | None = None,
-    *,
+    *_conditions: FloatInput,
     m_reference: float = 0.0,
 ) -> FloatArray:
     r"""Return relative luminosity weights for absolute magnitudes.
@@ -464,8 +463,8 @@ def luminosity_weight(
 
     Args:
         absolute_mag: Absolute magnitude value(s).
-        _z: Optional redshift argument, accepted for compatibility with
-            weight callables of signature ``weight_fn(M, z)``.
+        *_conditions: Optional conditioning variables. Luminosity weights
+            are independent of these variables.
         m_reference: Reference absolute magnitude defining the luminosity unit.
 
     Returns:

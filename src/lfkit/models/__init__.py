@@ -1,7 +1,12 @@
 """Public interface for luminosity function models."""
 
-from lfkit.lf.conditional import conditionalize_lf_model
-from lfkit.lf.models.composite import additive_lf, two_component_lf
+from lfkit.lf.conditional import make_conditional_lf
+from lfkit.lf.models.cacciato import (
+    cacciato_central_clf,
+    cacciato_clf,
+    cacciato_satellite_clf,
+)
+from lfkit.lf.models.composite import additive_lf
 from lfkit.lf.models.gamma import gamma_lf, generalized_gamma_lf
 from lfkit.lf.models.gaussian import gaussian_lf, lognormal_lf
 from lfkit.lf.models.modifiers import apply_luminosity_cutoff
@@ -30,7 +35,6 @@ from lfkit.lf.models.schechter import (
     double_schechter_from_m,
     evolving_schechter,
     evolving_schechter_from_m,
-    modified_schechter,
     multi_schechter,
     schechter,
     schechter_cumulative,
@@ -56,7 +60,9 @@ __all__ = [
     "available_lf_models",
     "binned_lf",
     "broken_power_law_lf",
-    "conditionalize_lf_model",
+    "cacciato_central_clf",
+    "cacciato_clf",
+    "cacciato_satellite_clf",
     "distance_binned_lf",
     "distance_tabulated_lf",
     "double_power_law_lf",
@@ -74,7 +80,7 @@ __all__ = [
     "get_lf_model",
     "log_power_law_lf",
     "lognormal_lf",
-    "modified_schechter",
+    "make_conditional_lf",
     "multi_schechter",
     "power_law_lf",
     "redshift_binned_lf",
@@ -86,5 +92,4 @@ __all__ = [
     "schechter_from_m",
     "tabulated_lf",
     "truncated_schechter",
-    "two_component_lf",
 ]

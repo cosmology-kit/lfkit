@@ -17,25 +17,25 @@ from lfkit.utils.types import FloatArray, FloatInput, LuminosityFunction
 from lfkit.utils.validators import validate_magnitude_range
 
 __all__ = [
-    "blue_fraction_from_luminosity_functions",
-    "complement_fraction_from_luminosity_functions",
-    "fraction_from_luminosity_functions",
-    "population_densities_from_luminosity_functions",
-    "red_blue_fractions_from_luminosity_functions",
-    "red_fraction_from_luminosity_functions",
+    "blue_fraction_from_lf",
+    "complement_fraction_from_lf",
+    "fraction_from_lf",
+    "population_densities_from_lf",
+    "red_blue_fractions_from_lf",
+    "red_fraction_from_lf",
 ]
 
 __api_aliases__ = {
-    "fraction_from_luminosity_functions": "fraction",
-    "complement_fraction_from_luminosity_functions": "complement_fraction",
-    "red_fraction_from_luminosity_functions": "red_fraction",
-    "blue_fraction_from_luminosity_functions": "blue_fraction",
-    "red_blue_fractions_from_luminosity_functions": "red_blue",
-    "population_densities_from_luminosity_functions": "population_densities",
+    "fraction_from_lf": "fraction",
+    "complement_fraction_from_lf": "complement_fraction",
+    "red_fraction_from_lf": "red_fraction",
+    "blue_fraction_from_lf": "blue_fraction",
+    "red_blue_fractions_from_lf": "red_blue",
+    "population_densities_from_lf": "population_densities",
 }
 
 
-def fraction_from_luminosity_functions(
+def fraction_from_lf(
     z: FloatInput,
     numerator_lf: LuminosityFunction,
     denominator_lf: LuminosityFunction,
@@ -104,7 +104,7 @@ def fraction_from_luminosity_functions(
     )
 
 
-def complement_fraction_from_luminosity_functions(
+def complement_fraction_from_lf(
     z: FloatInput,
     numerator_lf: LuminosityFunction,
     denominator_lf: LuminosityFunction,
@@ -149,7 +149,7 @@ def complement_fraction_from_luminosity_functions(
     Returns:
         NumPy array containing ``1 - numerator / denominator``.
     """
-    fraction = fraction_from_luminosity_functions(
+    fraction = fraction_from_lf(
         z,
         numerator_lf,
         denominator_lf,
@@ -163,7 +163,7 @@ def complement_fraction_from_luminosity_functions(
     return np.asarray(1.0 - fraction, dtype=float)
 
 
-def red_fraction_from_luminosity_functions(
+def red_fraction_from_lf(
     z: FloatInput,
     red_lf: LuminosityFunction,
     total_lf: LuminosityFunction,
@@ -203,7 +203,7 @@ def red_fraction_from_luminosity_functions(
         NumPy array of red fractions. Entries are zero where the total number
         density is zero.
     """
-    return fraction_from_luminosity_functions(
+    return fraction_from_lf(
         z,
         red_lf,
         total_lf,
@@ -215,7 +215,7 @@ def red_fraction_from_luminosity_functions(
     )
 
 
-def blue_fraction_from_luminosity_functions(
+def blue_fraction_from_lf(
     z: FloatInput,
     blue_lf: LuminosityFunction,
     total_lf: LuminosityFunction,
@@ -255,7 +255,7 @@ def blue_fraction_from_luminosity_functions(
         NumPy array of blue fractions. Entries are zero where the total number
         density is zero.
     """
-    return fraction_from_luminosity_functions(
+    return fraction_from_lf(
         z,
         blue_lf,
         total_lf,
@@ -267,7 +267,7 @@ def blue_fraction_from_luminosity_functions(
     )
 
 
-def red_blue_fractions_from_luminosity_functions(
+def red_blue_fractions_from_lf(
     z: FloatInput,
     red_lf: LuminosityFunction,
     blue_lf: LuminosityFunction,
@@ -326,17 +326,15 @@ def red_blue_fractions_from_luminosity_functions(
         ValueError: If redshift values are negative, if magnitude bounds are
             invalid, or if either luminosity function returns invalid values.
     """
-    red_density, blue_density, total_density = (
-        population_densities_from_luminosity_functions(
-            z,
-            red_lf,
-            blue_lf,
-            m_bright=m_bright,
-            m_faint=m_faint,
-            n_m=n_m,
-            first_lf_kwargs=red_lf_kwargs,
-            second_lf_kwargs=blue_lf_kwargs,
-        )
+    red_density, blue_density, total_density = population_densities_from_lf(
+        z,
+        red_lf,
+        blue_lf,
+        m_bright=m_bright,
+        m_faint=m_faint,
+        n_m=n_m,
+        first_lf_kwargs=red_lf_kwargs,
+        second_lf_kwargs=blue_lf_kwargs,
     )
 
     red_fraction = safe_divide(red_density, total_density)
@@ -348,7 +346,7 @@ def red_blue_fractions_from_luminosity_functions(
     )
 
 
-def population_densities_from_luminosity_functions(
+def population_densities_from_lf(
     z: FloatInput,
     first_lf: LuminosityFunction,
     second_lf: LuminosityFunction,

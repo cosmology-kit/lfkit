@@ -13,28 +13,14 @@ For more information, see https://arxiv.org/abs/1207.0503.
 
 from __future__ import annotations
 
-from functools import partial
-
 import numpy as np
 import pytest
 
-from lfkit.lf.conditional import conditionalize_lf_model
-from lfkit.lf.models.modifiers import apply_luminosity_cutoff
-from lfkit.lf.registry import get_lf_model
-from lfkit.photometry.luminosities import magnitude_difference_from_luminosity_ratio
-
-conditional_lognormal_lf = conditionalize_lf_model(get_lf_model("lognormal"))
-conditional_two_component_lf = conditionalize_lf_model(get_lf_model("two_component"))
-
-modified_schechter = partial(
-    apply_luminosity_cutoff,
-    base_lf=get_lf_model("schechter"),
-    cutoff_power=2.0,
-    cutoff_amplitude=1.0,
+from lfkit.models import (
+    cacciato_central_clf,
+    cacciato_clf,
+    cacciato_satellite_clf,
 )
-modified_schechter.__name__ = "modified_schechter"
-
-conditional_modified_schechter = conditionalize_lf_model(modified_schechter)
 
 pytestmark = pytest.mark.benchmark
 
@@ -107,7 +93,7 @@ def _reference_satellite_modified_schechter_magnitude_clf(
 
 
 def test_cacciato_central_lognormal_matches_reference_formula() -> None:
-    """Tests central Cacciato-style CLF against the explicit formula."""
+    """Tests that the central CLF matches the reference formula."""
 
     absolute_mag = np.array([-23.0, -22.0, -21.0, -20.0])
     log_halo_mass = np.array([11.5, 12.0, 12.5, 13.0])
@@ -120,12 +106,9 @@ def test_cacciato_central_lognormal_matches_reference_formula() -> None:
         gamma2=0.245,
     )
 
-    result = conditional_lognormal_lf(
-        absolute_mag=absolute_mag,
-        condition=log_halo_mass,
-        mean_absolute_mag=mean_absolute_mag,
-        sigma_log_luminosity=0.157,
-        amplitude=1.0,
+    result = cacciato_central_clf(
+        absolute_mag,
+        10.0**log_halo_mass,
     )
 
     expected = _reference_central_lognormal_magnitude_clf(
@@ -139,7 +122,7 @@ def test_cacciato_central_lognormal_matches_reference_formula() -> None:
 
 
 def test_cacciato_satellite_modified_schechter_matches_reference_formula() -> None:
-    """Tests satellite Cacciato-style CLF against the explicit formula."""
+    """Tests that the satellite CLF matches the reference formula."""
 
     absolute_mag = np.array([-23.0, -22.0, -21.0, -20.0])
     log_halo_mass = np.array([11.5, 12.0, 12.5, 13.0])
@@ -151,7 +134,7 @@ def test_cacciato_satellite_modified_schechter_matches_reference_formula() -> No
         gamma1=3.18,
         gamma2=0.245,
     )
-    satellite_m_star = central_mag + magnitude_difference_from_luminosity_ratio(0.562)
+    satellite_m_star = central_mag + (-2.5 * np.log10(0.562))
 
     phi_star = _satellite_phi_star_from_halo_mass(
         log_halo_mass,
@@ -160,12 +143,9 @@ def test_cacciato_satellite_modified_schechter_matches_reference_formula() -> No
         b2=-0.217,
     )
 
-    result = conditional_modified_schechter(
-        absolute_mag=absolute_mag,
-        condition=log_halo_mass,
-        phi_star=phi_star,
-        m_star=satellite_m_star,
-        alpha=-1.18,
+    result = cacciato_satellite_clf(
+        absolute_mag,
+        10.0**log_halo_mass,
     )
 
     expected = _reference_satellite_modified_schechter_magnitude_clf(
@@ -198,19 +178,12 @@ def test_cacciato_central_satellite_matches_sum_of_components() -> None:
         b2=-0.217,
     )
 
-    result = conditional_two_component_lf(
-        absolute_mag=absolute_mag,
-        condition=log_halo_mass,
-        lognormal_mean_absolute_mag=central_mag,
-        lognormal_sigma_log_luminosity=0.157,
-        modified_phi_star=phi_star,
-        modified_alpha=-1.18,
-        lognormal_amplitude=1.0,
-        modified_m_star=None,
-        modified_luminosity_fraction=0.562,
+    result = cacciato_clf(
+        absolute_mag,
+        10.0**log_halo_mass,
     )
 
-    satellite_m_star = central_mag + magnitude_difference_from_luminosity_ratio(0.562)
+    satellite_m_star = central_mag + (-2.5 * np.log10(0.562))
 
     central = _reference_central_lognormal_magnitude_clf(
         absolute_mag=absolute_mag,
@@ -228,35 +201,3 @@ def test_cacciato_central_satellite_matches_sum_of_components() -> None:
     expected = central + satellite
 
     np.testing.assert_allclose(result, expected, rtol=1.0e-12, atol=0.0)
-
-
-def test_cacciato_satellite_m_star_is_fainter_than_central_for_fraction_below_one() -> (
-    None
-):
-    """Tests the Cacciato convention Ls_star = 0.562 Lc in magnitude space."""
-
-    central_mag = np.array([-22.0, -21.0, -20.0])
-
-    satellite_m_star = central_mag + magnitude_difference_from_luminosity_ratio(0.562)
-
-    assert np.all(satellite_m_star > central_mag)
-    np.testing.assert_allclose(
-        satellite_m_star - central_mag,
-        magnitude_difference_from_luminosity_ratio(0.562),
-    )
-
-
-def test_cacciato_satellite_phi_star_peaks_near_reference_mass_range() -> None:
-    """Tests that the quadratic satellite normalization remains positive."""
-
-    log_halo_mass = np.linspace(11.0, 14.5, 32)
-
-    phi_star = _satellite_phi_star_from_halo_mass(
-        log_halo_mass,
-        b0=-1.17,
-        b1=1.53,
-        b2=-0.217,
-    )
-
-    assert np.all(np.isfinite(phi_star))
-    assert np.all(phi_star > 0.0)

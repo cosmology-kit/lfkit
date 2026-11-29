@@ -4,7 +4,6 @@ from __future__ import annotations
 
 from collections.abc import Callable
 
-from lfkit.lf.models.composite import two_component_lf
 from lfkit.lf.models.gamma import gamma_lf, generalized_gamma_lf
 from lfkit.lf.models.gaussian import gaussian_lf, lognormal_lf
 from lfkit.lf.models.non_parametric import (
@@ -32,7 +31,6 @@ from lfkit.lf.models.schechter import (
     double_schechter_from_m,
     evolving_schechter,
     evolving_schechter_from_m,
-    modified_schechter,
     multi_schechter,
     schechter,
     schechter_cumulative,
@@ -42,7 +40,6 @@ from lfkit.lf.models.schechter import (
 )
 
 LF_MODELS: dict[str, Callable] = {
-    "two_component": two_component_lf,
     "gamma": gamma_lf,
     "generalized_gamma": generalized_gamma_lf,
     "gaussian": gaussian_lf,
@@ -63,7 +60,6 @@ LF_MODELS: dict[str, Callable] = {
     "saunders": saunders_lf,
     "double_schechter": double_schechter,
     "evolving_schechter": evolving_schechter,
-    "modified_schechter": modified_schechter,
     "multi_schechter": multi_schechter,
     "schechter": schechter,
     "schechter_cumulative": schechter_cumulative,

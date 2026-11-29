@@ -8,7 +8,6 @@ from lfkit.lf.models.schechter import (
     schechter,
     evolving_schechter,
     double_schechter,
-    modified_schechter,
     truncated_schechter,
     multi_schechter,
     schechter_cumulative,
@@ -478,123 +477,6 @@ def test_double_schechter_accepts_array_phi_star() -> None:
     assert np.all(result >= 0.0)
 
 
-def test_modified_schechter_matches_schechter_when_beta_is_one() -> None:
-    """Tests that modified_schechter reduces to schechter for beta=1."""
-    m = np.array([-22.0, -21.0, -20.0, -19.0])
-
-    result = modified_schechter(
-        m,
-        phi_star=1e-3,
-        m_star=-20.0,
-        alpha=-1.2,
-        beta=1.0,
-    )
-    expected = schechter(
-        m,
-        phi_star=1e-3,
-        m_star=-20.0,
-        alpha=-1.2,
-    )
-
-    np.testing.assert_allclose(result, expected)
-
-
-def test_modified_schechter_matches_manual_formula() -> None:
-    """Tests that modified_schechter matches the analytic formula."""
-    m = np.array([-22.0, -21.0, -20.0])
-    phi_star = 1e-3
-    m_star = -20.0
-    alpha = -1.2
-    beta = 0.8
-
-    result = modified_schechter(
-        m,
-        phi_star=phi_star,
-        m_star=m_star,
-        alpha=alpha,
-        beta=beta,
-    )
-
-    x = luminosity_ratio(m, m_star)
-    expected = (
-        0.4
-        * np.log(10.0)
-        * beta
-        * phi_star
-        * x ** (alpha + 1.0)
-        * np.exp(-(x**beta))
-    )
-
-    np.testing.assert_allclose(result, expected)
-
-
-def test_modified_schechter_rejects_negative_phi_star() -> None:
-    """Tests that modified_schechter rejects negative phi_star."""
-    with pytest.raises(ValueError, match="phi_star must be non-negative"):
-        modified_schechter(
-            [-20.0],
-            phi_star=-1e-3,
-            m_star=-20.0,
-            alpha=-1.0,
-            beta=1.0,
-        )
-
-
-def test_modified_schechter_zero_phi_star_warning() -> None:
-    """Tests that modified_schechter warns when phi_star is zero."""
-    with pytest.warns(UserWarning):
-        result = modified_schechter(
-            [-20.0],
-            phi_star=0.0,
-            m_star=-20.0,
-            alpha=-1.0,
-            beta=1.0,
-        )
-
-    np.testing.assert_allclose(result, np.array([0.0]))
-
-
-def test_modified_schechter_rejects_nonpositive_beta() -> None:
-    """Tests that modified_schechter rejects beta <= 0."""
-    with pytest.raises(ValueError, match="beta must be positive"):
-        modified_schechter(
-            [-20.0],
-            phi_star=1e-3,
-            m_star=-20.0,
-            alpha=-1.0,
-            beta=0.0,
-        )
-
-
-def test_modified_schechter_rejects_nonfinite_beta() -> None:
-    """Tests that modified_schechter rejects non-finite beta."""
-    with pytest.raises(ValueError, match="beta contains NaN or infinite values"):
-        modified_schechter(
-            [-20.0],
-            phi_star=1e-3,
-            m_star=-20.0,
-            alpha=-1.0,
-            beta=np.inf,
-        )
-
-
-def test_modified_schechter_accepts_array_parameters() -> None:
-    """Tests that modified_schechter supports array-valued parameters."""
-    m = np.array([-22.0, -21.0, -20.0])
-
-    result = modified_schechter(
-        m,
-        phi_star=np.array([1e-3, 2e-3, 3e-3]),
-        m_star=-20.0,
-        alpha=np.array([-1.2, -1.0, -0.8]),
-        beta=np.array([0.8, 1.0, 1.2]),
-    )
-
-    assert result.shape == m.shape
-    assert np.all(np.isfinite(result))
-    assert np.all(result >= 0.0)
-
-
 def test_truncated_schechter_matches_schechter_inside_limits() -> None:
     """Tests that truncated_schechter matches schechter inside the limits."""
     m = np.array([-21.0, -20.0, -19.0])
@@ -813,3 +695,195 @@ def test_multi_schechter_rejects_nonfinite_component_values() -> None:
             m_stars=np.array([np.nan]),
             alphas=np.array([-1.2]),
         )
+
+@pytest.mark.parametrize("cutoff_power", [0.5, 1.0, 1.5, 2.0, 3.0])
+def test_schechter_generalized_cutoff_matches_formula(
+    cutoff_power: float,
+) -> None:
+    """Tests that the implementation correctly handles the generalized Schechter form against its analytic expression."""
+    absolute_mag = np.linspace(-24.0, -16.0, 200)
+    phi_star = 0.004
+    m_star = -21.0
+    alpha = -1.18
+
+    x = 10.0 ** (0.4 * (m_star - absolute_mag))
+
+    expected = (
+        0.4
+        * np.log(10.0)
+        * phi_star
+        * x ** (alpha + 1.0)
+        * np.exp(-(x**cutoff_power))
+    )
+
+    result = schechter(
+        absolute_mag,
+        phi_star=phi_star,
+        m_star=m_star,
+        alpha=alpha,
+        cutoff_power=cutoff_power,
+    )
+
+    np.testing.assert_allclose(result, expected, rtol=1e-12, atol=0.0)
+
+
+def test_schechter_default_cutoff_matches_explicit_unit_power() -> None:
+    """Tests that the default cutoff preserves the standard Schechter form."""
+    absolute_mag = np.linspace(-25.0, -15.0, 200)
+
+    params = {
+        "phi_star": 0.004,
+        "m_star": -21.0,
+        "alpha": -1.18,
+    }
+
+    np.testing.assert_array_equal(
+        schechter(absolute_mag, **params),
+        schechter(absolute_mag, **params, cutoff_power=1.0),
+    )
+
+
+@pytest.mark.parametrize("cutoff_power", [0.5, 1.0, 2.0, 3.0])
+def test_schechter_cutoff_at_characteristic_magnitude(
+    cutoff_power: float,
+) -> None:
+    """Tests that the characteristic magnitude retains its normalization."""
+    phi_star = 0.004
+    m_star = -21.0
+
+    result = schechter(
+        m_star,
+        phi_star=phi_star,
+        m_star=m_star,
+        alpha=-1.18,
+        cutoff_power=cutoff_power,
+    )
+
+    expected = 0.4 * np.log(10.0) * phi_star / np.e
+
+    assert isinstance(result, np.ndarray)
+    assert result.shape == ()
+
+    np.testing.assert_allclose(result, expected, rtol=1e-12)
+
+
+def test_schechter_accepts_array_cutoff_powers() -> None:
+    """Tests that the implementation correctly handles independently varying bright-end cutoff exponents."""
+    absolute_mag = np.array([-23.0, -22.0, -20.0])
+    cutoff_power = np.array([0.5, 1.0, 2.0])
+
+    result = schechter(
+        absolute_mag,
+        phi_star=0.004,
+        m_star=-21.0,
+        alpha=-1.18,
+        cutoff_power=cutoff_power,
+    )
+
+    x = 10.0 ** (0.4 * (-21.0 - absolute_mag))
+
+    expected = (
+        0.4
+        * np.log(10.0)
+        * 0.004
+        * x**(-0.18)
+        * np.exp(-(x**cutoff_power))
+    )
+
+    np.testing.assert_allclose(result, expected, rtol=1e-12)
+
+
+def test_schechter_cutoff_broadcasts_conditioning_grid() -> None:
+    """Tests that the implementation correctly handles cutoff evolution across a conditioning grid."""
+    absolute_mag = np.linspace(-24.0, -16.0, 100)[None, :]
+    m_star = np.linspace(-22.0, -20.0, 20)[:, None]
+    cutoff_power = np.linspace(0.5, 3.0, 20)[:, None]
+
+    result = schechter(
+        absolute_mag,
+        phi_star=0.004,
+        m_star=m_star,
+        alpha=-1.18,
+        cutoff_power=cutoff_power,
+    )
+
+    x = 10.0 ** (0.4 * (m_star - absolute_mag))
+
+    expected = (
+        0.4
+        * np.log(10.0)
+        * 0.004
+        * x**(-0.18)
+        * np.exp(-(x**cutoff_power))
+    )
+
+    assert result.shape == (20, 100)
+    assert np.all(np.isfinite(result))
+    assert np.all(result >= 0.0)
+
+    np.testing.assert_allclose(result, expected, rtol=1e-12)
+
+
+@pytest.mark.parametrize("cutoff_power", [0.0, -1.0, -2.0])
+def test_schechter_rejects_nonpositive_cutoff_power(
+    cutoff_power: float,
+) -> None:
+    """Tests that the cutoff exponent must be strictly positive."""
+    with pytest.raises(ValueError, match="cutoff_power must be positive"):
+        schechter(
+            -21.0,
+            phi_star=0.004,
+            m_star=-21.0,
+            alpha=-1.18,
+            cutoff_power=cutoff_power,
+        )
+
+
+@pytest.mark.parametrize("cutoff_power", [np.nan, np.inf, -np.inf])
+def test_schechter_rejects_nonfinite_cutoff_power(
+    cutoff_power: float,
+) -> None:
+    """Tests that the cutoff exponent must be finite."""
+    with pytest.raises(ValueError, match="cutoff_power"):
+        schechter(
+            -21.0,
+            phi_star=0.004,
+            m_star=-21.0,
+            alpha=-1.18,
+            cutoff_power=cutoff_power,
+        )
+
+
+def test_schechter_supports_declarative_cutoff_evolution() -> None:
+    """Tests that the implementation correctly handles conditional evolution of the bright-end cutoff exponent."""
+    from lfkit.models import make_conditional_lf
+
+    absolute_mag = np.linspace(-24.0, -16.0, 100)[None, :]
+    condition = np.linspace(0.0, 2.0, 20)[:, None]
+
+    clf = make_conditional_lf(schechter)
+
+    result = clf(
+        absolute_mag,
+        condition,
+        phi_star=0.004,
+        m_star=-21.0,
+        alpha=-1.18,
+        cutoff_power={
+            "model": "linear",
+            "intercept": 1.0,
+            "slope": 0.5,
+        },
+    )
+
+    expected = schechter(
+        absolute_mag,
+        phi_star=0.004,
+        m_star=-21.0,
+        alpha=-1.18,
+        cutoff_power=1.0 + 0.5 * condition,
+    )
+
+    assert result.shape == (20, 100)
+
+    np.testing.assert_allclose(result, expected, rtol=1e-12)
