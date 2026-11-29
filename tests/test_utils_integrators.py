@@ -112,7 +112,7 @@ def test_integrate_between_variable_bounds_handles_mixed_valid_and_empty_ranges(
 
 
 def test_integrate_between_variable_bounds_integrates_linear_x_function() -> None:
-    """Tests integration of a linear function over the integration coordinate."""
+    """Tests that integration works for a linear function over the integration coordinate."""
     result = integrate_between_variable_bounds(
         0.1,
         lower=0.0,
@@ -125,7 +125,7 @@ def test_integrate_between_variable_bounds_integrates_linear_x_function() -> Non
 
 
 def test_integrate_between_variable_bounds_integrates_y_dependent_function() -> None:
-    """Tests integration of an external-coordinate-dependent function."""
+    """Tests that integration works for an external-coordinate-dependent function."""
     result = integrate_between_variable_bounds(
         [1.0, 2.0, 3.0],
         lower=0.0,
@@ -378,7 +378,7 @@ def test_integrate_between_variable_bounds_converts_list_integrand_output() -> N
 
 
 def test_integrators_exports_expected_public_names() -> None:
-    """Tests the public integration API."""
+    """Tests that the implementation correctly handles the public integration API."""
     from lfkit.utils import integrators
 
     assert integrators.__all__ == ["integrate_between_variable_bounds"]
@@ -403,7 +403,7 @@ def multivariate_integrand(
     ],
 )
 def test_integrate_multiple_coordinates(y, z, expected) -> None:
-    """Tests integration with multiple conditioning coordinates."""
+    """Tests that integration works with multiple conditioning coordinates."""
     result = integrate_between_variable_bounds(
         y,
         z,
@@ -417,7 +417,7 @@ def test_integrate_multiple_coordinates(y, z, expected) -> None:
 
 
 def test_integrate_multiple_coordinate_grid() -> None:
-    """Tests integration over a broadcasted conditioning grid."""
+    """Tests that integration works over a broadcasted conditioning grid."""
     y = np.array([[1.0], [2.0]])
     z = np.array([3.0, 4.0, 5.0])
 
@@ -442,7 +442,7 @@ def test_integrate_multiple_coordinate_grid() -> None:
 
 
 def test_integrate_multiple_coordinates_variable_bounds() -> None:
-    """Tests integration with coordinate-dependent bounds."""
+    """Tests that integration works with coordinate-dependent bounds."""
     y = np.array([1.0, 2.0, 3.0])
     z = np.array([2.0, 3.0, 4.0])
     lower = np.array([0.0, 1.0, 2.0])
@@ -507,7 +507,7 @@ def test_integrate_rejects_incompatible_coordinates() -> None:
 
 
 def test_integrate_three_conditioning_coordinates() -> None:
-    """Tests integration with three conditioning coordinates."""
+    """Tests that integration works with three conditioning coordinates."""
 
     def integrand(
         x: np.ndarray,

@@ -218,7 +218,7 @@ def test_binned_lf_rejects_wrong_number_of_bin_values() -> None:
 
 
 def test_redshift_tabulated_lf_interpolates_in_magnitude_and_redshift() -> None:
-    """Tests bilinear interpolation for redshift_tabulated_lf."""
+    """Tests that the implementation correctly handles bilinear interpolation for redshift_tabulated_lf."""
     result = redshift_tabulated_lf(
         -21.0,
         0.3,
@@ -361,7 +361,7 @@ def test_redshift_binned_lf_rejects_wrong_phi_bin_shape() -> None:
 
 
 def test_distance_tabulated_lf_interpolates_in_magnitude_and_distance() -> None:
-    """Tests bilinear interpolation for distance_tabulated_lf."""
+    """Tests that the implementation correctly handles bilinear interpolation for distance_tabulated_lf."""
     result = distance_tabulated_lf(
         -21.0,
         300.0,

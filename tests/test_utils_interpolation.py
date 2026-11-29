@@ -371,7 +371,7 @@ def test_as_1d_finite_grid_rejects_infinite_values() -> None:
     [(-1.0, 8.0), (0.5, 11.0), (4.0, 24.0)],
 )
 def test_linear_interp_extrap_scalar_queries(query, expected) -> None:
-    """Tests scalar interpolation and extrapolation."""
+    """Tests that the implementation correctly handles scalar interpolation and extrapolation."""
     result = linear_interp_extrap(
         query,
         [0.0, 1.0, 3.0],
@@ -385,7 +385,7 @@ def test_linear_interp_extrap_scalar_queries(query, expected) -> None:
 @pytest.mark.parametrize("method", ["linear", "pchip", "akima"])
 @pytest.mark.parametrize("mode", ["native", "linear_tail"])
 def test_build_1d_interpolator_scalar_extrapolation(method, mode) -> None:
-    """Tests scalar extrapolation for every method."""
+    """Tests that the implementation correctly handles scalar extrapolation for every method."""
     f = build_1d_interpolator(
         [0.0, 1.0, 2.0, 3.0],
         [0.0, 2.0, 4.0, 6.0],
@@ -400,7 +400,7 @@ def test_build_1d_interpolator_scalar_extrapolation(method, mode) -> None:
 
 @pytest.mark.parametrize("method", ["linear", "pchip", "akima"])
 def test_build_1d_interpolator_multidimensional_queries(method) -> None:
-    """Tests preservation of multidimensional query shapes."""
+    """Tests that the implementation preserves multidimensional query shapes."""
     f = build_1d_interpolator(
         [0.0, 1.0, 2.0, 3.0],
         [0.0, 2.0, 4.0, 6.0],
@@ -426,13 +426,13 @@ def test_build_1d_interpolator_multidimensional_queries(method) -> None:
     ],
 )
 def test_prep_strictly_increasing_xy_rejects_invalid_shapes(z, y) -> None:
-    """Tests rejection of mismatched and non-one-dimensional samples."""
+    """Tests that the implementation rejects mismatched and non-one-dimensional samples."""
     with pytest.raises(ValueError, match="matching 1D arrays"):
         prep_strictly_increasing_xy(z, y)
 
 
 def test_prep_strictly_increasing_xy_retains_first_valid_duplicate() -> None:
-    """Tests deterministic duplicate handling."""
+    """Tests that the implementation correctly handles deterministic duplicate handling."""
     z = np.ones(100)
     y = np.arange(100, dtype=float)
 
@@ -455,14 +455,14 @@ def test_prep_strictly_increasing_xy_retains_first_valid_duplicate() -> None:
     ],
 )
 def test_linear_interp_extrap_rejects_invalid_sample_locations(xp) -> None:
-    """Tests rejection of invalid interpolation coordinates."""
+    """Tests that the implementation rejects invalid interpolation coordinates."""
     with pytest.raises(ValueError):
         linear_interp_extrap(0.5, xp, [1.0, 2.0])
 
 
 @pytest.mark.parametrize("method", ["pchip", "akima"])
 def test_build_1d_interpolator_no_extrap_returns_nan_outside(method) -> None:
-    """Tests existing nonlinear interpolation boundary behaviour."""
+    """Tests that the implementation correctly handles existing nonlinear interpolation boundary behaviour."""
     f = build_1d_interpolator(
         [0.0, 1.0, 2.0, 3.0],
         [0.0, 2.0, 4.0, 6.0],

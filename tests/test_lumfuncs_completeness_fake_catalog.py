@@ -14,7 +14,7 @@ from lfkit.lf.completeness import (
 )
 
 
-def toy_luminosity_function(
+def toy_lf(
     absolute_mag: np.ndarray,
     z: np.ndarray,
 ) -> np.ndarray:
@@ -59,7 +59,7 @@ def test_completeness_fraction_on_fake_catalog_redshifts(cosmology) -> None:
     completeness = catalog_fraction(
         cosmo,
         z,
-        toy_luminosity_function,
+        toy_lf,
         m_lim=24.0,
         m_bright=-24.0,
         m_faint=-14.0,
@@ -82,7 +82,7 @@ def test_observed_and_missing_fractions_sum_to_one(cosmology) -> None:
     completeness = catalog_fraction(
         cosmo,
         z,
-        toy_luminosity_function,
+        toy_lf,
         m_lim=24.0,
         m_bright=-24.0,
         m_faint=-14.0,
@@ -91,7 +91,7 @@ def test_observed_and_missing_fractions_sum_to_one(cosmology) -> None:
     missing_fraction = out_of_catalog_fraction(
         cosmo,
         z,
-        toy_luminosity_function,
+        toy_lf,
         m_lim=24.0,
         m_bright=-24.0,
         m_faint=-14.0,
@@ -116,7 +116,7 @@ def test_deeper_catalog_limit_increases_completeness(cosmology) -> None:
     shallow = catalog_fraction(
         cosmo,
         z,
-        toy_luminosity_function,
+        toy_lf,
         m_lim=22.0,
         m_bright=-24.0,
         m_faint=-14.0,
@@ -125,7 +125,7 @@ def test_deeper_catalog_limit_increases_completeness(cosmology) -> None:
     deep = catalog_fraction(
         cosmo,
         z,
-        toy_luminosity_function,
+        toy_lf,
         m_lim=24.0,
         m_bright=-24.0,
         m_faint=-14.0,
@@ -146,7 +146,7 @@ def test_deeper_catalog_limit_decreases_missing_density(cosmology) -> None:
     shallow = missing_number_density(
         cosmo,
         z,
-        toy_luminosity_function,
+        toy_lf,
         m_lim=22.0,
         m_bright=-24.0,
         m_faint=-14.0,
@@ -155,7 +155,7 @@ def test_deeper_catalog_limit_decreases_missing_density(cosmology) -> None:
     deep = missing_number_density(
         cosmo,
         z,
-        toy_luminosity_function,
+        toy_lf,
         m_lim=24.0,
         m_bright=-24.0,
         m_faint=-14.0,
@@ -175,7 +175,7 @@ def test_deeper_catalog_limit_increases_observed_density(cosmology) -> None:
     shallow = observed_number_density(
         cosmo,
         z,
-        toy_luminosity_function,
+        toy_lf,
         m_lim=22.0,
         m_bright=-24.0,
         m_faint=-14.0,
@@ -184,7 +184,7 @@ def test_deeper_catalog_limit_increases_observed_density(cosmology) -> None:
     deep = observed_number_density(
         cosmo,
         z,
-        toy_luminosity_function,
+        toy_lf,
         m_lim=24.0,
         m_bright=-24.0,
         m_faint=-14.0,
@@ -205,7 +205,7 @@ def test_observed_and_missing_number_densities_sum_to_total_density(cosmology) -
     total = observed_number_density(
         cosmo,
         z,
-        toy_luminosity_function,
+        toy_lf,
         m_lim=1.0e6,
         m_bright=-24.0,
         m_faint=-14.0,
@@ -214,7 +214,7 @@ def test_observed_and_missing_number_densities_sum_to_total_density(cosmology) -
     observed = observed_number_density(
         cosmo,
         z,
-        toy_luminosity_function,
+        toy_lf,
         m_lim=24.0,
         m_bright=-24.0,
         m_faint=-14.0,
@@ -223,7 +223,7 @@ def test_observed_and_missing_number_densities_sum_to_total_density(cosmology) -
     missing = missing_number_density(
         cosmo,
         z,
-        toy_luminosity_function,
+        toy_lf,
         m_lim=24.0,
         m_bright=-24.0,
         m_faint=-14.0,
@@ -256,7 +256,7 @@ def test_fake_catalog_apparent_magnitudes_are_finite() -> None:
 
 
 def test_catalog_fraction_accepts_k_and_e_corrections(cosmology) -> None:
-    """Tests fake-catalog completeness with k/e corrections."""
+    """Tests that the implementation correctly handles fake-catalog completeness with k/e corrections."""
     catalog = load_fake_catalog()
     cosmo = cosmology
     z = np.asarray(catalog["z"], dtype=float)
@@ -264,7 +264,7 @@ def test_catalog_fraction_accepts_k_and_e_corrections(cosmology) -> None:
     completeness = catalog_fraction(
         cosmo,
         z,
-        toy_luminosity_function,
+        toy_lf,
         m_lim=24.0,
         m_bright=-24.0,
         m_faint=-14.0,

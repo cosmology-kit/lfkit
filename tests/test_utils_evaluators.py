@@ -19,7 +19,7 @@ def test_evaluators_exports_expected_public_names() -> None:
     [2.0, [2.0, 2.0, 2.0], np.full(3, 2.0)],
 )
 def test_evaluate_parameter_constant(parameter) -> None:
-    """Tests numerical parameter evaluation."""
+    """Tests that the implementation correctly handles numerical parameter evaluation."""
     x = np.array([0.0, 0.5, 1.0])
 
     result = evaluate_parameter(parameter, x)
@@ -31,7 +31,7 @@ def test_evaluate_parameter_constant(parameter) -> None:
 
 
 def test_evaluate_parameter_callable() -> None:
-    """Tests evaluation of a coordinate-dependent callable."""
+    """Tests that evaluation works for a coordinate-dependent callable."""
     x = np.array([0.0, 0.5, 1.0])
 
     result = evaluate_parameter(lambda x: 1.0 + x, x)
@@ -40,7 +40,7 @@ def test_evaluate_parameter_callable() -> None:
 
 
 def test_evaluate_parameter_scalar_callable_output() -> None:
-    """Tests broadcasting scalar callable output."""
+    """Tests that the implementation correctly handles broadcasting scalar callable output."""
     x = np.arange(5.0)
 
     result = evaluate_parameter(lambda x: 2.0, x)
@@ -50,7 +50,7 @@ def test_evaluate_parameter_scalar_callable_output() -> None:
 
 
 def test_evaluate_parameter_list_callable_output() -> None:
-    """Tests conversion of callable list output."""
+    """Tests that the implementation correctly handles conversion of callable list output."""
     x = np.arange(3.0)
 
     result = evaluate_parameter(lambda x: [1.0, 2.0, 3.0], x)
@@ -60,7 +60,7 @@ def test_evaluate_parameter_list_callable_output() -> None:
 
 
 def test_evaluate_parameter_scalar_coordinate() -> None:
-    """Tests scalar-coordinate evaluation."""
+    """Tests that the implementation correctly handles scalar-coordinate evaluation."""
     result = evaluate_parameter(lambda x: 1.0 + x, 0.5)
 
     assert isinstance(result, np.ndarray)
@@ -70,14 +70,14 @@ def test_evaluate_parameter_scalar_coordinate() -> None:
 
 
 def test_evaluate_parameter_without_coordinates() -> None:
-    """Tests evaluation without independent variables."""
+    """Tests that evaluation works without independent variables."""
     result = evaluate_parameter([1.0, 2.0, 3.0])
 
     np.testing.assert_allclose(result, [1.0, 2.0, 3.0])
 
 
 def test_evaluate_parameter_callable_without_coordinates() -> None:
-    """Tests evaluation of a zero-argument callable."""
+    """Tests that evaluation works for a zero-argument callable."""
     result = evaluate_parameter(lambda: 2.0)
 
     assert result.shape == ()
@@ -85,7 +85,7 @@ def test_evaluate_parameter_callable_without_coordinates() -> None:
 
 
 def test_evaluate_parameter_multidimensional_coordinates() -> None:
-    """Tests preservation of multidimensional coordinate shapes."""
+    """Tests that the implementation preserves multidimensional coordinate shapes."""
     x = np.arange(6.0).reshape(2, 3)
 
     result = evaluate_parameter(lambda x: 1.0 + x, x)
@@ -95,7 +95,7 @@ def test_evaluate_parameter_multidimensional_coordinates() -> None:
 
 
 def test_evaluate_parameter_multiple_coordinates() -> None:
-    """Tests evaluation with multiple independent variables."""
+    """Tests that evaluation works with multiple independent variables."""
     x = np.arange(3.0).reshape(3, 1)
     y = np.arange(2.0).reshape(1, 2)
 
@@ -106,7 +106,7 @@ def test_evaluate_parameter_multiple_coordinates() -> None:
 
 
 def test_evaluate_parameter_three_coordinates() -> None:
-    """Tests evaluation with three independent variables."""
+    """Tests that evaluation works with three independent variables."""
     x = np.arange(3.0).reshape(3, 1, 1)
     y = np.arange(2.0).reshape(1, 2, 1)
     z = np.arange(4.0).reshape(1, 1, 4)
@@ -118,7 +118,7 @@ def test_evaluate_parameter_three_coordinates() -> None:
 
 
 def test_evaluate_parameter_broadcasts_partial_output() -> None:
-    """Tests broadcasting output depending on only one coordinate."""
+    """Tests that the implementation correctly handles broadcasting output depending on only one coordinate."""
     x = np.arange(3.0).reshape(3, 1)
     y = np.arange(2.0).reshape(1, 2)
 
@@ -129,7 +129,7 @@ def test_evaluate_parameter_broadcasts_partial_output() -> None:
 
 
 def test_evaluate_parameter_rejects_incompatible_coordinates() -> None:
-    """Tests rejection of incompatible coordinate shapes."""
+    """Tests that the implementation rejects incompatible coordinate shapes."""
     x = np.ones(3)
     y = np.ones(4)
 
@@ -138,7 +138,7 @@ def test_evaluate_parameter_rejects_incompatible_coordinates() -> None:
 
 
 def test_evaluate_parameter_rejects_incompatible_output() -> None:
-    """Tests rejection of incompatible output shapes."""
+    """Tests that the implementation rejects incompatible output shapes."""
     x = np.arange(3.0)
 
     with pytest.raises(ValueError, match="broadcastable"):
@@ -147,7 +147,7 @@ def test_evaluate_parameter_rejects_incompatible_output() -> None:
 
 @pytest.mark.parametrize("value", [np.nan, np.inf, -np.inf])
 def test_evaluate_parameter_rejects_nonfinite_output(value) -> None:
-    """Tests rejection of non-finite parameter values."""
+    """Tests that the implementation rejects non-finite parameter values."""
     x = np.arange(3.0)
 
     with pytest.raises(ValueError, match="test_fn"):
@@ -156,7 +156,7 @@ def test_evaluate_parameter_rejects_nonfinite_output(value) -> None:
 
 @pytest.mark.parametrize("value", [np.nan, np.inf, -np.inf])
 def test_evaluate_parameter_rejects_nonfinite_coordinates(value) -> None:
-    """Tests rejection of non-finite coordinates."""
+    """Tests that the implementation rejects non-finite coordinates."""
     x = np.array([0.0, value, 1.0])
 
     with pytest.raises(ValueError, match="coordinate"):
@@ -172,7 +172,7 @@ def test_evaluate_parameter_rejects_nonfinite_coordinates(value) -> None:
     ],
 )
 def test_evaluate_parameter_accepts_valid_domain(domain, values) -> None:
-    """Tests acceptance of values within the requested domain."""
+    """Tests that the implementation accepts values within the requested domain."""
     x = np.arange(3.0)
 
     result = evaluate_parameter(values, x, domain=domain)
@@ -193,7 +193,7 @@ def test_evaluate_parameter_rejects_invalid_domain(
     values,
     message,
 ) -> None:
-    """Tests rejection of values outside the requested domain."""
+    """Tests that the implementation rejects values outside the requested domain."""
     x = np.arange(3.0)
 
     with pytest.raises(ValueError, match=message):
@@ -201,13 +201,13 @@ def test_evaluate_parameter_rejects_invalid_domain(
 
 
 def test_evaluate_parameter_rejects_unsupported_domain() -> None:
-    """Tests rejection of unsupported domain names."""
+    """Tests that the implementation rejects unsupported domain names."""
     with pytest.raises(ValueError, match="Unsupported domain"):
         evaluate_parameter(1.0, domain="invalid")
 
 
 def test_evaluate_parameter_with_kwargs() -> None:
-    """Tests evaluation of a parameterized callable."""
+    """Tests that evaluation works for a parameterized callable."""
 
     def model(x, *, amplitude, slope):
         """Return a linear parameter model."""
@@ -225,7 +225,7 @@ def test_evaluate_parameter_with_kwargs() -> None:
 
 
 def test_evaluate_parameter_kwargs_multiple_coordinates() -> None:
-    """Tests parameterized evaluation on broadcastable coordinates."""
+    """Tests that the implementation correctly handles parameterized evaluation on broadcastable coordinates."""
 
     def model(x, y, *, amplitude):
         """Return a scaled sum of two coordinates."""
@@ -246,7 +246,7 @@ def test_evaluate_parameter_kwargs_multiple_coordinates() -> None:
 
 
 def test_evaluate_parameter_kwargs_without_coordinates() -> None:
-    """Tests parameterized evaluation without independent variables."""
+    """Tests that the implementation correctly handles parameterized evaluation without independent variables."""
 
     def model(*, amplitude):
         """Return a constant amplitude."""
@@ -262,7 +262,7 @@ def test_evaluate_parameter_kwargs_without_coordinates() -> None:
 
 
 def test_evaluate_parameter_kwargs_scalar_output() -> None:
-    """Tests broadcasting of parameterized scalar outputs."""
+    """Tests that broadcasting works for parameterized scalar outputs."""
 
     def model(x, *, amplitude):
         """Return a constant amplitude."""
@@ -282,7 +282,7 @@ def test_evaluate_parameter_kwargs_scalar_output() -> None:
 
 @pytest.mark.parametrize("kwargs", [None, {}])
 def test_evaluate_parameter_empty_kwargs(kwargs) -> None:
-    """Tests numerical parameters without callable arguments."""
+    """Tests that the implementation correctly handles numerical parameters without callable arguments."""
     result = evaluate_parameter(
         2.0,
         np.arange(3.0),
@@ -293,7 +293,7 @@ def test_evaluate_parameter_empty_kwargs(kwargs) -> None:
 
 
 def test_evaluate_parameter_rejects_numeric_kwargs() -> None:
-    """Tests rejection of callable arguments for numerical parameters."""
+    """Tests that the implementation rejects callable arguments for numerical parameters."""
     with pytest.raises(TypeError, match="requires a callable"):
         evaluate_parameter(
             2.0,
@@ -303,7 +303,7 @@ def test_evaluate_parameter_rejects_numeric_kwargs() -> None:
 
 @pytest.mark.parametrize("kwargs", [1.0, "invalid", []])
 def test_evaluate_parameter_rejects_invalid_kwargs(kwargs) -> None:
-    """Tests rejection of invalid parameter keyword mappings."""
+    """Tests that the implementation rejects invalid parameter keyword mappings."""
     with pytest.raises(TypeError, match="must be a mapping"):
         evaluate_parameter(
             2.0,
@@ -312,7 +312,7 @@ def test_evaluate_parameter_rejects_invalid_kwargs(kwargs) -> None:
 
 
 def test_evaluate_parameter_kwargs_preserves_domain() -> None:
-    """Tests domain validation for parameterized callables."""
+    """Tests that the implementation correctly handles domain validation for parameterized callables."""
 
     def model(x, *, amplitude):
         """Return a scaled coordinate."""
@@ -346,7 +346,7 @@ def test_evaluate_parameter_kwargs_preserves_configuration() -> None:
 
 
 def test_evaluate_parameter_kwargs_rejects_nonfinite_output() -> None:
-    """Tests finite-value validation for parameterized callables."""
+    """Tests that the implementation correctly handles finite-value validation for parameterized callables."""
 
     def model(x, *, amplitude):
         """Return a scaled coordinate."""
