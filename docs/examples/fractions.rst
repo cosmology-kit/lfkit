@@ -7,7 +7,7 @@
 
 This page shows how to compute population fractions from luminosity functions.
 
-The functions in ``lfkit.lf.fractions`` are useful when one luminosity function describes a
+The functions in ``lfkit.lf`` are useful when one luminosity function describes a
 subsample and another luminosity function describes the full sample. For example,
 the numerator could be a red galaxy luminosity function and the denominator could
 be the total galaxy luminosity function. The resulting fraction is an integrated
@@ -30,14 +30,9 @@ galaxies, quenched galaxies, centrals, satellites, emission line galaxies, or an
 other selected subsample. In each case, the denominator should describe the full
 population relative to which the fraction is meant to be interpreted.
 
-The denominator can be another luminosity function callable. A
-callable denominator should accept absolute magnitude and redshift as positional
-arguments:
-
-.. code-block:: python
-
-   def denominator_lf(absolute_mag, redshift):
-       return phi_total
+The numerator and denominator can use different luminosity function
+models or the same model with independent parameter dictionaries.
+Custom luminosity function callables are also supported.
 
 All examples below are executable via ``.. plot::``.
 
@@ -45,8 +40,8 @@ All examples below are executable via ``.. plot::``.
 Red fraction from two luminosity functions
 ------------------------------------------
 
-The most direct use is to bind the numerator luminosity function and pass the
-denominator luminosity function to ``fraction``.
+The most direct use is to pass the numerator and denominator luminosity
+functions and their parameter dictionaries to ``fraction_from_lf``.
 
 In this example, the numerator is a red galaxy luminosity function and the
 denominator is a total galaxy luminosity function. The plotted curve shows how
@@ -63,51 +58,44 @@ wants to study population evolution.
    import cmasher as cmr
 
    from lfkit.models import evolving_schechter
-   from lfkit.lf import (
-       fraction_from_luminosity_functions,
-   )
+   from lfkit.lf import fraction_from_lf
 
    LABEL_SIZE = 15
    TICK_SIZE = 13
    TITLE_SIZE = 17
    LEGEND_SIZE = 15
 
-   red_lf_kwargs = dict(
-       phi_model="linear_p",
-       phi_kwargs={"phi_0_star": 5.0e-4, "p": -0.2},
-       m_star_model="linear_q",
-       m_star_kwargs={"m_0_star": -20.4, "q": 0.5, "z_ref": 0.1},
-       alpha_model="constant",
-       alpha_kwargs={"alpha": -0.8},
-   )
+   red_lf_kwargs = {
+       "phi_model": "linear_p",
+       "phi_kwargs": {"phi_0_star": 5.0e-4, "p": -0.2},
+       "m_star_model": "linear_q",
+       "m_star_kwargs": {"m_0_star": -20.4, "q": 0.5, "z_ref": 0.1},
+       "alpha_model": "constant",
+       "alpha_kwargs": {"alpha": -0.8},
+   }
    red_lf = evolving_schechter
 
-   all_lf_kwargs = dict(
-       phi_model="linear_p",
-       phi_kwargs={"phi_0_star": 1.2e-3, "p": 0.4},
-       m_star_model="linear_q",
-       m_star_kwargs={"m_0_star": -20.6, "q": 0.7, "z_ref": 0.1},
-       alpha_model="constant",
-       alpha_kwargs={"alpha": -1.1},
-   )
+   all_lf_kwargs = {
+       "phi_model": "linear_p",
+       "phi_kwargs": {"phi_0_star": 1.2e-3, "p": 0.4},
+       "m_star_model": "linear_q",
+       "m_star_kwargs": {"m_0_star": -20.6, "q": 0.7, "z_ref": 0.1},
+       "alpha_model": "constant",
+       "alpha_kwargs": {"alpha": -1.1},
+   }
    all_lf = evolving_schechter
 
    redshift = np.linspace(0.05, 1.4, 120)
 
-   red_fraction = np.array(
-       [
-           fraction_from_luminosity_functions(
-           z,
-           red_lf,
-           all_lf,
-           numerator_lf_kwargs=red_lf_kwargs,
-           denominator_lf_kwargs=all_lf_kwargs,
-               m_bright=-24.0,
-               m_faint=-18.0,
-               n_m=600,
-           )
-           for z in redshift
-       ]
+   red_fraction = fraction_from_lf(
+       redshift,
+       red_lf,
+       all_lf,
+       numerator_lf_kwargs=red_lf_kwargs,
+       denominator_lf_kwargs=all_lf_kwargs,
+       m_bright=-24.0,
+       m_faint=-18.0,
+       n_m=600,
    )
 
    red = cmr.take_cmap_colors("cmr.guppy", 3, cmap_range=(0.0, 0.2))[1]
@@ -133,8 +121,8 @@ wants to study population evolution.
 Red and blue fractions
 ----------------------
 
-The ``red_fraction`` and ``blue_fraction`` helpers are convenience methods for
-the common color split case. The blue fraction is the complement of the red
+The ``red_fraction_from_lf`` and ``complement_fraction_from_lf``
+helpers can be used for the common color split case. The blue fraction is the complement of the red
 fraction with respect to the denominator luminosity function. The total fraction
 is shown as a reference line at one.
 
@@ -154,8 +142,8 @@ subsample.
 
    from lfkit.models import evolving_schechter
    from lfkit.lf import (
-       complement_fraction_from_luminosity_functions,
-       red_fraction_from_luminosity_functions,
+       complement_fraction_from_lf,
+       red_fraction_from_lf,
    )
 
    LABEL_SIZE = 15
@@ -163,58 +151,48 @@ subsample.
    TITLE_SIZE = 17
    LEGEND_SIZE = 15
 
-   red_lf_kwargs = dict(
-       phi_model="linear_p",
-       phi_kwargs={"phi_0_star": 3.5e-4, "p": -0.4},
-       m_star_model="linear_q",
-       m_star_kwargs={"m_0_star": -20.3, "q": 0.4, "z_ref": 0.1},
-       alpha_model="constant",
-       alpha_kwargs={"alpha": -0.7},
-   )
+   red_lf_kwargs = {
+       "phi_model": "linear_p",
+       "phi_kwargs": {"phi_0_star": 3.5e-4, "p": -0.4},
+       "m_star_model": "linear_q",
+       "m_star_kwargs": {"m_0_star": -20.3, "q": 0.4, "z_ref": 0.1},
+       "alpha_model": "constant",
+       "alpha_kwargs": {"alpha": -0.7},
+   }
    red_lf = evolving_schechter
 
-   all_lf_kwargs = dict(
-       phi_model="linear_p",
-       phi_kwargs={"phi_0_star": 1.4e-3, "p": 0.3},
-       m_star_model="linear_q",
-       m_star_kwargs={"m_0_star": -20.7, "q": 0.7, "z_ref": 0.1},
-       alpha_model="constant",
-       alpha_kwargs={"alpha": -1.1},
-   )
+   all_lf_kwargs = {
+       "phi_model": "linear_p",
+       "phi_kwargs": {"phi_0_star": 1.4e-3, "p": 0.3},
+       "m_star_model": "linear_q",
+       "m_star_kwargs": {"m_0_star": -20.7, "q": 0.7, "z_ref": 0.1},
+       "alpha_model": "constant",
+       "alpha_kwargs": {"alpha": -1.1},
+   }
    all_lf = evolving_schechter
 
    redshift = np.linspace(0.05, 1.4, 120)
 
-   red_fraction = np.array(
-       [
-           red_fraction_from_luminosity_functions(
-           z,
-           red_lf,
-           all_lf,
-           red_lf_kwargs=red_lf_kwargs,
-           total_lf_kwargs=all_lf_kwargs,
-               m_bright=-24.0,
-               m_faint=-18.0,
-               n_m=600,
-           )
-           for z in redshift
-       ]
+   red_fraction = red_fraction_from_lf(
+       redshift,
+       red_lf,
+       all_lf,
+       red_lf_kwargs=red_lf_kwargs,
+       total_lf_kwargs=all_lf_kwargs,
+       m_bright=-24.0,
+       m_faint=-18.0,
+       n_m=600,
    )
 
-   blue_fraction = np.array(
-       [
-           complement_fraction_from_luminosity_functions(
-           z,
-           red_lf,
-           all_lf,
-           numerator_lf_kwargs=red_lf_kwargs,
-           denominator_lf_kwargs=all_lf_kwargs,
-               m_bright=-24.0,
-               m_faint=-18.0,
-               n_m=600,
-           )
-           for z in redshift
-       ]
+   blue_fraction = complement_fraction_from_lf(
+       redshift,
+       red_lf,
+       all_lf,
+       numerator_lf_kwargs=red_lf_kwargs,
+       denominator_lf_kwargs=all_lf_kwargs,
+       m_bright=-24.0,
+       m_faint=-18.0,
+       n_m=600,
    )
 
    red = cmr.take_cmap_colors("cmr.guppy", 3, cmap_range=(0.0, 0.2))[1]
@@ -276,8 +254,8 @@ fraction implied by the chosen numerator and denominator models.
 
    from lfkit.models import evolving_schechter
    from lfkit.lf import (
-       complement_fraction_from_luminosity_functions,
-       red_fraction_from_luminosity_functions,
+       complement_fraction_from_lf,
+       red_fraction_from_lf,
    )
 
    LABEL_SIZE = 15
@@ -285,58 +263,48 @@ fraction implied by the chosen numerator and denominator models.
    TITLE_SIZE = 17
    LEGEND_SIZE = 15
 
-   red_lf_kwargs = dict(
-       phi_model="linear_p",
-       phi_kwargs={"phi_0_star": 3.5e-4, "p": -0.4},
-       m_star_model="linear_q",
-       m_star_kwargs={"m_0_star": -20.3, "q": 0.4, "z_ref": 0.1},
-       alpha_model="constant",
-       alpha_kwargs={"alpha": -0.7},
-   )
+   red_lf_kwargs = {
+       "phi_model": "linear_p",
+       "phi_kwargs": {"phi_0_star": 3.5e-4, "p": -0.4},
+       "m_star_model": "linear_q",
+       "m_star_kwargs": {"m_0_star": -20.3, "q": 0.4, "z_ref": 0.1},
+       "alpha_model": "constant",
+       "alpha_kwargs": {"alpha": -0.7},
+   }
    red_lf = evolving_schechter
 
-   all_lf_kwargs = dict(
-       phi_model="linear_p",
-       phi_kwargs={"phi_0_star": 1.4e-3, "p": 0.3},
-       m_star_model="linear_q",
-       m_star_kwargs={"m_0_star": -20.7, "q": 0.7, "z_ref": 0.1},
-       alpha_model="constant",
-       alpha_kwargs={"alpha": -1.1},
-   )
+   all_lf_kwargs = {
+       "phi_model": "linear_p",
+       "phi_kwargs": {"phi_0_star": 1.4e-3, "p": 0.3},
+       "m_star_model": "linear_q",
+       "m_star_kwargs": {"m_0_star": -20.7, "q": 0.7, "z_ref": 0.1},
+       "alpha_model": "constant",
+       "alpha_kwargs": {"alpha": -1.1},
+   }
    all_lf = evolving_schechter
 
    redshift = np.linspace(0.05, 1.4, 120)
 
-   red_fraction = np.array(
-       [
-           red_fraction_from_luminosity_functions(
-           z,
-           red_lf,
-           all_lf,
-           red_lf_kwargs=red_lf_kwargs,
-           total_lf_kwargs=all_lf_kwargs,
-               m_bright=-24.0,
-               m_faint=-18.0,
-               n_m=600,
-           )
-           for z in redshift
-       ]
+   red_fraction = red_fraction_from_lf(
+       redshift,
+       red_lf,
+       all_lf,
+       red_lf_kwargs=red_lf_kwargs,
+       total_lf_kwargs=all_lf_kwargs,
+       m_bright=-24.0,
+       m_faint=-18.0,
+       n_m=600,
    )
 
-   complement_fraction = np.array(
-       [
-           complement_fraction_from_luminosity_functions(
-           z,
-           red_lf,
-           all_lf,
-           numerator_lf_kwargs=red_lf_kwargs,
-           denominator_lf_kwargs=all_lf_kwargs,
-               m_bright=-24.0,
-               m_faint=-18.0,
-               n_m=600,
-           )
-           for z in redshift
-       ]
+   complement_fraction = complement_fraction_from_lf(
+       redshift,
+       red_lf,
+       all_lf,
+       numerator_lf_kwargs=red_lf_kwargs,
+       denominator_lf_kwargs=all_lf_kwargs,
+       m_bright=-24.0,
+       m_faint=-18.0,
+       n_m=600,
    )
 
    red = cmr.take_cmap_colors("cmr.guppy", 3, cmap_range=(0.0, 0.2))[1]
@@ -390,33 +358,31 @@ selected magnitude interval.
    import cmasher as cmr
 
    from lfkit.models import evolving_schechter
-   from lfkit.lf import (
-       fraction_from_luminosity_functions,
-   )
+   from lfkit.lf import fraction_from_lf
 
    LABEL_SIZE = 15
    TICK_SIZE = 13
    TITLE_SIZE = 17
    LEGEND_SIZE = 15
 
-   red_lf_kwargs = dict(
-       phi_model="linear_p",
-       phi_kwargs={"phi_0_star": 3.5e-4, "p": -0.6},
-       m_star_model="linear_q",
-       m_star_kwargs={"m_0_star": -20.2, "q": 0.2, "z_ref": 0.1},
-       alpha_model="constant",
-       alpha_kwargs={"alpha": -0.6},
-   )
+   red_lf_kwargs = {
+       "phi_model": "linear_p",
+       "phi_kwargs": {"phi_0_star": 3.5e-4, "p": -0.6},
+       "m_star_model": "linear_q",
+       "m_star_kwargs": {"m_0_star": -20.2, "q": 0.2, "z_ref": 0.1},
+       "alpha_model": "constant",
+       "alpha_kwargs": {"alpha": -0.6},
+   }
    red_lf = evolving_schechter
 
-   all_lf_kwargs = dict(
-       phi_model="linear_p",
-       phi_kwargs={"phi_0_star": 1.4e-3, "p": 0.5},
-       m_star_model="linear_q",
-       m_star_kwargs={"m_0_star": -20.8, "q": 1.0, "z_ref": 0.1},
-       alpha_model="constant",
-       alpha_kwargs={"alpha": -1.25},
-   )
+   all_lf_kwargs = {
+       "phi_model": "linear_p",
+       "phi_kwargs": {"phi_0_star": 1.4e-3, "p": 0.5},
+       "m_star_model": "linear_q",
+       "m_star_kwargs": {"m_0_star": -20.8, "q": 1.0, "z_ref": 0.1},
+       "alpha_model": "constant",
+       "alpha_kwargs": {"alpha": -1.25},
+   }
    all_lf = evolving_schechter
 
    redshift = np.linspace(0.05, 1.4, 120)
@@ -436,20 +402,15 @@ selected magnitude interval.
        colors,
        strict=True,
    ):
-       fraction = np.array(
-           [
-               fraction_from_luminosity_functions(
-           z,
+       fraction = fraction_from_lf(
+           redshift,
            red_lf,
            all_lf,
            numerator_lf_kwargs=red_lf_kwargs,
            denominator_lf_kwargs=all_lf_kwargs,
-                   m_bright=m_bright,
-                   m_faint=m_faint,
-                   n_m=600,
-               )
-               for z in redshift
-           ]
+           m_bright=m_bright,
+           m_faint=m_faint,
+           n_m=600,
        )
 
        ax.plot(
@@ -491,33 +452,31 @@ part of the luminosity functions over the plotted magnitude range.
    import cmasher as cmr
 
    from lfkit.models import evolving_schechter
-   from lfkit.lf import (
-       red_fraction_from_luminosity_functions,
-   )
+   from lfkit.lf import red_fraction_from_lf
 
    LABEL_SIZE = 15
    TICK_SIZE = 13
    TITLE_SIZE = 17
    LEGEND_SIZE = 15
 
-   red_lf_kwargs = dict(
-       phi_model="linear_p",
-       phi_kwargs={"phi_0_star": 4.0e-4, "p": -0.3},
-       m_star_model="linear_q",
-       m_star_kwargs={"m_0_star": -20.4, "q": 0.4, "z_ref": 0.1},
-       alpha_model="constant",
-       alpha_kwargs={"alpha": -0.7},
-   )
+   red_lf_kwargs = {
+       "phi_model": "linear_p",
+       "phi_kwargs": {"phi_0_star": 4.0e-4, "p": -0.3},
+       "m_star_model": "linear_q",
+       "m_star_kwargs": {"m_0_star": -20.4, "q": 0.4, "z_ref": 0.1},
+       "alpha_model": "constant",
+       "alpha_kwargs": {"alpha": -0.7},
+   }
    red_lf = evolving_schechter
 
-   all_lf_kwargs = dict(
-       phi_model="linear_p",
-       phi_kwargs={"phi_0_star": 1.4e-3, "p": 0.3},
-       m_star_model="linear_q",
-       m_star_kwargs={"m_0_star": -20.7, "q": 0.7, "z_ref": 0.1},
-       alpha_model="constant",
-       alpha_kwargs={"alpha": -1.2},
-   )
+   all_lf_kwargs = {
+       "phi_model": "linear_p",
+       "phi_kwargs": {"phi_0_star": 1.4e-3, "p": 0.3},
+       "m_star_model": "linear_q",
+       "m_star_kwargs": {"m_0_star": -20.7, "q": 0.7, "z_ref": 0.1},
+       "alpha_model": "constant",
+       "alpha_kwargs": {"alpha": -1.2},
+   }
    all_lf = evolving_schechter
 
    faint_limits = np.linspace(-22.5, -17.0, 120)
@@ -528,20 +487,15 @@ part of the luminosity functions over the plotted magnitude range.
    fig, ax = plt.subplots(figsize=(7.0, 5.0))
 
    for z, color in zip(redshifts, colors, strict=True):
-       fraction = np.array(
-           [
-               red_fraction_from_luminosity_functions(
+       fraction = red_fraction_from_lf(
            z,
            red_lf,
            all_lf,
            red_lf_kwargs=red_lf_kwargs,
            total_lf_kwargs=all_lf_kwargs,
-                   m_bright=-24.0,
-                   m_faint=m_faint,
-                   n_m=600,
-               )
-               for m_faint in faint_limits
-           ]
+           m_bright=-24.0,
+           m_faint=faint_limits,
+           n_m=600,
        )
 
        ax.plot(
@@ -563,7 +517,7 @@ part of the luminosity functions over the plotted magnitude range.
 Population densities
 --------------------
 
-The ``population_densities`` helper returns the integrated number densities for
+The ``population_densities_from_lf`` helper returns the integrated number densities for
 two luminosity functions and their sum. This is useful for checking whether two
 subpopulations reconstruct the total population over the chosen magnitude range.
 
@@ -582,60 +536,45 @@ are consistent with the expected total abundance.
    import cmasher as cmr
 
    from lfkit.models import evolving_schechter
-   from lfkit.lf import (
-       population_densities_from_luminosity_functions,
-   )
+   from lfkit.lf import population_densities_from_lf
 
    LABEL_SIZE = 15
    TICK_SIZE = 13
    TITLE_SIZE = 17
    LEGEND_SIZE = 15
 
-   red_lf_kwargs = dict(
-       phi_model="linear_p",
-       phi_kwargs={"phi_0_star": 3.5e-4, "p": -0.4},
-       m_star_model="linear_q",
-       m_star_kwargs={"m_0_star": -20.3, "q": 0.4, "z_ref": 0.1},
-       alpha_model="constant",
-       alpha_kwargs={"alpha": -0.7},
-   )
+   red_lf_kwargs = {
+       "phi_model": "linear_p",
+       "phi_kwargs": {"phi_0_star": 3.5e-4, "p": -0.4},
+       "m_star_model": "linear_q",
+       "m_star_kwargs": {"m_0_star": -20.3, "q": 0.4, "z_ref": 0.1},
+       "alpha_model": "constant",
+       "alpha_kwargs": {"alpha": -0.7},
+   }
    red_lf = evolving_schechter
 
-   blue_lf_kwargs = dict(
-       phi_model="linear_p",
-       phi_kwargs={"phi_0_star": 8.0e-4, "p": 0.5},
-       m_star_model="linear_q",
-       m_star_kwargs={"m_0_star": -20.8, "q": 0.9, "z_ref": 0.1},
-       alpha_model="constant",
-       alpha_kwargs={"alpha": -1.25},
-   )
+   blue_lf_kwargs = {
+       "phi_model": "linear_p",
+       "phi_kwargs": {"phi_0_star": 8.0e-4, "p": 0.5},
+       "m_star_model": "linear_q",
+       "m_star_kwargs": {"m_0_star": -20.8, "q": 0.9, "z_ref": 0.1},
+       "alpha_model": "constant",
+       "alpha_kwargs": {"alpha": -1.25},
+   }
    blue_lf = evolving_schechter
 
    redshift = np.linspace(0.05, 1.4, 120)
 
-   red_density = []
-   blue_density = []
-   total_density = []
-
-   for z in redshift:
-       red_n, blue_n, total_n = population_densities_from_luminosity_functions(
-           z,
-           red_lf,
-           blue_lf,
-           first_lf_kwargs=red_lf_kwargs,
-           second_lf_kwargs=blue_lf_kwargs,
-           m_bright=-24.0,
-           m_faint=-18.0,
-           n_m=600,
-       )
-
-       red_density.append(red_n)
-       blue_density.append(blue_n)
-       total_density.append(total_n)
-
-   red_density = np.asarray(red_density)
-   blue_density = np.asarray(blue_density)
-   total_density = np.asarray(total_density)
+   red_density, blue_density, total_density = population_densities_from_lf(
+       redshift,
+       red_lf,
+       blue_lf,
+       first_lf_kwargs=red_lf_kwargs,
+       second_lf_kwargs=blue_lf_kwargs,
+       m_bright=-24.0,
+       m_faint=-18.0,
+       n_m=600,
+   )
 
    red = cmr.take_cmap_colors("cmr.guppy", 3, cmap_range=(0.0, 0.2))[1]
    blue = cmr.take_cmap_colors("cmr.guppy", 3, cmap_range=(0.8, 1.0))[1]
@@ -676,8 +615,8 @@ Numerator and denominator integrals
 -----------------------------------
 
 The fraction is the ratio of two luminosity function integrals over the same
-absolute magnitude range. The numerator is the bound luminosity function and the
-denominator is the luminosity function passed to ``fraction``.
+absolute magnitude range. The numerator and denominator luminosity
+functions and their parameters are supplied explicitly.
 
 This diagnostic plot shows the two luminosity functions before integration. The
 shaded region marks the magnitude range used in the fraction calculation. It is
@@ -694,33 +633,31 @@ chosen magnitude limits.
    import cmasher as cmr
 
    from lfkit.models import evolving_schechter
-   from lfkit.lf import (
-       red_fraction_from_luminosity_functions,
-   )
+   from lfkit.lf import red_fraction_from_lf
 
    LABEL_SIZE = 15
    TICK_SIZE = 13
    TITLE_SIZE = 17
    LEGEND_SIZE = 15
 
-   red_lf_kwargs = dict(
-       phi_model="linear_p",
-       phi_kwargs={"phi_0_star": 4.0e-4, "p": -0.3},
-       m_star_model="linear_q",
-       m_star_kwargs={"m_0_star": -20.4, "q": 0.4, "z_ref": 0.1},
-       alpha_model="constant",
-       alpha_kwargs={"alpha": -0.7},
-   )
+   red_lf_kwargs = {
+       "phi_model": "linear_p",
+       "phi_kwargs": {"phi_0_star": 4.0e-4, "p": -0.3},
+       "m_star_model": "linear_q",
+       "m_star_kwargs": {"m_0_star": -20.4, "q": 0.4, "z_ref": 0.1},
+       "alpha_model": "constant",
+       "alpha_kwargs": {"alpha": -0.7},
+   }
    red_lf = evolving_schechter
 
-   all_lf_kwargs = dict(
-       phi_model="linear_p",
-       phi_kwargs={"phi_0_star": 1.4e-3, "p": 0.3},
-       m_star_model="linear_q",
-       m_star_kwargs={"m_0_star": -20.7, "q": 0.7, "z_ref": 0.1},
-       alpha_model="constant",
-       alpha_kwargs={"alpha": -1.2},
-   )
+   all_lf_kwargs = {
+       "phi_model": "linear_p",
+       "phi_kwargs": {"phi_0_star": 1.4e-3, "p": 0.3},
+       "m_star_model": "linear_q",
+       "m_star_kwargs": {"m_0_star": -20.7, "q": 0.7, "z_ref": 0.1},
+       "alpha_model": "constant",
+       "alpha_kwargs": {"alpha": -1.2},
+   }
    all_lf = evolving_schechter
 
    z = 0.6
@@ -769,12 +706,12 @@ chosen magnitude limits.
        linewidth=0.0,
    )
 
-   fraction = red_fraction_from_luminosity_functions(
-           z,
-           red_lf,
-           all_lf,
-           red_lf_kwargs=red_lf_kwargs,
-           total_lf_kwargs=all_lf_kwargs,
+   fraction = red_fraction_from_lf(
+       z,
+       red_lf,
+       all_lf,
+       red_lf_kwargs=red_lf_kwargs,
+       total_lf_kwargs=all_lf_kwargs,
        m_bright=m_bright,
        m_faint=m_faint,
        n_m=800,
@@ -790,19 +727,16 @@ chosen magnitude limits.
    plt.tight_layout()
 
 
-Callable denominator luminosity function
-----------------------------------------
+Independent numerator and denominator parameters
+------------------------------------------------
 
-The denominator can also be any callable with signature
-``denominator_lf(absolute_mag, redshift)``. This is useful when the total
-luminosity function is produced by a custom model, interpolation, or simulation
-output.
+The numerator and denominator can use the same luminosity function
+model with independent parameter dictionaries.
 
-This makes the fraction API flexible: the numerator can be an LFKit
-model callable while the denominator can come from external data or a
-user defined model. The only requirement is that the callable returns the
-denominator luminosity function evaluated at the requested absolute magnitudes
-and redshift.
+In this example, both populations follow a Saunders luminosity function.
+The denominator normalization is twice the numerator normalization,
+while all other parameters are identical. The resulting integrated
+fraction is one half, independent of redshift.
 
 .. plot::
    :include-source: True
@@ -813,42 +747,38 @@ and redshift.
    import cmasher as cmr
 
    from lfkit.models import saunders_lf
-   from lfkit.lf import (
-       fraction_from_luminosity_functions,
-   )
+   from lfkit.lf import fraction_from_lf
 
    LABEL_SIZE = 15
    TICK_SIZE = 13
    TITLE_SIZE = 17
    LEGEND_SIZE = 15
 
-   red_lf_kwargs = dict(
-       phi_star=6.0e-4,
-       m_star=-20.4,
-       alpha=-0.9,
-       sigma=0.6,
-   )
+   red_lf_kwargs = {
+       "phi_star": 6.0e-4,
+       "m_star": -20.4,
+       "alpha": -0.9,
+       "sigma": 0.6,
+   }
    red_lf = saunders_lf
 
-   def all_lf(absolute_mag, redshift):
-       return 2.0 * red_lf(absolute_mag, **red_lf_kwargs)
+   all_lf = saunders_lf
+   all_lf_kwargs = {
+       **red_lf_kwargs,
+       "phi_star": 1.2e-3,
+   }
 
    redshift = np.linspace(0.05, 1.4, 120)
 
-   red_fraction = np.array(
-       [
-           fraction_from_luminosity_functions(
-           z,
-           red_lf,
-           all_lf,
-           numerator_lf_kwargs=red_lf_kwargs,
-
-               m_bright=-24.0,
-               m_faint=-18.0,
-               n_m=600,
-           )
-           for z in redshift
-       ]
+   red_fraction = fraction_from_lf(
+       redshift,
+       red_lf,
+       all_lf,
+       numerator_lf_kwargs=red_lf_kwargs,
+       denominator_lf_kwargs=all_lf_kwargs,
+       m_bright=-24.0,
+       m_faint=-18.0,
+       n_m=600,
    )
 
    red = cmr.take_cmap_colors("cmr.guppy", 3, cmap_range=(0.0, 0.2))[1]
@@ -859,12 +789,12 @@ and redshift.
        red_fraction,
        lw=3,
        color=red,
-       label="Callable denominator",
+       label="Saunders LF fraction",
    )
 
    ax.set_xlabel("Redshift $z$", fontsize=LABEL_SIZE)
    ax.set_ylabel("LF fraction", fontsize=LABEL_SIZE)
-   ax.set_title("Fraction with a callable denominator LF", fontsize=TITLE_SIZE)
+   ax.set_title("Fraction with independent LF parameters", fontsize=TITLE_SIZE)
    ax.tick_params(axis="both", labelsize=TICK_SIZE)
    ax.set_ylim(0.0, 1.0)
    ax.legend(frameon=True, fontsize=LEGEND_SIZE, loc="best")

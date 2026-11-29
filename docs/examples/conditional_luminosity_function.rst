@@ -18,15 +18,24 @@ quantity
 
    \Phi(M \mid x)\,dM
 
-is the number density of galaxies with absolute magnitudes between :math:`M`
-and :math:`M+dM` at fixed :math:`x`. The conditioning variable is generic: it
+describes the abundance of galaxies with absolute magnitudes between
+:math:`M` and :math:`M+dM` at fixed :math:`x`.
+Its normalization determines whether this abundance represents a
+comoving number density or a mean galaxy occupation per halo. The conditioning variable is generic: it
 can represent redshift, halo mass, environment, galaxy type, richness, stellar
 mass, or another quantity.
 
 LFKit exposes conditional luminosity functions through
-``lfkit.lf.conditional.conditionalize_lf_model``. Each constructor returns a
-luminosity function object that can be evaluated with
-``lf.phi`` and integrated through the usual ``lf.integrals`` namespace.
+``make_conditional_lf`` in ``lfkit.models``. The returned callable
+accepts absolute magnitude, conditioning variables, and model parameters.
+Parameters may be constant numerical values or dictionaries specifying
+named evolution models.
+
+The built-in evolution models include ``linear``, ``power_law``,
+``log_linear``, ``exponential10``, ``quadratic``,
+``exponential10_quadratic``, and ``double_power_law``. Conditional luminosity functions
+can be integrated using ``conditional_number_density`` and
+``conditional_weighted_density`` from ``lfkit.lf``.
 
 The examples below use redshift as the conditioning variable because this is
 the most common use case for luminosity function evolution. In that case,
@@ -37,17 +46,21 @@ variable by replacing ``z`` with the desired quantity.
 The examples include:
 
 * a conditional Schechter luminosity function,
-* a conditional Schechter model using callable parameter evolution,
+* a conditional Schechter model using declarative parameter evolution,
 * a lognormal component,
-* a two-component lognormal plus modified-Schechter model,
+* an additive lognormal plus generalized Schechter model,
 * integrated number densities and component fractions,
 * a halo-mass conditional example,
-* selection-limited number densities.
+* selection-limited number densities,
+* Cacciato central and satellite conditional luminosity functions,
+* halo occupation numbers.
 
-The number-density units follow the normalization supplied to the luminosity
-function. For example, if the amplitudes are supplied in
-:math:`{\rm Mpc}^{-3}\,{\rm mag}^{-1}`, then :math:`\Phi(M \mid z)` has units
-of :math:`{\rm Mpc}^{-3}\,{\rm mag}^{-1}`.
+The units follow the normalization supplied to the luminosity function.
+For a redshift-dependent comoving luminosity function,
+:math:`\Phi(M \mid z)` has units of
+:math:`{\rm Mpc}^{-3}\,{\rm mag}^{-1}`.
+For a halo occupation model, :math:`\Phi(M \mid M_{\rm h})`
+has units of inverse magnitude per halo.
 
 
 Conditional Schechter luminosity function
@@ -73,7 +86,7 @@ population evolves.
    import matplotlib.pyplot as plt
    import cmasher as cmr
 
-   from lfkit.models import conditionalize_lf_model
+   from lfkit.models import make_conditional_lf
    from lfkit.models import schechter
 
    LABEL_SIZE = 15
@@ -90,12 +103,22 @@ population evolves.
        cmap_range=(0.0, 0.2),
    )
 
-   lf = conditionalize_lf_model(schechter)
-   lf_kwargs = dict(
-       phi_star=lambda z: 1.0e-3 * (1.0 + z) ** 0.8,
-       m_star=lambda z: -20.5 - 0.7 * (z - 0.1),
-       alpha=-1.1,
-   )
+   lf = make_conditional_lf(schechter)
+   lf_kwargs = {
+       "phi_star": {
+           "model": "power_law",
+           "amplitude": 1.0e-3,
+           "exponent": 0.8,
+           "offset": 1.0,
+       },
+       "m_star": {
+           "model": "linear",
+           "intercept": -20.5,
+           "slope": -0.7,
+           "x_ref": 0.1,
+       },
+       "alpha": -1.1,
+   }
 
    fig, ax = plt.subplots(figsize=(7.0, 5.0))
 
@@ -146,7 +169,7 @@ problem with the chosen parameterization or redshift dependence.
    import matplotlib.pyplot as plt
    import cmasher as cmr
 
-   from lfkit.models import conditionalize_lf_model
+   from lfkit.models import make_conditional_lf
    from lfkit.models import schechter
 
    LABEL_SIZE = 15
@@ -158,12 +181,22 @@ problem with the chosen parameterization or redshift dependence.
 
    mag_grid, z_grid = np.meshgrid(absolute_mag, redshift)
 
-   lf = conditionalize_lf_model(schechter)
-   lf_kwargs = dict(
-       phi_star=lambda z: 1.0e-3 * (1.0 + z) ** 0.8,
-       m_star=lambda z: -20.5 - 0.7 * (z - 0.1),
-       alpha=-1.1,
-   )
+   lf = make_conditional_lf(schechter)
+   lf_kwargs = {
+       "phi_star": {
+           "model": "power_law",
+           "amplitude": 1.0e-3,
+           "exponent": 0.8,
+           "offset": 1.0,
+       },
+       "m_star": {
+           "model": "linear",
+           "intercept": -20.5,
+           "slope": -0.7,
+           "x_ref": 0.1,
+       },
+       "alpha": -1.1,
+   }
 
    phi = np.clip(lf(mag_grid, z_grid, **lf_kwargs), 1.0e-8, 1.0e-1)
    log_phi = np.log10(phi)
@@ -231,7 +264,7 @@ normalization.
    import matplotlib.pyplot as plt
    import cmasher as cmr
 
-   from lfkit.models import conditionalize_lf_model
+   from lfkit.models import make_conditional_lf
    from lfkit.models import schechter
 
    LABEL_SIZE = 15
@@ -248,12 +281,24 @@ normalization.
        cmap_range=(0.0, 0.2),
    )
 
-   lf = conditionalize_lf_model(schechter)
-   lf_kwargs = dict(
-       phi_star=lambda sfr: 8.0e-4 * (sfr / 1.0) ** 0.35,
-       m_star=lambda sfr: -20.2 - 0.7 * np.log10(sfr / 1.0),
-       alpha=lambda sfr: -1.05 - 0.08 * np.log10(sfr / 1.0),
-   )
+   lf = make_conditional_lf(schechter)
+   lf_kwargs = {
+       "phi_star": {
+           "model": "power_law",
+           "amplitude": 8.0e-4,
+           "exponent": 0.35,
+       },
+       "m_star": {
+           "model": "log_linear",
+           "intercept": -20.2,
+           "slope": -0.7,
+       },
+       "alpha": {
+           "model": "log_linear",
+           "intercept": -1.05,
+           "slope": -0.08,
+       },
+   }
 
    fig, ax = plt.subplots(figsize=(7.0, 5.0))
 
@@ -306,7 +351,7 @@ scale rather than a broad Schechter-like faint-end tail.
    import matplotlib.pyplot as plt
    import cmasher as cmr
 
-   from lfkit.models import conditionalize_lf_model
+   from lfkit.models import make_conditional_lf
    from lfkit.models import lognormal_lf
 
    LABEL_SIZE = 15
@@ -323,12 +368,22 @@ scale rather than a broad Schechter-like faint-end tail.
        cmap_range=(0.0, 0.2),
    )
 
-   lf = conditionalize_lf_model(lognormal_lf)
-   lf_kwargs = dict(
-       mean_absolute_mag=lambda z: -20.8 - 0.6 * (z - 0.1),
-       sigma_log_luminosity=0.18,
-       amplitude=lambda z: 8.0e-4 * (1.0 + z) ** 0.4,
-   )
+   lf = make_conditional_lf(lognormal_lf)
+   lf_kwargs = {
+       "mean_absolute_mag": {
+           "model": "linear",
+           "intercept": -20.8,
+           "slope": -0.6,
+           "x_ref": 0.1,
+       },
+       "sigma_log_luminosity": 0.18,
+       "amplitude": {
+           "model": "power_law",
+           "amplitude": 8.0e-4,
+           "exponent": 0.4,
+           "offset": 1.0,
+       },
+   }
 
    fig, ax = plt.subplots(figsize=(7.0, 5.0))
 
@@ -379,7 +434,7 @@ The model therefore changes both in amplitude and in shape.
    import matplotlib.pyplot as plt
    import cmasher as cmr
 
-   from lfkit.models import conditionalize_lf_model
+   from lfkit.models import make_conditional_lf
    from lfkit.models import double_schechter
 
    LABEL_SIZE = 15
@@ -396,14 +451,37 @@ The model therefore changes both in amplitude and in shape.
        cmap_range=(0.0, 0.2),
    )
 
-   lf = conditionalize_lf_model(double_schechter)
-   lf_kwargs = dict(
-       phi_star=lambda z: 1.2e-3 * (1.0 + z) ** 0.5,
-       m_star=lambda z: -20.3 - 0.5 * (z - 0.1),
-       alpha=lambda z: -1.15 - 0.10 * z,
-       beta=lambda z: -0.45 - 0.05 * z,
-       m_transition=lambda z: -19.0 - 0.3 * (z - 0.1),
-   )
+   lf = make_conditional_lf(double_schechter)
+   lf_kwargs = {
+       "phi_star": {
+           "model": "power_law",
+           "amplitude": 1.2e-3,
+           "exponent": 0.5,
+           "offset": 1.0,
+       },
+       "m_star": {
+           "model": "linear",
+           "intercept": -20.3,
+           "slope": -0.5,
+           "x_ref": 0.1,
+       },
+       "alpha": {
+           "model": "linear",
+           "intercept": -1.15,
+           "slope": -0.10,
+       },
+       "beta": {
+           "model": "linear",
+           "intercept": -0.45,
+           "slope": -0.05,
+       },
+       "m_transition": {
+           "model": "linear",
+           "intercept": -19.0,
+           "slope": -0.3,
+           "x_ref": 0.1,
+       },
+   }
 
    fig, ax = plt.subplots(figsize=(7.0, 5.0))
 
@@ -428,16 +506,17 @@ The model therefore changes both in amplitude and in shape.
    plt.tight_layout()
 
 
-Standard, modified, and lognormal component shapes
---------------------------------------------------
+Standard, alternative, and lognormal component shapes
+-----------------------------------------------------
 
 It is useful to compare the component shapes at fixed condition before combining
 them into more complicated models. This separates differences in functional
 form from differences caused by redshift or halo-mass evolution.
 
-The standard Schechter form has a power law faint end and an exponential
-bright-end cutoff. The modified Schechter component has a broader bright-end
-shape. The lognormal component is localized around a characteristic luminosity.
+The standard Schechter form has a power-law faint end and an exponential
+bright-end cutoff. The alternative Schechter component has a different
+faint-end slope. The lognormal component is localized around a characteristic
+luminosity.
 Together, these examples show the kinds of galaxy populations each component is
 best suited to describe.
 
@@ -449,7 +528,7 @@ best suited to describe.
    import matplotlib.pyplot as plt
    import cmasher as cmr
 
-   from lfkit.models import conditionalize_lf_model
+   from lfkit.models import make_conditional_lf
    from lfkit.models import lognormal_lf
    from lfkit.models import schechter
 
@@ -466,26 +545,26 @@ best suited to describe.
    z_value = 0.6
    z = np.full_like(absolute_mag, z_value)
 
-   schechter_lf = conditionalize_lf_model(schechter)
-   schechter_lf_kwargs = dict(
-       phi_star=1.0e-3,
-       m_star=-20.5,
-       alpha=-1.1,
-   )
+   schechter_lf = make_conditional_lf(schechter)
+   schechter_lf_kwargs = {
+       "phi_star": 1.0e-3,
+       "m_star": -20.5,
+       "alpha": -1.1,
+   }
 
-   modified_lf = conditionalize_lf_model(schechter)
-   modified_lf_kwargs = dict(
-       phi_star=1.0e-3,
-       m_star=-20.5,
-       alpha=-1.25,
-   )
+   modified_lf = make_conditional_lf(schechter)
+   modified_lf_kwargs = {
+       "phi_star": 1.0e-3,
+       "m_star": -20.5,
+       "alpha": -1.25,
+   }
 
-   lognormal_lf = conditionalize_lf_model(lognormal_lf)
-   lognormal_lf_kwargs = dict(
-       mean_absolute_mag=-20.5,
-       sigma_log_luminosity=0.20,
-       amplitude=1.0e-3,
-   )
+   lognormal_lf = make_conditional_lf(lognormal_lf)
+   lognormal_lf_kwargs = {
+       "mean_absolute_mag": -20.5,
+       "sigma_log_luminosity": 0.20,
+       "amplitude": 1.0e-3,
+   }
 
    phi_schechter = schechter_lf(absolute_mag, z, **schechter_lf_kwargs)
    phi_modified = modified_lf(absolute_mag, z, **modified_lf_kwargs)
@@ -531,11 +610,12 @@ best suited to describe.
    plt.tight_layout()
 
 
-Two-component conditional LF
-----------------------------
+Composite conditional LF
+------------------------
 
-The built-in two-component conditional luminosity function combines a
-lognormal component with a broader Schechter-like component. This is useful
+The additive luminosity function can combine any number of components.
+Here, a lognormal component is combined with a generalized Schechter
+component. This is useful
 when one component is intended to describe a relatively narrow population and
 the other describes a broader luminosity distribution.
 
@@ -552,9 +632,8 @@ the broader component.
    import matplotlib.pyplot as plt
    import cmasher as cmr
 
-   from lfkit.models import conditionalize_lf_model
-   from lfkit.models import lognormal_lf
-   from lfkit.models import two_component_lf
+   from lfkit.models import make_conditional_lf
+   from lfkit.models import additive_lf, lognormal_lf, schechter
 
    LABEL_SIZE = 15
    TICK_SIZE = 13
@@ -568,24 +647,53 @@ the broader component.
    z_value = 0.6
    z = np.full_like(absolute_mag, z_value)
 
-   lognormal_lf = conditionalize_lf_model(lognormal_lf)
-   lognormal_lf_kwargs = dict(
-       mean_absolute_mag=lambda z: -20.8 - 0.6 * (z - 0.1),
-       sigma_log_luminosity=0.18,
-       amplitude=lambda z: 8.0e-4 * (1.0 + z) ** 0.4,
-   )
+   conditional_lognormal = make_conditional_lf(lognormal_lf)
+   lognormal_lf_kwargs = {
+       "mean_absolute_mag": {
+           "model": "linear",
+           "intercept": -20.8,
+           "slope": -0.6,
+           "x_ref": 0.1,
+       },
+       "sigma_log_luminosity": 0.18,
+       "amplitude": {
+           "model": "power_law",
+           "amplitude": 8.0e-4,
+           "exponent": 0.4,
+           "offset": 1.0,
+       },
+   }
 
-   total_lf = conditionalize_lf_model(two_component_lf)
-   total_lf_kwargs = dict(
-       lognormal_mean_absolute_mag=lambda z: -20.8 - 0.6 * (z - 0.1),
-       lognormal_sigma_log_luminosity=0.18,
-       lognormal_amplitude=lambda z: 8.0e-4 * (1.0 + z) ** 0.4,
-       modified_phi_star=lambda z: 1.2e-3 * (1.0 + z) ** 0.5,
-       modified_m_star=lambda z: -19.9 - 0.5 * (z - 0.1),
-       modified_alpha=lambda z: -1.05 - 0.10 * z,
-   )
+   total_lf = make_conditional_lf(additive_lf)
+   schechter_lf_kwargs = {
+       "phi_star": {
+           "model": "power_law",
+           "amplitude": 1.2e-3,
+           "exponent": 0.5,
+           "offset": 1.0,
+       },
+       "m_star": {
+           "model": "linear",
+           "intercept": -19.9,
+           "slope": -0.5,
+           "x_ref": 0.1,
+       },
+       "alpha": {
+           "model": "linear",
+           "intercept": -1.05,
+           "slope": -0.10,
+       },
+       "cutoff_power": 2.0,
+   }
 
-   lognormal_phi = lognormal_lf(absolute_mag, z, **lognormal_lf_kwargs)
+   total_lf_kwargs = {
+       "components": [
+           (lognormal_lf, lognormal_lf_kwargs),
+           (schechter, schechter_lf_kwargs),
+       ],
+   }
+
+   lognormal_phi = conditional_lognormal(absolute_mag, z, **lognormal_lf_kwargs)
    total_phi = total_lf(absolute_mag, z, **total_lf_kwargs)
 
    fig, ax = plt.subplots(figsize=(7.0, 5.0))
@@ -602,7 +710,7 @@ the broader component.
        total_phi,
        lw=3,
        color=colors_all[1],
-       label="Two-component total",
+       label="Composite total",
    )
 
    ax.set_yscale("log")
@@ -613,21 +721,21 @@ the broader component.
        r"$\Phi(M \mid z)$ [$\mathrm{Mpc}^{-3}\,\mathrm{mag}^{-1}$]",
        fontsize=LABEL_SIZE,
    )
-   ax.set_title(r"Two-component conditional LF at $z=0.6$", fontsize=TITLE_SIZE)
+   ax.set_title(r"Composite conditional LF at $z=0.6$", fontsize=TITLE_SIZE)
    ax.tick_params(axis="both", labelsize=TICK_SIZE)
    ax.legend(frameon=True, fontsize=LEGEND_SIZE, loc="best")
 
    plt.tight_layout()
 
 
-Two-component evolution
------------------------
+Composite LF evolution
+----------------------
 
 The two-component conditional luminosity function can also be evaluated at
 several redshifts. This shows how the total population changes when both
 components depend on the conditioning variable.
 
-Each curve is the sum of the lognormal and modified Schechter components at one
+Each curve is the sum of the lognormal and generalized Schechter components at one
 redshift. Changes in the curves reflect the combined evolution of the component
 amplitudes, characteristic magnitudes, and faint-end behaviour. This plot is a
 compact way to check whether the full conditional model evolves in the expected
@@ -641,8 +749,8 @@ direction.
    import matplotlib.pyplot as plt
    import cmasher as cmr
 
-   from lfkit.models import conditionalize_lf_model
-   from lfkit.models import two_component_lf
+   from lfkit.models import make_conditional_lf
+   from lfkit.models import additive_lf, lognormal_lf, schechter
 
    LABEL_SIZE = 15
    TICK_SIZE = 13
@@ -658,15 +766,50 @@ direction.
        cmap_range=(0.0, 0.2),
    )
 
-   lf = conditionalize_lf_model(two_component_lf)
-   lf_kwargs = dict(
-       lognormal_mean_absolute_mag=lambda z: -20.8 - 0.6 * (z - 0.1),
-       lognormal_sigma_log_luminosity=0.18,
-       lognormal_amplitude=lambda z: 8.0e-4 * (1.0 + z) ** 0.4,
-       modified_phi_star=lambda z: 1.2e-3 * (1.0 + z) ** 0.5,
-       modified_m_star=lambda z: -19.9 - 0.5 * (z - 0.1),
-       modified_alpha=lambda z: -1.05 - 0.10 * z,
-   )
+   lf = make_conditional_lf(additive_lf)
+   lognormal_lf_kwargs = {
+       "mean_absolute_mag": {
+           "model": "linear",
+           "intercept": -20.8,
+           "slope": -0.6,
+           "x_ref": 0.1,
+       },
+       "sigma_log_luminosity": 0.18,
+       "amplitude": {
+           "model": "power_law",
+           "amplitude": 8.0e-4,
+           "exponent": 0.4,
+           "offset": 1.0,
+       },
+   }
+
+   schechter_lf_kwargs = {
+       "phi_star": {
+           "model": "power_law",
+           "amplitude": 1.2e-3,
+           "exponent": 0.5,
+           "offset": 1.0,
+       },
+       "m_star": {
+           "model": "linear",
+           "intercept": -19.9,
+           "slope": -0.5,
+           "x_ref": 0.1,
+       },
+       "alpha": {
+           "model": "linear",
+           "intercept": -1.05,
+           "slope": -0.10,
+       },
+       "cutoff_power": 2.0,
+   }
+
+   lf_kwargs = {
+       "components": [
+           (lognormal_lf, lognormal_lf_kwargs),
+           (schechter, schechter_lf_kwargs),
+       ],
+   }
 
    fig, ax = plt.subplots(figsize=(7.0, 5.0))
 
@@ -691,7 +834,7 @@ direction.
        r"[$\mathrm{Mpc}^{-3}\,\mathrm{mag}^{-1}$]",
        fontsize=LABEL_SIZE,
    )
-   ax.set_title("Two-component conditional LF", fontsize=TITLE_SIZE)
+   ax.set_title("Composite conditional LF", fontsize=TITLE_SIZE)
    ax.tick_params(axis="both", labelsize=TICK_SIZE)
    ax.legend(frameon=True, fontsize=LEGEND_SIZE, loc="best")
 
@@ -710,9 +853,9 @@ density,
    n(x) = \int_{M_{\rm bright}}^{M_{\rm faint}} \Phi(M \mid x)\,\mathrm{d}M.
 
 For redshift as the conditioning variable, this gives the number density of
-galaxies inside the chosen magnitude range as a function of redshift. Because
-conditional constructors return normal LFKit luminosity function objects, the
-same ``lf.integrals`` namespace can be used here.
+galaxies inside the chosen magnitude range as a function of redshift.
+The ``conditional_number_density`` function evaluates this integral directly
+from the conditioning values and magnitude limits.
 
 This example integrates the lognormal component and the full two-component
 model. The gap between the curves shows the contribution from the broader
@@ -726,34 +869,9 @@ component in the two-component model.
    import matplotlib.pyplot as plt
    import cmasher as cmr
 
-   from lfkit.models import conditionalize_lf_model
-   from lfkit.models import lognormal_lf
-   from lfkit.models import two_component_lf
-   from lfkit.lf import (
-       integrate_conditional_luminosity_function,
-       integrate_weighted_conditional_luminosity_function,
-   )
-
-   def number_density(lf, kwargs, condition, *, m_bright, m_faint, n_m):
-       condition = np.asarray(condition, dtype=float)
-       faint = np.broadcast_to(np.asarray(m_faint, dtype=float), condition.shape)
-       t = np.linspace(0.0, 1.0, n_m)
-       mag = m_bright + (faint[..., None] - m_bright) * t
-       return integrate_conditional_luminosity_function(
-           mag, condition[..., None], conditional_lf=lf,
-           conditional_lf_kwargs=kwargs,
-       )
-
-   def weighted_density(lf, kwargs, condition, *, weight_fn, m_bright, m_faint, n_m):
-       condition = np.asarray(condition, dtype=float)
-       faint = np.broadcast_to(np.asarray(m_faint, dtype=float), condition.shape)
-       t = np.linspace(0.0, 1.0, n_m)
-       mag = m_bright + (faint[..., None] - m_bright) * t
-       return integrate_weighted_conditional_luminosity_function(
-           mag, condition[..., None], conditional_lf=lf,
-           conditional_lf_kwargs=kwargs, weight=weight_fn,
-       )
-
+   from lfkit.models import make_conditional_lf
+   from lfkit.models import additive_lf, lognormal_lf, schechter
+   from lfkit.lf import conditional_number_density
 
    LABEL_SIZE = 15
    TICK_SIZE = 13
@@ -765,32 +883,65 @@ component in the two-component model.
 
    redshift = np.linspace(0.05, 1.5, 180)
 
-   lognormal_lf = conditionalize_lf_model(lognormal_lf)
-   lognormal_lf_kwargs = dict(
-       mean_absolute_mag=lambda z: -20.8 - 0.6 * (z - 0.1),
-       sigma_log_luminosity=0.18,
-       amplitude=lambda z: 8.0e-4 * (1.0 + z) ** 0.4,
-   )
+   conditional_lognormal = make_conditional_lf(lognormal_lf)
+   lognormal_lf_kwargs = {
+       "mean_absolute_mag": {
+           "model": "linear",
+           "intercept": -20.8,
+           "slope": -0.6,
+           "x_ref": 0.1,
+       },
+       "sigma_log_luminosity": 0.18,
+       "amplitude": {
+           "model": "power_law",
+           "amplitude": 8.0e-4,
+           "exponent": 0.4,
+           "offset": 1.0,
+       },
+   }
 
-   total_lf = conditionalize_lf_model(two_component_lf)
-   total_lf_kwargs = dict(
-       lognormal_mean_absolute_mag=lambda z: -20.8 - 0.6 * (z - 0.1),
-       lognormal_sigma_log_luminosity=0.18,
-       lognormal_amplitude=lambda z: 8.0e-4 * (1.0 + z) ** 0.4,
-       modified_phi_star=lambda z: 1.2e-3 * (1.0 + z) ** 0.5,
-       modified_m_star=lambda z: -19.9 - 0.5 * (z - 0.1),
-       modified_alpha=lambda z: -1.05 - 0.10 * z,
-   )
+   total_lf = make_conditional_lf(additive_lf)
+   schechter_lf_kwargs = {
+       "phi_star": {
+           "model": "power_law",
+           "amplitude": 1.2e-3,
+           "exponent": 0.5,
+           "offset": 1.0,
+       },
+       "m_star": {
+           "model": "linear",
+           "intercept": -19.9,
+           "slope": -0.5,
+           "x_ref": 0.1,
+       },
+       "alpha": {
+           "model": "linear",
+           "intercept": -1.05,
+           "slope": -0.10,
+       },
+       "cutoff_power": 2.0,
+   }
 
-   n_lognormal = number_density(lognormal_lf, lognormal_lf_kwargs,
+   total_lf_kwargs = {
+       "components": [
+           (lognormal_lf, lognormal_lf_kwargs),
+           (schechter, schechter_lf_kwargs),
+       ],
+   }
+
+   n_lognormal = conditional_number_density(
        redshift,
+       conditional_lf=conditional_lognormal,
+       conditional_lf_kwargs=lognormal_lf_kwargs,
        m_bright=-24.0,
        m_faint=-14.0,
        n_m=800,
    )
 
-   n_total = number_density(total_lf, total_lf_kwargs,
+   n_total = conditional_number_density(
        redshift,
+       conditional_lf=total_lf,
+       conditional_lf_kwargs=total_lf_kwargs,
        m_bright=-24.0,
        m_faint=-14.0,
        n_m=800,
@@ -810,7 +961,7 @@ component in the two-component model.
        n_total,
        lw=3,
        color=colors_all[1],
-       label="Two-component total",
+       label="Composite total",
    )
 
    ax.set_yscale("log")
@@ -846,34 +997,9 @@ number densities alone.
    import matplotlib.pyplot as plt
    import cmasher as cmr
 
-   from lfkit.models import conditionalize_lf_model
-   from lfkit.models import lognormal_lf
-   from lfkit.models import two_component_lf
-   from lfkit.lf import (
-       integrate_conditional_luminosity_function,
-       integrate_weighted_conditional_luminosity_function,
-   )
-
-   def number_density(lf, kwargs, condition, *, m_bright, m_faint, n_m):
-       condition = np.asarray(condition, dtype=float)
-       faint = np.broadcast_to(np.asarray(m_faint, dtype=float), condition.shape)
-       t = np.linspace(0.0, 1.0, n_m)
-       mag = m_bright + (faint[..., None] - m_bright) * t
-       return integrate_conditional_luminosity_function(
-           mag, condition[..., None], conditional_lf=lf,
-           conditional_lf_kwargs=kwargs,
-       )
-
-   def weighted_density(lf, kwargs, condition, *, weight_fn, m_bright, m_faint, n_m):
-       condition = np.asarray(condition, dtype=float)
-       faint = np.broadcast_to(np.asarray(m_faint, dtype=float), condition.shape)
-       t = np.linspace(0.0, 1.0, n_m)
-       mag = m_bright + (faint[..., None] - m_bright) * t
-       return integrate_weighted_conditional_luminosity_function(
-           mag, condition[..., None], conditional_lf=lf,
-           conditional_lf_kwargs=kwargs, weight=weight_fn,
-       )
-
+   from lfkit.models import make_conditional_lf
+   from lfkit.models import additive_lf, lognormal_lf, schechter
+   from lfkit.lf import conditional_number_density
 
    LABEL_SIZE = 15
    TICK_SIZE = 13
@@ -885,32 +1011,65 @@ number densities alone.
 
    redshift = np.linspace(0.05, 1.5, 180)
 
-   lognormal_lf = conditionalize_lf_model(lognormal_lf)
-   lognormal_lf_kwargs = dict(
-       mean_absolute_mag=lambda z: -20.8 - 0.6 * (z - 0.1),
-       sigma_log_luminosity=0.18,
-       amplitude=lambda z: 8.0e-4 * (1.0 + z) ** 0.4,
-   )
+   conditional_lognormal = make_conditional_lf(lognormal_lf)
+   lognormal_lf_kwargs = {
+       "mean_absolute_mag": {
+           "model": "linear",
+           "intercept": -20.8,
+           "slope": -0.6,
+           "x_ref": 0.1,
+       },
+       "sigma_log_luminosity": 0.18,
+       "amplitude": {
+           "model": "power_law",
+           "amplitude": 8.0e-4,
+           "exponent": 0.4,
+           "offset": 1.0,
+       },
+   }
 
-   total_lf = conditionalize_lf_model(two_component_lf)
-   total_lf_kwargs = dict(
-       lognormal_mean_absolute_mag=lambda z: -20.8 - 0.6 * (z - 0.1),
-       lognormal_sigma_log_luminosity=0.18,
-       lognormal_amplitude=lambda z: 8.0e-4 * (1.0 + z) ** 0.4,
-       modified_phi_star=lambda z: 1.2e-3 * (1.0 + z) ** 0.5,
-       modified_m_star=lambda z: -19.9 - 0.5 * (z - 0.1),
-       modified_alpha=lambda z: -1.05 - 0.10 * z,
-   )
+   total_lf = make_conditional_lf(additive_lf)
+   schechter_lf_kwargs = {
+       "phi_star": {
+           "model": "power_law",
+           "amplitude": 1.2e-3,
+           "exponent": 0.5,
+           "offset": 1.0,
+       },
+       "m_star": {
+           "model": "linear",
+           "intercept": -19.9,
+           "slope": -0.5,
+           "x_ref": 0.1,
+       },
+       "alpha": {
+           "model": "linear",
+           "intercept": -1.05,
+           "slope": -0.10,
+       },
+       "cutoff_power": 2.0,
+   }
 
-   n_lognormal = number_density(lognormal_lf, lognormal_lf_kwargs,
+   total_lf_kwargs = {
+       "components": [
+           (lognormal_lf, lognormal_lf_kwargs),
+           (schechter, schechter_lf_kwargs),
+       ],
+   }
+
+   n_lognormal = conditional_number_density(
        redshift,
+       conditional_lf=conditional_lognormal,
+       conditional_lf_kwargs=lognormal_lf_kwargs,
        m_bright=-24.0,
        m_faint=-14.0,
        n_m=800,
    )
 
-   n_total = number_density(total_lf, total_lf_kwargs,
+   n_total = conditional_number_density(
        redshift,
+       conditional_lf=total_lf,
+       conditional_lf_kwargs=total_lf_kwargs,
        m_bright=-24.0,
        m_faint=-14.0,
        n_m=800,
@@ -946,8 +1105,8 @@ number densities alone.
    plt.tight_layout()
 
 
-Two-component LF surface
-------------------------
+Composite LF surface
+--------------------
 
 The full two-component conditional luminosity function can be shown as a
 surface in the magnitude-redshift plane. This combines the component structure
@@ -967,8 +1126,8 @@ model predicts the largest abundance of galaxies.
    import matplotlib.pyplot as plt
    import cmasher as cmr
 
-   from lfkit.models import conditionalize_lf_model
-   from lfkit.models import two_component_lf
+   from lfkit.models import make_conditional_lf
+   from lfkit.models import additive_lf, lognormal_lf, schechter
 
    LABEL_SIZE = 15
    TICK_SIZE = 13
@@ -979,15 +1138,50 @@ model predicts the largest abundance of galaxies.
 
    mag_grid, z_grid = np.meshgrid(absolute_mag, redshift)
 
-   lf = conditionalize_lf_model(two_component_lf)
-   lf_kwargs = dict(
-       lognormal_mean_absolute_mag=lambda z: -20.8 - 0.6 * (z - 0.1),
-       lognormal_sigma_log_luminosity=0.18,
-       lognormal_amplitude=lambda z: 8.0e-4 * (1.0 + z) ** 0.4,
-       modified_phi_star=lambda z: 1.2e-3 * (1.0 + z) ** 0.5,
-       modified_m_star=lambda z: -19.9 - 0.5 * (z - 0.1),
-       modified_alpha=lambda z: -1.05 - 0.10 * z,
-   )
+   lf = make_conditional_lf(additive_lf)
+   lognormal_lf_kwargs = {
+       "mean_absolute_mag": {
+           "model": "linear",
+           "intercept": -20.8,
+           "slope": -0.6,
+           "x_ref": 0.1,
+       },
+       "sigma_log_luminosity": 0.18,
+       "amplitude": {
+           "model": "power_law",
+           "amplitude": 8.0e-4,
+           "exponent": 0.4,
+           "offset": 1.0,
+       },
+   }
+
+   schechter_lf_kwargs = {
+       "phi_star": {
+           "model": "power_law",
+           "amplitude": 1.2e-3,
+           "exponent": 0.5,
+           "offset": 1.0,
+       },
+       "m_star": {
+           "model": "linear",
+           "intercept": -19.9,
+           "slope": -0.5,
+           "x_ref": 0.1,
+       },
+       "alpha": {
+           "model": "linear",
+           "intercept": -1.05,
+           "slope": -0.10,
+       },
+       "cutoff_power": 2.0,
+   }
+
+   lf_kwargs = {
+       "components": [
+           (lognormal_lf, lognormal_lf_kwargs),
+           (schechter, schechter_lf_kwargs),
+       ],
+   }
 
    phi = np.clip(lf(mag_grid, z_grid, **lf_kwargs), 1.0e-8, 1.0e-1)
    log_phi = np.log10(phi)
@@ -1017,7 +1211,7 @@ model predicts the largest abundance of galaxies.
    ax.invert_xaxis()
    ax.set_xlabel("Absolute magnitude $M$", fontsize=LABEL_SIZE)
    ax.set_ylabel("Redshift $z$", fontsize=LABEL_SIZE)
-   ax.set_title("Two-component conditional LF surface", fontsize=TITLE_SIZE)
+   ax.set_title("Composite conditional LF surface", fontsize=TITLE_SIZE)
    ax.tick_params(axis="both", labelsize=TICK_SIZE)
 
    cbar = fig.colorbar(mesh, ax=ax)
@@ -1052,7 +1246,7 @@ brighter and more abundant galaxies in this toy model.
    import matplotlib.pyplot as plt
    import cmasher as cmr
 
-   from lfkit.models import conditionalize_lf_model
+   from lfkit.models import make_conditional_lf
    from lfkit.models import lognormal_lf
 
    LABEL_SIZE = 15
@@ -1069,12 +1263,22 @@ brighter and more abundant galaxies in this toy model.
        cmap_range=(0.0, 0.2),
    )
 
-   lf = conditionalize_lf_model(lognormal_lf)
-   lf_kwargs = dict(
-       mean_absolute_mag=lambda log_mh: -20.0 - 0.8 * (log_mh - 12.0),
-       sigma_log_luminosity=0.18,
-       amplitude=lambda log_mh: 5.0e-4 * 10.0 ** (0.3 * (log_mh - 12.0)),
-   )
+   lf = make_conditional_lf(lognormal_lf)
+   lf_kwargs = {
+       "mean_absolute_mag": {
+           "model": "linear",
+           "intercept": -20.0,
+           "slope": -0.8,
+           "x_ref": 12.0,
+       },
+       "sigma_log_luminosity": 0.18,
+       "amplitude": {
+           "model": "exponential10",
+           "amplitude": 5.0e-4,
+           "exponent": 0.3,
+           "x_ref": 12.0,
+       },
+   }
 
    fig, ax = plt.subplots(figsize=(7.0, 5.0))
 
@@ -1125,8 +1329,9 @@ For example, the mean luminosity ratio relative to a reference magnitude is
    \int \Phi(M \mid x)\,\mathrm{d}M
    }.
 
-This example uses the ``lf.integrals`` namespace on a two-component conditional
-luminosity function. The numerator is a luminosity-weighted integral and the
+This example uses ``conditional_weighted_density`` and
+``conditional_number_density`` on a two-component conditional luminosity
+function. The numerator is a luminosity-weighted integral and the
 denominator is the number density. Their ratio gives the average luminosity of
 the selected population relative to the chosen reference luminosity.
 
@@ -1138,33 +1343,13 @@ the selected population relative to the chosen reference luminosity.
    import matplotlib.pyplot as plt
    import cmasher as cmr
 
-   from lfkit.models import conditionalize_lf_model
-   from lfkit.models import two_component_lf
+   from lfkit.models import make_conditional_lf
+   from lfkit.models import additive_lf, lognormal_lf, schechter
    from lfkit.lf import (
-       integrate_conditional_luminosity_function,
-       integrate_weighted_conditional_luminosity_function,
+       conditional_number_density,
+       conditional_weighted_density,
+       luminosity_weight,
    )
-
-   def number_density(lf, kwargs, condition, *, m_bright, m_faint, n_m):
-       condition = np.asarray(condition, dtype=float)
-       faint = np.broadcast_to(np.asarray(m_faint, dtype=float), condition.shape)
-       t = np.linspace(0.0, 1.0, n_m)
-       mag = m_bright + (faint[..., None] - m_bright) * t
-       return integrate_conditional_luminosity_function(
-           mag, condition[..., None], conditional_lf=lf,
-           conditional_lf_kwargs=kwargs,
-       )
-
-   def weighted_density(lf, kwargs, condition, *, weight_fn, m_bright, m_faint, n_m):
-       condition = np.asarray(condition, dtype=float)
-       faint = np.broadcast_to(np.asarray(m_faint, dtype=float), condition.shape)
-       t = np.linspace(0.0, 1.0, n_m)
-       mag = m_bright + (faint[..., None] - m_bright) * t
-       return integrate_weighted_conditional_luminosity_function(
-           mag, condition[..., None], conditional_lf=lf,
-           conditional_lf_kwargs=kwargs, weight=weight_fn,
-       )
-
 
    LABEL_SIZE = 15
    TICK_SIZE = 13
@@ -1173,28 +1358,66 @@ the selected population relative to the chosen reference luminosity.
    redshift = np.linspace(0.05, 1.5, 180)
    reference_mag = -20.5
 
-   lf = conditionalize_lf_model(two_component_lf)
-   lf_kwargs = dict(
-       lognormal_mean_absolute_mag=lambda z: -20.8 - 0.6 * (z - 0.1),
-       lognormal_sigma_log_luminosity=0.18,
-       lognormal_amplitude=lambda z: 8.0e-4 * (1.0 + z) ** 0.4,
-       modified_phi_star=lambda z: 1.2e-3 * (1.0 + z) ** 0.5,
-       modified_m_star=lambda z: -19.9 - 0.5 * (z - 0.1),
-       modified_alpha=lambda z: -1.05 - 0.10 * z,
-   )
+   lf = make_conditional_lf(additive_lf)
+   lognormal_lf_kwargs = {
+       "mean_absolute_mag": {
+           "model": "linear",
+           "intercept": -20.8,
+           "slope": -0.6,
+           "x_ref": 0.1,
+       },
+       "sigma_log_luminosity": 0.18,
+       "amplitude": {
+           "model": "power_law",
+           "amplitude": 8.0e-4,
+           "exponent": 0.4,
+           "offset": 1.0,
+       },
+   }
 
-   number_density = number_density(lf, lf_kwargs,
+   schechter_lf_kwargs = {
+       "phi_star": {
+           "model": "power_law",
+           "amplitude": 1.2e-3,
+           "exponent": 0.5,
+           "offset": 1.0,
+       },
+       "m_star": {
+           "model": "linear",
+           "intercept": -19.9,
+           "slope": -0.5,
+           "x_ref": 0.1,
+       },
+       "alpha": {
+           "model": "linear",
+           "intercept": -1.05,
+           "slope": -0.10,
+       },
+       "cutoff_power": 2.0,
+   }
+
+   lf_kwargs = {
+       "components": [
+           (lognormal_lf, lognormal_lf_kwargs),
+           (schechter, schechter_lf_kwargs),
+       ],
+   }
+
+   number_density = conditional_number_density(
        redshift,
+       conditional_lf=lf,
+       conditional_lf_kwargs=lf_kwargs,
        m_bright=-24.0,
        m_faint=-14.0,
        n_m=800,
    )
 
-   weighted_luminosity_ratio = weighted_density(lf, lf_kwargs,
+   weighted_luminosity_ratio = conditional_weighted_density(
        redshift,
-       weight_fn=lambda absolute_mag, condition: 10.0 ** (
-           -0.4 * (absolute_mag - reference_mag)
-       ),
+       conditional_lf=lf,
+       conditional_lf_kwargs=lf_kwargs,
+       weight=luminosity_weight,
+       weight_kwargs={"m_reference": reference_mag},
        m_bright=-24.0,
        m_faint=-14.0,
        n_m=800,
@@ -1240,33 +1463,9 @@ the selection.
    import matplotlib.pyplot as plt
    import cmasher as cmr
 
-   from lfkit.models import conditionalize_lf_model
-   from lfkit.models import two_component_lf
-   from lfkit.lf import (
-       integrate_conditional_luminosity_function,
-       integrate_weighted_conditional_luminosity_function,
-   )
-
-   def number_density(lf, kwargs, condition, *, m_bright, m_faint, n_m):
-       condition = np.asarray(condition, dtype=float)
-       faint = np.broadcast_to(np.asarray(m_faint, dtype=float), condition.shape)
-       t = np.linspace(0.0, 1.0, n_m)
-       mag = m_bright + (faint[..., None] - m_bright) * t
-       return integrate_conditional_luminosity_function(
-           mag, condition[..., None], conditional_lf=lf,
-           conditional_lf_kwargs=kwargs,
-       )
-
-   def weighted_density(lf, kwargs, condition, *, weight_fn, m_bright, m_faint, n_m):
-       condition = np.asarray(condition, dtype=float)
-       faint = np.broadcast_to(np.asarray(m_faint, dtype=float), condition.shape)
-       t = np.linspace(0.0, 1.0, n_m)
-       mag = m_bright + (faint[..., None] - m_bright) * t
-       return integrate_weighted_conditional_luminosity_function(
-           mag, condition[..., None], conditional_lf=lf,
-           conditional_lf_kwargs=kwargs, weight=weight_fn,
-       )
-
+   from lfkit.models import make_conditional_lf
+   from lfkit.models import additive_lf, lognormal_lf, schechter
+   from lfkit.lf import conditional_number_density
 
    LABEL_SIZE = 15
    TICK_SIZE = 13
@@ -1275,27 +1474,66 @@ the selection.
 
    redshift = np.linspace(0.05, 1.5, 180)
 
-   lf = conditionalize_lf_model(two_component_lf)
-   lf_kwargs = dict(
-       lognormal_mean_absolute_mag=lambda z: -20.8 - 0.6 * (z - 0.1),
-       lognormal_sigma_log_luminosity=0.18,
-       lognormal_amplitude=lambda z: 8.0e-4 * (1.0 + z) ** 0.4,
-       modified_phi_star=lambda z: 1.2e-3 * (1.0 + z) ** 0.5,
-       modified_m_star=lambda z: -19.9 - 0.5 * (z - 0.1),
-       modified_alpha=lambda z: -1.05 - 0.10 * z,
-   )
+   lf = make_conditional_lf(additive_lf)
+   lognormal_lf_kwargs = {
+       "mean_absolute_mag": {
+           "model": "linear",
+           "intercept": -20.8,
+           "slope": -0.6,
+           "x_ref": 0.1,
+       },
+       "sigma_log_luminosity": 0.18,
+       "amplitude": {
+           "model": "power_law",
+           "amplitude": 8.0e-4,
+           "exponent": 0.4,
+           "offset": 1.0,
+       },
+   }
+
+   schechter_lf_kwargs = {
+       "phi_star": {
+           "model": "power_law",
+           "amplitude": 1.2e-3,
+           "exponent": 0.5,
+           "offset": 1.0,
+       },
+       "m_star": {
+           "model": "linear",
+           "intercept": -19.9,
+           "slope": -0.5,
+           "x_ref": 0.1,
+       },
+       "alpha": {
+           "model": "linear",
+           "intercept": -1.05,
+           "slope": -0.10,
+       },
+       "cutoff_power": 2.0,
+   }
+
+   lf_kwargs = {
+       "components": [
+           (lognormal_lf, lognormal_lf_kwargs),
+           (schechter, schechter_lf_kwargs),
+       ],
+   }
 
    limiting_mag = -18.5 - 1.2 * redshift
 
-   n_total = number_density(lf, lf_kwargs,
+   n_total = conditional_number_density(
        redshift,
+       conditional_lf=lf,
+       conditional_lf_kwargs=lf_kwargs,
        m_bright=-24.0,
        m_faint=-14.0,
        n_m=800,
    )
 
-   n_selected = number_density(lf, lf_kwargs,
+   n_selected = conditional_number_density(
        redshift,
+       conditional_lf=lf,
+       conditional_lf_kwargs=lf_kwargs,
        m_bright=-24.0,
        m_faint=limiting_mag,
        n_m=800,
@@ -1365,33 +1603,9 @@ removes a larger fraction of the population.
    import matplotlib.pyplot as plt
    import cmasher as cmr
 
-   from lfkit.models import conditionalize_lf_model
-   from lfkit.models import two_component_lf
-   from lfkit.lf import (
-       integrate_conditional_luminosity_function,
-       integrate_weighted_conditional_luminosity_function,
-   )
-
-   def number_density(lf, kwargs, condition, *, m_bright, m_faint, n_m):
-       condition = np.asarray(condition, dtype=float)
-       faint = np.broadcast_to(np.asarray(m_faint, dtype=float), condition.shape)
-       t = np.linspace(0.0, 1.0, n_m)
-       mag = m_bright + (faint[..., None] - m_bright) * t
-       return integrate_conditional_luminosity_function(
-           mag, condition[..., None], conditional_lf=lf,
-           conditional_lf_kwargs=kwargs,
-       )
-
-   def weighted_density(lf, kwargs, condition, *, weight_fn, m_bright, m_faint, n_m):
-       condition = np.asarray(condition, dtype=float)
-       faint = np.broadcast_to(np.asarray(m_faint, dtype=float), condition.shape)
-       t = np.linspace(0.0, 1.0, n_m)
-       mag = m_bright + (faint[..., None] - m_bright) * t
-       return integrate_weighted_conditional_luminosity_function(
-           mag, condition[..., None], conditional_lf=lf,
-           conditional_lf_kwargs=kwargs, weight=weight_fn,
-       )
-
+   from lfkit.models import make_conditional_lf
+   from lfkit.models import additive_lf, lognormal_lf, schechter
+   from lfkit.lf import conditional_number_density
 
    LABEL_SIZE = 15
    TICK_SIZE = 13
@@ -1399,27 +1613,66 @@ removes a larger fraction of the population.
 
    redshift = np.linspace(0.05, 1.5, 180)
 
-   lf = conditionalize_lf_model(two_component_lf)
-   lf_kwargs = dict(
-       lognormal_mean_absolute_mag=lambda z: -20.8 - 0.6 * (z - 0.1),
-       lognormal_sigma_log_luminosity=0.18,
-       lognormal_amplitude=lambda z: 8.0e-4 * (1.0 + z) ** 0.4,
-       modified_phi_star=lambda z: 1.2e-3 * (1.0 + z) ** 0.5,
-       modified_m_star=lambda z: -19.9 - 0.5 * (z - 0.1),
-       modified_alpha=lambda z: -1.05 - 0.10 * z,
-   )
+   lf = make_conditional_lf(additive_lf)
+   lognormal_lf_kwargs = {
+       "mean_absolute_mag": {
+           "model": "linear",
+           "intercept": -20.8,
+           "slope": -0.6,
+           "x_ref": 0.1,
+       },
+       "sigma_log_luminosity": 0.18,
+       "amplitude": {
+           "model": "power_law",
+           "amplitude": 8.0e-4,
+           "exponent": 0.4,
+           "offset": 1.0,
+       },
+   }
+
+   schechter_lf_kwargs = {
+       "phi_star": {
+           "model": "power_law",
+           "amplitude": 1.2e-3,
+           "exponent": 0.5,
+           "offset": 1.0,
+       },
+       "m_star": {
+           "model": "linear",
+           "intercept": -19.9,
+           "slope": -0.5,
+           "x_ref": 0.1,
+       },
+       "alpha": {
+           "model": "linear",
+           "intercept": -1.05,
+           "slope": -0.10,
+       },
+       "cutoff_power": 2.0,
+   }
+
+   lf_kwargs = {
+       "components": [
+           (lognormal_lf, lognormal_lf_kwargs),
+           (schechter, schechter_lf_kwargs),
+       ],
+   }
 
    limiting_mag = -18.5 - 1.2 * redshift
 
-   n_total = number_density(lf, lf_kwargs,
+   n_total = conditional_number_density(
        redshift,
+       conditional_lf=lf,
+       conditional_lf_kwargs=lf_kwargs,
        m_bright=-24.0,
        m_faint=-14.0,
        n_m=800,
    )
 
-   n_selected = number_density(lf, lf_kwargs,
+   n_selected = conditional_number_density(
        redshift,
+       conditional_lf=lf,
+       conditional_lf_kwargs=lf_kwargs,
        m_bright=-24.0,
        m_faint=limiting_mag,
        n_m=800,
@@ -1438,5 +1691,247 @@ removes a larger fraction of the population.
    ax.set_ylabel("Selected fraction", fontsize=LABEL_SIZE)
    ax.set_title("Fraction brighter than the limiting magnitude", fontsize=TITLE_SIZE)
    ax.tick_params(axis="both", labelsize=TICK_SIZE)
+
+   plt.tight_layout()
+
+
+Cacciato conditional luminosity functions
+-----------------------------------------
+
+A physically motivated halo-mass conditional luminosity function is
+provided by the Cacciato et al. model
+(`arXiv:1207.0503 <https://arxiv.org/abs/1207.0503>`_).
+
+The total conditional luminosity function is the sum of central and
+satellite galaxy populations,
+
+.. math::
+
+   \Phi(M \mid M_{\rm h})
+   =
+   \Phi_{\rm c}(M \mid M_{\rm h})
+   +
+   \Phi_{\rm s}(M \mid M_{\rm h}).
+
+The central population follows a lognormal luminosity distribution,
+while the satellite population follows a Schechter distribution
+with a quadratic exponential cutoff.
+
+The characteristic central luminosity follows a double power law,
+
+.. math::
+
+   L_{\rm c}(M_{\rm h})
+   =
+   L_0
+   \frac{(M_{\rm h}/M_1)^{\gamma_1}}
+        {(1+M_{\rm h}/M_1)^{\gamma_1-\gamma_2}}.
+
+The characteristic satellite luminosity is related to the central
+luminosity through
+
+.. math::
+
+   L_{\rm s}^{\star}(M_{\rm h})
+   =
+   0.562 L_{\rm c}(M_{\rm h}).
+
+The satellite normalization follows
+
+.. math::
+
+   \log_{10}\phi_{\rm s}^{\star}
+   =
+   b_0+b_1u+b_2u^2,
+
+where
+
+.. math::
+
+   u
+   =
+   \log_{10}
+   \left(
+   \frac{M_{\rm h}}{10^{12}h^{-1}M_\odot}
+   \right).
+
+LFKit provides three directly callable models:
+
+* :func:`lfkit.models.cacciato_central_clf`,
+* :func:`lfkit.models.cacciato_satellite_clf`,
+* :func:`lfkit.models.cacciato_clf`.
+
+All model parameters can be supplied explicitly. The default parameters
+follow the reference Cacciato-style model.
+
+Halo masses are supplied in units of :math:`h^{-1}M_\odot`.
+The luminosity convention is :math:`h^{-2}L_\odot`.
+The ``m_reference`` parameter specifies the magnitude corresponding to
+unit luminosity in this convention. The examples below use
+``m_reference=0.0`` as a reference convention rather than a physical
+solar absolute magnitude.
+
+.. plot::
+   :include-source: True
+   :width: 700
+
+   import numpy as np
+   import matplotlib.pyplot as plt
+   import cmasher as cmr
+
+   from lfkit.models import (
+       cacciato_central_clf,
+       cacciato_satellite_clf,
+       cacciato_clf,
+   )
+
+   LABEL_SIZE = 15
+   TICK_SIZE = 13
+   TITLE_SIZE = 17
+   LEGEND_SIZE = 12
+
+   absolute_mag = np.linspace(-32.0, -15.0, 800)
+   halo_masses = [1e12, 1e13, 1e14]
+
+   colors = cmr.take_cmap_colors(
+       "cmr.guppy", 3, cmap_range=(0.0, 0.3)
+   )
+
+   fig, axes = plt.subplots(
+       1, 3, figsize=(15.0, 4.8), sharey=True
+   )
+
+   for ax, halo_mass in zip(axes, halo_masses, strict=True):
+       central = cacciato_central_clf(absolute_mag, halo_mass)
+       satellite = cacciato_satellite_clf(absolute_mag, halo_mass)
+       total = cacciato_clf(absolute_mag, halo_mass)
+
+       ax.plot(
+           absolute_mag, central,
+           color=colors[0], lw=2.5, ls="--", label="Central",
+       )
+       ax.plot(
+           absolute_mag, satellite,
+           color=colors[1], lw=2.5, ls=":", label="Satellite",
+       )
+       ax.plot(
+           absolute_mag, total,
+           color=colors[2], lw=3, label="Total",
+       )
+
+       ax.set_yscale("log")
+       ax.set_ylim(1e-5, 1e2)
+       ax.invert_xaxis()
+       ax.set_xlabel("Magnitude $M$", fontsize=LABEL_SIZE)
+       ax.set_title(
+           rf"$M_{{\rm h}}=10^{{{np.log10(halo_mass):.0f}}}"
+           r"h^{-1}M_\odot$",
+           fontsize=TITLE_SIZE,
+       )
+       ax.tick_params(axis="both", labelsize=TICK_SIZE)
+
+   axes[0].set_ylabel(
+       r"$\Phi(M\mid M_{\rm h})$ [$\mathrm{mag}^{-1}$]",
+       fontsize=LABEL_SIZE,
+   )
+   axes[0].legend(frameon=True, fontsize=LEGEND_SIZE)
+
+   plt.tight_layout()
+
+
+Halo occupation from conditional luminosity functions
+-----------------------------------------------------
+
+Integrating a halo-mass conditional luminosity function over a
+magnitude interval gives the mean number of galaxies per halo,
+
+.. math::
+
+   \langle N \mid M_{\rm h}\rangle
+   =
+   \int_{M_{\rm bright}}^{M_{\rm faint}}
+   \Phi(M \mid M_{\rm h})\,\mathrm{d}M.
+
+The central occupation is bounded by one, while the satellite
+occupation can exceed one. The total occupation is the sum of
+both populations.
+
+The generic ``conditional_number_density`` integration function
+can be used directly with the Cacciato models. In this case,
+the result represents a dimensionless mean occupation rather
+than a comoving number density.
+
+.. plot::
+   :include-source: True
+   :width: 520
+
+   import numpy as np
+   import matplotlib.pyplot as plt
+   import cmasher as cmr
+
+   from lfkit.lf import conditional_number_density
+   from lfkit.models import (
+       cacciato_central_clf,
+       cacciato_satellite_clf,
+       cacciato_clf,
+   )
+
+   LABEL_SIZE = 15
+   TICK_SIZE = 13
+   TITLE_SIZE = 17
+   LEGEND_SIZE = 15
+
+   halo_mass = np.geomspace(1e10, 1e15, 200)
+
+   integration_kwargs = {
+       "m_bright": -35.0,
+       "m_faint": -20.0,
+       "n_m": 2048,
+   }
+
+   models = {
+       "Central": cacciato_central_clf,
+       "Satellite": cacciato_satellite_clf,
+       "Total": cacciato_clf,
+   }
+
+   colors = cmr.take_cmap_colors(
+       "cmr.guppy", 3, cmap_range=(0.0, 0.3)
+   )
+
+   fig, ax = plt.subplots(figsize=(7.0, 5.0))
+
+   for (label, model), color, style in zip(
+       models.items(), colors, ["--", ":", "-"], strict=True
+   ):
+       occupation = conditional_number_density(
+           halo_mass,
+           conditional_lf=model,
+           **integration_kwargs,
+       )
+
+       ax.plot(
+           halo_mass,
+           occupation,
+           lw=3,
+           ls=style,
+           color=color,
+           label=label,
+       )
+
+   ax.set_xscale("log")
+   ax.set_yscale("log")
+   ax.set_ylim(1e-4, 1e3)
+   ax.set_xlabel(
+       r"Halo mass $M_{\rm h}$ [$h^{-1}M_\odot$]",
+       fontsize=LABEL_SIZE,
+   )
+   ax.set_ylabel(
+       r"$\langle N\mid M_{\rm h}\rangle$",
+       fontsize=LABEL_SIZE,
+   )
+   ax.set_title("Halo occupation", fontsize=TITLE_SIZE)
+   ax.tick_params(axis="both", labelsize=TICK_SIZE)
+   ax.legend(frameon=True, fontsize=LEGEND_SIZE, loc="best")
 
    plt.tight_layout()

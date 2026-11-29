@@ -14,12 +14,12 @@ Standard Schechter luminosity function
 --------------------------------------
 
 A Schechter luminosity function can be evaluated directly using
-:func:`lfkit.lf.models.schechter.schechter`.
+:func:`lfkit.models.schechter`.
 The function returns :math:`\Phi(M)` for the supplied model parameters.
 
-The Schechter luminosity function is evaluated in absolute magnitude. A
-secondary *x*-axis can show the corresponding apparent magnitude at a fixed
-luminosity distance using the LFKit magnitude converters.
+The Schechter luminosity function is evaluated on an absolute magnitude
+grid using the supplied normalization, characteristic magnitude, and
+faint-end slope.
 
 .. plot::
    :include-source: True
@@ -29,11 +29,7 @@ luminosity distance using the LFKit magnitude converters.
    import matplotlib.pyplot as plt
    import cmasher as cmr
 
-   from lfkit.models import schechter, double_schechter
-   from lfkit.photometry import (
-       apparent_magnitude_from_luminosity_distance,
-       absolute_magnitude_from_luminosity_distance,
-   )
+   from lfkit.models import schechter
 
 
    LABEL_SIZE = 15
@@ -44,7 +40,6 @@ luminosity distance using the LFKit magnitude converters.
    m_star = -20.5
    alpha = -1.1
 
-   luminosity_distance_mpc = 3500.0
    absolute_mag = np.linspace(-24.0, -14.0, 500)
    phi = schechter(
        absolute_mag,
@@ -61,20 +56,6 @@ luminosity distance using the LFKit magnitude converters.
        color=cmr.take_cmap_colors("cmr.guppy", 3, cmap_range=(0.0, 0.2))[1],
    )
 
-   secax = ax.secondary_xaxis(
-       "top",
-       functions=(
-           lambda absolute_mag: apparent_magnitude_from_luminosity_distance(
-               absolute_mag,
-               luminosity_distance_mpc,
-           ),
-           lambda apparent_mag: absolute_magnitude_from_luminosity_distance(
-               apparent_mag,
-               luminosity_distance_mpc,
-           ),
-       ),
-   )
-
    ax.set_yscale("log")
    ax.invert_xaxis()
    ax.set_xlabel("Absolute magnitude $M$", fontsize=LABEL_SIZE)
@@ -84,9 +65,6 @@ luminosity distance using the LFKit magnitude converters.
    )
    ax.set_title("Schechter luminosity function", fontsize=TITLE_SIZE, pad=0.5)
    ax.tick_params(axis="both", labelsize=TICK_SIZE)
-
-   secax.set_xlabel("Apparent magnitude $m$", fontsize=LABEL_SIZE)
-   secax.tick_params(axis="x", labelsize=TICK_SIZE)
 
    plt.tight_layout()
 
@@ -106,7 +84,7 @@ faint magnitudes.
    import matplotlib.pyplot as plt
    import cmasher as cmr
 
-   from lfkit.models import schechter, double_schechter
+   from lfkit.models import schechter
 
    LABEL_SIZE = 15
    TICK_SIZE = 13
@@ -142,6 +120,92 @@ faint magnitudes.
    plt.tight_layout()
 
 
+Generalized bright-end cutoff
+-----------------------------
+
+The Schechter model supports a generalized exponential cutoff through
+the ``cutoff_power`` parameter.
+
+Writing the luminosity ratio as
+
+.. math::
+
+   x = 10^{0.4(M_\star-M)},
+
+the magnitude-space luminosity function becomes
+
+.. math::
+
+   \Phi(M)
+   =
+   0.4\ln(10)\,\phi_\star
+   x^{\alpha+1}\exp(-x^p),
+
+where :math:`p` is the cutoff power.
+
+The standard Schechter model corresponds to :math:`p=1`.
+Values greater than one produce a sharper bright-end cutoff, while
+values between zero and one produce a more gradual cutoff.
+The modified Schechter form commonly used for satellite galaxies
+corresponds to :math:`p=2`.
+
+.. plot::
+   :include-source: True
+   :width: 520
+
+   import numpy as np
+   import matplotlib.pyplot as plt
+   import cmasher as cmr
+
+   from lfkit.models import schechter
+
+   LABEL_SIZE = 15
+   TICK_SIZE = 13
+   TITLE_SIZE = 17
+   LEGEND_SIZE = 15
+
+   absolute_mag = np.linspace(-24.0, -14.0, 500)
+   cutoff_powers = [0.5, 1.0, 2.0, 3.0]
+
+   colors = cmr.take_cmap_colors(
+       "cmr.guppy",
+       len(cutoff_powers),
+       cmap_range=(0.0, 0.3),
+   )
+
+   fig, ax = plt.subplots(figsize=(7.0, 5.0))
+
+   for power, color in zip(cutoff_powers, colors, strict=True):
+       phi = schechter(
+           absolute_mag,
+           phi_star=1.0e-3,
+           m_star=-20.5,
+           alpha=-1.1,
+           cutoff_power=power,
+       )
+
+       ax.plot(
+           absolute_mag,
+           phi,
+           lw=3,
+           color=color,
+           label=rf"$p={power}$",
+       )
+
+   ax.set_yscale("log")
+   ax.set_ylim(1e-8, 1e-2)
+   ax.invert_xaxis()
+   ax.set_xlabel("Absolute magnitude $M$", fontsize=LABEL_SIZE)
+   ax.set_ylabel(
+       r"$\Phi(M)$ [$\mathrm{Mpc}^{-3}\,\mathrm{mag}^{-1}$]",
+       fontsize=LABEL_SIZE,
+   )
+   ax.set_title("Effect of the bright-end cutoff", fontsize=TITLE_SIZE)
+   ax.tick_params(axis="both", labelsize=TICK_SIZE)
+   ax.legend(frameon=True, fontsize=LEGEND_SIZE, loc="best")
+   plt.tight_layout()
+
+
 Double Schechter luminosity function
 ------------------------------------
 
@@ -163,9 +227,6 @@ population.
    TICK_SIZE = 13
    TITLE_SIZE = 17
    LEGEND_SIZE = 15
-
-
-
 
 
    absolute_mag = np.linspace(-24.0, -14.0, 500)
@@ -221,14 +282,12 @@ on redshift through LFKit's registered parameter models.
    import matplotlib.pyplot as plt
    import cmasher as cmr
 
-   from lfkit.models import schechter, double_schechter
+   from lfkit.models import evolving_schechter
 
    LABEL_SIZE = 15
    TICK_SIZE = 13
    TITLE_SIZE = 17
    LEGEND_SIZE = 15
-
-   from lfkit.models import evolving_schechter
 
    evolution_kwargs = {
        "phi_model": "linear_p",

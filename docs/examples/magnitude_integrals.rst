@@ -5,19 +5,21 @@
 |lfkitlogo| Magnitude integrals
 ===============================
 
-This page shows how to integrate a bound
-luminosity-function model over absolute magnitude.
+This page shows how to integrate a luminosity-function model
+over absolute magnitude.
 
-The examples use the functional API in ``lfkit.lf.integrals``. Each function accepts
-a luminosity-function callable and its model parameters explicitly.
+The examples use the public functional API in ``lfkit.lf``.
+Each function accepts a luminosity-function callable and its model
+parameters explicitly.
 
 Magnitude integrals are useful when a luminosity function is used to predict
 number densities, luminosity-weighted summaries, or selected fractions over a
 finite magnitude range.
 
 The number-density units follow the normalization supplied to the luminosity
-function. For example, if ``phi_star`` is supplied in
-:math:`{\rm Mpc}^{-3}\,{\rm mag}^{-1}`, then magnitude-integrated number
+function. For example, if the Schechter normalization ``phi_star`` is supplied
+in :math:`{\rm Mpc}^{-3}`, the luminosity function has units of
+:math:`{\rm Mpc}^{-3}\,{\rm mag}^{-1}`, and magnitude-integrated number
 densities have units of :math:`{\rm Mpc}^{-3}`.
 
 
@@ -43,14 +45,8 @@ science sample definition, or a test range used for model comparisons.
    import cmasher as cmr
    from matplotlib.ticker import LogLocator, LogFormatterMathtext
 
-   from lfkit.models import evolving_schechter, schechter
-   from lfkit.lf import (
-       integrated_number_density,
-       cumulative_number_density,
-       integrated_luminosity_density,
-       mean_luminosity as calculate_mean_luminosity,
-       selection_weighted_number_density,
-   )
+   from lfkit.models import evolving_schechter
+   from lfkit.lf import integrated_number_density
 
    LABEL_SIZE = 15
    TICK_SIZE = 13
@@ -58,14 +54,14 @@ science sample definition, or a test range used for model comparisons.
    LEGEND_SIZE = 15
 
    lf_model = evolving_schechter
-   lf_kwargs = dict(
-       phi_model="linear_p",
-       phi_kwargs={"phi_0_star": 1.0e-3, "p": 0.7},
-       m_star_model="linear_q",
-       m_star_kwargs={"m_0_star": -20.5, "q": 0.8, "z_ref": 0.1},
-       alpha_model="constant",
-       alpha_kwargs={"alpha": -1.1},
-   )
+   lf_kwargs = {
+       "phi_model": "linear_p",
+       "phi_kwargs": {"phi_0_star": 1.0e-3, "p": 0.7},
+       "m_star_model": "linear_q",
+       "m_star_kwargs": {"m_0_star": -20.5, "q": 0.8, "z_ref": 0.1},
+       "alpha_model": "constant",
+       "alpha_kwargs": {"alpha": -1.1},
+   }
 
    redshift = np.linspace(0.05, 1.5, 180)
 
@@ -141,25 +137,19 @@ this curve shows where most of the abundance is coming from in magnitude space.
    import matplotlib.pyplot as plt
    import cmasher as cmr
 
-   from lfkit.models import evolving_schechter, schechter
-   from lfkit.lf import (
-       integrated_number_density,
-       cumulative_number_density,
-       integrated_luminosity_density,
-       mean_luminosity as calculate_mean_luminosity,
-       selection_weighted_number_density,
-   )
+   from lfkit.models import schechter
+   from lfkit.lf import cumulative_number_density
 
    LABEL_SIZE = 15
    TICK_SIZE = 13
    TITLE_SIZE = 17
 
    lf_model = schechter
-   lf_kwargs = dict(
-       phi_star=1.0e-3,
-       m_star=-20.5,
-       alpha=-1.1,
-   )
+   lf_kwargs = {
+       "phi_star": 1.0e-3,
+       "m_star": -20.5,
+       "alpha": -1.1,
+   }
 
    magnitude_limits = np.linspace(-23.0, -15.0, 120)
 
@@ -218,13 +208,10 @@ redshift for the same underlying luminosity function model.
    import matplotlib.pyplot as plt
    import cmasher as cmr
 
-   from lfkit.models import evolving_schechter, schechter
+   from lfkit.models import evolving_schechter
    from lfkit.lf import (
-       integrated_number_density,
-       cumulative_number_density,
        integrated_luminosity_density,
        mean_luminosity as calculate_mean_luminosity,
-       selection_weighted_number_density,
    )
 
    LABEL_SIZE = 15
@@ -233,14 +220,14 @@ redshift for the same underlying luminosity function model.
    LEGEND_SIZE = 15
 
    lf_model = evolving_schechter
-   lf_kwargs = dict(
-       phi_model="linear_p",
-       phi_kwargs={"phi_0_star": 1.0e-3, "p": 0.7},
-       m_star_model="linear_q",
-       m_star_kwargs={"m_0_star": -20.5, "q": 0.8, "z_ref": 0.1},
-       alpha_model="constant",
-       alpha_kwargs={"alpha": -1.1},
-   )
+   lf_kwargs = {
+       "phi_model": "linear_p",
+       "phi_kwargs": {"phi_0_star": 1.0e-3, "p": 0.7},
+       "m_star_model": "linear_q",
+       "m_star_kwargs": {"m_0_star": -20.5, "q": 0.8, "z_ref": 0.1},
+       "alpha_model": "constant",
+       "alpha_kwargs": {"alpha": -1.1},
+   }
 
    redshift = np.linspace(0.05, 1.5, 180)
 
@@ -296,10 +283,10 @@ Selection weights can be applied directly through the integrals API. This is
 useful when a sample is not selected by a hard magnitude cut alone, but instead
 has a gradual completeness, targeting, or selection probability.
 
-This example uses a smooth user-defined selection function in absolute
-magnitude. The function used here is only one possible choice: users can replace
-it with any callable that returns a selection weight for absolute magnitude and
-redshift. The selected number density is lower than the total number density
+This example uses the built-in ``smooth_magnitude_selection`` function
+with a redshift-dependent limiting magnitude and a fixed transition width.
+The limiting magnitude is configured using a named parameter evolution model.
+Custom selection callables are also supported. The selected number density is lower than the total number density
 because the selection downweights part of the magnitude range instead of
 retaining every galaxy equally.
 
@@ -312,13 +299,11 @@ retaining every galaxy equally.
    import cmasher as cmr
    from matplotlib.ticker import LogLocator, LogFormatterMathtext
 
-   from lfkit.models import evolving_schechter, schechter
+   from lfkit.models import evolving_schechter
    from lfkit.lf import (
        integrated_number_density,
-       cumulative_number_density,
-       integrated_luminosity_density,
-       mean_luminosity as calculate_mean_luminosity,
        selection_weighted_number_density,
+       smooth_magnitude_selection,
    )
 
    LABEL_SIZE = 15
@@ -327,21 +312,16 @@ retaining every galaxy equally.
    LEGEND_SIZE = 15
 
    lf_model = evolving_schechter
-   lf_kwargs = dict(
-       phi_model="linear_p",
-       phi_kwargs={"phi_0_star": 1.0e-3, "p": 0.7},
-       m_star_model="linear_q",
-       m_star_kwargs={"m_0_star": -20.5, "q": 0.8, "z_ref": 0.1},
-       alpha_model="constant",
-       alpha_kwargs={"alpha": -1.1},
-   )
+   lf_kwargs = {
+       "phi_model": "linear_p",
+       "phi_kwargs": {"phi_0_star": 1.0e-3, "p": 0.7},
+       "m_star_model": "linear_q",
+       "m_star_kwargs": {"m_0_star": -20.5, "q": 0.8, "z_ref": 0.1},
+       "alpha_model": "constant",
+       "alpha_kwargs": {"alpha": -1.1},
+   }
 
    redshift = np.linspace(0.05, 1.5, 180)
-
-   def soft_selection(absolute_mag, z):
-       limiting_mag = -18.5 - 1.2 * z
-       width = 0.35
-       return 1.0 / (1.0 + np.exp((absolute_mag - limiting_mag) / width))
 
    n_total = integrated_number_density(
        redshift,
@@ -355,7 +335,15 @@ retaining every galaxy equally.
    n_selected = selection_weighted_number_density(
        redshift,
        lf_model,
-       selection_fn=soft_selection,
+       selection_fn=smooth_magnitude_selection,
+       selection_kwargs={
+           "m_limit": {
+               "model": "linear",
+               "intercept": -18.5,
+               "slope": -1.2,
+           },
+           "width": 0.35,
+       },
        m_bright=-24.0,
        m_faint=-14.0,
        n_m=800,
@@ -405,9 +393,9 @@ retained, while a value close to zero means that the selection removes most of
 the available population.
 
 The surface below repeats the calculation for several values of the selection
-threshold. For each threshold, the code defines a smooth user-controlled
-selection function and computes the retained fraction relative to the same total
-number density. Brighter thresholds retain a smaller fraction of the luminosity
+threshold. For each threshold, the parameters of the built-in smooth selection
+function are updated and the retained fraction is computed relative to the same
+total number density. Brighter thresholds retain a smaller fraction of the luminosity
 function, while fainter thresholds retain more of the reference magnitude range.
 The contours mark constant retained fractions.
 
@@ -426,13 +414,11 @@ of the soft transition to represent a different survey selection.
    import matplotlib.pyplot as plt
    import cmasher as cmr
 
-   from lfkit.models import evolving_schechter, schechter
+   from lfkit.models import evolving_schechter
    from lfkit.lf import (
        integrated_number_density,
-       cumulative_number_density,
-       integrated_luminosity_density,
-       mean_luminosity as calculate_mean_luminosity,
        selection_weighted_number_density,
+       smooth_magnitude_selection,
    )
 
    LABEL_SIZE = 15
@@ -440,14 +426,14 @@ of the soft transition to represent a different survey selection.
    TITLE_SIZE = 17
 
    lf_model = evolving_schechter
-   lf_kwargs = dict(
-       phi_model="linear_p",
-       phi_kwargs={"phi_0_star": 1.0e-3, "p": 0.7},
-       m_star_model="linear_q",
-       m_star_kwargs={"m_0_star": -20.5, "q": 0.8, "z_ref": 0.1},
-       alpha_model="constant",
-       alpha_kwargs={"alpha": -1.1},
-   )
+   lf_kwargs = {
+       "phi_model": "linear_p",
+       "phi_kwargs": {"phi_0_star": 1.0e-3, "p": 0.7},
+       "m_star_model": "linear_q",
+       "m_star_kwargs": {"m_0_star": -20.5, "q": 0.8, "z_ref": 0.1},
+       "alpha_model": "constant",
+       "alpha_kwargs": {"alpha": -1.1},
+   }
 
    redshift = np.linspace(0.05, 1.5, 180)
    selection_thresholds = np.linspace(-22.0, -15.5, 160)
@@ -464,16 +450,18 @@ of the soft transition to represent a different survey selection.
    selected_fraction = []
 
    for threshold in selection_thresholds:
-
-       def soft_selection(absolute_mag, z, threshold=threshold):
-           limiting_mag = threshold - 1.2 * z
-           width = 0.35
-           return 1.0 / (1.0 + np.exp((absolute_mag - limiting_mag) / width))
-
        n_selected = selection_weighted_number_density(
            redshift,
            lf_model,
-           selection_fn=soft_selection,
+           selection_fn=smooth_magnitude_selection,
+           selection_kwargs={
+               "m_limit": {
+                   "model": "linear",
+                   "intercept": threshold,
+                   "slope": -1.2,
+               },
+               "width": 0.35,
+           },
            m_bright=-24.0,
            m_faint=-14.0,
            n_m=800,

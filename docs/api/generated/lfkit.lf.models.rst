@@ -10,6 +10,7 @@ lfkit.lf.models
    :toctree:
    :recursive:
 
+   cacciato
    composite
    gamma
    gaussian

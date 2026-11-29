@@ -8,9 +8,9 @@ lfkit.lf.fractions
 
    .. autosummary::
 
-      blue_fraction_from_luminosity_functions
-      complement_fraction_from_luminosity_functions
-      fraction_from_luminosity_functions
-      population_densities_from_luminosity_functions
-      red_blue_fractions_from_luminosity_functions
-      red_fraction_from_luminosity_functions
+      blue_fraction_from_lf
+      complement_fraction_from_lf
+      fraction_from_lf
+      population_densities_from_lf
+      red_blue_fractions_from_lf
+      red_fraction_from_lf

@@ -9,13 +9,15 @@ Composite models combine multiple luminosity function components. They are
 useful when a population is better described as a mixture rather than by one
 single analytic shape.
 
-Two-component luminosity function
----------------------------------
+Additive luminosity functions
+-----------------------------
 
-The two-component model combines a lognormal component with a cutoff-modified
-Schechter component. The lognormal component describes a localized population,
-while the modified Schechter component contributes a broader luminosity
-function with a suppressed bright end.
+The :func:`lfkit.models.additive_lf` model combines any number of
+independently parameterized luminosity functions.
+
+Each component can have a different functional form and its own
+parameters. Here, a lognormal population is combined with a Schechter
+population with a generalized bright-end cutoff.
 
 .. plot::
    :include-source: True
@@ -25,8 +27,8 @@ function with a suppressed bright end.
    import matplotlib.pyplot as plt
    import cmasher as cmr
 
-   from lfkit.models import lognormal_lf
-   from lfkit.models import two_component_lf
+   from lfkit.models import additive_lf, lognormal_lf, schechter
+   from lfkit.photometry import magnitude_difference_from_luminosity_ratio
 
    LABEL_SIZE = 15
    TICK_SIZE = 13
@@ -34,35 +36,55 @@ function with a suppressed bright end.
    LEGEND_SIZE = 15
 
    absolute_mag = np.linspace(-24.0, -14.0, 500)
-   colors = cmr.take_cmap_colors("cmr.guppy", 2, cmap_range=(0.0, 0.2))
+   colors = cmr.take_cmap_colors(
+       "cmr.guppy", 3, cmap_range=(0.0, 0.3)
+   )
+
+   lognormal_kwargs = {
+       "mean_absolute_mag": -21.0,
+       "sigma_log_luminosity": 0.25,
+       "amplitude": 6.0e-4,
+   }
+
+   schechter_kwargs = {
+       "phi_star": 1.0e-3,
+       "m_star": (
+           lognormal_kwargs["mean_absolute_mag"]
+           + magnitude_difference_from_luminosity_ratio(0.562)
+       ),
+       "alpha": -1.1,
+       "cutoff_power": 2.0,
+   }
+
+   components = [
+       (lognormal_lf, lognormal_kwargs),
+       (schechter, schechter_kwargs),
+   ]
 
    fig, ax = plt.subplots(figsize=(7.0, 5.0))
+
    ax.plot(
        absolute_mag,
-       lognormal_lf(
-           absolute_mag,
-           mean_absolute_mag=-21.0,
-           sigma_log_luminosity=0.10,
-           amplitude=6.0e-4,
-       ),
-       lw=3,
+       lognormal_lf(absolute_mag, **lognormal_kwargs),
+       lw=2.5,
+       ls="--",
        color=colors[0],
        label="Lognormal component",
    )
    ax.plot(
        absolute_mag,
-       two_component_lf(
-           absolute_mag,
-           lognormal_mean_absolute_mag=-21.0,
-           lognormal_sigma_log_luminosity=0.25,
-           lognormal_amplitude=6.0e-4,
-           modified_phi_star=1.0e-3,
-           modified_alpha=-1.1,
-           modified_luminosity_fraction=0.562,
-       ),
-       lw=3,
+       schechter(absolute_mag, **schechter_kwargs),
+       lw=2.5,
+       ls="--",
        color=colors[1],
-       label="Two-component model",
+       label="Schechter component",
+   )
+   ax.plot(
+       absolute_mag,
+       additive_lf(absolute_mag, components=components),
+       lw=3,
+       color=colors[2],
+       label="Total luminosity function",
    )
 
    ax.set_yscale("log")
@@ -83,9 +105,11 @@ Luminosity cutoff modifier
 --------------------------
 
 A luminosity cutoff can be applied to an existing luminosity function
-using :func:`lfkit.lf.models.modifiers.apply_luminosity_cutoff`.
+using :func:`lfkit.models.apply_luminosity_cutoff`.
 The modifier evaluates the supplied base model and multiplies its values
 by a bright-end cutoff without changing the underlying model function.
+The base model parameters and cutoff parameters are supplied directly,
+so no parameter-binding functions are needed.
 
 .. plot::
    :include-source: True
@@ -95,11 +119,12 @@ by a bright-end cutoff without changing the underlying model function.
    import matplotlib.pyplot as plt
    import cmasher as cmr
 
-   from functools import partial
-
-   from lfkit.models import schechter, double_schechter
-   from lfkit.models import double_power_law_lf
-   from lfkit.models import apply_luminosity_cutoff
+   from lfkit.models import (
+       apply_luminosity_cutoff,
+       double_power_law_lf,
+       double_schechter,
+       schechter,
+   )
 
    LABEL_SIZE = 15
    TICK_SIZE = 13
@@ -109,26 +134,32 @@ by a bright-end cutoff without changing the underlying model function.
    absolute_mag = np.linspace(-24.0, -14.0, 500)
 
    models = {
-       "Schechter": partial(
+       "Schechter": (
            schechter,
-           phi_star=1.0e-3,
-           m_star=-20.5,
-           alpha=-1.1,
+           {
+               "phi_star": 1.0e-3,
+               "m_star": -20.5,
+               "alpha": -1.1,
+           },
        ),
-       "Double Schechter": partial(
+       "Double Schechter": (
            double_schechter,
-           phi_star=1.0e-3,
-           m_star=-20.5,
-           alpha=-1.1,
-           beta=-0.6,
-           m_transition=-18.5,
+           {
+               "phi_star": 1.0e-3,
+               "m_star": -20.5,
+               "alpha": -1.1,
+               "beta": -0.6,
+               "m_transition": -18.5,
+           },
        ),
-       "Double power law": partial(
+       "Double power law": (
            double_power_law_lf,
-           phi_star=1.0e-3,
-           m_star=-20.5,
-           alpha=-1.4,
-           beta=-0.4,
+           {
+               "phi_star": 1.0e-3,
+               "m_star": -20.5,
+               "alpha": -1.4,
+               "beta": -0.4,
+           },
        ),
    }
 
@@ -140,26 +171,32 @@ by a bright-end cutoff without changing the underlying model function.
 
    fig, ax = plt.subplots(figsize=(7.0, 5.0))
 
-   for (label, base), color in zip(models.items(), colors):
-       cutoff = partial(
-           apply_luminosity_cutoff,
-           base_lf=base,
-           m_star=-20.5,
+   for (label, (model, model_kwargs)), color in zip(
+       models.items(),
+       colors,
+       strict=True,
+   ):
+       phi = model(absolute_mag, **model_kwargs)
+
+       cutoff_phi = apply_luminosity_cutoff(
+           absolute_mag,
+           base_lf=model,
            cutoff_power=1.0,
            cutoff_amplitude=0.08,
+           **model_kwargs,
        )
 
        ax.plot(
            absolute_mag,
-           base(absolute_mag),
+           phi,
            lw=2.5,
            ls="--",
            color=color,
-           label=f"{label}",
+           label=label,
        )
        ax.plot(
            absolute_mag,
-           cutoff(absolute_mag),
+           cutoff_phi,
            lw=3,
            color=color,
            label=f"{label} + cutoff",

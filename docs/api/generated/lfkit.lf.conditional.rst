@@ -8,4 +8,4 @@ lfkit.lf.conditional
 
    .. autosummary::
 
-      conditionalize_lf_model
+      make_conditional_lf

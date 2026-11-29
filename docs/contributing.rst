@@ -125,4 +125,4 @@ For development it is sometimes useful to run a single test, as this is much fas
 To do so, add it as a command-line argument separated from the ``tox`` invocation by a ``--``.
 For example::
 
-   tox -m test -- tests/test_luminosity_function.py
+   tox -m test -- tests/test_lumfuncs_models_schechter.py

@@ -194,4 +194,4 @@ directly from the Poggianti backend.
    z_k, kcorr, z_e, ecorr = load_poggianti1997_tables(band="V", sed="E")
 
    print("K table:", z_k[:5], kcorr[:5])
-   print("E table:", z_e[:5], ecorr[:5)
+   print("E table:", z_e[:5], ecorr[:5])

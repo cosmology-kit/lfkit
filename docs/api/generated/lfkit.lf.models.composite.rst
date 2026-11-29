@@ -9,4 +9,3 @@ lfkit.lf.models.composite
    .. autosummary::
 
       additive_lf
-      two_component_lf
