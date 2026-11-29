@@ -49,80 +49,133 @@ In the pull request, please make sure of the following:
 Running ``lfkit`` workflows
 ***************************
 
-``lfkit`` uses `tox <https://tox.wiki>`__ to run its workflows.
-For development, clone the repository and install the development dependencies::
+For development, clone the repository and install the development
+dependencies::
 
    git clone https://github.com/cosmology-kit/lfkit.git
    cd lfkit
-   pip install -e ".[dev]"
+   python -m pip install -e ".[dev]"
 
-All workflows can be run consecutively by calling tox from the project root directory::
+To include the optional PyCCL cosmology backend, install::
 
-   tox
+   python -m pip install -e ".[dev,ccl]"
 
-Specific workflows can also be run in isolation.
-The following workflows are provided:
+LFKit uses Ruff, pytest, Sphinx, and `tox <https://tox.wiki>`__
+for development and validation workflows.
 
 =======
 Linting
 =======
 
-Code for ``lfkit`` must comply with `PEP-8 <https://peps.python.org/pep-0008/>`__.
-Comments and docstrings must be compatible with `Google-style comments and docstrings <https://google.github.io/styleguide/pyguide.html#s3.8-comments-and-docstrings>`__.
+Code must comply with `PEP 8 <https://peps.python.org/pep-0008/>`__
+and use `Google-style docstrings
+<https://google.github.io/styleguide/pyguide.html#s3.8-comments-and-docstrings>`__.
 
-The linting workflow can be run using::
+Run the linting and formatting checks::
 
-   tox -e lint
+   ruff check .
+   ruff format --check .
 
-Note that tox uses `ruff <https://docs.astral.sh/ruff/>`__ as the actual linter.
-Options can be passed to `ruff check` by supplying them as command-line arguments to tox.
-For example, to address fixable linting errors, use::
+To fix automatically correctable linting issues and format the code::
 
-   tox -e lint -- --fix
+   ruff check . --fix
+   ruff format .
+
+Docstrings should describe the purpose of a function, its arguments,
+return values, and relevant exceptions rather than restating its
+implementation.
 
 =============
 Documentation
 =============
 
-Documentation is written in `reStructuredText <https://docutils.sourceforge.io/rst.html>`__.
-Code documentation is generated from docstrings, and the documentation can be built locally with::
+Documentation is written in
+`reStructuredText <https://docutils.sourceforge.io/rst.html>`__.
+API documentation is generated from source code docstrings.
+
+Build the documentation locally with::
 
    tox -e docs
 
-The new documentation will be placed in the ``docs/_build`` directory.
-Newly created rST files may need to be added to the appropriate table of contents files by hand.
+To run the doctests, build the HTML documentation, and open the
+local documentation, use::
 
-Note that ``tox -e docs`` will use the ``html`` builder of sphinx-build.
-A different builder can be selected by passing it as a command-line argument to tox.
-For example, to run the doctest build::
+   tox -e do
 
-   tox -e docs -- doctest
+The generated documentation is placed in ``docs/_build``.
+New documentation pages must be included in the appropriate
+table of contents.
 
-A list of supported options can be found on the `Builders <https://www.sphinx-doc.org/en/master/usage/builders/index.html#builders>`__ page of Sphinx.
-
-The entire documentation for the head of the main branch and all release tags can be generated using::
+Documentation for the main branch and release tags can be generated
+using::
 
    tox -e docs-releases
+
+Examples should use the public LFKit namespaces and existing
+library functionality wherever possible.
+
+Prefer model callables, parameter dictionaries, and built-in
+parameter evolution models over unnecessary lambda expressions,
+custom wrapper functions, or partial function applications.
+
+Custom callables should be introduced only when they demonstrate
+functionality that cannot be expressed using the existing public API.
 
 =======
 Testing
 =======
 
-Contributions that contain new code must include tests in the appropriate files in the ``tests`` directory.
-The test suite can be run locally with::
+Contributions that introduce new functionality must include tests
+in the appropriate files in the ``tests`` directory.
 
-   tox -m test
+Each test function must have a single-line docstring beginning
+with ``Tests that`` and ending with a period.
 
-Note that this will attempt to run the test suite for all supported Python versions.
-It will automatically skip versions which are not locally available.
+Tests should verify expected results, input validation, and relevant
+edge cases.
 
-If the test suite must be run for a specific version of Python, that specific environment can be called.
-For example, to test against Python 3.13::
+Run the core test suite::
 
-   tox -e py313
+   python -m pytest
 
-For development it is sometimes useful to run a single test, as this is much faster than running the entire test suite.
-To do so, add it as a command-line argument separated from the ``tox`` invocation by a ``--``.
-For example::
+Run a specific test file::
 
-   tox -m test -- tests/test_lumfuncs_models_schechter.py
+   python -m pytest tests/test_lumfuncs_models_schechter.py
+
+Run the scientific benchmarks::
+
+   python -m pytest -m benchmark -o addopts=""
+
+Run the complete test suite, including scientific benchmarks::
+
+   python -m pytest -o addopts=""
+
+Scientific benchmarks are marked with ``benchmark`` and are excluded
+from the default test run.
+
+Benchmarks should compare LFKit calculations against independent
+analytical expressions, numerical reference calculations, or
+published scientific results.
+
+========
+Coverage
+========
+
+Generate a coverage report::
+
+   tox -e cov
+
+Run the strict coverage check::
+
+   tox -e cov-strict
+
+======================
+Continuous integration
+======================
+
+Continuous integration tests LFKit with Python 3.10, 3.11, 3.12,
+and 3.13, including an additional configuration with PyCCL.
+
+The local Python 3.12 test environment can be run using::
+
+   tox -e py312

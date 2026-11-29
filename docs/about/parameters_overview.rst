@@ -9,12 +9,201 @@ Luminosity function parameters can depend on redshift and other physical
 quantities. LFKit separates parameter evolution from luminosity function
 evaluation so that these components can be developed and used independently.
 
-The :mod:`lfkit.parameters.evolution` module currently provides models for
-the redshift evolution of Schechter luminosity function parameters.
+The public :mod:`lfkit.parameters` namespace provides generic parameter
+evolution models and specialized redshift evolution models for Schechter
+luminosity function parameters.
+
+Generic models can describe dependencies on redshift, halo mass,
+stellar mass, environment, or other physical quantities without
+assuming a particular luminosity function model.
+
+
+Generic parameter evolution
+---------------------------
+
+Let :math:`x` denote an independent variable and :math:`x_0` a
+reference coordinate or scale.
+
+The generic parameter evolution models are summarized below.
+
+.. list-table::
+   :header-rows: 1
+   :widths: 35 45 20
+
+   * - Model
+     - Functional form
+     - Default reference
+   * - ``linear``
+     - :math:`a+b(x-x_0)`
+     - :math:`x_0=0`
+   * - ``quadratic``
+     - :math:`a+b(x-x_0)+c(x-x_0)^2`
+     - :math:`x_0=0`
+   * - ``power_law``
+     - :math:`A[(x+c)/x_0]^p`
+     - :math:`x_0=1`
+   * - ``log_linear``
+     - :math:`a+b\log_{10}(x/x_0)`
+     - :math:`x_0=1`
+   * - ``exponential10``
+     - :math:`A10^{b(x-x_0)}`
+     - :math:`x_0=0`
+   * - ``exponential10_quadratic``
+     - :math:`A10^{b(x-x_0)+c(x-x_0)^2}`
+     - :math:`x_0=0`
+   * - ``double_power_law``
+     - :math:`A(x/x_0)^p(1+x/x_0)^{q-p}`
+     - :math:`x_0=1`
+
+For the linear, quadratic, and log-linear models, the intercept
+:math:`a` is the parameter value at the reference coordinate.
+
+For the exponential models, the amplitude :math:`A` is the parameter
+value at the reference coordinate.
+
+For the power-law model, the amplitude is the parameter value where
+:math:`x+c=x_0`. The offset :math:`c` defaults to zero.
+
+The double power-law model approaches slopes :math:`p` and :math:`q`
+below and above the reference scale, respectively. Its amplitude
+is an overall normalization rather than the value at the transition:
+
+.. math::
+
+   f(x_0) = A 2^{q-p}.
+
+The reference scale must be positive for the power-law, log-linear,
+and double power-law models. The log-linear and double power-law
+models also require positive independent variables.
+
+
+Direct evaluation
+^^^^^^^^^^^^^^^^^
+
+Generic models can be imported and evaluated directly.
+
+.. testcode::
+
+   import numpy as np
+
+   from lfkit.parameters import linear, power_law
+
+   z = np.linspace(0.0, 2.0, 100)
+
+   phi_star = power_law(
+       z,
+       amplitude=1e-3,
+       exponent=0.8,
+       offset=1.0,
+   )
+
+   m_star = linear(
+       z,
+       intercept=-20.5,
+       slope=-0.7,
+       x_ref=0.1,
+   )
+
+   assert phi_star.shape == z.shape
+   assert m_star.shape == z.shape
+
+
+Named parameter models
+^^^^^^^^^^^^^^^^^^^^^^
+
+The same models can be evaluated by name using
+``evaluate_parameter_model``.
+
+.. testcode::
+
+   import numpy as np
+
+   from lfkit.parameters import evaluate_parameter_model
+
+   halo_mass = np.geomspace(1e10, 1e15, 100)
+
+   luminosity = evaluate_parameter_model(
+       halo_mass,
+       model="double_power_law",
+       amplitude=1e10,
+       low_slope=3.0,
+       high_slope=0.3,
+       x_ref=1e12,
+   )
+
+   assert luminosity.shape == halo_mass.shape
+   assert np.all(luminosity > 0.0)
+
+
+Declarative conditional models
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+Parameter evolution models can be supplied directly to conditional
+luminosity functions using dictionaries containing the model name
+and its keyword arguments.
+
+.. testcode::
+
+   import numpy as np
+
+   from lfkit.models import make_conditional_lf, schechter
+
+   magnitude = np.linspace(-24.0, -16.0, 200)
+   redshift = np.linspace(0.0, 2.0, 100)
+
+   clf = make_conditional_lf(schechter)
+
+   clf_kwargs = {
+       "phi_star": {
+           "model": "power_law",
+           "amplitude": 1e-3,
+           "exponent": 0.8,
+           "offset": 1.0,
+       },
+       "m_star": {
+           "model": "linear",
+           "intercept": -20.5,
+           "slope": -0.7,
+           "x_ref": 0.1,
+       },
+       "alpha": -1.1,
+   }
+
+   phi = clf(
+       magnitude[None, :],
+       redshift[:, None],
+       **clf_kwargs,
+   )
+
+   assert phi.shape == (100, 200)
+   assert np.all(phi >= 0.0)
+
+Parameters that do not evolve can be supplied as numerical values.
+
+Declarative parameter dictionaries require exactly one conditioning
+variable. For multiple conditioning variables, parameters may be
+supplied as broadcast-compatible numerical arrays or custom callables
+accepting the supplied conditioning variables.
+
+Composite luminosity functions can specify independent parameter
+evolution models for each component.
+
+See :doc:`../examples/conditional_luminosity_function` for conditional
+models, population decomposition, and conditional integration.
+
+
+Specialized redshift evolution
+------------------------------
+
+LFKit also provides specialized models for the normalization,
+characteristic magnitude, and faint-end slope of Schechter
+luminosity functions.
+
+These models retain their own parameter conventions and registries.
 
 
 Density evolution
------------------
+^^^^^^^^^^^^^^^^^
 
 The normalization of the luminosity function may remain constant,
 
@@ -36,7 +225,7 @@ The available models are ``constant`` and ``linear_p``.
 
 
 Luminosity evolution
---------------------
+^^^^^^^^^^^^^^^^^^^^
 
 The characteristic absolute magnitude may remain constant,
 
@@ -59,7 +248,7 @@ The available models are ``constant`` and ``linear_q``.
 
 
 Faint-end slope evolution
--------------------------
+^^^^^^^^^^^^^^^^^^^^^^^^^
 
 The faint-end slope may remain constant,
 
@@ -79,10 +268,10 @@ The available models are ``constant`` and ``linear``.
 
 
 Parameter evaluation
---------------------
+^^^^^^^^^^^^^^^^^^^^
 
 All three parameters can be evaluated together using
-:func:`lfkit.parameters.evolution.evaluate_lf_parameters`.
+``evaluate_lf_parameters``.
 
 .. testcode::
 
@@ -110,9 +299,9 @@ All three parameters can be evaluated together using
 Scalar and array-valued parameters
 ----------------------------------
 
-Parameter evolution functions accept scalar and array-like redshift inputs.
+Parameter evolution functions accept scalar and array-like inputs.
 Numerical coefficients may also be arrays, provided they can be broadcast
-to the shape of the redshift input.
+to the shape of the independent variable.
 
 All evaluated parameters are returned as float64 NumPy arrays.
 Broadcast parameter arrays may be read-only.
@@ -140,8 +329,12 @@ Broadcast parameter arrays may be read-only.
 Validation
 ----------
 
-Redshift inputs, numerical coefficients, and evaluated parameter values
-must be finite.
+Independent variables, numerical coefficients, and evaluated parameter
+values must be finite.
+
+Generic parameter models may return signed values. When used as
+luminosity function parameters, the values must satisfy the physical
+domain of the selected luminosity function model.
 
 Luminosity function normalization must be non-negative.
 Zero normalization is permitted.
@@ -159,7 +352,7 @@ custom models evaluated through ``evaluate_lf_parameters``.
 Custom parameter models
 -----------------------
 
-Users can register their own parameter evolution functions using
+Users can register their own specialized redshift evolution functions using
 ``register_phi_star_model``, ``register_m_star_model``, and
 ``register_alpha_model``.
 
@@ -168,5 +361,8 @@ required model-specific keyword arguments.
 
 Its output must be broadcastable to the shape of the redshift input.
 
-Available models can be inspected using
-:func:`lfkit.parameters.evolution.available_lf_parameter_models`.
+The registered redshift evolution models can be inspected using
+``available_lf_parameter_models``.
+
+These registries are separate from the generic models supported by
+``evaluate_parameter_model``.

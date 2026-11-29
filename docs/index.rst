@@ -5,17 +5,21 @@
 |lfkitlogo| LFKit
 =================
 
-**LFKit** is a Python toolkit for modelling galaxy luminosity functions,
-photometric corrections, magnitude conversions, and magnitude-limited catalog
-selection.
+**LFKit** is a modular Python toolkit for modelling galaxy luminosity
+functions, conditional galaxy populations, photometric corrections,
+and survey selection effects.
 
-It provides a modular interface for turning luminosity function models into
-number densities, completeness fractions, LF-weighted redshift trends, and
-observable or missing catalog populations. The same machinery can be used in
-photometric redshift modelling, intrinsic alignment modelling, cluster science,
-GW-cosmology catalog completeness, survey forecasting, or any analysis that
-connects galaxy luminosities, magnitudes, redshift evolution, and observed
-catalog limits.
+It provides independent, composable functions for evaluating luminosity
+functions, describing parameter evolution, combining galaxy populations,
+and computing number densities, luminosity densities, population fractions,
+halo occupation statistics, and catalog completeness.
+
+Photometric conversions, corrections, and cosmological calculations
+connect these models to observed galaxy populations.
+
+LFKit can be used in photometric redshift modelling, intrinsic alignment
+modelling, galaxy clustering, galaxy-galaxy lensing, cluster science,
+GW-cosmology catalog completeness, and cosmological forecasting.
 
 Getting started
 ---------------
@@ -35,8 +39,8 @@ the examples section for executable workflows with plots.
 
          **Theory and overview**
 
-      Core concepts, conventions, and package scope, including luminosity
-      functions, photometry, corrections, and catalog selection.
+      Core concepts, parameter evolution, photometric conventions,
+      corrections, and cosmological calculations.
 
    .. grid-item-card::
       :link: examples/index
@@ -47,8 +51,8 @@ the examples section for executable workflows with plots.
 
          **Examples**
 
-      Runnable examples for luminosity function models, magnitude conversions,
-      integrals, corrections, redshift trends, and catalog completeness.
+      Runnable examples for luminosity functions, conditional populations,
+      integrals, photometry, corrections, and survey selection.
 
 Documentation
 -------------

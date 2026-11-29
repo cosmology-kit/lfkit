@@ -19,20 +19,21 @@ effects, and cosmological calculations.
 ## Features
 
 - **Luminosity functions:** Schechter, Gaussian, power-law, Saunders, gamma,
-  composite, and non-parametric models.
-- **Conditional luminosity functions:** halo-mass-dependent galaxy populations
-  and occupation statistics.
-- **Parameter evolution:** redshift-dependent luminosity function parameters
-  with built-in and custom evolution models.
+  and non-parametric models, including generalized bright-end cutoffs
+  and additive galaxy populations.
+- **Conditional luminosity functions:** models with one or more conditioning
+  variables, central and satellite populations, Cacciato CLFs,
+  and halo occupation statistics.
+- **Parameter evolution:** generic and redshift-specific evolution models,
+  declarative parameter dictionaries, and custom parameter dependencies.
 - **Luminosity function integrals:** number densities, luminosity densities,
-  mean luminosities, and selection-weighted integrals.
+  mean luminosities, and conditional and selection-weighted integrals.
 - **Galaxy population fractions:** red, blue, and general population fractions.
-- **Survey selection:** magnitude windows, catalog completeness, and
-  luminosity-function-based redshift distributions.
+- **Survey selection:** magnitude windows, smooth selection functions,
+  catalog completeness, and luminosity-function-based redshift distributions.
 - **Photometric corrections:** k-corrections and signed evolution corrections
   using Poggianti (1997) tables and the kcorrect backend.
-- **Photometry:** magnitude, luminosity, and flux conversions, including
-  little-h conventions.
+- **Photometry:** magnitude, luminosity, and flux conversions.
 - **Cosmology:** distances, expansion history, comoving volumes, and lookback
   times with Astropy and optional PyCCL support.
 
@@ -67,6 +68,43 @@ print(available_lf_models())
 
 lf = get_lf_model("schechter")
 ```
+
+Construct a conditional luminosity function with evolving parameters:
+
+```python
+import numpy as np
+
+from lfkit.models import make_conditional_lf, schechter
+
+magnitude = np.linspace(-24.0, -16.0, 200)
+redshift = np.linspace(0.0, 2.0, 100)
+
+clf = make_conditional_lf(schechter)
+
+clf_kwargs = {
+    "phi_star": {
+        "model": "power_law",
+        "amplitude": 1e-3,
+        "exponent": 0.8,
+        "offset": 1.0,
+    },
+    "m_star": {
+        "model": "linear",
+        "intercept": -20.5,
+        "slope": -0.7,
+    },
+    "alpha": -1.1,
+}
+
+phi = clf(
+    magnitude[None, :],
+    redshift[:, None],
+    **clf_kwargs,
+)
+```
+
+The same conditional model and parameter dictionary can be reused for
+conditional number densities and weighted integrals.
 
 Construct photometric corrections:
 

@@ -5,16 +5,14 @@
 |lfkitlogo| Examples
 ====================
 
-This page gives a high-level overview of LFKit's functional API, how the
-main example pages fit together, and which tools to use for different
-scientific calculations.
+LFKit provides independent, composable functions for modelling galaxy
+luminosity functions and performing related astrophysical calculations.
 
-LFKit is organized around independent, composable functions for luminosity
-function modeling, integration, population fractions, completeness,
-redshift-density calculations, photometric conversions, and corrections.
+Models, parameter dictionaries, photometric corrections, selection
+functions, and cosmological quantities can be combined without requiring
+a shared model object.
 
-Models, model parameters, correction functions, and cosmological quantities
-are supplied explicitly to the calculations that require them.
+All examples use the public LFKit namespaces.
 
 .. toctree::
    :maxdepth: 1
@@ -31,96 +29,52 @@ are supplied explicitly to the calculations that require them.
    poggianti_examples
 
 
-Start here
-----------
+Basic workflow
+--------------
 
-Luminosity function models are available as independent callables in
-:mod:`lfkit.lf.models`.
+Select a luminosity function model and specify its parameters.
 
-For example, a Schechter model can be imported directly:
+.. testcode::
 
-.. code-block:: python
+   import numpy as np
 
    from lfkit.models import schechter
 
-   lf = schechter
+   magnitude = np.linspace(-24.0, -16.0, 200)
 
    lf_kwargs = {
-       "phi_star": 1.0e-3,
+       "phi_star": 1e-3,
        "m_star": -20.5,
        "alpha": -1.1,
    }
 
-Alternatively, the same model can be retrieved from the model registry:
+   phi = schechter(magnitude, **lf_kwargs)
 
-.. testcode::
+   assert phi.shape == magnitude.shape
 
-   from lfkit.models import get_lf_model
-   from lfkit.models import schechter
-
-   lf = get_lf_model("schechter")
-
-   assert lf is schechter
-
-The model callable and its parameters can then be reused across different
-calculations without constructing a luminosity function object.
-
-
-Basic workflow
---------------
-
-A typical LFKit workflow consists of four steps:
-
-1. Select a luminosity function model.
-2. Specify the model parameters.
-3. Evaluate the model or pass it to a calculation function.
-4. Supply survey limits, correction functions, or cosmological quantities
-   when required.
-
-For example, luminosity function integration is performed using functions
-from :mod:`lfkit.lf.integrals`.
-
-The same model callable and parameter dictionary can be reused for
+The same model and parameter dictionary can be reused for integrations,
 population fractions, completeness calculations, and redshift-density
 predictions.
 
-This separation makes it possible to change the luminosity function,
-photometric corrections, cosmology, or selection model independently.
+.. testcode::
 
+   from lfkit.lf import integrated_number_density
 
-Main API areas
---------------
+   number_density = integrated_number_density(
+       0.5,
+       schechter,
+       m_bright=-24.0,
+       m_faint=-18.0,
+       lf_kwargs=lf_kwargs,
+   )
 
-.. list-table::
-   :header-rows: 1
-   :widths: 35 65
+   assert number_density > 0.0
 
-   * - Module
-     - Purpose
-   * - :mod:`lfkit.lf.models`
-     - Ordinary luminosity function models.
-   * - :mod:`lfkit.lf.registry`
-     - Model discovery and callable retrieval.
-   * - :mod:`lfkit.lf.conditional`
-     - Conditional luminosity function models.
-   * - :mod:`lfkit.lf.conditional_integrals`
-     - Integrals of conditional luminosity functions.
-   * - :mod:`lfkit.lf.integrals`
-     - Number densities, luminosity densities, and weighted integrals.
-   * - :mod:`lfkit.lf.fractions`
-     - Population fractions and ratios between luminosity functions.
-   * - :mod:`lfkit.lf.completeness`
-     - Magnitude-limited catalog completeness.
-   * - :mod:`lfkit.lf.redshift_density`
-     - Luminosity-function-weighted redshift distributions.
-   * - :mod:`lfkit.photometry.magnitudes`
-     - Apparent and absolute magnitude conversions.
-   * - :mod:`lfkit.photometry.luminosities`
-     - Luminosity conversions and ratios.
-   * - :mod:`lfkit.corrections.evaluators`
-     - Construction and evaluation of photometric corrections.
-   * - :mod:`lfkit.parameters.evolution`
-     - Redshift-dependent luminosity function parameters.
+For conditional luminosity functions, model parameters may also be
+specified using named parameter evolution models.
+
+See :doc:`../about/parameters_overview` for the available evolution
+models and their mathematical definitions.
 
 
 Which tool do I need?
@@ -130,51 +84,64 @@ Which tool do I need?
    :header-rows: 1
    :widths: 35 35 30
 
-   * - Task
-     - Use
-     - Example page
-   * - Evaluate or compare luminosity function models
-     - ``lfkit.lf.models``
+   * - Scientific task
+     - Function
+     - Examples
+   * - Evaluate luminosity functions
+     - ``schechter`` and other models
      - :doc:`lf_models/index`
-   * - Integrate a luminosity function over absolute magnitude
-     - ``lfkit.lf.integrals``
+   * - Combine galaxy populations
+     - ``additive_lf``
+     - :doc:`lf_models/composite_models`
+   * - Construct conditional luminosity functions
+     - ``make_conditional_lf``
+     - :doc:`conditional_luminosity_function`
+   * - Model central and satellite galaxies
+     - ``cacciato_clf``
+     - :doc:`conditional_luminosity_function`
+   * - Compute conditional abundances or halo occupation
+     - ``conditional_number_density``
+     - :doc:`conditional_luminosity_function`
+   * - Compute conditional weighted integrals
+     - ``conditional_weighted_density``
+     - :doc:`conditional_luminosity_function`
+   * - Compute galaxy number densities
+     - ``integrated_number_density``
      - :doc:`magnitude_integrals`
-   * - Compute population fractions and luminosity function ratios
-     - ``lfkit.lf.fractions``
+   * - Compute luminosity densities
+     - ``integrated_luminosity_density``
+     - :doc:`magnitude_integrals`
+   * - Apply magnitude-dependent selection
+     - ``selection_weighted_number_density``
+     - :doc:`magnitude_integrals`
+   * - Compute galaxy population fractions
+     - ``fraction_from_lf``
      - :doc:`fractions`
-   * - Convert between apparent and absolute magnitudes
-     - ``lfkit.photometry.magnitudes``
-     - :doc:`magnitudes_and_luminosities`
-   * - Compute luminosity ratios
-     - ``lfkit.photometry.luminosities``
-     - :doc:`magnitudes_and_luminosities`
-   * - Estimate observed and missing galaxy fractions
-     - ``lfkit.lf.completeness``
+   * - Estimate catalog completeness
+     - ``catalog_fraction``
      - :doc:`catalog_completeness`
-   * - Build magnitude-limited or volume-weighted redshift trends
-     - ``lfkit.lf.redshift_density``
+   * - Build redshift distributions
+     - ``lf_weighted_redshift_density``
      - :doc:`redshift_density`
-   * - Model conditional galaxy populations
-     - ``lfkit.lf.conditional``
-     - :doc:`conditional_luminosity_function`
-   * - Integrate conditional luminosity functions
-     - ``lfkit.lf.conditional_integrals``
-     - :doc:`conditional_luminosity_function`
+   * - Convert apparent and absolute magnitudes
+     - ``absolute_magnitude``, ``apparent_magnitude``
+     - :doc:`magnitudes_and_luminosities`
+   * - Convert magnitudes and luminosities
+     - ``luminosity_from_magnitude``
+     - :doc:`magnitudes_and_luminosities`
    * - Construct kcorrect-based corrections
      - ``make_kcorrect_correction``
      - :doc:`kcorrect_examples`
    * - Construct Poggianti corrections
      - ``make_poggianti_corrections``
      - :doc:`poggianti_examples`
-   * - Discover available model names
-     - ``lfkit.lf.registry``
+   * - Discover available luminosity function models
+     - ``available_lf_models``
      - :doc:`lf_models/model_registry`
 
 
 Example pages
 -------------
-
-The examples are split by topic so that each page stays focused.
 
 .. grid:: 2
    :gutter: 2
@@ -188,12 +155,12 @@ The examples are split by topic so that each page stays focused.
 
          **Luminosity function models**
 
-      Evaluate and compare ordinary luminosity function models,
-      including evolving models and model surfaces.
+      Evaluate and compare luminosity function models, including
+      generalized Schechter models and additive populations.
 
       .. card-footer::
 
-         *API:* ``lfkit.lf.models``
+         *API:* ``lfkit.models``
 
    .. grid-item-card::
       :link: magnitude_integrals
@@ -204,12 +171,12 @@ The examples are split by topic so that each page stays focused.
 
          **Magnitude integrals**
 
-      Compute number density, luminosity density, mean luminosity,
-      and selection-weighted integrals over absolute magnitude.
+      Compute number densities, luminosity densities, mean luminosities,
+      and integrals with magnitude-dependent selection functions.
 
       .. card-footer::
 
-         *API:* ``lfkit.lf.integrals``
+         *API:* ``lfkit.lf``
 
    .. grid-item-card::
       :link: fractions
@@ -225,7 +192,7 @@ The examples are split by topic so that each page stays focused.
 
       .. card-footer::
 
-         *API:* ``lfkit.lf.fractions``
+         *API:* ``lfkit.lf``
 
    .. grid-item-card::
       :link: magnitudes_and_luminosities
@@ -257,7 +224,7 @@ The examples are split by topic so that each page stays focused.
 
       .. card-footer::
 
-         *API:* ``lfkit.lf.redshift_density``
+         *API:* ``lfkit.lf``
 
    .. grid-item-card::
       :link: catalog_completeness
@@ -273,7 +240,7 @@ The examples are split by topic so that each page stays focused.
 
       .. card-footer::
 
-         *API:* ``lfkit.lf.completeness``
+         *API:* ``lfkit.lf``
 
    .. grid-item-card::
       :link: conditional_luminosity_function
@@ -284,13 +251,12 @@ The examples are split by topic so that each page stays focused.
 
          **Conditional luminosity functions**
 
-      Model and integrate luminosity distributions conditioned
-      on another variable, such as halo mass.
+      Model conditional galaxy populations, declarative parameter
+      evolution, Cacciato CLFs, and halo occupation statistics.
 
       .. card-footer::
 
-         *API:* ``lfkit.lf.conditional`` and
-         ``lfkit.lf.conditional_integrals``
+         *API:* ``lfkit.lf``
 
    .. grid-item-card::
       :link: lf_models/model_registry
@@ -305,7 +271,7 @@ The examples are split by topic so that each page stays focused.
 
       .. card-footer::
 
-         *API:* ``lfkit.lf.registry``
+         *API:* ``lfkit.models``
 
    .. grid-item-card::
       :link: kcorrect_examples
@@ -321,7 +287,7 @@ The examples are split by topic so that each page stays focused.
 
       .. card-footer::
 
-         *API:* ``make_kcorrect_correction``
+         *API:* ``lfkit.corrections``
 
    .. grid-item-card::
       :link: poggianti_examples
@@ -337,188 +303,4 @@ The examples are split by topic so that each page stays focused.
 
       .. card-footer::
 
-         *API:* ``make_poggianti_corrections``
-
-
-Luminosity function models
---------------------------
-
-The model modules provide mathematical descriptions of galaxy populations,
-including Schechter, Gaussian, power-law, gamma, Saunders, composite,
-and non-parametric luminosity functions.
-
-Models can be evaluated independently of the integration, completeness,
-and redshift-density calculations.
-
-See :doc:`lf_models/index` for model definitions and executable examples.
-
-
-Magnitude integrals
--------------------
-
-Functions in :mod:`lfkit.lf.integrals` integrate luminosity functions
-over absolute magnitude.
-
-These calculations include number density, luminosity density, mean
-luminosity, and selection-weighted quantities.
-
-See :doc:`magnitude_integrals` for executable examples.
-
-
-Population fractions
---------------------
-
-Functions in :mod:`lfkit.lf.fractions` compare luminosity functions
-describing different galaxy populations.
-
-These calculations are useful for estimating red and blue galaxy
-fractions, relative population abundances, and magnitude-dependent
-population ratios.
-
-See :doc:`fractions` for executable examples.
-
-
-Completeness calculations
--------------------------
-
-Functions in :mod:`lfkit.lf.completeness` quantify the effect of
-apparent magnitude limits on an underlying galaxy population.
-
-They can be used to compute observed and missing number densities,
-catalog fractions, and out-of-catalog fractions.
-
-See :doc:`catalog_completeness` for executable examples.
-
-
-Redshift-density calculations
------------------------------
-
-Functions in :mod:`lfkit.lf.redshift_density` connect luminosity
-functions to redshift-dependent galaxy abundances.
-
-Magnitude limits, luminosity distances, photometric corrections,
-and volume weights can be supplied as separate inputs.
-
-These calculations are useful for survey modeling, tomographic
-redshift distributions, and cosmological forecasting.
-
-See :doc:`redshift_density` for executable examples.
-
-
-Magnitude and luminosity conversions
-------------------------------------
-
-The photometry modules provide independent functions for converting
-between apparent magnitude, absolute magnitude, luminosity distance,
-and luminosity ratios.
-
-These functions do not require a luminosity function model.
-
-See :doc:`magnitudes_and_luminosities` for executable examples.
-
-
-Conditional luminosity functions
---------------------------------
-
-Conditional luminosity functions describe galaxy populations whose
-luminosity distributions depend on another physical variable.
-
-The conditioning variable can represent halo mass, stellar mass,
-redshift, environment, richness, or another quantity.
-
-LFKit separates conditional model evaluation from conditional
-integration through two modules:
-
-- :mod:`lfkit.lf.conditional`
-- :mod:`lfkit.lf.conditional_integrals`
-
-See :doc:`conditional_luminosity_function` for executable examples.
-
-
-Photometric corrections
------------------------
-
-Photometric corrections are constructed as independent callables
-using functions from :mod:`lfkit.corrections.evaluators`.
-
-For Poggianti corrections:
-
-.. code-block:: python
-
-   from lfkit.corrections import make_poggianti_corrections
-
-   k_func, e_func = make_poggianti_corrections(
-       band="V",
-       gal_type="E",
-   )
-
-For kcorrect-based corrections:
-
-.. code-block:: python
-
-   from lfkit.corrections import make_kcorrect_correction
-
-   k_func = make_kcorrect_correction(
-       response_out="sdss_r0",
-       color=("sdss_g0", "sdss_r0"),
-       color_value=0.8,
-   )
-
-The resulting correction callables can be evaluated directly or
-supplied to calculations that require photometric corrections.
-
-The magnitude convention used by LFKit is:
-
-.. math::
-
-   M = m - \mu - K - E,
-
-or equivalently,
-
-.. math::
-
-   m = M + \mu + K + E.
-
-See the correction-specific pages for executable examples:
-
-- :doc:`kcorrect_examples`
-- :doc:`poggianti_examples`
-
-For the scientific definitions and backend descriptions, see
-:doc:`../about/corrections_overview`.
-
-
-Model discovery
----------------
-
-The model registries provide functions for discovering available
-models and retrieving model callables by name.
-
-.. code-block:: python
-
-   from lfkit.models import (
-       available_lf_models,
-       available_lf_from_m_models,
-       get_lf_model,
-       get_lf_from_m_model,
-   )
-   from lfkit.parameters import available_lf_parameter_models
-
-   available_lf_models()
-   available_lf_from_m_models()
-   available_lf_parameter_models()
-
-   lf = get_lf_model("schechter")
-   lf_from_m = get_lf_from_m_model("schechter")
-
-See :doc:`lf_models/model_registry` for more examples.
-
-
-Next steps
-----------
-
-Start with the luminosity function models and then choose the
-calculation that matches your scientific use case.
-
-All calculation modules are independent and can be combined
-without requiring a shared model object.
+         *API:* ``lfkit.corrections``

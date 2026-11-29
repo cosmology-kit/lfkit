@@ -5,14 +5,25 @@
 |lfkitlogo| About LFKit
 =======================
 
-LFKit is a Python toolkit for working with galaxy luminosity functions
-and the photometric quantities required to construct them from
-observational data.
+LFKit is a Python toolkit for modelling galaxy luminosity functions
+and connecting galaxy populations to observed photometric quantities.
 
-The package provides lightweight building blocks for converting observed
-galaxy photometry into rest-frame quantities and for modelling galaxy
-luminosity functions used in astrophysical and cosmological analyses.
+The package separates luminosity function models, parameter evolution,
+population statistics, photometric corrections, and cosmological
+calculations into independent, composable components.
 
+Luminosity functions may describe individual galaxy populations,
+combinations of populations, or distributions conditioned on physical
+quantities such as redshift, halo mass, and stellar mass.
+
+These models can be integrated to obtain galaxy abundances, luminosity
+densities, population fractions, and halo occupation statistics.
+
+The following pages describe the mathematical conventions and
+supporting calculations used throughout LFKit.
+
+For luminosity function definitions and executable scientific workflows,
+see :doc:`../examples/index`.
 
 Core components
 ^^^^^^^^^^^^^^^
@@ -72,9 +83,9 @@ Core components
 
          **Parameter Evolution**
 
-      Models for the evolution of luminosity function parameters,
-      including normalization, characteristic magnitude, and faint-end
-      slope, with support for custom parameter dependencies.
+      Generic parameter evolution models and specialized redshift
+      evolution models, including declarative parameter dependencies
+      for conditional luminosity functions.
 
 
 .. toctree::
