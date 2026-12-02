@@ -28,6 +28,7 @@ All examples use the public LFKit namespaces.
    fractions
    catalog_completeness
    kcorrect_examples
+   kcorrect_grids
    poggianti_examples
 
 
@@ -140,6 +141,9 @@ Which tool do I need?
    * - Construct kcorrect-based corrections
      - ``make_kcorrect_correction``
      - :doc:`kcorrect_examples`
+   * - Construct and reuse K-correction grids
+     - ``build_kcorr_grid_package``, ``kcorr_interpolators``
+     - :doc:`kcorrect_grids`
    * - Construct Poggianti corrections
      - ``make_poggianti_corrections``
      - :doc:`poggianti_examples`
@@ -324,6 +328,22 @@ Example pages
 
       Construct k-correction callables using rest-frame color
       constraints and photometric response curves.
+
+      .. card-footer::
+
+         *API:* ``lfkit.corrections``
+
+   .. grid-item-card::
+      :link: kcorrect_grids
+      :link-type: doc
+      :shadow: md
+
+      .. card-header::
+
+         **K-correction grids**
+
+      Construct, interpolate, save, and load reusable
+      K-correction tables for multiple template anchors.
 
       .. card-footer::
 

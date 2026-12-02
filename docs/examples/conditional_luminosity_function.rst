@@ -2037,3 +2037,99 @@ than a comoving number density.
    ax.legend(frameon=True, fontsize=LEGEND_SIZE, loc="best")
 
    plt.tight_layout()
+
+
+Multiple conditioning variables
+-------------------------------
+
+A conditional luminosity function may depend on multiple physical
+variables simultaneously.
+
+This example constructs a Schechter luminosity function conditioned
+on both halo mass and redshift.
+
+The normalization follows a power law in halo mass, while the
+characteristic magnitude evolves linearly with redshift.
+
+The parameters are illustrative and do not represent a calibrated
+galaxy population model.
+
+.. plot::
+   :include-source: True
+   :width: 720
+
+   import numpy as np
+   import matplotlib.pyplot as plt
+   import cmasher as cmr
+
+   from lfkit.lf import make_conditional_lf
+   from lfkit.models import schechter
+   from lfkit.parameters import linear, power_law
+
+   LABEL_SIZE = 15
+   TICK_SIZE = 13
+   TITLE_SIZE = 17
+   LEGEND_SIZE = 13
+
+   magnitude = np.linspace(-25.0, -17.0, 400)
+   halo_masses = np.array([1.0e12, 1.0e13, 1.0e14])
+   redshifts = np.array([0.0, 0.5, 1.0])
+
+   conditional_lf = make_conditional_lf(schechter)
+
+   phi_star = power_law(
+       halo_masses,
+       amplitude=0.5,
+       exponent=0.8,
+       x_ref=1.0e12,
+   )
+
+   m_star = linear(
+       redshifts,
+       intercept=-20.5,
+       slope=-0.8,
+   )
+
+   phi = conditional_lf(
+       magnitude[None, None, :],
+       halo_masses[:, None, None],
+       redshifts[None, :, None],
+       phi_star=phi_star[:, None, None],
+       m_star=m_star[None, :, None],
+       alpha=-1.1,
+   )
+
+   colors = cmr.take_cmap_colors(
+       "cmr.guppy", len(halo_masses), cmap_range=(0.0, 1.0)
+   )
+
+   fig, axes = plt.subplots(
+       1, 3,
+       figsize=(13.0, 4.5),
+       sharex=True,
+       sharey=True,
+   )
+
+   for j, (ax, z) in enumerate(zip(axes, redshifts)):
+       for i, (mass, color) in enumerate(zip(halo_masses, colors)):
+           ax.plot(
+               magnitude,
+               phi[i, j],
+               lw=3,
+               color=color,
+               label=rf"$\log_{{10}} M_h={np.log10(mass):.0f}$",
+           )
+
+       ax.set_yscale("log")
+       ax.set_ylim(1.0e-3, 1.0e3)
+       ax.set_xlabel("Absolute magnitude", fontsize=LABEL_SIZE)
+       ax.set_title(rf"$z={z:.1f}$", fontsize=TITLE_SIZE)
+       ax.tick_params(axis="both", labelsize=TICK_SIZE)
+
+   axes[0].set_ylabel(
+       r"$\Phi(M\mid M_h,z)$ [galaxies per halo per mag]",
+       fontsize=LABEL_SIZE,
+   )
+
+   axes[-1].legend(frameon=True, fontsize=LEGEND_SIZE)
+   fig.tight_layout()

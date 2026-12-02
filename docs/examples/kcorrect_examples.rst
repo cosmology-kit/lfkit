@@ -1,5 +1,9 @@
-kcorrect examples
-=================
+.. |lfkitlogo| image:: /_static/logos/lfkit_logo-icon.png
+   :alt: LFKit logo
+   :width: 50px
+
+|lfkitlogo| kcorrect examples
+=============================
 
 This page provides basic, executable examples showing how to use
 :func:`~lfkit.corrections.evaluators.make_kcorrect_correction` to compute **k-corrections** :math:`k(z)` using the
@@ -251,8 +255,6 @@ Cross-survey example: SDSS vs DECam vs Suprime-Cam
 In this example we evaluate :math:`k(z)` for multiple surveys (different output
 response curves) while keeping the same SDSS rest-frame color anchor.
 
-If a response curve is missing in your local kcorrect installation, the example
-skips that survey so docs builds do not fail.
 
 .. plot::
    :include-source: True
@@ -287,21 +289,18 @@ skips that survey so docs builds do not fail.
    plt.figure(figsize=(8.0, 5.6))
 
    for survey, response_out in surveys:
-       try:
-           k_blue = make_kcorrect_correction(
-               response_out=response_out,
-               color=color,
-               color_value=color_value_blue,
-               anchor_z0=True,
-           )
-           k_red = make_kcorrect_correction(
-               response_out=response_out,
-               color=color,
-               color_value=color_value_red,
-               anchor_z0=True,
-           )
-       except Exception:
-           continue
+       k_blue = make_kcorrect_correction(
+           response_out=response_out,
+           color=color,
+           color_value=color_value_blue,
+           anchor_z0=True,
+       )
+       k_red = make_kcorrect_correction(
+           response_out=response_out,
+           color=color,
+           color_value=color_value_red,
+           anchor_z0=True,
+       )
 
        plt.plot(
            z, k_blue(z),
@@ -408,42 +407,250 @@ Registering a custom response curve
 You can write a kcorrect-format ``.dat`` response curve file to a directory of
 your choice, then point LFKit/kcorrect at that directory via ``response_dir=...``.
 
-.. code-block:: python
+.. plot::
+   :include-source: True
+   :width: 620
+
+   from tempfile import TemporaryDirectory
 
    import numpy as np
+   import matplotlib.pyplot as plt
+   import cmasher as cmr
 
    from lfkit.corrections import (
-       write_kcorrect_response,
-       list_available_responses,
+       make_kcorrect_correction,
        require_responses,
+       write_kcorrect_response,
    )
 
-   # Example toy response curve (replace with your real throughput data)
-   wave_A = np.linspace(3500.0, 9500.0, 400)  # Angstrom
-   thr = np.exp(-0.5 * ((wave_A - 6200.0) / 600.0) ** 2)
-
-   out_dir = "my_kcorrect_responses"
-   name = "my_survey_r"
-
-   write_kcorrect_response(
-       name=name,
-       wave_angst=wave_A,
-       throughput=thr,
-       out_dir=out_dir,
-       normalize=True,
+   wavelength = np.linspace(3500.0, 9500.0, 400)
+   throughput = np.exp(
+       -0.5 * ((wavelength - 6200.0) / 600.0) ** 2
    )
 
-   # Confirm it exists
-   print("Now available (first 30):", list_available_responses(out_dir)[:30])
-   require_responses([name], response_dir=out_dir)
+   redshift = np.linspace(0.0, 2.0, 400)
 
-   # Use it as an output response in make_kcorrect_correction(...)
-   from lfkit.corrections import make_kcorrect_correction
+   with TemporaryDirectory() as directory:
+       write_kcorrect_response(
+           name="my_survey_r",
+           wave_angst=wavelength,
+           throughput=throughput,
+           out_dir=directory,
+           normalize=True,
+       )
 
-   k_func = make_kcorrect_correction(
-       response_out=name,
+       require_responses(
+           ["my_survey_r"],
+           response_dir=directory,
+       )
+
+       custom_correction = make_kcorrect_correction(
+           z_grid=redshift,
+           response_out="my_survey_r",
+           color=("sdss_g0", "sdss_r0"),
+           color_value=0.8,
+           response_dir=directory,
+           anchor_z0=True,
+       )
+
+       custom_k = custom_correction(redshift)
+
+   sdss_correction = make_kcorrect_correction(
+       z_grid=redshift,
+       response_out="sdss_r0",
        color=("sdss_g0", "sdss_r0"),
        color_value=0.8,
-       response_dir=out_dir,
        anchor_z0=True,
    )
+
+   red = cmr.take_cmap_colors(
+       "cmr.guppy", 3, cmap_range=(0.0, 0.2)
+   )[1]
+
+   blue = cmr.take_cmap_colors(
+       "cmr.guppy", 3, cmap_range=(0.8, 1.0)
+   )[1]
+
+   fig, axes = plt.subplots(1, 2, figsize=(12.0, 5.0))
+
+   axes[0].plot(wavelength, throughput, lw=3, color=red)
+   axes[0].set_xlabel(r"Wavelength [$\mathrm{\AA}$]", fontsize=15)
+   axes[0].set_ylabel("Throughput", fontsize=15)
+   axes[0].set_title("Custom response", fontsize=17)
+
+   axes[1].plot(
+       redshift, custom_k,
+       lw=3, color=red, label="Custom response",
+   )
+   axes[1].plot(
+       redshift, sdss_correction(redshift),
+       lw=3, color=blue, label="SDSS r",
+   )
+
+   axes[1].set_xlabel("Redshift $z$", fontsize=15)
+   axes[1].set_ylabel("K-correction [mag]", fontsize=15)
+   axes[1].set_title("Photometric corrections", fontsize=17)
+   axes[1].legend(frameon=True, fontsize=13)
+
+   for ax in axes:
+       ax.tick_params(axis="both", labelsize=13)
+
+   fig.tight_layout()
+
+
+Band-shifted K-corrections
+--------------------------
+
+The reference band used to define an absolute magnitude may be shifted
+relative to the observed photometric band.
+
+The ``band_shift`` argument controls this shift, while ``anchor_z0``
+controls whether the correction is normalized to zero at zero redshift.
+
+For shifted bands, the raw correction does not generally vanish at
+zero redshift.
+
+.. plot::
+   :include-source: True
+   :width: 720
+
+   import numpy as np
+   import matplotlib.pyplot as plt
+   import cmasher as cmr
+
+   from lfkit.corrections import make_kcorrect_correction
+
+   LABEL_SIZE = 15
+   TICK_SIZE = 13
+   TITLE_SIZE = 17
+   LEGEND_SIZE = 13
+
+   redshift = np.linspace(0.0, 2.0, 400)
+   shifts = [0.0, 0.1, 0.3]
+
+   colors = cmr.take_cmap_colors(
+       "cmr.guppy", len(shifts), cmap_range=(0.0, 1.0)
+   )
+
+   fig, axes = plt.subplots(
+       1, 2,
+       figsize=(12.0, 5.0),
+       sharex=True,
+       sharey=True,
+   )
+
+   for ax, anchor_z0, title in zip(
+       axes,
+       [False, True],
+       ["Raw corrections", "Zero-redshift normalized"],
+   ):
+       for shift, color in zip(shifts, colors):
+           correction = make_kcorrect_correction(
+               z_grid=redshift,
+               response_out="sdss_r0",
+               color=("sdss_g0", "sdss_r0"),
+               color_value=0.4,
+               band_shift=shift,
+               anchor_z0=anchor_z0,
+           )
+
+           ax.plot(
+               redshift,
+               correction(redshift),
+               lw=3,
+               color=color,
+               label=rf"$z_{{\rm shift}}={shift}$",
+           )
+
+       ax.axhline(0.0, color="black", ls=":", alpha=0.5)
+       ax.set_xlabel("Redshift $z$", fontsize=LABEL_SIZE)
+       ax.set_title(title, fontsize=TITLE_SIZE)
+       ax.tick_params(axis="both", labelsize=TICK_SIZE)
+       ax.legend(frameon=True, fontsize=LEGEND_SIZE)
+
+   axes[0].set_ylabel(
+       r"$K_r(z)$ [mag]", fontsize=LABEL_SIZE
+   )
+
+   fig.tight_layout()
+
+
+Hyper Suprime-Cam photometric corrections
+-----------------------------------------
+
+LFKit recognizes the seven Hyper Suprime-Cam (HSC) broadband
+responses: g, r, r2, i, i2, z, and y.
+
+The HSC responses are distinct from the Subaru Suprime-Cam responses.
+In particular, the r2 and i2 filters must not be treated as aliases
+for the original r and i filters.
+
+The official response curves are available from the
+`HSC data release website <https://hsc-release.mtk.nao.ac.jp/>`_.
+
+The response curves must be supplied locally in the kcorrect response
+format. The ``write_kcorrect_response`` function can be used to convert
+wavelength and throughput arrays to this format.
+
+The example below assumes that the converted response files are stored
+in ``~/.local/share/lfkit/responses`` with names such as
+``subaru_hsc_g.dat`` and ``subaru_hsc_i2.dat``.
+
+This example is not executed during the documentation build because
+it requires externally supplied response files.
+
+.. code-block:: python
+
+   from pathlib import Path
+
+   import numpy as np
+   import matplotlib.pyplot as plt
+   import cmasher as cmr
+
+   from lfkit.corrections import (
+       make_kcorrect_correction,
+       resolve_response_name,
+   )
+
+   response_dir = Path.home() / ".local/share/lfkit/responses"
+
+   redshift = np.linspace(0.0, 2.0, 400)
+   bands = ["g", "r", "r2", "i", "i2", "z", "y"]
+
+   colors = cmr.take_cmap_colors(
+       "cmr.guppy", len(bands), cmap_range=(0.0, 1.0)
+   )
+
+   fig, ax = plt.subplots(figsize=(8.0, 5.5))
+
+   for band, color in zip(bands, colors):
+       response = resolve_response_name(
+           filterset="hsc",
+           band=band,
+       )
+
+       correction = make_kcorrect_correction(
+           z_grid=redshift,
+           response_out=response,
+           color=("subaru_hsc_g", "subaru_hsc_r2"),
+           color_value=0.4,
+           response_dir=response_dir,
+           anchor_z0=True,
+       )
+
+       ax.plot(
+           redshift,
+           correction(redshift),
+           lw=2.5,
+           color=color,
+           label=band,
+       )
+
+   ax.set_xlabel("Redshift $z$", fontsize=15)
+   ax.set_ylabel("K-correction [mag]", fontsize=15)
+   ax.set_title("HSC photometric corrections", fontsize=17)
+   ax.tick_params(axis="both", labelsize=13)
+   ax.legend(frameon=True, fontsize=13, ncol=2)
+
+   fig.tight_layout()
+   plt.show()
