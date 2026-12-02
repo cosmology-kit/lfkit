@@ -13,6 +13,12 @@ import logging
 from collections.abc import Iterable
 from functools import lru_cache
 from hashlib import sha256
+from importlib import resources
+
+try:
+    from importlib.resources.abc import Traversable
+except ImportError:
+    from importlib.abc import Traversable
 from pathlib import Path
 
 import numpy as np
@@ -108,10 +114,32 @@ def _cached_available_responses(response_dir_key: str) -> tuple[str, ...]:
     return tuple(sorted(p.stem for p in rdir.glob("*.dat")))
 
 
+def _packaged_response_dir() -> Traversable:
+    """Return the directory containing LFKit packaged response curves."""
+    return (
+        resources.files("lfkit")
+        .joinpath("data")
+        .joinpath("kcorrect")
+        .joinpath("responses")
+    )
+
+
 def list_available_responses(response_dir: str | Path | None = None) -> list[str]:
-    """List available kcorrect response (filter) names."""
+    """List native and packaged responses, or responses in a custom directory."""
     key = _normalize_response_dir_key(response_dir)
-    return list(_cached_available_responses(key))
+    available = set(_cached_available_responses(key))
+
+    if response_dir is None:
+        directory = _packaged_response_dir()
+
+        if directory.is_dir():
+            available.update(
+                item.name.removesuffix(".dat")
+                for item in directory.iterdir()
+                if item.is_file() and item.name.endswith(".dat")
+            )
+
+    return sorted(available)
 
 
 def require_responses(
@@ -119,8 +147,7 @@ def require_responses(
     response_dir: str | Path | None = None,
 ) -> None:
     """Validate that requested response names exist in response_dir (or AUTO)."""
-    key = _normalize_response_dir_key(response_dir)
-    avail = set(_cached_available_responses(key))
+    avail = set(list_available_responses(response_dir))
     missing = [str(r) for r in responses if str(r) not in avail]
     if missing:
         example = sorted(avail)[:25]
@@ -131,34 +158,41 @@ def require_responses(
 
 def _register_custom_responses(
     responses: Iterable[str],
-    response_dir: Path,
+    response_dir: Path | None,
 ) -> dict[str, str]:
-    """Resolve custom responses without overwriting native backend filters.
+    """Resolve custom and packaged responses without overwriting native filters.
 
     Args:
         responses: Requested response names.
-        response_dir: Directory containing custom response files.
+        response_dir: Optional directory containing custom response files.
 
     Returns:
         Mapping from requested names to backend response identifiers.
 
     Raises:
         FileNotFoundError: If the custom response directory does not exist.
-        ValueError: If a requested response cannot be found.
     """
     from kcorrect.response import Response, ResponseDict
 
-    if not response_dir.is_dir():
+    if response_dir is not None and not response_dir.is_dir():
         raise FileNotFoundError(f"response_dir does not exist: {response_dir}")
 
     registry = ResponseDict()
+    packaged_dir = _packaged_response_dir()
     resolved = {}
 
     for name in dict.fromkeys(responses):
-        path = response_dir / f"{name}.dat"
+        filename = f"{name}.dat"
+        path = (
+            response_dir / filename
+            if response_dir is not None
+            else packaged_dir.joinpath(filename)
+        )
 
         if not path.is_file():
-            require_responses([name])
+            path = packaged_dir.joinpath(filename)
+
+        if not path.is_file():
             resolved[name] = name
             continue
 
@@ -166,7 +200,8 @@ def _register_custom_responses(
         identifier = f"lfkit_{name}_{digest}"
 
         if identifier not in registry:
-            registry[identifier] = Response(filename=str(path.resolve()))
+            with resources.as_file(path) as local_path:
+                registry[identifier] = Response(filename=str(local_path.resolve()))
 
         resolved[name] = identifier
 

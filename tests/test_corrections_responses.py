@@ -320,3 +320,71 @@ def test_write_response_backend_roundtrip(tmp_path, normalize):
     np.testing.assert_allclose(restored.response, expected)
 
     assert np.isfinite(restored.lambda_eff)
+
+
+def test_list_available_responses_includes_packaged(tmp_path, monkeypatch):
+    """Tests that default response discovery includes packaged and native filters."""
+    from lfkit.corrections import responses
+
+    wave = np.linspace(4000.0, 8000.0, 101)
+
+    write_kcorrect_response(
+        name="lfkit_test_packaged_r",
+        wave_angst=wave,
+        throughput=np.ones_like(wave),
+        out_dir=tmp_path,
+    )
+
+    monkeypatch.setattr(
+        responses,
+        "_packaged_response_dir",
+        lambda: tmp_path,
+    )
+
+    available = list_available_responses()
+
+    assert "lfkit_test_packaged_r" in available
+    assert "sdss_r0" in available
+    assert available == sorted(set(available))
+
+
+def test_explicit_response_listing_remains_local(tmp_path, monkeypatch):
+    """Tests that explicit directory listings exclude packaged and native filters."""
+    from lfkit.corrections import responses
+
+    packaged = tmp_path / "packaged"
+    custom = tmp_path / "custom"
+
+    wave = np.linspace(4000.0, 8000.0, 101)
+
+    for directory, name in (
+        (packaged, "packaged_r"),
+        (custom, "custom_r"),
+    ):
+        write_kcorrect_response(
+            name=name,
+            wave_angst=wave,
+            throughput=np.ones_like(wave),
+            out_dir=directory,
+        )
+
+    monkeypatch.setattr(
+        responses,
+        "_packaged_response_dir",
+        lambda: packaged,
+    )
+
+    assert list_available_responses(custom) == ["custom_r"]
+
+
+def test_missing_packaged_response_directory(tmp_path, monkeypatch):
+    """Tests that native response discovery works without packaged responses."""
+    from lfkit.corrections import responses
+
+    monkeypatch.setattr(
+        responses,
+        "_packaged_response_dir",
+        lambda: tmp_path / "missing",
+    )
+
+    assert "sdss_r0" in list_available_responses()

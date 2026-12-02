@@ -291,3 +291,81 @@ def test_make_ecorr_interpolator_default_cosmology():
         rtol=1e-12,
         atol=1e-12,
     )
+
+
+@pytest.mark.parametrize("method", ["linear", "pchip", "akima"])
+@pytest.mark.parametrize("extrapolate", [True, False])
+def test_kcorr_tail_preserves_tabulated_interpolation(method, extrapolate):
+    """Tests that the high-redshift tail preserves interpolation within the tabulated domain."""
+    z = np.array([0.1, 0.2, 0.3, 0.4, 0.5])
+    k = np.array([0.1, 0.4, 0.5, 0.9, 1.1])
+
+    with_tail = make_kcorr_interpolator(
+        z,
+        k,
+        method=method,
+        extrapolate=extrapolate,
+        tail=True,
+    )
+
+    without_tail = make_kcorr_interpolator(
+        z,
+        k,
+        method=method,
+        extrapolate=extrapolate,
+        tail=False,
+    )
+
+    z_eval = np.linspace(0.0, z[-1], 1001)
+
+    np.testing.assert_allclose(
+        with_tail(z_eval),
+        without_tail(z_eval),
+        rtol=0.0,
+        atol=1e-14,
+    )
+
+    np.testing.assert_allclose(
+        with_tail(z),
+        k,
+        rtol=0.0,
+        atol=1e-14,
+    )
+
+
+@pytest.mark.parametrize("method", ["linear", "pchip", "akima"])
+@pytest.mark.parametrize("extrapolate", [True, False])
+def test_kcorr_tail_preserves_linear_extension(method, extrapolate):
+    """Tests that the high-redshift tail follows the original linear slope."""
+    z = np.array([0.1, 0.2, 0.3, 0.4, 0.5])
+    k = np.array([0.1, 0.4, 0.5, 0.9, 1.1])
+    z_end = 2.0
+
+    correction = make_kcorr_interpolator(
+        z,
+        k,
+        method=method,
+        extrapolate=extrapolate,
+        tail=True,
+        z_end=z_end,
+    )
+
+    slope = (k[-1] - k[-3]) / (z[-1] - z[-3])
+    z_eval = np.linspace(z[-1], z_end, 101)
+    expected = k[-1] + slope * (z_eval - z[-1])
+
+    np.testing.assert_allclose(
+        correction(z_eval),
+        expected,
+        rtol=0.0,
+        atol=1e-14,
+    )
+
+    beyond = z_end + 1.0
+
+    if extrapolate:
+        assert correction(beyond) == pytest.approx(k[-1] + slope * (beyond - z[-1]))
+    elif method == "linear":
+        assert correction(beyond) == pytest.approx(expected[-1])
+    else:
+        assert np.isnan(correction(beyond))

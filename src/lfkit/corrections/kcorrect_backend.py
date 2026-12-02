@@ -208,23 +208,22 @@ def build_kcorrect(
     if responses_map is None:
         responses_map = responses_in
 
-    if response_dir is not None:
-        sig = inspect.signature(kk.Kcorrect)
+    sig = inspect.signature(kk.Kcorrect)
 
-        if "response_dir" not in sig.parameters:
-            resolved = _register_custom_responses(
-                [
-                    *responses_in,
-                    *responses_out,
-                    *responses_map,
-                ],
-                Path(response_dir).resolve(),
-            )
+    if response_dir is None or "response_dir" not in sig.parameters:
+        resolved = _register_custom_responses(
+            [
+                *responses_in,
+                *responses_out,
+                *responses_map,
+            ],
+            Path(response_dir).resolve() if response_dir is not None else None,
+        )
 
-            responses_in = [resolved[name] for name in responses_in]
-            responses_out = [resolved[name] for name in responses_out]
-            responses_map = [resolved[name] for name in responses_map]
-            response_dir = None
+        responses_in = [resolved[name] for name in responses_in]
+        responses_out = [resolved[name] for name in responses_out]
+        responses_map = [resolved[name] for name in responses_map]
+        response_dir = None
 
     key = _kc_cache_key(
         responses_in=tuple(map(str, responses_in)),

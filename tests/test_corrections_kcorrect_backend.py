@@ -428,3 +428,267 @@ def test_custom_response_missing_directory(tmp_path):
             responses_in=["sdss_r0"],
             response_dir=tmp_path / "missing",
         )
+
+
+def test_packaged_response_automatic_registration(tmp_path, monkeypatch):
+    """Tests that packaged responses load without an explicit response directory."""
+    import numpy as np
+
+    from lfkit.corrections import build_kcorrect, responses, write_kcorrect_response
+
+    wave = np.linspace(3500.0, 10000.0, 501)
+    throughput = np.exp(-0.5 * ((wave - 6000.0) / 400.0) ** 2)
+
+    write_kcorrect_response(
+        name="packaged_test_r",
+        wave_angst=wave,
+        throughput=throughput,
+        out_dir=tmp_path,
+    )
+
+    monkeypatch.setattr(
+        responses,
+        "_packaged_response_dir",
+        lambda: tmp_path,
+    )
+
+    kc = build_kcorrect(
+        responses_in=["packaged_test_r"],
+        nredshift=200,
+    )
+
+    nt = kc.templates.restframe_flux.shape[0]
+    coeffs = np.full(nt, 1.0 / nt)
+
+    result = kc.kcorrect(redshift=0.5, coeffs=coeffs)
+
+    assert result.shape == (1,)
+    assert np.all(np.isfinite(result))
+
+    repeated = build_kcorrect(
+        responses_in=["packaged_test_r"],
+        nredshift=200,
+    )
+
+    assert repeated is kc
+
+
+def test_custom_response_overrides_packaged(tmp_path, monkeypatch):
+    """Tests that explicit custom responses take precedence over packaged responses."""
+    import numpy as np
+
+    from lfkit.corrections import build_kcorrect, responses, write_kcorrect_response
+
+    packaged = tmp_path / "packaged"
+    custom = tmp_path / "custom"
+
+    wave = np.linspace(3500.0, 10000.0, 501)
+
+    for directory, center in (
+        (packaged, 4800.0),
+        (custom, 7600.0),
+    ):
+        write_kcorrect_response(
+            name="precedence_test_r",
+            wave_angst=wave,
+            throughput=np.exp(-0.5 * ((wave - center) / 400.0) ** 2),
+            out_dir=directory,
+        )
+
+    monkeypatch.setattr(
+        responses,
+        "_packaged_response_dir",
+        lambda: packaged,
+    )
+
+    first = build_kcorrect(
+        responses_in=["precedence_test_r"],
+        nredshift=200,
+    )
+
+    second = build_kcorrect(
+        responses_in=["precedence_test_r"],
+        response_dir=custom,
+        nredshift=200,
+    )
+
+    assert first is not second
+
+    nt = first.templates.restframe_flux.shape[0]
+    coeffs = np.full(nt, 1.0 / nt)
+
+    expected = first.kcorrect(redshift=0.5, coeffs=coeffs)
+    actual = second.kcorrect(redshift=0.5, coeffs=coeffs)
+
+    assert np.max(np.abs(expected - actual)) > 1e-3
+
+    restored = build_kcorrect(
+        responses_in=["precedence_test_r"],
+        nredshift=200,
+    )
+
+    assert restored is first
+
+
+def test_mixed_custom_packaged_native_responses(tmp_path, monkeypatch):
+    """Tests that custom, packaged and native responses work in one backend."""
+    import numpy as np
+
+    from lfkit.corrections import build_kcorrect, responses, write_kcorrect_response
+
+    packaged = tmp_path / "packaged"
+    custom = tmp_path / "custom"
+
+    wave = np.linspace(3500.0, 10000.0, 501)
+
+    for directory, name, center in (
+        (packaged, "mixed_packaged_r", 6000.0),
+        (custom, "mixed_custom_i", 7600.0),
+    ):
+        write_kcorrect_response(
+            name=name,
+            wave_angst=wave,
+            throughput=np.exp(-0.5 * ((wave - center) / 400.0) ** 2),
+            out_dir=directory,
+        )
+
+    monkeypatch.setattr(
+        responses,
+        "_packaged_response_dir",
+        lambda: packaged,
+    )
+
+    kc = build_kcorrect(
+        responses_in=[
+            "sdss_g0",
+            "mixed_packaged_r",
+            "mixed_custom_i",
+        ],
+        response_dir=custom,
+        nredshift=200,
+    )
+
+    nt = kc.templates.restframe_flux.shape[0]
+    coeffs = np.full(nt, 1.0 / nt)
+
+    result = kc.kcorrect(redshift=0.5, coeffs=coeffs)
+
+    assert result.shape == (3,)
+    assert np.all(np.isfinite(result))
+
+
+def test_packaged_response_preserves_native_filter(tmp_path, monkeypatch):
+    """Tests that packaged responses override native filters without modifying them."""
+    import numpy as np
+    from kcorrect.response import ResponseDict
+
+    from lfkit.corrections import build_kcorrect, responses, write_kcorrect_response
+
+    with monkeypatch.context() as patch:
+        patch.setattr(
+            responses,
+            "_packaged_response_dir",
+            lambda: tmp_path / "missing",
+        )
+
+        native = build_kcorrect(
+            responses_in=["sdss_r0"],
+            nredshift=200,
+        )
+
+    registry = ResponseDict()
+    original_response = registry["sdss_r0"]
+
+    nt = native.templates.restframe_flux.shape[0]
+    coeffs = np.full(nt, 1.0 / nt)
+    expected = native.kcorrect(redshift=0.5, coeffs=coeffs).copy()
+
+    wave = np.linspace(3500.0, 10000.0, 501)
+
+    write_kcorrect_response(
+        name="sdss_r0",
+        wave_angst=wave,
+        throughput=np.exp(-0.5 * ((wave - 7600.0) / 400.0) ** 2),
+        out_dir=tmp_path,
+    )
+
+    with monkeypatch.context() as patch:
+        patch.setattr(
+            responses,
+            "_packaged_response_dir",
+            lambda: tmp_path,
+        )
+
+        packaged = build_kcorrect(
+            responses_in=["sdss_r0"],
+            nredshift=200,
+        )
+
+        actual = packaged.kcorrect(redshift=0.5, coeffs=coeffs)
+
+        assert packaged is not native
+        assert np.max(np.abs(actual - expected)) > 1e-3
+        assert registry["sdss_r0"] is original_response
+
+    with monkeypatch.context() as patch:
+        patch.setattr(
+            responses,
+            "_packaged_response_dir",
+            lambda: tmp_path / "missing",
+        )
+
+        restored = build_kcorrect(
+            responses_in=["sdss_r0"],
+            nredshift=200,
+        )
+
+    assert restored is native
+    assert registry["sdss_r0"] is original_response
+
+    np.testing.assert_array_equal(
+        restored.kcorrect(redshift=0.5, coeffs=coeffs),
+        expected,
+    )
+
+
+def test_packaged_response_overwrite_invalidates_backend(tmp_path, monkeypatch):
+    """Tests that changing a packaged response invalidates the backend cache."""
+    import numpy as np
+
+    from lfkit.corrections import build_kcorrect, responses, write_kcorrect_response
+
+    monkeypatch.setattr(
+        responses,
+        "_packaged_response_dir",
+        lambda: tmp_path,
+    )
+
+    wave = np.linspace(3500.0, 10000.0, 501)
+    instances = []
+    values = []
+
+    for center in (4800.0, 7600.0, 4800.0):
+        write_kcorrect_response(
+            name="packaged_cache_test_r",
+            wave_angst=wave,
+            throughput=np.exp(-0.5 * ((wave - center) / 400.0) ** 2),
+            out_dir=tmp_path,
+        )
+
+        kc = build_kcorrect(
+            responses_in=["packaged_cache_test_r"],
+            nredshift=200,
+        )
+
+        nt = kc.templates.restframe_flux.shape[0]
+        coeffs = np.full(nt, 1.0 / nt)
+
+        instances.append(kc)
+        values.append(kc.kcorrect(redshift=0.5, coeffs=coeffs))
+
+    assert instances[0] is not instances[1]
+    assert instances[0] is instances[2]
+
+    assert np.max(np.abs(values[0] - values[1])) > 1e-3
+
+    np.testing.assert_array_equal(values[0], values[2])
