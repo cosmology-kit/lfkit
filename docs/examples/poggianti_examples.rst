@@ -88,7 +88,7 @@ Compare two Poggianti galaxy types at fixed band.
    lw = 3
    fs = 15
 
-   plt.plot(z, k_e(z),  lw=lw, color=c_red,  label=r"$k(z): E$")
+   plt.plot(z, k_E(z),  lw=lw, color=c_red,  label=r"$k(z): E$")
    plt.plot(z, k_Sc(z), lw=lw, color=c_blue, label=r"$k(z): Sc$")
 
    plt.xlabel("Redshift $z$", fontsize=fs)

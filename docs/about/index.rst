@@ -78,8 +78,8 @@ Core components
          **Photometric Corrections**
 
 
-      Tools for evaluating photometric **k-corrections** and
-      **luminosity evolution (e) corrections**, and for working with
+      Tools for evaluating photometric k-corrections and
+      luminosity evolution (e) corrections, and for working with
       filter response curves and spectral energy distributions (SEDs).
 
    .. grid-item-card::
