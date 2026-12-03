@@ -34,6 +34,7 @@ docs = [
   "sphinx-copybutton",
   "furo",
   "sphinx-multiversion",
+  "sphinxcontrib-bibtex",
   #"sphinxawesome-theme",
   "matplotlib>=3.7",
   "tox",

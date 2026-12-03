@@ -12,14 +12,15 @@ and survey selection effects.
 It provides independent, composable functions for evaluating luminosity
 functions, describing parameter evolution, combining galaxy populations,
 and computing number densities, luminosity densities, population fractions,
-halo occupation statistics, and catalog completeness.
+halo occupation statistics, and magnitude-limited catalog completeness.
 
 Photometric conversions, corrections, and cosmological calculations
 connect these models to observed galaxy populations.
 
 LFKit can be used in photometric redshift modelling, intrinsic alignment
 modelling, galaxy clustering, galaxy-galaxy lensing, cluster science,
-GW-cosmology catalog completeness, and cosmological forecasting.
+galaxy catalog completeness studies, gravitational-wave cosmology,
+and cosmological forecasting.
 
 Getting started
 ---------------
@@ -64,6 +65,7 @@ Documentation
    about/index
    examples/index
    api/index
+   references
    citation
    contributing
    license
