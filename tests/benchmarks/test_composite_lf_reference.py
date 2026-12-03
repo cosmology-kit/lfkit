@@ -10,9 +10,8 @@ from lfkit.lf import (
     conditional_number_density,
     conditional_weighted_density,
     luminosity_weight,
-    make_conditional_lf,
 )
-from lfkit.models import composite_lf, lognormal_lf, schechter
+from lfkit.models import composite_lf, lognormal_lf, make_conditional_lf, schechter
 
 pytestmark = pytest.mark.benchmark
 

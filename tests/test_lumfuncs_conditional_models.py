@@ -3,7 +3,7 @@
 import numpy as np
 import pytest
 
-from lfkit.lf.conditional import make_conditional_lf
+from lfkit.models import make_conditional_lf
 from lfkit.lf.models.schechter import double_schechter, schechter
 from lfkit.lf.registry import get_lf_model
 

@@ -2062,7 +2062,7 @@ galaxy population model.
    import matplotlib.pyplot as plt
    import cmasher as cmr
 
-   from lfkit.lf import make_conditional_lf
+   from lfkit.models import make_conditional_lf
    from lfkit.models import schechter
    from lfkit.parameters import linear, power_law
 

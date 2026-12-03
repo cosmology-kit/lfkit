@@ -7,7 +7,6 @@ from lfkit.lf.completeness import (
     observed_number_density,
     out_of_catalog_fraction,
 )
-from lfkit.lf.conditional import make_conditional_lf
 from lfkit.lf.conditional_integrals import (
     conditional_number_density,
     conditional_weighted_density,
@@ -61,7 +60,6 @@ __all__ = [
     "lf_weighted_redshift_density",
     "luminosity_weight",
     "magnitude_window_number_density",
-    "make_conditional_lf",
     "mean_luminosity",
     "missing_number_density",
     "observed_number_density",

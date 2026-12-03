@@ -45,7 +45,12 @@ def _pillar_modules(pillar_name):
 
     if pillar_name == "lf":
         modules = [
-            module for module in modules if module.__name__ != "lfkit.lf.registry"
+            module
+            for module in modules
+            if module.__name__ not in {
+                "lfkit.lf.conditional",
+                "lfkit.lf.registry",
+            }
         ]
 
     return modules
@@ -119,11 +124,12 @@ def test_pillar_imports_independently(pillar_name):
     assert result.returncode == 0, result.stderr
 
 
-def test_conditional_model_shared_identity():
-    """Tests that the conditional constructor is shared by both public pillars."""
+def test_conditional_model_public_namespace():
+    """Tests that the conditional constructor is exposed only through models."""
     from lfkit import lf, models
 
-    assert lf.make_conditional_lf is models.make_conditional_lf
+    assert callable(models.make_conditional_lf)
+    assert not hasattr(lf, "make_conditional_lf")
 
 
 def test_model_registry_preserves_identity():
