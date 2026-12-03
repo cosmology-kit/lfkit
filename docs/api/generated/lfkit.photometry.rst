@@ -3,7 +3,7 @@ lfkit.photometry
 
 .. automodule:: lfkit.photometry
 
-
+   
 .. rubric:: Modules
 
 .. autosummary::

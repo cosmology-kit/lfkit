@@ -352,6 +352,8 @@ both K-corrections and evolution corrections.
 
 The corrections are taken from the Poggianti (1997) elliptical galaxy
 model in the B band. The luminosity function parameters are illustrative.
+A fixed present-day reference luminosity function is used so that
+luminosity evolution is introduced only through the evolution correction.
 
 .. plot::
    :include-source: True
@@ -368,7 +370,7 @@ model in the B band. The luminosity function parameters are illustrative.
        differential_comoving_volume,
        luminosity_distance_mpc,
    )
-   from lfkit.models import evolving_schechter
+   from lfkit.models import schechter
    from lfkit.lf import lf_weighted_redshift_density
 
    LABEL_SIZE = 15
@@ -385,15 +387,13 @@ model in the B band. The luminosity function parameters are illustrative.
        band="B",
        gal_type="E",
        cosmo=Planck18,
+       original_z_for_e=False,
    )
 
    lf_kwargs = {
-       "phi_model": "linear_p",
-       "phi_kwargs": {"phi_0_star": 1.0e-3, "p": 0.7},
-       "m_star_model": "linear_q",
-       "m_star_kwargs": {"m_0_star": -20.5, "q": 0.8, "z_ref": 0.1},
-       "alpha_model": "constant",
-       "alpha_kwargs": {"alpha": -1.1},
+       "phi_star": 1.0e-3,
+       "m_star": -20.5,
+       "alpha": -1.1,
    }
 
    scenarios = [
@@ -411,7 +411,7 @@ model in the B band. The luminosity function parameters are illustrative.
    for (label, k_corr, e_corr), color in zip(scenarios, colors):
        density = lf_weighted_redshift_density(
            redshift,
-           evolving_schechter,
+           schechter,
            m_lim=24.5,
            m_bright=-24.0,
            luminosity_distance_mpc=distance,

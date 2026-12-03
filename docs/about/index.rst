@@ -22,7 +22,7 @@ densities, population fractions, and halo occupation statistics.
 The following pages describe the mathematical conventions and
 supporting calculations used throughout LFKit.
 
-For luminosity function definitions and executable scientific workflows,
+For executable scientific workflows and practical examples,
 see :doc:`../examples/index`.
 
 Core components
@@ -30,6 +30,42 @@ Core components
 
 .. grid:: 2
    :gutter: 3
+
+   .. grid-item-card::
+      :link: luminosity_functions_overview
+      :link-type: doc
+      :shadow: md
+
+      .. card-header::
+
+         **Luminosity Functions**
+
+      Mathematical definitions, normalization conventions, analytical
+      models, composite populations, and nonparametric representations.
+
+   .. grid-item-card::
+      :link: conditional_lf_overview
+      :link-type: doc
+      :shadow: md
+
+      .. card-header::
+
+         **Conditional Luminosity Functions**
+
+      General conditional models, Cacciato central and satellite
+      populations, luminosity moments, and halo occupation statistics.
+
+   .. grid-item-card::
+      :link: population_statistics_overview
+      :link-type: doc
+      :shadow: md
+
+      .. card-header::
+
+         **Population Statistics and Selection**
+
+      Number and luminosity densities, weighted integrals, population
+      fractions, catalog completeness, and redshift distributions.
 
    .. grid-item-card::
       :link: corrections_overview
@@ -55,9 +91,8 @@ Core components
          **Photometric Tools**
 
 
-      Utilities for constructing and analyzing galaxy luminosity
-      functions, including conversions between observed magnitudes
-      and rest-frame absolute magnitudes.
+      Conversions between luminosities, absolute and apparent magnitudes,
+      photometric fluxes, colors, and flux uncertainties.
 
 
    .. grid-item-card::
@@ -92,6 +127,9 @@ Core components
    :maxdepth: 1
    :hidden:
 
+   luminosity_functions_overview
+   conditional_lf_overview
+   population_statistics_overview
    corrections_overview
    photometry_overview
    cosmology_overview

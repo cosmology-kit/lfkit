@@ -213,7 +213,7 @@ The original Poggianti evolution corrections were computed using
 a particular background cosmology.
 
 LFKit can remap the evolution corrections to a different cosmology
-using the relationship between cosmic time and redshift.
+by matching lookback times between the original and target cosmologies.
 
 This example compares the original evolution corrections with those
 remapped to the Planck18 and WMAP9 cosmologies.
@@ -271,7 +271,7 @@ The galaxy population model and photometric band are held fixed.
            band="V",
            gal_type="E",
            cosmo=cosmo,
-           original_z_for_e=False,
+           original_z_for_e=cosmo is None,
        )
 
        correction = evaluate_e_correction(redshift, e_func)

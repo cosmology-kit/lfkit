@@ -3,11 +3,11 @@ lfkit.lf.integrals
 
 .. automodule:: lfkit.lf.integrals
 
-
+   
    .. rubric:: Functions
 
    .. autosummary::
-
+   
       cumulative_number_density
       cumulative_selection_function
       integrated_luminosity_density
@@ -19,3 +19,4 @@ lfkit.lf.integrals
       selection_fraction
       selection_weighted_number_density
       smooth_magnitude_selection
+   
