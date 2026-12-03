@@ -88,7 +88,7 @@ Compare two Poggianti galaxy types at fixed band.
    lw = 3
    fs = 15
 
-   plt.plot(z, k_E(z),  lw=lw, color=c_red,  label=r"$k(z): E$")
+   plt.plot(z, k_e(z),  lw=lw, color=c_red,  label=r"$k(z): E$")
    plt.plot(z, k_Sc(z), lw=lw, color=c_blue, label=r"$k(z): Sc$")
 
    plt.xlabel("Redshift $z$", fontsize=fs)
@@ -202,8 +202,8 @@ directly from the Poggianti backend.
 
    z_k, kcorr, z_e, ecorr = load_poggianti1997_tables(band="V", sed="E")
 
-   print("K table:", z_k[:5], kcorr[:5])
-   print("E table:", z_e[:5], ecorr[:5])
+   print("k table:", z_k[:5], kcorr[:5])
+   print("e table:", z_e[:5], ecorr[:5])
 
 
 Cosmology-dependent evolution corrections
@@ -292,7 +292,7 @@ The galaxy population model and photometric band are held fixed.
        )
 
    axes[0].set_ylabel(
-       r"$E(z)$ [mag]", fontsize=LABEL_SIZE
+       r"$e(z)$ [mag]", fontsize=LABEL_SIZE
    )
    axes[0].set_title(
        "Cosmology-dependent evolution corrections",
@@ -303,7 +303,7 @@ The galaxy population model and photometric band are held fixed.
    axes[1].axhline(0.0, color="black", ls=":", alpha=0.5)
    axes[1].set_xlabel("Redshift $z$", fontsize=LABEL_SIZE)
    axes[1].set_ylabel(
-       r"$\Delta E(z)$ [mag]", fontsize=LABEL_SIZE
+       r"$\Delta e(z)$ [mag]", fontsize=LABEL_SIZE
    )
 
    for ax in axes:

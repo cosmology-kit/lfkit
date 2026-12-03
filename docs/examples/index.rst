@@ -141,7 +141,7 @@ Which tool do I need?
    * - Construct kcorrect-based corrections
      - ``make_kcorrect_correction``
      - :doc:`kcorrect_examples`
-   * - Construct and reuse K-correction grids
+   * - Construct and reuse k-correction grids
      - ``build_kcorr_grid_package``, ``kcorr_interpolators``
      - :doc:`kcorrect_grids`
    * - Construct Poggianti corrections
@@ -340,10 +340,10 @@ Example pages
 
       .. card-header::
 
-         **K-correction grids**
+         **k-correction grids**
 
       Construct, interpolate, save, and load reusable
-      K-correction tables for multiple template anchors.
+      k-correction tables for multiple template anchors.
 
       .. card-footer::
 

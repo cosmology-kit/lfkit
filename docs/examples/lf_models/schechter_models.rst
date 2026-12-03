@@ -802,10 +802,10 @@ magnitude using
 
 .. math::
 
-   M = m-\mu-K-E,
+   M = m-\mu-k-e,
 
-where :math:`\mu` is the distance modulus, :math:`K` is the
-k-correction, and :math:`E` is the evolution correction.
+where :math:`\mu` is the distance modulus, :math:`k` is the
+k-correction, and :math:`e` is the evolution correction.
 
 The corresponding luminosity function is then evaluated at the
 converted absolute magnitude.

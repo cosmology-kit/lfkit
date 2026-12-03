@@ -76,8 +76,18 @@ is an overall normalization rather than the value at the transition:
    f(x_0) = A 2^{q-p}.
 
 The reference scale must be positive for the power-law, log-linear,
-and double power-law models. The log-linear and double power-law
-models also require positive independent variables.
+and double power-law models.
+
+The log-linear and double power-law models require positive
+independent variables.
+
+For the power-law model, the shifted coordinate :math:`x+c`
+must be positive for arbitrary real exponents. A zero shifted
+coordinate is mathematically admissible for positive exponents.
+
+The independent variable, reference scale, and coordinate offset
+must have consistent units. The arguments of logarithms and
+exponentials must be dimensionless.
 
 
 Direct evaluation
@@ -202,6 +212,10 @@ LFKit also provides specialized models for the normalization,
 characteristic magnitude, and faint-end slope of Schechter
 luminosity functions.
 
+The density and luminosity evolution models follow the
+:math:`P` and :math:`Q` parameterization used by
+:cite:t:`lin1999`.
+
 These models retain their own parameter conventions and registries.
 
 
@@ -220,9 +234,24 @@ or evolve according to
 
    \phi_\star(z) = \phi_{0,\star} 10^{0.4 P z}.
 
+The parameter :math:`\phi_{0,\star}` is the normalization
+at redshift zero.
+
 The parameter :math:`P` controls the evolution of the normalization.
 Positive values increase the normalization with redshift, while negative
 values decrease it.
+
+The normalization evolves exponentially with redshift, while
+its base-10 logarithm evolves linearly:
+
+.. math::
+
+   \log_{10}
+   \left(\frac{\phi_\star(z)}{\phi_{0,\star}}\right)
+   =
+   0.4 P z,
+
+provided :math:`\phi_{0,\star}>0`.
 
 The available models are ``constant`` and ``linear_p``.
 
@@ -241,6 +270,9 @@ or evolve linearly with redshift,
 .. math::
 
    M_\star(z) = M_{0,\star} - Q(z-z_{\mathrm{ref}}).
+
+The parameter :math:`M_{0,\star}` is the characteristic absolute
+magnitude at the reference redshift :math:`z_{\mathrm{ref}}`.
 
 Positive values of :math:`Q` correspond to a brighter characteristic
 magnitude at higher redshift.
@@ -264,6 +296,13 @@ or evolve linearly,
 .. math::
 
    \alpha(z) = \alpha_0 + \alpha_1(z-z_{\mathrm{ref}}).
+
+The parameter :math:`\alpha_0` is the faint-end slope at the
+reference redshift, and :math:`\alpha_1` describes its rate
+of change with redshift.
+
+Positive values of :math:`\alpha_1` make the slope less negative
+with increasing redshift when the slope is initially negative.
 
 The default reference redshift is :math:`z_{\mathrm{ref}}=0.1`.
 

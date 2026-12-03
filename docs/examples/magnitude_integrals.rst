@@ -910,7 +910,7 @@ according to
 
 .. math::
 
-   M(z) = m-\mu(z)-K(z)-E(z),
+   M(z) = m-\mu(z)-k(z)-e(z),
 
 where
 
@@ -928,7 +928,7 @@ as an apparent magnitude, but not both.
 Empty magnitude windows return zero.
 
 The following example uses the Planck18 cosmology and neglects
-K-corrections and evolution corrections to isolate the effect
+k-corrections and evolution corrections to isolate the effect
 of the magnitude selection.
 
 .. plot::

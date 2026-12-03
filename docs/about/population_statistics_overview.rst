@@ -154,8 +154,12 @@ defined relative to a reference luminosity,
     =
     10^{-0.4(M-M_{\mathrm{ref}})}.
 
-The reference magnitude determines the numerical luminosity
-unit.
+The reference magnitude determines the reference luminosity
+used to express the dimensionless luminosity ratio.
+
+The reference magnitude and galaxy magnitudes must use
+the same photometric band, magnitude system, and Hubble
+scaling convention.
 
 The relative luminosity density is
 
@@ -248,7 +252,9 @@ while the first moment is the relative luminosity density,
 
     J_1(z)=j_{\mathrm{rel}}(z).
 
-For a nonempty population, normalized moments are
+For a population with finite and positive number density,
+and provided the corresponding luminosity moment exists,
+the normalized moments are
 
 .. math::
 
@@ -256,7 +262,8 @@ For a nonempty population, normalized moments are
     =
     \frac{J_k(z)}{J_0(z)}.
 
-The luminosity variance is therefore
+Provided the first and second luminosity moments are finite,
+the luminosity variance is
 
 .. math::
 
@@ -315,6 +322,39 @@ while its extrapolated total number density diverges.
 Finite magnitude boundaries are consequently an important
 part of the physical population definition.
 
+For the standard Schechter luminosity function
+introduced by :cite:t:`schechter1976`, the unrestricted
+relative luminosity moment has the analytical expression
+
+.. math::
+
+    J_k(z)
+    =
+    \phi_\star(z)
+    \left(\frac{L_\star(z)}{L_{\mathrm{ref}}}\right)^k
+    \Gamma(\alpha(z)+k+1),
+
+provided :math:`\alpha(z)+k+1>0`.
+
+The unrestricted number density is therefore
+
+.. math::
+
+    n_{\mathrm{gal}}(z)
+    =
+    \phi_\star(z)\Gamma(\alpha(z)+1),
+
+while the physical luminosity density is
+
+.. math::
+
+    j_L(z)
+    =
+    \phi_\star(z)L_\star(z)\Gamma(\alpha(z)+2).
+
+These analytical results provide reference limits for
+numerically integrated luminosity functions.
+
 
 Population fractions
 --------------------
@@ -371,6 +411,21 @@ density is zero.
 A physically consistent population decomposition requires
 the selected population to be a subset of the total population.
 
+For luminosity functions defined using the same photometric
+and population conventions, this requires
+
+.. math::
+
+    0\leq\Phi_{\mathrm{pop},M}(M,z)
+    \leq\Phi_{\mathrm{tot},M}(M,z).
+
+For a finite and positive total number density, the
+corresponding population fraction satisfies
+
+.. math::
+
+    0\leq f_{\mathrm{pop}}(z)\leq1.
+
 Independently calibrated luminosity functions need not
 automatically satisfy this condition.
 
@@ -389,8 +444,8 @@ The relevant interfaces are
 Red and blue galaxy populations
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-For a population composed exclusively of red and blue
-galaxies,
+For a population partitioned into mutually exclusive red
+and blue galaxy populations,
 
 .. math::
 
@@ -590,6 +645,21 @@ and
     =
     \frac{n_{\mathrm{faint}}(z)}{n_{\mathrm{tot}}(z)}.
 
+For a finite and positive reference number density,
+the complementary cumulative selection fractions satisfy
+
+.. math::
+
+    S_{\mathrm{bright}}(z)
+    +
+    S_{\mathrm{faint}}(z)
+    =
+    1.
+
+The identity applies to the exact integrals. Numerical
+integration over independently constructed magnitude grids
+may introduce small differences.
+
 The relevant interfaces are
 
 * :func:`lfkit.lf.cumulative_number_density`
@@ -663,8 +733,17 @@ by a step selection function,
     0, & M>M_{\mathrm{lim}}(z).
     \end{cases}
 
-Integrating this selection is equivalent to restricting
-the upper magnitude boundary to the limiting magnitude.
+Within a finite reference magnitude interval, integrating
+this selection is equivalent to restricting the upper
+magnitude boundary to
+
+.. math::
+
+    \min(M_{\mathrm{lim}}(z),M_{\mathrm{faint}}).
+
+If the limiting magnitude is brighter than or equal to
+the reference bright boundary, the selected number
+density is zero.
 
 The finite magnitude-window and cumulative integration
 interfaces provide this sharp-selection behavior directly.
@@ -754,10 +833,10 @@ The relation between apparent and absolute magnitude is
 
 .. math::
 
-    m=M+\mu(z)+K(z)+E(z),
+    m=M+\mu(z)+k(z)+e(z),
 
-where :math:`\mu` is the distance modulus, :math:`K`
-is the k-correction, and :math:`E` is the evolution correction.
+where :math:`\mu` is the distance modulus, :math:`k`
+is the k-correction, and :math:`e` is the evolution correction.
 
 For physical absolute magnitudes,
 
@@ -774,7 +853,7 @@ An apparent magnitude limit therefore corresponds to
 
     M_{\mathrm{lim}}(z)
     =
-    m_{\mathrm{lim}}-\mu(z)-K(z)-E(z).
+    m_{\mathrm{lim}}-\mu(z)-k(z)-e(z).
 
 Even a constant apparent magnitude limit generally
 produces a redshift-dependent absolute magnitude threshold.
@@ -807,7 +886,7 @@ The magnitude conversion becomes
 
     M_h
     =
-    m-\mu_h(z)-K(z)-E(z).
+    m-\mu_h(z)-k(z)-e(z).
 
 LFKit uses physical absolute magnitudes by default.
 
@@ -836,7 +915,7 @@ bright limit define
     n_{\mathrm{sel}}(z)
     =
     \int_{M_{\mathrm{bright}}}
-         ^{m_{\mathrm{faint}}-\mu(z)-K(z)-E(z)}
+         ^{m_{\mathrm{faint}}-\mu(z)-k(z)-e(z)}
     \Phi_M(M,z)\,\mathrm{d}M.
 
 If both boundaries are apparent magnitudes, they are
@@ -1023,10 +1102,10 @@ other observational selection effects.
 More general selection probabilities can be incorporated
 through the selection-weighted integration interface.
 
-Catalog completeness calculations are relevant to
-galaxy-catalog priors in gravitational-wave cosmology,
-galaxy population modeling, and magnitude-limited survey
-predictions.
+Magnitude-limited catalog completeness calculations are
+relevant to galaxy population modeling, survey selection
+studies, cosmological forecasting, and galaxy-catalog
+priors in gravitational-wave cosmology.
 
 The relevant interfaces are
 
@@ -1070,7 +1149,7 @@ where
 
     M_{\mathrm{lim}}(z)
     =
-    m_{\mathrm{lim}}-\mu(z)-K(z)-E(z).
+    m_{\mathrm{lim}}-\mu(z)-k(z)-e(z).
 
 This quantity is a comoving number density rather than
 a galaxy count per unit redshift.
@@ -1109,7 +1188,8 @@ For a survey covering a solid angle :math:`\Omega_{\mathrm{s}}`,
          {\mathrm{d}z\,\mathrm{d}\Omega}
     n_{\mathrm{LF}}(z).
 
-The differential comoving volume per unit solid angle is
+Following :cite:t:`hogg1999`, the differential comoving
+volume per unit solid angle is
 
 .. math::
 
@@ -1165,7 +1245,9 @@ The corresponding interface is
 Normalized redshift distributions
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-A normalized redshift probability density is obtained from
+For a nonnegative weighted redshift distribution with
+finite and positive integrated abundance, a normalized
+redshift probability density is obtained from
 
 .. math::
 
@@ -1204,6 +1286,13 @@ The normalization applies only to the supplied redshift
 interval.
 
 It does not account for galaxies outside that interval.
+
+The predicted distribution is expressed in terms of the
+redshift coordinate used to evaluate the luminosity function
+and cosmological volume element.
+
+A photometric redshift distribution generally requires an
+additional observational redshift error model.
 
 LFKit normalizes the weighted distribution by default.
 
@@ -1246,7 +1335,7 @@ be stated explicitly.
 Population-dependent redshift distributions
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-For several distinct galaxy populations, the total
+For several mutually exclusive galaxy populations, the total
 unnormalized redshift distribution is
 
 .. math::
@@ -1277,7 +1366,7 @@ For example,
 
     M_{\mathrm{lim},i}(z)
     =
-    m_{\mathrm{lim}}-\mu(z)-K_i(z)-E_i(z).
+    m_{\mathrm{lim}}-\mu(z)-k_i(z)-e_i(z).
 
 If each population is normalized independently,
 
@@ -1302,8 +1391,13 @@ the normalized total distribution is
 Individually normalized population distributions must
 therefore be combined using their relative abundances.
 
-Simply summing normalized curves gives equal weight to
-populations regardless of their actual galaxy counts.
+An equally weighted average of independently normalized
+population distributions gives equal weight to populations
+regardless of their actual galaxy counts.
+
+Such an average represents the combined population only
+when the individual populations have equal integrated
+abundances.
 
 
 Sensitivity to the magnitude limit
@@ -1329,7 +1423,7 @@ the limiting magnitude is
     =
     \Phi_M(M_{\mathrm{lim}},z).
 
-Since
+At fixed redshift, cosmology, and photometric corrections,
 
 .. math::
 
@@ -1345,13 +1439,14 @@ the apparent magnitude depth sensitivity is
     =
     \Phi_M(M_{\mathrm{lim}},z).
 
-At fixed luminosity function and distance modulus,
+At fixed luminosity function, distance modulus, apparent
+magnitude limit, and bright absolute magnitude boundary,
 
 .. math::
 
-    \frac{\partial n_{\mathrm{LF}}}{\partial K}
+    \frac{\partial n_{\mathrm{LF}}}{\partial k}
     =
-    \frac{\partial n_{\mathrm{LF}}}{\partial E}
+    \frac{\partial n_{\mathrm{LF}}}{\partial e}
     =
     -\Phi_M(M_{\mathrm{lim}},z).
 
@@ -1380,6 +1475,8 @@ redshift-dependent magnitude boundaries,
     \int_{a(z)}^{b(z)}
     \Phi_M(M,z)\,\mathrm{d}M.
 
+For a nonempty magnitude interval, differentiable integration
+boundaries, and a sufficiently regular luminosity function,
 Leibniz's integral rule gives
 
 .. math::
@@ -1407,14 +1504,36 @@ For a fixed bright boundary and an apparent faint limit,
     \frac{\mathrm{d}M_{\mathrm{lim}}}{\mathrm{d}z}
     =
     -\frac{\mathrm{d}\mu}{\mathrm{d}z}
-    -\frac{\mathrm{d}K}{\mathrm{d}z}
-    -\frac{\mathrm{d}E}{\mathrm{d}z},
+    -\frac{\mathrm{d}k}{\mathrm{d}z}
+    -\frac{\mathrm{d}e}{\mathrm{d}z},
 
 assuming the apparent magnitude limit is constant.
 
-The observed redshift distribution consequently combines
-intrinsic population evolution, photometric selection,
-and cosmological volume effects.
+For a volume-weighted redshift distribution, define
+
+.. math::
+
+    q(z)=V'(z)n(z),
+
+where
+
+.. math::
+
+    V'(z)=\frac{\mathrm{d}V_{\mathrm{c}}}{\mathrm{d}z}.
+
+Its redshift derivative is
+
+.. math::
+
+    \frac{\mathrm{d}q}{\mathrm{d}z}
+    =
+    V'(z)\frac{\mathrm{d}n}{\mathrm{d}z}
+    +
+    n(z)\frac{\mathrm{d}V'}{\mathrm{d}z}.
+
+The redshift dependence therefore includes intrinsic
+luminosity function evolution, changing magnitude-selection
+boundaries, and the evolving cosmological volume element.
 
 
 Avoiding double counting of luminosity evolution

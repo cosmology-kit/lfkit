@@ -160,8 +160,9 @@ Schechter luminosity functions
 Standard Schechter function
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-The Schechter luminosity function (Schechter 1976) combines a
-power-law faint end with an exponential bright-end cutoff.
+The Schechter luminosity function, introduced by
+:cite:t:`schechter1976`, combines a power-law faint end
+with an exponential bright-end cutoff.
 
 In luminosity space,
 
@@ -286,8 +287,9 @@ parameter of :func:`lfkit.models.schechter`.
 Double Schechter function
 ~~~~~~~~~~~~~~~~~~~~~~~~~
 
-LFKit implements the Loveday/GAMA-style faint-end extension of the
-Schechter luminosity function.
+LFKit implements the faint-end extension of the Schechter
+luminosity function used by :cite:t:`loveday2011` in the
+Galaxy and Mass Assembly (GAMA) survey.
 
 In luminosity space,
 
@@ -359,11 +361,13 @@ components sharing the same characteristic magnitude, with
     \alpha_2 &= \alpha+\beta.
     \end{aligned}
 
-The two component normalizations are not independent.
+The second component normalization is expressed in terms of
+the first normalization, the transition magnitude, and the
+additional slope parameter.
 
-This distinction is important when comparing LFKit parameters with
-published double Schechter fits that use independently specified
-component normalizations.
+This parameterization differs from conventional double Schechter
+models in which the two component normalizations are specified
+directly.
 
 The model is implemented by :func:`lfkit.models.double_schechter`.
 
@@ -909,6 +913,9 @@ The logarithmically normalized power law uses
 
 where :math:`\eta=\log_{10}\phi_\star`.
 
+The logarithm is taken of the numerical value of the
+normalization in the adopted number density units.
+
 The resulting luminosity function is
 
 .. math::
@@ -934,14 +941,15 @@ Saunders luminosity functions
 Standard Saunders function
 ~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-The Saunders luminosity function (Saunders et al. 1990) combines
-a faint-end power law with a logarithmic bright-end cutoff.
+The Saunders luminosity function, introduced by
+:cite:t:`saunders1990`, combines a faint-end power law
+with a logarithmic bright-end cutoff.
 
 It was introduced to describe infrared galaxy luminosity functions
 whose bright-end behavior differs from the exponential suppression
 of the Schechter function.
 
-LFKit uses
+LFKit uses the magnitude-space expression
 
 .. math::
 
@@ -949,6 +957,18 @@ LFKit uses
     =
     0.4\ln(10)\phi_\star
     x^\alpha
+    \exp\left[
+        -\frac{\log_{10}^2(1+x)}{2\sigma^2}
+    \right].
+
+The corresponding luminosity-space expression is
+
+.. math::
+
+    \Phi_L(L)
+    =
+    \frac{\phi_\star}{L_\star}
+    x^{\alpha-1}
     \exp\left[
         -\frac{\log_{10}^2(1+x)}{2\sigma^2}
     \right].
@@ -1029,6 +1049,43 @@ negative power of luminosity.
 Consequently, positivity of the cutoff exponent alone does not
 guarantee convergence of every luminosity moment.
 
+For a luminosity moment of order :math:`k`,
+
+.. math::
+
+    I_k
+    =
+    \int_0^\infty L^k\Phi_L(L)\,\mathrm{d}L,
+
+convergence at the faint end requires
+
+.. math::
+
+    \alpha+k>0.
+
+At the bright end, the convergence conditions depend on the
+cutoff exponent:
+
+* For :math:`\beta>1`, the bright-end integral converges for
+  every finite real :math:`k`.
+* For :math:`\beta=1`, convergence requires
+
+  .. math::
+
+      \alpha+k
+      <
+      \frac{1}{\sqrt{2}\sigma\ln(10)}.
+
+* For :math:`0<\beta<1`, convergence requires
+  :math:`\alpha+k\leq 0`.
+
+For :math:`0<\beta<1`, the faint-end and bright-end convergence
+conditions cannot be satisfied simultaneously over the entire
+positive luminosity domain.
+
+The moments may nevertheless be finite over restricted
+luminosity intervals.
+
 The model is implemented by
 :func:`lfkit.models.generalized_saunders_lf`.
 
@@ -1056,6 +1113,10 @@ Evolving luminosity functions
 -----------------------------
 
 Galaxy populations evolve with cosmic time.
+
+LFKit supports several parameterizations of luminosity
+and density evolution, including the prescription
+introduced by :cite:t:`lin1999`.
 
 A luminosity function can therefore depend explicitly on redshift,
 
@@ -1225,7 +1286,8 @@ For a positive cutoff amplitude, the modifier suppresses the
 bright population while approaching unity at the faint end.
 
 Applying this modifier to a single power law with :math:`A=1`
-produces a generalized Schechter function.
+and the same characteristic luminosity produces a generalized
+Schechter function.
 
 Applying it to an existing Schechter function introduces an
 additional cutoff,
@@ -1377,6 +1439,15 @@ additional physical coordinate :math:`c`.
 Examples include redshift, halo mass, stellar mass, and comoving
 distance.
 
+The physical interpretation and units of a conditional luminosity
+function depend on the conditioning variable and the adopted
+normalization convention.
+
+For example, a redshift-dependent luminosity function may describe
+a comoving number density per magnitude, whereas a halo-mass
+conditional luminosity function may describe the expected number
+of galaxies per halo per magnitude.
+
 A conditional tabulated luminosity function is specified by
 
 .. math::
@@ -1424,10 +1495,10 @@ magnitude is obtained from
 
 .. math::
 
-    M=m-\mu(z)-K(z)-E(z),
+    M=m-\mu(z)-k(z)-e(z),
 
-where :math:`\mu` is the distance modulus, :math:`K` is the
-K-correction, and :math:`E` is the evolution correction.
+where :math:`\mu` is the distance modulus, :math:`k` is the
+k-correction, and :math:`e` is the evolution correction.
 
 LFKit provides apparent-magnitude interfaces for the standard,
 evolving, and double Schechter luminosity functions.
@@ -1443,18 +1514,3 @@ element and an appropriate survey selection model.
 
 The photometric conventions are described in
 :doc:`photometry_overview` and :doc:`corrections_overview`.
-
-
-References
-----------
-
-* Schechter, P. (1976), *An analytic expression for the luminosity
-  function for galaxies*, The Astrophysical Journal, 203, 297.
-
-* Saunders, W. et al. (1990), *The 60-micron and far-infrared
-  luminosity functions of IRAS galaxies*, Monthly Notices of the
-  Royal Astronomical Society, 242, 318.
-
-* Loveday, J. et al. (2012), *Galaxy and Mass Assembly (GAMA):
-  ugriz galaxy luminosity functions*, Monthly Notices of the
-  Royal Astronomical Society, 420, 1239.

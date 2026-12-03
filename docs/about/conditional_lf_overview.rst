@@ -37,14 +37,22 @@ For a finite magnitude interval, define
     \int_{M_{\mathrm{bright}}}^{M_{\mathrm{faint}}}
     \Phi_M(M\mid\boldsymbol{c})\,\mathrm{d}M.
 
-When this integral is finite and positive, a normalized conditional
-probability density within the interval is
+When the luminosity function is nonnegative and this integral
+is finite and positive, a normalized conditional probability
+density within the interval is
 
 .. math::
 
     p(M\mid\boldsymbol{c})
     =
     \frac{\Phi_M(M\mid\boldsymbol{c})}{N(\boldsymbol{c})}.
+
+The probability density is defined within the specified magnitude
+interval and is zero outside it.
+
+For a halo conditional luminosity function, this describes the
+magnitude distribution of galaxies within the selected population,
+rather than the probability distribution of galaxy occupation counts.
 
 LFKit does not automatically perform this normalization.
 
@@ -94,7 +102,7 @@ Multiple conditioning variables can be handled through compatible
 parameter arrays or custom parameter callables.
 
 The general conditional construction is implemented by
-:func:`lfkit.lf.make_conditional_lf`.
+:func:`lfkit.models.make_conditional_lf`.
 
 The available parameter evolution models are described in
 :doc:`parameters_overview`.
@@ -157,12 +165,20 @@ galaxies, and populations with different spectral properties.
 The integrated abundance of the composite population is the sum
 of the individual component abundances over a common interval.
 
+When the composite model represents a total galaxy population,
+the components must describe disjoint populations to avoid
+double-counting galaxies.
+
 
 Cacciato conditional luminosity functions
 -----------------------------------------
 
-The Cacciato parameterization describes the expected luminosity
-distribution of galaxies within dark matter halos.
+The conditional luminosity function formalism introduced by
+:cite:t:`yang2003` connects galaxy luminosities to the masses
+of their host dark matter halos.
+
+LFKit implements the central and satellite parameterization
+used by :cite:t:`cacciato2013`.
 
 The total conditional luminosity function is decomposed into
 central and satellite contributions,
@@ -406,7 +422,8 @@ The total central and satellite population is implemented by
 Default parameters
 ~~~~~~~~~~~~~~~~~~
 
-LFKit adopts the following default parameter values.
+LFKit adopts the following reference parameter values from
+the fiducial model of :cite:t:`cacciato2013`.
 
 .. list-table::
    :header-rows: 1
@@ -417,10 +434,12 @@ LFKit adopts the following default parameter values.
      - Interpretation
    * - ``log_m1``
      - 11.24
-     - Logarithmic characteristic halo mass
+     - Base-10 logarithm of characteristic halo mass in
+       units of :math:`h^{-1}M_\odot`
    * - ``log_l0``
      - 9.95
-     - Logarithmic luminosity normalization
+     - Base-10 logarithm of luminosity normalization in
+       units of :math:`h^{-2}L_\odot`
    * - ``gamma1``
      - 3.18
      - Low-mass luminosity slope
@@ -504,8 +523,23 @@ Equivalently,
 The LFKit ``m_reference`` parameter specifies the magnitude
 corresponding to unit numerical luminosity.
 
-Its default value of zero is a reference convention, not a physical
-solar absolute magnitude.
+For physical absolute magnitudes, the reference magnitude is
+
+.. math::
+
+    M_{\mathrm{ref}}
+    =
+    M_{\odot,\mathrm{band}}+5\log_{10}h.
+
+For magnitudes expressed in the reduced convention
+:math:`M-5\log_{10}h`, the reference magnitude is
+
+.. math::
+
+    M_{\mathrm{ref}}=M_{\odot,\mathrm{band}}.
+
+The default value of zero is a numerical reference convention,
+not a physical solar absolute magnitude.
 
 LFKit does not automatically convert halo mass units or determine
 the appropriate photometric zero point.
@@ -605,13 +639,22 @@ the central occupation takes the familiar error-function form,
         \right)
     \right],
 
-where, for a positive local luminosity slope,
+where :math:`M_{\mathrm{th}}` is the halo mass at which
+the characteristic central luminosity equals the luminosity
+threshold.
+
+For a positive local luminosity slope, the error-function
+width parameter is
 
 .. math::
 
     \sigma_{\log M}
     =
     \frac{\sqrt{2}\sigma_{\mathrm{c}}}{\gamma_{\mathrm{eff}}}.
+
+This width parameter differs from the standard deviation
+of the corresponding Gaussian in logarithmic halo mass
+by a factor of :math:`\sqrt{2}`.
 
 A constant luminosity scatter therefore need not imply a constant
 effective halo mass scatter across different luminosity thresholds.
@@ -620,7 +663,16 @@ effective halo mass scatter across different luminosity thresholds.
 Satellite occupation
 ~~~~~~~~~~~~~~~~~~~~
 
-For a luminosity threshold, the satellite occupation is
+Define the dimensionless luminosity limits
+
+.. math::
+
+    x_{\min}=\frac{L_{\min}}{L_{\mathrm{s}}^\star},
+    \qquad
+    x_{\max}=\frac{L_{\max}}{L_{\mathrm{s}}^\star}.
+
+For a sample brighter than a luminosity threshold, the
+satellite occupation is
 
 .. math::
 
@@ -772,8 +824,10 @@ weighted integration interfaces.
 Connection to the halo mass function
 ------------------------------------
 
-The galaxy luminosity function can be obtained by marginalizing
-the halo conditional luminosity function over halo mass,
+Following the halo-model framework described by
+:cite:t:`vandenbosch2013`, the galaxy luminosity function
+can be obtained by marginalizing the halo conditional
+luminosity function over halo mass,
 
 .. math::
 
@@ -784,7 +838,12 @@ the halo conditional luminosity function over halo mass,
     \Phi_M(M\mid M_{\mathrm{h}},z)
     \,\mathrm{d}M_{\mathrm{h}}.
 
-The halo mass function supplies the comoving abundance of halos.
+The halo mass function supplies the differential comoving
+number density of halos at redshift :math:`z`.
+
+The halo mass definition and mass units must be consistent
+between the halo mass function and the conditional luminosity
+function.
 
 The resulting galaxy luminosity function has units of comoving
 number density per unit magnitude.
@@ -836,7 +895,7 @@ Effective galaxy bias
 ~~~~~~~~~~~~~~~~~~~~~
 
 Under a mass-dependent halo occupation model, the effective
-large-scale galaxy bias is
+large-scale linear galaxy bias is
 
 .. math::
 
@@ -849,6 +908,10 @@ large-scale galaxy bias is
         \langle N_{\mathrm{sel}}\mid M_{\mathrm{h}},z\rangle
         \,\mathrm{d}M_{\mathrm{h}}
     }{n_{\mathrm{gal}}(z)}.
+
+Here :math:`b_{\mathrm{h}}(M_{\mathrm{h}},z)` is the
+large-scale linear halo bias, and the expression requires
+a positive selected galaxy number density.
 
 This illustrates how luminosity selection changes galaxy clustering
 by changing the distribution of occupied halo masses.
@@ -873,8 +936,28 @@ per unit redshift are
 where the comoving volume element corresponds to the survey
 solid angle.
 
-The normalized redshift probability density is obtained by
-dividing this expression by the integrated galaxy count.
+The normalized redshift probability density over a specified
+redshift interval is
+
+.. math::
+
+    p(z)
+    =
+    \frac{
+        \mathrm{d}N/\mathrm{d}z
+    }{
+        \displaystyle
+        \int_{z_{\min}}^{z_{\max}}
+        \frac{\mathrm{d}N}{\mathrm{d}z'}
+        \,\mathrm{d}z'
+    }.
+
+This normalization requires a finite and positive integrated
+galaxy count.
+
+The distribution describes true cosmological redshifts.
+Modeling photometric redshift distributions additionally
+requires a redshift observation or error model.
 
 
 Numerical evaluation and integration
@@ -949,19 +1032,3 @@ halo-model power spectra.
 The halo-model expressions presented here describe theoretical
 connections to external cosmological calculations rather than
 additional LFKit interfaces.
-
-
-References
-----------
-
-* Cacciato, M. et al. (2013),
-  *Cosmological constraints from a combination of galaxy clustering
-  and lensing -- III. Application to SDSS data*,
-  Monthly Notices of the Royal Astronomical Society, 430, 767.
-  `arXiv:1207.0503 <https://arxiv.org/abs/1207.0503>`_.
-
-* van den Bosch, F. C. et al. (2013),
-  *Cosmological constraints from a combination of galaxy clustering
-  and lensing -- I. Theoretical framework*,
-  Monthly Notices of the Royal Astronomical Society, 430, 725.
-  `arXiv:1206.6890 <https://arxiv.org/abs/1206.6890>`_.

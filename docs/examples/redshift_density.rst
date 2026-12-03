@@ -18,7 +18,7 @@ For an apparent magnitude limit, the limiting absolute magnitude is
    M_{\rm lim}(z) =
    m_{\rm lim}
    -5\log_{10}\left(\frac{D_L(z)}{\mathrm{Mpc}}\right)
-   -25-K(z)-E(z).
+   -25-k(z)-e(z).
 
 The selected comoving number density is
 
@@ -343,12 +343,12 @@ an illustrative exponential selection function.
 Effect of photometric corrections
 ---------------------------------
 
-K-corrections and evolution corrections modify the absolute magnitude
+k-corrections and evolution corrections modify the absolute magnitude
 limit of a magnitude-selected galaxy population.
 
 This example compares the normalized redshift distributions obtained
-without photometric corrections, with K-corrections alone, and with
-both K-corrections and evolution corrections.
+without photometric corrections, with k-corrections alone, and with
+both k-corrections and evolution corrections.
 
 The corrections are taken from the Poggianti (1997) elliptical galaxy
 model in the B band. The luminosity function parameters are illustrative.
@@ -398,8 +398,8 @@ luminosity evolution is introduced only through the evolution correction.
 
    scenarios = [
        ("No corrections", None, None),
-       ("K-correction", k_correction, None),
-       ("K + E corrections", k_correction, e_correction),
+       ("k-correction", k_correction, None),
+       ("k + e corrections", k_correction, e_correction),
    ]
 
    colors = cmr.take_cmap_colors(

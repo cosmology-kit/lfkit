@@ -38,6 +38,12 @@ observer per unit area and per unit time. The two are related by the luminosity 
 This is why luminosity is not directly observed. It is inferred from the
 measured flux once a distance has been specified.
 
+In photometric applications, luminosities and fluxes are often defined
+within specific wavelength bands rather than integrated over the
+entire spectrum. The conversion between observed-frame flux and
+rest-frame luminosity must then account for the redshifted spectrum
+and the photometric bandpass.
+
 Astronomy often uses magnitudes instead of luminosities. Apparent magnitude
 :math:`m` describes how bright an object appears to the observer. Absolute
 magnitude :math:`M` describes the intrinsic brightness of the object, defined as
@@ -63,14 +69,29 @@ or equivalently,
    10^{-0.4(M - M_0)}.
 
 Here :math:`M_0` is the magnitude corresponding to the reference luminosity
-:math:`L_0`. This relation is why brighter objects have smaller, more negative
+:math:`L_0`. Both luminosities must use the same photometric band,
+magnitude system, and luminosity convention.
+
+This relation is why brighter objects have smaller, more negative
 magnitudes.
+
+When luminosity is expressed in solar units, the reference luminosity
+and magnitude can be chosen as the solar luminosity and absolute
+magnitude in the corresponding photometric band:
+
+.. math::
+
+   \frac{L}{L_{\odot,b}}
+   =
+   10^{-0.4(M_b-M_{\odot,b})},
+
+where :math:`b` denotes the photometric band.
 
 The conversion between apparent and absolute magnitude can be written as
 
 .. math::
 
-   M = m - \mu(z) - K(z) - E(z),
+   M = m - \mu(z) - k(z) - e(z),
 
 where:
 
@@ -78,8 +99,8 @@ where:
   epoch when an evolution correction is applied,
 - :math:`m` is apparent magnitude,
 - :math:`\mu(z)` is the distance modulus,
-- :math:`K(z)` is the k-correction,
-- :math:`E(z)` is the signed evolution correction,
+- :math:`k(z)` is the k-correction,
+- :math:`e(z)` is the signed evolution correction,
 - :math:`z` is redshift.
 
 The distance modulus encodes the effect of distance. The k-correction accounts
@@ -91,7 +112,7 @@ LFKit uses signed evolution corrections:
 
 .. math::
 
-   E(z) = M_{\rm evolved}(z) - M_{\rm ref}.
+   e(z) = M_{\rm evolved}(z) - M_{\rm ref}.
 
 Negative values describe intrinsic brightening relative to the reference
 epoch, while positive values describe intrinsic fading.
@@ -104,7 +125,9 @@ For further details, see :doc:`corrections_overview`.
 Distance modulus and cosmological conventions
 ---------------------------------------------
 
-For a luminosity distance expressed in Mpc, the distance modulus is
+Following the cosmological distance conventions described by
+:cite:t:`hogg1999`, the distance modulus for a luminosity distance
+expressed in Mpc is
 
 .. math::
 
@@ -114,7 +137,15 @@ For a luminosity distance expressed in Mpc, the distance modulus is
 
 Some luminosity function measurements use a convention in which
 the distance is rescaled by the dimensionless Hubble parameter
-:math:`h`. In this case,
+
+.. math::
+
+   h =
+   \frac{H_0}{100\,\mathrm{km}\,\mathrm{s}^{-1}\,\mathrm{Mpc}^{-1}},
+
+where :math:`H_0` is the present-day Hubble parameter.
+
+In this convention,
 
 .. math::
 
@@ -161,9 +192,25 @@ requirements on their distance and magnitude inputs.
 AB magnitudes and fluxes
 ------------------------
 
-In the AB magnitude system, the flux density can be expressed
-in maggies, a linear flux unit normalized such that an AB magnitude
-of zero corresponds to one maggie.
+The AB magnitude system described by :cite:t:`oke1983` is defined
+using flux density per unit frequency. Its magnitude zero point
+corresponds to a flux density of approximately
+:math:`3631\,\mathrm{Jy}`.
+
+The flux density can be expressed in maggies, a linear flux unit
+normalized such that an AB magnitude of zero corresponds to one
+maggie:
+
+.. math::
+
+   f =
+   \frac{f_\nu}{f_{\nu,0}},
+
+where :math:`f_{\nu,0}\simeq3631\,\mathrm{Jy}` and
+:math:`f` is the numerical flux in maggies.
+
+For broadband photometry, :math:`f_\nu` represents the effective
+flux density associated with the photometric bandpass.
 
 The conversion is
 
@@ -313,7 +360,20 @@ absolute magnitude threshold,
 
     M_{\mathrm{lim}}(z)
     =
-    m_{\mathrm{lim}}-\mu(z)-K(z)-E(z).
+    m_{\mathrm{lim}}-\mu(z)-k(z)-e(z).
+
+For a faint apparent magnitude limit, galaxies satisfying
+:math:`m\leq m_{\mathrm{lim}}` are selected.
+
+At fixed redshift and for fixed photometric corrections, the
+corresponding absolute magnitude selection is
+
+.. math::
+
+   M \leq M_{\mathrm{lim}}(z).
+
+The selected population therefore lies on the brighter side of
+the absolute magnitude threshold.
 
 A fixed apparent magnitude threshold generally selects
 progressively brighter intrinsic galaxy populations as

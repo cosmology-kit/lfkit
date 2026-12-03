@@ -65,7 +65,8 @@ Core components
          **Population Statistics and Selection**
 
       Number and luminosity densities, weighted integrals, population
-      fractions, catalog completeness, and redshift distributions.
+      fractions, magnitude-limited catalog completeness, selection
+      functions, and redshift distributions.
 
    .. grid-item-card::
       :link: corrections_overview

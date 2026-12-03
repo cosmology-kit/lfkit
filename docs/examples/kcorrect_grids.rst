@@ -2,10 +2,10 @@
    :alt: LFKit logo
    :width: 50px
 
-|lfkitlogo| K-correction grids
+|lfkitlogo| k-correction grids
 ==============================
 
-Precomputed K-correction grids are useful when the same photometric
+Precomputed k-correction grids are useful when the same photometric
 corrections are evaluated repeatedly during luminosity function modelling,
 catalog selection, or cosmological forecasts.
 
@@ -19,7 +19,7 @@ Anchor labels are identifiers rather than physical galaxy classifications.
 Loading packaged grids
 ----------------------
 
-LFKit includes precomputed K-correction grids for several photometric
+LFKit includes precomputed k-correction grids for several photometric
 filter systems.
 
 The following example loads the packaged SDSS grid and compares the
@@ -66,7 +66,7 @@ galaxy spectral types.
        )
 
    ax.set_xlabel(r"Redshift $z$")
-   ax.set_ylabel(r"$K_r(z)$ [mag]")
+   ax.set_ylabel(r"$k_r(z)$ [mag]")
    ax.legend()
    fig.tight_layout()
    plt.show()
@@ -152,7 +152,7 @@ bands on a common redshift grid.
        ax.set_title(response)
        ax.set_xlabel(r"Redshift $z$")
 
-   axes[0].set_ylabel(r"$K(z)$ [mag]")
+   axes[0].set_ylabel(r"$k(z)$ [mag]")
    axes[-1].legend()
 
    fig.tight_layout()
@@ -220,7 +220,7 @@ definition of absolute magnitude used in the analysis.
 
    ax.axhline(0.0, color="black", ls=":", alpha=0.5)
    ax.set_xlabel(r"Redshift $z$")
-   ax.set_ylabel(r"$K_r(z)$ [mag]")
+   ax.set_ylabel(r"$k_r(z)$ [mag]")
    ax.legend()
 
    fig.tight_layout()
@@ -231,7 +231,7 @@ Saving and loading grids
 ------------------------
 
 A grid package can be saved as a compressed NPZ file and loaded again
-without repeating the template fitting or K-correction calculations.
+without repeating the template fitting or k-correction calculations.
 
 The saved package contains the redshift samples, correction tables,
 response names, anchor labels, and metadata.

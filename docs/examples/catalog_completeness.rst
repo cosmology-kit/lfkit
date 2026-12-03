@@ -18,7 +18,7 @@ The limiting absolute magnitude is
 .. math::
 
    M_{\mathrm{lim}}(z) =
-   m_{\mathrm{lim}} - \mu_h(z) - K(z) - E(z),
+   m_{\mathrm{lim}} - \mu_h(z) - k(z) - e(z),
 
 where the distance modulus follows the LFKit magnitude convention,
 
@@ -41,7 +41,7 @@ normalization or number density units.
 
 All examples below are executable via ``.. plot::``.
 
-The examples do not apply :math:`K`-corrections or evolution corrections. Users
+The examples do not apply k-corrections or evolution corrections. Users
 can pass correction values explicitly through the ``k_correction`` and
 ``e_correction`` keyword arguments of the magnitude-limit and completeness
 methods.

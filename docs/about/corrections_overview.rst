@@ -26,7 +26,7 @@ representation), one often needs:
 
 LFKit provides a functional interface for constructing and evaluating these
 corrections through independent callables in
-:mod:`lfkit.corrections.evaluators`.
+:mod:`lfkit.corrections`.
 
 
 Definitions and sign convention
@@ -35,13 +35,22 @@ Definitions and sign convention
 k-correction
 ^^^^^^^^^^^^
 
-The **k-correction** :math:`k(z)` accounts for bandpass shifting.
-Observing a rest-frame SED :math:`f_\lambda(\lambda)` at redshift :math:`z`
-through a filter response :math:`R(\lambda)` probes
+The **k-correction** :math:`k(z)` accounts for the transformation
+between observed-frame and rest-frame photometric measurements
+:cite:p:`hogg2002`.
+
+An observed wavelength :math:`\lambda_{\mathrm{obs}}` corresponds
+to the rest-frame wavelength
 
 .. math::
 
-   f_\lambda\!\left(\frac{\lambda}{1+z}\right).
+   \lambda_{\mathrm{rest}}
+   =
+   \frac{\lambda_{\mathrm{obs}}}{1+z}.
+
+Observing a galaxy through a fixed photometric response therefore
+samples different regions of its rest-frame spectral energy
+distribution at different redshifts.
 
 Because galaxy SEDs are not flat, the mapping between observed-frame and
 rest-frame flux depends on:
@@ -71,8 +80,8 @@ Unlike the k-correction, this is a physical evolution model and may depend on:
 Combined magnitude relation
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
-Throughout ``lfkit`` we adopt the signed evolution-correction convention
-used by Poggianti (1997).
+Throughout LFKit we adopt the signed e-correction convention
+used by :cite:t:`poggianti1997`.
 
 The evolution correction is defined as the difference between the evolved
 absolute magnitude and the absolute magnitude at a reference redshift:
@@ -81,7 +90,20 @@ absolute magnitude and the absolute magnitude at a reference redshift:
 
    e(z) = M_{\rm evolved}(z) - M_{\rm ref}.
 
-For a present-day reference, :math:`M_{\rm ref} = M(0)`.
+For a reference redshift :math:`z_{\mathrm{ref}}`,
+
+.. math::
+
+   M_{\rm ref}=M_{\rm evolved}(z_{\mathrm{ref}}),
+
+and consequently
+
+.. math::
+
+   e(z_{\mathrm{ref}})=0.
+
+For a present-day reference, :math:`z_{\mathrm{ref}}=0`
+and :math:`M_{\rm ref}=M(0)`.
 
 The total photometric correction is
 
@@ -93,18 +115,18 @@ The apparent-to-absolute magnitude conversion is therefore
 
 .. math::
 
-   M_{\rm ref} = m - DM(z) - k(z) - e(z),
+   M_{\rm ref} = m - \mu(z) - k(z) - e(z),
 
 and the inverse relation is
 
 .. math::
 
-   m = M_{\rm ref} + DM(z) + k(z) + e(z),
+   m = M_{\rm ref} + \mu(z) + k(z) + e(z),
 
 where
 
 - :math:`m` is the observed apparent magnitude,
-- :math:`DM(z)` is the distance modulus,
+- :math:`\mu(z)` is the distance modulus,
 - :math:`M_{\rm ref}` is the rest-frame absolute magnitude at the
   reference epoch,
 - :math:`k(z)` is the k-correction,
@@ -152,8 +174,12 @@ the supplied synthetic photometry.
 
 The ``anchor_mag`` parameter fixes an arbitrary flux amplitude.
 When ``anchor_band`` is either member of the color pair, changing
-the anchor magnitude or switching between those bands leaves the
-resulting k-correction invariant up to numerical precision.
+the anchor magnitude or switching between those bands preserves
+the relative synthetic fluxes.
+
+The resulting k-correction is invariant under a common flux
+rescaling provided the relative fitted template contributions
+remain unchanged.
 
 If ``anchor_band`` is a distinct third band, LFKit assigns that band
 and the second color band the same synthetic magnitude.
@@ -210,7 +236,7 @@ identified by **response names** (file stems). Examples include
 ``sdss_r0``, ``sdss_g0``, ``bessell_V``, etc.
 
 These response names must be supplied directly to
-:func:`~lfkit.corrections.evaluators.make_kcorrect_correction`
+:func:`~lfkit.corrections.make_kcorrect_correction`
 when constructing kcorrect-based corrections.
 
 For example:
@@ -227,7 +253,7 @@ For example:
 
 Here:
 
-- ``response_out`` is the response curve for which :math:`K(z)` is evaluated.
+- ``response_out`` is the response curve for which :math:`k(z)` is evaluated.
 - ``color`` defines the two-band color constraint used to
   determine the SED mixture.
 
@@ -252,9 +278,9 @@ without creating a correction object.
 
 LFKit also provides explicit evaluation helpers:
 
-- :func:`~lfkit.corrections.evaluators.evaluate_k_correction`
-- :func:`~lfkit.corrections.evaluators.evaluate_e_correction`
-- :func:`~lfkit.corrections.evaluators.evaluate_ke_correction`
+- :func:`~lfkit.corrections.evaluate_k_correction`
+- :func:`~lfkit.corrections.evaluate_e_correction`
+- :func:`~lfkit.corrections.evaluate_ke_correction`
 
 For example:
 
@@ -295,7 +321,7 @@ The combined evaluator returns the total signed photometric correction
    c(z) = k(z) + e(z).
 
 This is the same correction convention used by
-:func:`~lfkit.photometry.magnitudes.total_magnitude_correction`
+:func:`~lfkit.photometry.total_magnitude_correction`
 and the apparent-to-absolute and absolute-to-apparent magnitude
 conversion functions.
 
@@ -313,7 +339,7 @@ Construction paths provided by LFKit
 Poggianti (1997) tabulations
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
-:func:`~lfkit.corrections.evaluators.make_poggianti_corrections`
+:func:`~lfkit.corrections.make_poggianti_corrections`
 
 Build and return two correction callables from the Poggianti (1997)
 literature tables:
@@ -328,7 +354,7 @@ This path is fast, reproducible, and commonly used in forecasting.
 kcorrect (one color anchor)
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
-:func:`~lfkit.corrections.evaluators.make_kcorrect_correction`
+:func:`~lfkit.corrections.make_kcorrect_correction`
 
 Construct a k-correction callable using the ``kcorrect`` backend by fitting a template
 mixture from a single two-band color constraint:
@@ -402,7 +428,8 @@ Spectral formulation of k-corrections
 
 The k-correction follows from the transformation of a
 rest-frame spectral energy distribution into the observed
-frame.
+frame. The following spectral formulation follows
+:cite:t:`hogg2002`.
 
 Let :math:`L_\nu(\nu)` denote the rest-frame spectral
 luminosity per unit frequency.
@@ -494,7 +521,7 @@ the AB k-correction can be written as
 
 .. math::
 
-    K_R(z)
+    k_R(z)
     =
     -2.5\log_{10}
     \left[
@@ -519,7 +546,7 @@ For identical unshifted responses,
 
 .. math::
 
-    K_R(0)=0.
+    k_R(0)=0.
 
 The k-correction can nevertheless be positive or negative
 at nonzero redshift, depending on the spectral shape.
@@ -547,7 +574,7 @@ k-correction reduces to
 
 .. math::
 
-    K(z)
+    k(z)
     =
     -2.5(1+\beta)\log_{10}(1+z).
 
@@ -565,7 +592,7 @@ the correction becomes
 
 .. math::
 
-    K(z)=-2.5\log_{10}(1+z).
+    k(z)=-2.5\log_{10}(1+z).
 
 For a spectrum with
 
@@ -611,7 +638,7 @@ For AB magnitudes, the cross-filter correction is
 
 .. math::
 
-    K_{QR}(z)
+    k_{QR}(z)
     =
     -2.5\log_{10}
     \left[
@@ -627,7 +654,7 @@ At zero redshift,
 
 .. math::
 
-    K_{QR}(0)
+    k_{QR}(0)
     =
     -2.5\log_{10}
     \left[
@@ -642,7 +669,14 @@ Unlike the identical-response case, this quantity
 need not vanish.
 
 It represents the intrinsic AB color between the
-two response definitions.
+two response definitions, with the sign convention
+
+.. math::
+
+   k_{QR}(0)=M_R-M_Q,
+
+where :math:`M_R` and :math:`M_Q` are the rest-frame
+absolute AB magnitudes in the two responses.
 
 The expression assumes a common AB magnitude
 reference system.
@@ -687,7 +721,7 @@ For AB magnitudes and the raw correction convention,
 
 .. math::
 
-    K_{Q_{\mathrm{s}}R}(z_{\mathrm{s}})
+    k_{Q_{\mathrm{s}}R}(z_{\mathrm{s}})
     =
     -2.5\log_{10}(1+z_{\mathrm{s}}).
 
@@ -715,8 +749,9 @@ independent spectral synthesis engine.
 Spectral template representation
 --------------------------------
 
-The kcorrect backend represents galaxy spectra through
-nonnegative combinations of spectral templates,
+The kcorrect backend developed by :cite:t:`blanton2007`
+represents galaxy spectra through nonnegative combinations
+of spectral templates,
 
 .. math::
 
@@ -869,7 +904,7 @@ directly in terms of a rest-frame luminosity ratio,
 
 .. math::
 
-    E(z)
+    e(z)
     =
     -2.5\log_{10}
     \left(
@@ -902,7 +937,7 @@ observed photometric response.
 Poggianti stellar population models
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
-The Poggianti (1997) tables provide k-corrections
+The tables of :cite:t:`poggianti1997` provide k-corrections
 and evolution corrections for selected galaxy types
 and photometric bands.
 
@@ -996,17 +1031,17 @@ The remapped evolution correction is then
 
 .. math::
 
-    E_{\mathrm{target}}(z)
+    e_{\mathrm{target}}(z)
     =
-    E_{\mathrm{orig}}(z_{\mathrm{orig}}(z)).
+    e_{\mathrm{orig}}(z_{\mathrm{orig}}(z)).
 
 Equivalently,
 
 .. math::
 
-    E_{\mathrm{target}}(z)
+    e_{\mathrm{target}}(z)
     =
-    E_{\mathrm{orig}}
+    e_{\mathrm{orig}}
     \left[
         (t_{\mathrm{lb}}^{\mathrm{orig}})^{-1}
         \left(
@@ -1019,6 +1054,12 @@ as a function of elapsed lookback time.
 
 It changes the redshift coordinate associated
 with that evolution.
+
+The inverse lookback-time mapping is defined only
+for lookback times accessible in the original cosmology.
+Furthermore, the remapped redshift must lie within the
+validity range of the original correction table unless
+extrapolation is explicitly permitted.
 
 The original redshift coordinates are retained
 when ``original_z_for_e=True``.
@@ -1063,14 +1104,25 @@ be represented by an evolution correction
 
 .. math::
 
-    E(z)=-Qz,
+    e(z)=-Qz,
 
 applied to a fixed reference luminosity function.
 
 For a population undergoing only this uniform
-magnitude shift, the two descriptions give
-equivalent magnitude-selection integrals when
-the reference boundaries are transformed consistently.
+magnitude shift, the evolving luminosity function
+can be written as
+
+.. math::
+
+   \Phi(M,z)=\Phi_{\mathrm{ref}}(M-e(z)).
+
+The two descriptions give equivalent magnitude-selection
+integrals when the integration boundaries are transformed
+consistently.
+
+This transformation preserves the total number density
+when integrated over the full magnitude domain, provided
+the integral converges.
 
 Applying both shifts simultaneously would
 count the same luminosity evolution twice.
@@ -1100,7 +1152,7 @@ the correction values are
 
 .. math::
 
-    K_i=K(z_i).
+    k_i=k(z_i).
 
 An interpolator provides correction estimates
 between the tabulated nodes.
@@ -1117,11 +1169,11 @@ takes the form
 
 .. math::
 
-    K(z)
+    k(z)
     =
-    K_i+
+    k_i+
     \frac{z-z_i}{z_{i+1}-z_i}
-    (K_{i+1}-K_i).
+    (k_{i+1}-k_i).
 
 The interpolated correction is continuous, but its
 first derivative generally changes discontinuously
@@ -1167,9 +1219,9 @@ takes the form
 
 .. math::
 
-    K(z)
+    k(z)
     =
-    K(z_{\max})
+    k(z_{\max})
     +
     s_{\mathrm{tail}}(z-z_{\max}).
 
@@ -1207,7 +1259,7 @@ The correction grid can be represented as
 
 .. math::
 
-    K_{abi}=K_{ab}(z_i),
+    k_{abi}=k_{ab}(z_i),
 
 where :math:`a` indexes spectral anchors,
 :math:`b` indexes photometric responses, and
@@ -1220,11 +1272,11 @@ For anchored grids, the stored correction is
 
 .. math::
 
-    K_{ab}^{\mathrm{anchored}}(z_i)
+    k_{ab}^{\mathrm{anchored}}(z_i)
     =
-    K_{ab}^{\mathrm{raw}}(z_i)
+    k_{ab}^{\mathrm{raw}}(z_i)
     -
-    K_{ab}^{\mathrm{raw}}(0).
+    k_{ab}^{\mathrm{raw}}(0).
 
 The zero-redshift reference is evaluated
 independently of the requested redshift grid.
@@ -1299,22 +1351,3 @@ anchors, response curves, or evolutionary models.
 LFKit provides the correction construction and
 evaluation interfaces rather than a complete
 statistical model of galaxy spectral uncertainty.
-
-
-References
-----------
-
-* Hogg, D. W. et al. (2002),
-  *The K correction*.
-  `arXiv:astro-ph/0210394 <https://arxiv.org/abs/astro-ph/0210394>`_.
-
-* Blanton, M. R. and Roweis, S. (2007),
-  *K-Corrections and Filter Transformations in the Ultraviolet,
-  Optical, and Near-Infrared*,
-  Astronomical Journal, 133, 734.
-  `arXiv:astro-ph/0606170 <https://arxiv.org/abs/astro-ph/0606170>`_.
-
-* Poggianti, B. M. (1997),
-  *K and evolutionary corrections from UV to IR*,
-  Astronomy and Astrophysics Supplement Series, 122, 399.
-  `arXiv:astro-ph/9608029 <https://arxiv.org/abs/astro-ph/9608029>`_.

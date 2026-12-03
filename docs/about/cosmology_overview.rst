@@ -17,6 +17,10 @@ LFKit delegates background cosmology calculations to the supplied
 cosmology object rather than implementing an independent cosmological
 solver.
 
+The cosmological distance, expansion history, comoving volume,
+and lookback-time conventions used throughout this documentation
+follow :cite:t:`hogg1999`.
+
 
 Cosmological distances
 ----------------------
@@ -30,11 +34,43 @@ The radial comoving distance is
 The transverse comoving distance, :math:`D_{\mathrm{M}}(z)`, accounts
 for spatial curvature.
 
-In a spatially flat universe,
+Define the Hubble distance as
 
 .. math::
 
-   D_{\mathrm{M}}(z) = \chi(z).
+   D_{\mathrm{H}}=\frac{c}{H_0}.
+
+The transverse comoving distance is related to the radial
+comoving distance through
+
+.. math::
+
+   D_{\mathrm{M}}(z)
+   =
+   \begin{cases}
+   \displaystyle
+   \frac{D_{\mathrm{H}}}{\sqrt{\Omega_k}}
+   \sinh\left(
+       \sqrt{\Omega_k}\frac{\chi(z)}{D_{\mathrm{H}}}
+   \right),
+   & \Omega_k>0, \\[8pt]
+   \chi(z),
+   & \Omega_k=0, \\[8pt]
+   \displaystyle
+   \frac{D_{\mathrm{H}}}{\sqrt{|\Omega_k|}}
+   \sin\left(
+       \sqrt{|\Omega_k|}\frac{\chi(z)}{D_{\mathrm{H}}}
+   \right),
+   & \Omega_k<0.
+   \end{cases}
+
+Here :math:`\Omega_k` is the present-day curvature density
+parameter. Positive values correspond to open spatial geometry,
+negative values correspond to closed spatial geometry, and
+zero corresponds to spatial flatness.
+
+LFKit obtains the appropriate cosmological distances from
+the supplied cosmology backend.
 
 The luminosity distance is
 
@@ -55,7 +91,9 @@ to the distance modulus helper, the distance inside the logarithm is
 scaled by :math:`h`.
 
 This convention is useful when working with luminosity functions
-defined in terms of :math:`M-5\log_{10}h`.
+defined in terms of :math:`M-5\log_{10}h`, as commonly used in
+observational galaxy luminosity function measurements
+:cite:p:`loveday2011`.
 
 The corresponding functions are available from :mod:`lfkit.cosmology`.
 
@@ -85,8 +123,25 @@ These quantities are available from :mod:`lfkit.cosmology`.
 Comoving volume
 ---------------
 
+The differential comoving volume per unit redshift and
+unit solid angle is
+
+.. math::
+
+   \frac{\mathrm{d}V_{\mathrm{c}}}
+        {\mathrm{d}z\,\mathrm{d}\Omega}
+   =
+   \frac{cD_{\mathrm{M}}^2(z)}{H(z)}.
+
 For a survey covering a fraction :math:`f_{\mathrm{sky}}` of the sky,
-the differential comoving volume is
+the corresponding solid angle is
+
+.. math::
+
+   \Omega_{\mathrm{survey}}=4\pi f_{\mathrm{sky}}.
+
+Integrating over the survey solid angle gives the differential
+comoving volume
 
 .. math::
 
@@ -99,11 +154,31 @@ The transverse comoving distance ensures that the volume calculation
 also applies to cosmologies with nonzero spatial curvature.
 
 For a survey covering an area :math:`A` in square degrees,
+the sky fraction is
 
 .. math::
 
    f_{\mathrm{sky}} =
-   \frac{A}{41252.96\,\mathrm{deg}^{2}}.
+   \frac{A}{A_{\mathrm{sky}}},
+
+where the total area of the full sky is
+
+.. math::
+
+   A_{\mathrm{sky}}
+   =
+   4\pi\left(\frac{180}{\pi}\right)^2
+   \mathrm{deg}^{2}
+   \simeq 41252.96\,\mathrm{deg}^{2}.
+
+The physical sky fraction satisfies
+
+.. math::
+
+   0\leq f_{\mathrm{sky}}\leq 1.
+
+A full-sky survey corresponds to :math:`f_{\mathrm{sky}}=1`,
+while :math:`f_{\mathrm{sky}}=0` corresponds to zero survey area.
 
 Combining the differential volume with a comoving galaxy number
 density gives the corresponding redshift distribution in number counts:
@@ -117,6 +192,35 @@ density gives the corresponding redshift distribution in number counts:
 
 Here, :math:`n_{\mathrm{g}}(z)` may be obtained by integrating a
 luminosity function over the magnitude range relevant to a survey.
+
+The total expected number of galaxies over a redshift interval is
+
+.. math::
+
+   N
+   =
+   \int_{z_{\min}}^{z_{\max}}
+   \frac{\mathrm{d}N}{\mathrm{d}z}\,\mathrm{d}z.
+
+A normalized redshift probability density can be obtained as
+
+.. math::
+
+   p(z)
+   =
+   \frac{1}{N}
+   \frac{\mathrm{d}N}{\mathrm{d}z},
+
+provided the total expected number is finite and positive.
+
+The normalized distribution satisfies
+
+.. math::
+
+   \int_{z_{\min}}^{z_{\max}}p(z)\,\mathrm{d}z=1.
+
+The comoving number density, differential number counts, and
+normalized redshift probability density are distinct quantities.
 
 
 Cosmological times
@@ -141,12 +245,21 @@ using linear interpolation over a monotonically increasing
 lookback-time grid.
 
 The grid extends from zero redshift to ``zmax`` and contains ``nz``
-samples. Increasing ``nz`` improves interpolation accuracy.
+samples. Increasing ``nz`` reduces the redshift grid spacing and
+generally improves interpolation accuracy.
 Requested lookback times must lie within the supported grid range.
 
-For sufficiently smooth cosmological backgrounds, linear interpolation
-errors decrease approximately quadratically with the redshift grid
-spacing.
+For a smooth, strictly monotonic lookback-time relation with a
+sufficiently smooth inverse, the linear interpolation error scales as
+
+.. math::
+
+   \mathcal{O}(\Delta z^2),
+
+where :math:`\Delta z` is the redshift grid spacing.
+
+This scaling describes the interpolation error rather than the
+numerical accuracy of the underlying cosmology backend.
 
 This is useful when translating galaxy evolution models between
 different cosmological backgrounds.
@@ -211,9 +324,7 @@ Astropy cosmology objects can be passed directly to LFKit.
    from lfkit.cosmology import (
        differential_comoving_volume,
        expansion_rate,
-   )
-   from lfkit.cosmology import luminosity_distance_mpc
-   from lfkit.cosmology import (
+       luminosity_distance_mpc,
        lookback_time_gyr,
        z_from_lookback_time,
    )
@@ -245,9 +356,11 @@ Install the optional dependency as described in :doc:`../installation`.
    import numpy as np
    import pyccl as ccl
 
-   from lfkit.cosmology import differential_comoving_volume
-   from lfkit.cosmology import luminosity_distance_mpc
-   from lfkit.cosmology import lookback_time_gyr
+   from lfkit.cosmology import (
+       differential_comoving_volume,
+       luminosity_distance_mpc,
+       lookback_time_gyr,
+   )
 
    cosmo = ccl.Cosmology(
        Omega_c=0.25,

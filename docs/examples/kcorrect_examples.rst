@@ -6,7 +6,7 @@
 =============================
 
 This page provides basic, executable examples showing how to use
-:func:`~lfkit.corrections.evaluators.make_kcorrect_correction` to compute **k-corrections** :math:`k(z)` using the
+:func:`~lfkit.corrections.make_kcorrect_correction` to compute **k-corrections** :math:`k(z)` using the
 **kcorrect backend**.
 
 LFKit’s kcorrect wrapper constructs an SED mixture from a **single rest-frame
@@ -488,7 +488,7 @@ your choice, then point LFKit/kcorrect at that directory via ``response_dir=...`
    )
 
    axes[1].set_xlabel("Redshift $z$", fontsize=15)
-   axes[1].set_ylabel("K-correction [mag]", fontsize=15)
+   axes[1].set_ylabel("k-correction [mag]", fontsize=15)
    axes[1].set_title("Photometric corrections", fontsize=17)
    axes[1].legend(frameon=True, fontsize=13)
 
@@ -498,7 +498,7 @@ your choice, then point LFKit/kcorrect at that directory via ``response_dir=...`
    fig.tight_layout()
 
 
-Band-shifted K-corrections
+Band-shifted k-corrections
 --------------------------
 
 The reference band used to define an absolute magnitude may be shifted
@@ -569,7 +569,7 @@ zero redshift.
        ax.legend(frameon=True, fontsize=LEGEND_SIZE)
 
    axes[0].set_ylabel(
-       r"$K_r(z)$ [mag]", fontsize=LABEL_SIZE
+       r"$k_r(z)$ [mag]", fontsize=LABEL_SIZE
    )
 
    fig.tight_layout()
@@ -647,7 +647,7 @@ it requires externally supplied response files.
        )
 
    ax.set_xlabel("Redshift $z$", fontsize=15)
-   ax.set_ylabel("K-correction [mag]", fontsize=15)
+   ax.set_ylabel("k-correction [mag]", fontsize=15)
    ax.set_title("HSC photometric corrections", fontsize=17)
    ax.tick_params(axis="both", labelsize=13)
    ax.legend(frameon=True, fontsize=13, ncol=2)
