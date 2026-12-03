@@ -62,7 +62,7 @@ def absolute_magnitude_limit(
 
     .. math::
 
-        M_{\mathrm{lim}}(z) = m_{\mathrm{lim}} - \mu(z) - K(z) - E(z).
+        M_{\mathrm{lim}}(z) = m_{\mathrm{lim}} - \mu(z) - k(z) - e(z).
 
     Args:
         cosmo_obj: An Astropy or PyCCL cosmology object.
@@ -71,7 +71,7 @@ def absolute_magnitude_limit(
         h: Optional dimensionless Hubble parameter for h-scaled
             absolute magnitudes. If None, use physical absolute magnitudes.
         k_correction: Optional k-correction term(s).
-        e_correction: Optional evolution-correction term(s).
+        e_correction: Optional e-correction term(s).
 
     Returns:
         NumPy array of limiting absolute magnitudes.
@@ -130,7 +130,7 @@ def observed_number_density(
         h: Optional dimensionless Hubble parameter for h-scaled
             absolute magnitudes. If None, use physical absolute magnitudes.
         k_correction: Optional k-correction term(s).
-        e_correction: Optional evolution-correction term(s).
+        e_correction: Optional e-correction term(s).
         lf_kwargs: Optional dictionary of LF model parameters.
 
     Returns:
@@ -196,7 +196,7 @@ def missing_number_density(
         h: Optional dimensionless Hubble parameter for h-scaled
             absolute magnitudes. If None, use physical absolute magnitudes.
         k_correction: Optional k-correction term(s).
-        e_correction: Optional evolution-correction term(s).
+        e_correction: Optional e-correction term(s).
         lf_kwargs: Optional dictionary of LF model parameters.
 
     Returns:
@@ -263,7 +263,7 @@ def catalog_fraction(
         h: Optional dimensionless Hubble parameter for h-scaled
             absolute magnitudes. If None, use physical absolute magnitudes.
         k_correction: Optional k-correction term(s).
-        e_correction: Optional evolution-correction term(s).
+        e_correction: Optional e-correction term(s).
         lf_kwargs: Optional dictionary of LF model parameters.
 
     Returns:
@@ -337,7 +337,7 @@ def out_of_catalog_fraction(
         h: Optional dimensionless Hubble parameter for h-scaled
             absolute magnitudes. If None, use physical absolute magnitudes.
         k_correction: Optional k-correction term(s).
-        e_correction: Optional evolution-correction term(s).
+        e_correction: Optional e-correction term(s).
         lf_kwargs: Optional dictionary of LF model parameters.
 
     Returns:

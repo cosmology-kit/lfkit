@@ -139,7 +139,7 @@ def test_poggianti1997_to_accelerating_redshift_calls_inversion(
 
 
 def test_make_kcorr_interpolator_anchors_zero_and_is_callable() -> None:
-    """Tests that make_kcorr_interpolator anchors K(0)=0 and returns a callable interpolator."""
+    """Tests that make_kcorr_interpolator anchors k(0)=0 and returns a callable interpolator."""
     z_k = np.array([0.1, 0.2, 0.3], float)
     k = np.array([0.2, 0.5, 0.9], float)
 

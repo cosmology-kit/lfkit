@@ -256,7 +256,7 @@ def test_fake_catalog_apparent_magnitudes_are_finite() -> None:
 
 
 def test_catalog_fraction_accepts_k_and_e_corrections(cosmology) -> None:
-    """Tests that the implementation correctly handles fake-catalog completeness with k/e corrections."""
+    """Tests that the implementation correctly handles fake-catalog completeness with k- and e-corrections."""
     catalog = load_fake_catalog()
     cosmo = cosmology
     z = np.asarray(catalog["z"], dtype=float)

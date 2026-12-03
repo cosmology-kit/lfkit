@@ -1,4 +1,4 @@
-"""Unit tests for K-correction grid serialization."""
+"""Unit tests for k-correction grid serialization."""
 
 from __future__ import annotations
 

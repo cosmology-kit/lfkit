@@ -579,18 +579,18 @@ def test_magnitude_window_density_requires_distance_for_apparent_bounds() -> Non
 
 
 def test_magnitude_window_number_density_applies_k_and_e_corrections() -> None:
-    """Tests that the implementation correctly handles apparent magnitude conversion with K- and E-corrections."""
+    """Tests that the implementation correctly handles apparent magnitude conversion with k- and e-corrections."""
 
     def luminosity_distance_mpc(z: np.ndarray) -> np.ndarray:
         """Return a constant luminosity distance."""
         return 10.0 * np.ones_like(z, dtype=float)
 
     def k_correction(z: np.ndarray) -> np.ndarray:
-        """Return a constant K-correction."""
+        """Return a constant k-correction."""
         return 1.0 * np.ones_like(z, dtype=float)
 
     def e_correction(z: np.ndarray) -> np.ndarray:
-        """Return a constant E-correction."""
+        """Return a constant e-correction."""
         return 0.5 * np.ones_like(z, dtype=float)
 
     result = li.magnitude_window_number_density(
@@ -895,7 +895,7 @@ def test_magnitude_window_density_rejects_nonpositive_luminosity_distance() -> N
 
 
 def test_magnitude_window_density_rejects_nonfinite_k_correction() -> None:
-    """Tests that non-finite K-corrections are rejected."""
+    """Tests that non-finite k-corrections are rejected."""
 
     def luminosity_distance_mpc(z: np.ndarray) -> np.ndarray:
         return 10.0 * np.ones_like(z, dtype=float)

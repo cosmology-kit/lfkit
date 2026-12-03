@@ -44,7 +44,7 @@ def test_total_magnitude_correction_e_only_scalar() -> None:
 
 
 def test_total_magnitude_correction_adds_array_terms() -> None:
-    """Tests that total_magnitude_correction combines K and E corrections."""
+    """Tests that total_magnitude_correction combines k- and e-corrections."""
     k_corr = np.array([0.1, 0.2, 0.3])
     e_corr = np.array([0.05, 0.10, 0.15])
 
@@ -104,7 +104,7 @@ def test_absolute_magnitude_without_corrections(
 
 
 def test_absolute_magnitude_with_corrections(monkeypatch: pytest.MonkeyPatch) -> None:
-    """Tests that absolute_magnitude applies M = m - mu - K - E."""
+    """Tests that absolute_magnitude applies M = m - mu - k - e."""
 
     def mock_distance_modulus(
         cosmo_obj: object,
@@ -173,7 +173,7 @@ def test_apparent_magnitude_without_corrections(
 
 
 def test_apparent_magnitude_with_corrections(monkeypatch: pytest.MonkeyPatch) -> None:
-    """Tests that apparent_magnitude applies m = M + mu + K + E."""
+    """Tests that apparent_magnitude applies m = M + mu + k + e."""
 
     def mock_distance_modulus(
         cosmo_obj: object,
@@ -421,7 +421,7 @@ def test_luminosity_distance_magnitude_conversions_are_inverse_with_corrections(
 
 
 def test_absolute_magnitude_from_luminosity_distance_with_corrections() -> None:
-    """Tests that the implementation correctly handles apparent-to-absolute conversion with K and evolution corrections."""
+    """Tests that the implementation correctly handles apparent-to-absolute conversion with k- and e-corrections."""
     result = absolute_magnitude_from_luminosity_distance(
         26.0,
         10.0,
@@ -433,7 +433,7 @@ def test_absolute_magnitude_from_luminosity_distance_with_corrections() -> None:
 
 
 def test_apparent_magnitude_from_luminosity_distance_with_corrections() -> None:
-    """Tests that the implementation correctly handles absolute-to-apparent conversion with K and evolution corrections."""
+    """Tests that the implementation correctly handles absolute-to-apparent conversion with k- and e-corrections."""
     result = apparent_magnitude_from_luminosity_distance(
         -4.7,
         10.0,

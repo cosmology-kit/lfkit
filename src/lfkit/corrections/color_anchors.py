@@ -27,7 +27,7 @@ Important limitations:
   normalization is purely a gauge choice, and no attempt is made to infer
   galaxy type, stellar population parameters, dust, or luminosity evolution.
   The coefficients are therefore best interpreted as a convenient internal
-  representation for evaluating K(z) curves consistent with the specified
+  representation for evaluating k(z) curves consistent with the specified
   color constraint.
 """
 

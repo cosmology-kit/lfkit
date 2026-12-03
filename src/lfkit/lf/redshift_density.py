@@ -75,9 +75,9 @@ def lf_integrated_number_density(
     .. math::
 
         M_{\mathrm{lim}}(z) =
-        m_{\mathrm{lim}} - \mu(z) - K(z) - E(z),
+        m_{\mathrm{lim}} - \mu(z) - k(z) - e(z),
 
-    where ``mu`` is the distance modulus, ``K`` is the k-correction, and ``E``
+    where ``mu`` is the distance modulus, ``k`` is the k-correction, and ``e``
     is the evolution correction.
 
     Args:

@@ -273,7 +273,7 @@ def schechter_from_m(
 
     .. math::
 
-        M = m - \mu - K - E,
+        M = m - \mu - k - e,
 
     followed by
 
@@ -301,7 +301,7 @@ def schechter_from_m(
         h: Optional dimensionless Hubble parameter used in the
             distance-modulus convention.
         k_correction: Optional k-correction term(s).
-        e_correction: Optional evolution-correction term(s).
+        e_correction: Optional e-correction term(s).
 
     Returns:
         NumPy array of luminosity function values corresponding to the
@@ -352,7 +352,7 @@ def evolving_schechter_from_m(
 
     .. math::
 
-        M = m - \mu - K - E,
+        M = m - \mu - k - e,
 
     followed by
 
@@ -382,7 +382,7 @@ def evolving_schechter_from_m(
         h: Optional dimensionless Hubble parameter used in the
             distance-modulus convention.
         k_correction: Optional k-correction term(s).
-        e_correction: Optional evolution-correction term(s).
+        e_correction: Optional e-correction term(s).
 
     Returns:
         NumPy array of luminosity function values corresponding to the
@@ -451,7 +451,7 @@ def double_schechter_from_m(
 
     .. math::
 
-        M = m - \mu - K - E,
+        M = m - \mu - k - e,
 
     followed by
 
@@ -482,7 +482,7 @@ def double_schechter_from_m(
         h: Optional dimensionless Hubble parameter used in the
             distance-modulus convention.
         k_correction: Optional k-correction term(s).
-        e_correction: Optional evolution-correction term(s).
+        e_correction: Optional e-correction term(s).
 
     Returns:
         NumPy array of luminosity function values corresponding to the

@@ -97,10 +97,10 @@ def compute_k_table(
             k_zero = np.asarray(k_zero, dtype=float).reshape(-1)
 
             if k_zero.size != karr.shape[1]:
-                raise ValueError(f"Invalid K(0) shape for anchor={label!r}.")
+                raise ValueError(f"Invalid k(0) shape for anchor={label!r}.")
 
             if not np.all(np.isfinite(k_zero)):
-                raise ValueError(f"Non-finite K(0) for anchor={label!r}.")
+                raise ValueError(f"Non-finite k(0) for anchor={label!r}.")
 
             if not np.any(np.isfinite(karr)):
                 raise ValueError(f"All-NaN K grid for anchor={label!r}.")
@@ -266,7 +266,7 @@ def kcorr_interpolators(
 
 
 def save_kcorr_package(pkg: dict[str, Any], path: str | Path) -> None:
-    """Save a K-correction grid package as a compressed NPZ file.
+    """Save a k-correction grid package as a compressed NPZ file.
 
     Args:
         pkg: Grid package containing redshifts, anchors, corrections,
@@ -301,7 +301,7 @@ def save_kcorr_package(pkg: dict[str, Any], path: str | Path) -> None:
 
 
 def load_kcorr_package(path: str | Path) -> dict[str, Any]:
-    """Load a compressed K-correction grid package without pickle.
+    """Load a compressed k-correction grid package without pickle.
 
     Args:
         path: Path to an NPZ file created by save_kcorr_package.

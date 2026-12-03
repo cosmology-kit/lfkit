@@ -109,7 +109,7 @@ def kcorrect_from_bandcolor(
     ok = np.isfinite(K)
     if np.count_nonzero(ok) < 2:
         raise ValueError(
-            f"Too few finite K(z) points for response_out={response_out!r}."
+            f"Too few finite k(z) points for response_out={response_out!r}."
         )
 
     if anchor_z0:
@@ -125,7 +125,7 @@ def kcorrect_from_bandcolor(
         k_zero = float(np.asarray(k_zero, float)[0])
 
         if not np.isfinite(k_zero):
-            raise ValueError("Cannot anchor K(z) to a non-finite K(0).")
+            raise ValueError("Cannot anchor k(z) to a non-finite k(0).")
 
         K[ok] = K[ok] - k_zero
 

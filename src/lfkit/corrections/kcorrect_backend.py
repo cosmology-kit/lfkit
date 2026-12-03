@@ -37,7 +37,7 @@ def _validate_kcorrect_range(
     anchor_z0: bool,
     z_phot: float | None = None,
 ) -> None:
-    """Validate the interpolation domain required for K-corrections.
+    """Validate the interpolation domain required for k-corrections.
 
     Args:
         redshift_range: Internal backend interpolation bounds.

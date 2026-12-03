@@ -1,4 +1,4 @@
-"""Tests for K-correction interpolation domain validation."""
+"""Tests for k-correction interpolation domain validation."""
 
 from __future__ import annotations
 

@@ -57,7 +57,7 @@ def test_kcorrect_calls_fit_coeffs(monkeypatch):
 
 
 def test_kcorrect_calls_backend(monkeypatch):
-    """Tests that build_kcorrect backend is used to compute K(z)."""
+    """Tests that build_kcorrect backend is used to compute k(z)."""
 
     monkeypatch.setattr(
         kcmod,
@@ -176,7 +176,7 @@ def test_kcorrect_filters_nonfinite(monkeypatch):
 
 
 def test_kcorrect_raises_if_too_few_finite(monkeypatch):
-    """Tests that function raises if <2 finite K(z) values."""
+    """Tests that function raises if <2 finite k(z) values."""
 
     monkeypatch.setattr(
         kcmod,
@@ -264,7 +264,7 @@ def test_kcorrect_anchor_rejects_nonfinite_zero(monkeypatch) -> None:
         Mock(return_value=DummyKC()),
     )
 
-    with pytest.raises(ValueError, match="non-finite K"):
+    with pytest.raises(ValueError, match="non-finite k"):
         kcmod.kcorrect_from_bandcolor(
             z=np.array([0.5, 1.0, 1.5]),
             response_out="r",

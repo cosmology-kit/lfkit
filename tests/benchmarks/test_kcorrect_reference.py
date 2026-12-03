@@ -1,4 +1,4 @@
-"""Regression benchmarks for historical packaged K-correction grids."""
+"""Regression benchmarks for historical packaged k-correction grids."""
 
 from importlib import resources
 from importlib.metadata import version
@@ -25,7 +25,7 @@ from lfkit.photometry import mag_to_maggies
     ],
 )
 def test_historical_kcorrect_grid(filterset, reference_band, n_bands):
-    """Tests that historical K-correction grids remain numerically reproducible."""
+    """Tests that historical k-correction grids remain numerically reproducible."""
     pytest.importorskip("kcorrect")
 
     filename = f"kcorrect__{filterset}__z0.0000_4.0__Nz801__bsnone.npz"

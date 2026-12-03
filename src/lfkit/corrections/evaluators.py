@@ -1,4 +1,4 @@
-"""Functional evaluators for photometric k- and evolution corrections."""
+"""Functional evaluators for photometric k- and e-corrections."""
 
 from __future__ import annotations
 
@@ -50,7 +50,7 @@ def evaluate_e_correction(
 
     Args:
         z: Scalar or array-like redshift values.
-        e_func: Optional evolution-correction callable.
+        e_func: Optional e-correction callable.
             If None, the correction is zero.
 
     Returns:
@@ -67,12 +67,12 @@ def evaluate_ke_correction(
     k_func: CorrectionFunction,
     e_func: CorrectionFunction | None = None,
 ) -> FloatArray:
-    """Evaluate the sum of k- and evolution corrections.
+    """Evaluate the sum of k- and e-corrections.
 
     Args:
         z: Scalar or array-like redshift values.
         k_func: Callable evaluating the k-correction.
-        e_func: Optional evolution-correction callable.
+        e_func: Optional e-correction callable.
 
     Returns:
         Array containing k(z) + e(z).

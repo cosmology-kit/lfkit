@@ -860,7 +860,7 @@ def magnitude_window_number_density(
             apparent magnitude bound is supplied.
         h: Optional dimensionless Hubble parameter for h-scaled
             absolute magnitudes. If None, use physical absolute magnitudes.
-        k_correction: Optional scalar, array, or callable K-correction.
+        k_correction: Optional scalar, array, or callable k-correction.
         e_correction: Optional scalar, array, or callable evolution correction.
         n_m: Number of magnitude-grid points used for the integral.
         lf_kwargs: Optional dictionary of LF model parameters.
@@ -926,7 +926,7 @@ def _resolve_magnitude_window_bound(
         luminosity_distance_mpc: Scalar, array, or callable luminosity distance in Mpc.
         h: Optional dimensionless Hubble parameter for h-scaled
             absolute magnitudes. If None, use physical absolute magnitudes.
-        k_correction: Optional scalar, array, or callable K-correction.
+        k_correction: Optional scalar, array, or callable k-correction.
         e_correction: Optional scalar, array, or callable evolution correction.
         bound_name: Human-readable bound name used in error messages.
 

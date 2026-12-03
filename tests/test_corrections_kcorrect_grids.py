@@ -17,7 +17,7 @@ class DummyKC:
         self.templates.restframe_flux = np.zeros((nt, 10))
 
     def kcorrect(self, redshift, coeffs, **kw):
-        # deterministic fake K(z)
+        # deterministic fake k(z)
         return np.full(self.nband, redshift)
 
 
@@ -254,7 +254,7 @@ def test_compute_k_table_rejects_nonfinite_reference() -> None:
                 return np.array([0.0, np.nan])
             return np.array([redshift, 2.0 * redshift])
 
-    with pytest.raises(ValueError, match="Non-finite K"):
+    with pytest.raises(ValueError, match="Non-finite k"):
         grid.compute_k_table(
             kc=NonfiniteKC(),
             z_grid=np.linspace(0.1, 1.0, 10),

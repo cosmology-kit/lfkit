@@ -315,14 +315,14 @@ def make_kcorr_interpolator(
 
     Args:
         z_k: Redshift samples for the k-correction table.
-        kcorr: K-correction values at ``z_k``.
+        kcorr: k-correction values at ``z_k``.
         method: Interpolation method (``"pchip"``, ``"akima"``, or ``"linear"``).
         extrapolate: Whether to allow evaluation outside the tabulated range.
         z_end: Redshift endpoint for the optional high-z tail.
         tail: Whether to extend the curve linearly to ``z_end`` without changing interpolation within the tabulated range.
 
     Returns:
-        An interpolator callable ``K(z)``.
+        An interpolator callable ``k(z)``.
     """
     z = np.r_[0.0, np.asarray(z_k, float)]
     y = np.r_[0.0, np.asarray(kcorr, float)]
@@ -372,7 +372,7 @@ def make_ecorr_interpolator(
 
     Args:
         z_e: Redshift samples for the e-correction table.
-        ecorr: E-correction values at ``z_e``.
+        ecorr: e-correction values at ``z_e``.
         original_z: If True, interpret ``z_e`` as Poggianti (1997) redshifts.
             If False, remap ``z_e`` to the target cosmology via lookback time.
         cosmo: Target cosmology used for the remapping when ``original_z=False``.
@@ -386,7 +386,7 @@ def make_ecorr_interpolator(
         extrapolate: Whether to extrapolate beyond the tabulated domain.
 
     Returns:
-        An interpolator callable ``E(z)``.
+        An interpolator callable ``e(z)``.
     """
     z_e = np.asarray(z_e, float)
     ecorr = np.asarray(ecorr, float)
