@@ -49,8 +49,14 @@ extensions = [
     "sphinxcontrib.bibtex",
 ]
 
-#templates_path = ["_templates"]  # if uncomment this removes the sidebar logo
-exclude_patterns = ["_build", "Thumbs.db", ".DS_Store"]
+templates_path = ["_autosummary_templates"]
+
+exclude_patterns = [
+    "_build",
+    "_autosummary_templates",
+    "Thumbs.db",
+    ".DS_Store",
+]
 
 # -----------------------------------------------------------------------------
 # Autodoc / autosummary
@@ -146,13 +152,14 @@ html_css_files = [
 # -----------------------------------------------------------------------------
 # Matplotlib plot directive
 # -----------------------------------------------------------------------------
+plot_include_source = True
 plot_html_show_source_link = False
 
 plot_formats = [("png", 300)]
 
 plot_rcparams = {
-    "figure.dpi": 150,
-    "savefig.dpi": 150,
+    "figure.dpi": 300,
+    "savefig.dpi": 300,
 }
 
 # -----------------------------------------------------------------------------

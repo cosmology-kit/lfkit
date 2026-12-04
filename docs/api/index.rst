@@ -30,6 +30,8 @@ The public API is organized into the following namespaces.
      - Photometric corrections, filter responses, and correction backends.
    * - :mod:`lfkit.cosmology`
      - Cosmological distances, expansion history, volumes, and lookback times.
+   * - :mod:`lfkit.style`
+     - Color palettes, color sampling, and Matplotlib colormaps.
 
 Import functions directly from these public namespaces rather than
 their implementation modules.

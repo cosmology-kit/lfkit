@@ -32,14 +32,14 @@ with the development dependencies::
 
    git clone https://github.com/cosmology-kit/lfkit.git
    cd lfkit
-   python -m pip install -e ".[dev]"
+   python -m pip install -e ".[dev,viz]"
 
 This allows local changes to the source code to be picked up without
 reinstalling the package.
 
 To include tests for both supported cosmology backends, install::
 
-   python -m pip install -e ".[dev,ccl]"
+   python -m pip install -e ".[dev,ccl,viz]"
 
 To build the documentation, install::
 

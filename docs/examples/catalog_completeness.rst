@@ -73,17 +73,13 @@ higher on the plot.
 
    import numpy as np
    import matplotlib.pyplot as plt
-   import cmasher as cmr
+   from lfkit.style import apply_style, get_colors
    import pyccl as ccl
 
    from lfkit.lf import absolute_magnitude_limit
 
-   LABEL_SIZE = 15
-   TICK_SIZE = 13
-   TITLE_SIZE = 17
-   LEGEND_SIZE = 15
 
-   red = cmr.take_cmap_colors("cmr.guppy", 3, cmap_range=(0.0, 0.2))[1]
+   red = get_colors(3)[1]
 
    cosmo = ccl.Cosmology(
        Omega_c=0.25,
@@ -104,13 +100,14 @@ higher on the plot.
        h=0.7,
    )
 
-   fig, ax = plt.subplots(figsize=(7.0, 5.0))
-   ax.plot(z, m_limit, lw=3, color=red)
+   apply_style()
+
+   fig, ax = plt.subplots()
+   ax.plot(z, m_limit, color=red)
    ax.invert_yaxis()
-   ax.set_xlabel("Redshift $z$", fontsize=LABEL_SIZE)
-   ax.set_ylabel(r"Absolute magnitude limit $M_{\rm lim}(z)$", fontsize=LABEL_SIZE)
-   ax.set_title(r"Catalog limit for $m_{\rm lim}=24.5$", fontsize=TITLE_SIZE)
-   ax.tick_params(axis="both", labelsize=TICK_SIZE)
+   ax.set_xlabel("Redshift $z$")
+   ax.set_ylabel(r"Absolute magnitude limit $M_{\rm lim}(z)$")
+   ax.set_title(r"Catalog limit for $m_{\rm lim}=24.5$")
    plt.tight_layout()
 
 
@@ -167,7 +164,7 @@ population described by the luminosity function, or only the bright tail of it.
 
    import numpy as np
    import matplotlib.pyplot as plt
-   import cmasher as cmr
+   from lfkit.style import apply_style, get_colors
    import pyccl as ccl
 
    from lfkit.models import evolving_schechter
@@ -177,14 +174,10 @@ population described by the luminosity function, or only the bright tail of it.
        missing_number_density,
    )
 
-   LABEL_SIZE = 15
-   TICK_SIZE = 13
-   TITLE_SIZE = 17
-   LEGEND_SIZE = 15
 
-   c_red = cmr.take_cmap_colors("cmr.guppy", 3, cmap_range=(0.0, 0.2))[1]
-   c_blue = cmr.take_cmap_colors("cmr.guppy", 3, cmap_range=(0.8, 1.0))[1]
-   c_mid = cmr.take_cmap_colors("cmr.guppy", 3, cmap_range=(0.0, 1.0))[1]
+   c_red = get_colors(3)[1]
+   c_blue = get_colors(3, scheme="blue")[1]
+   c_mid = get_colors(3, cmap_range=(0.0, 1.0))[1]
 
    cosmo = ccl.Cosmology(
        Omega_c=0.25,
@@ -240,16 +233,17 @@ population described by the luminosity function, or only the bright tail of it.
        lf_kwargs=lf_kwargs,
    )
 
-   fig, ax = plt.subplots(figsize=(7.0, 5.0))
-   ax.plot(z, n_total, lw=3, color=c_mid, label="Total LF integral")
-   ax.plot(z, n_obs, lw=3, color=c_blue, label=r"Observed: $M < M_{\rm lim}(z)$")
-   ax.plot(z, n_miss, lw=3, color=c_red, label=r"Missing: $M_{\rm lim}(z) < M < M_{\rm faint}$")
+   apply_style()
+
+   fig, ax = plt.subplots()
+   ax.plot(z, n_total, color=c_mid, label="Total LF integral")
+   ax.plot(z, n_obs, color=c_blue, label=r"Observed: $M < M_{\rm lim}(z)$")
+   ax.plot(z, n_miss, color=c_red, label=r"Missing: $M_{\rm lim}(z) < M < M_{\rm faint}$")
    ax.set_yscale("log")
-   ax.set_xlabel("Redshift $z$", fontsize=LABEL_SIZE)
-   ax.set_ylabel(r"Comoving number density $n(z)$ [$\mathrm{Mpc}^{-3}$]", fontsize=LABEL_SIZE)
-   ax.set_title(r"LF number densities for $-24 \leq M \leq -14$", fontsize=TITLE_SIZE)
-   ax.tick_params(axis="both", labelsize=TICK_SIZE)
-   ax.legend(frameon=True, fontsize=LEGEND_SIZE, loc="best")
+   ax.set_xlabel("Redshift $z$")
+   ax.set_ylabel(r"Comoving number density $n(z)$ [$\mathrm{Mpc}^{-3}$]")
+   ax.set_title(r"LF number densities for $-24 \leq M \leq -14$")
+   ax.legend()
    plt.tight_layout()
 
 
@@ -295,7 +289,7 @@ catalog contains only a small fraction of the intrinsic galaxy population.
 
    import numpy as np
    import matplotlib.pyplot as plt
-   import cmasher as cmr
+   from lfkit.style import apply_style, get_colors
    import pyccl as ccl
 
    from lfkit.models import evolving_schechter
@@ -304,13 +298,9 @@ catalog contains only a small fraction of the intrinsic galaxy population.
        out_of_catalog_fraction,
    )
 
-   LABEL_SIZE = 15
-   TICK_SIZE = 13
-   TITLE_SIZE = 17
-   LEGEND_SIZE = 15
 
-   red = cmr.take_cmap_colors("cmr.guppy", 3, cmap_range=(0.0, 0.2))[1]
-   blue = cmr.take_cmap_colors("cmr.guppy", 3, cmap_range=(0.8, 1.0))[1]
+   red = get_colors(3)[1]
+   blue = get_colors(3, scheme="blue")[1]
 
    cosmo = ccl.Cosmology(
        Omega_c=0.25,
@@ -358,15 +348,16 @@ catalog contains only a small fraction of the intrinsic galaxy population.
        lf_kwargs=lf_kwargs,
    )
 
-   fig, ax = plt.subplots(figsize=(7.0, 5.0))
-   ax.plot(z, f_obs, lw=3, color=blue, label="Observable LF fraction")
-   ax.plot(z, f_miss, lw=3, color=red, label="Missing LF fraction")
+   apply_style()
+
+   fig, ax = plt.subplots()
+   ax.plot(z, f_obs, color=blue, label="Observable LF fraction")
+   ax.plot(z, f_miss, color=red, label="Missing LF fraction")
    ax.set_ylim(-0.05, 1.05)
-   ax.set_xlabel("Redshift $z$", fontsize=LABEL_SIZE)
-   ax.set_ylabel("Fraction of chosen LF integral", fontsize=LABEL_SIZE)
-   ax.set_title(r"Magnitude-limited completeness over $-24 \leq M \leq -14$", fontsize=TITLE_SIZE)
-   ax.tick_params(axis="both", labelsize=TICK_SIZE)
-   ax.legend(frameon=True, fontsize=LEGEND_SIZE, loc="center right")
+   ax.set_xlabel("Redshift $z$")
+   ax.set_ylabel("Fraction of chosen LF integral")
+   ax.set_title(r"Magnitude-limited completeness over $-24 \leq M \leq -14$")
+   ax.legend(loc="center right")
    plt.tight_layout()
 
 
@@ -391,7 +382,7 @@ incomplete.
 
    import numpy as np
    import matplotlib.pyplot as plt
-   import cmasher as cmr
+   from lfkit.style import apply_style
    import pyccl as ccl
 
    from lfkit.models import evolving_schechter
@@ -399,11 +390,6 @@ incomplete.
        catalog_fraction,
        out_of_catalog_fraction,
    )
-
-   LABEL_SIZE = 15
-   TICK_SIZE = 13
-   TITLE_SIZE = 17
-   LEGEND_SIZE = 15
 
    cosmo = ccl.Cosmology(
        Omega_c=0.25,
@@ -427,15 +413,12 @@ incomplete.
    }
 
    limits = [22.5, 23.5, 24.5, 25.5]
-   colors = cmr.take_cmap_colors(
-       "cmr.guppy",
-       len(limits),
-       cmap_range=(0.0, 0.2),
-   )
 
-   fig, ax = plt.subplots(figsize=(7.0, 5.0))
+   apply_style(n_colors=len(limits))
 
-   for m_lim, color in zip(limits, colors):
+   fig, ax = plt.subplots()
+
+   for m_lim in limits:
        f_obs = catalog_fraction(
            cosmo,
            z,
@@ -446,16 +429,14 @@ incomplete.
            m_faint=-14.0,
            lf_kwargs=lf_kwargs,
        )
-       ax.plot(z, f_obs, lw=3, color=color, label=rf"$m_{{\rm lim}}={m_lim}$")
+       ax.plot(z, f_obs, label=rf"$m_{{\rm lim}}={m_lim}$")
 
    ax.set_ylim(-0.05, 1.05)
-   ax.set_xlabel("Redshift $z$", fontsize=LABEL_SIZE)
-   ax.set_ylabel("Observable LF fraction", fontsize=LABEL_SIZE)
-   ax.set_title(r"Magnitude-limit completeness over $-24 \leq M \leq -14$", fontsize=TITLE_SIZE)
-   ax.tick_params(axis="both", labelsize=TICK_SIZE)
-   ax.legend(frameon=True, fontsize=LEGEND_SIZE, loc="best")
+   ax.set_xlabel("Redshift $z$")
+   ax.set_ylabel("Observable LF fraction")
+   ax.set_title(r"Magnitude-limit completeness over $-24 \leq M \leq -14$")
+   ax.legend()
    plt.tight_layout()
-
 
 Absolute magnitude limits for different depths
 ----------------------------------------------
@@ -479,15 +460,10 @@ boundary.
 
    import numpy as np
    import matplotlib.pyplot as plt
-   import cmasher as cmr
+   from lfkit.style import apply_style
    import pyccl as ccl
 
    from lfkit.lf import absolute_magnitude_limit
-
-   LABEL_SIZE = 15
-   TICK_SIZE = 13
-   TITLE_SIZE = 17
-   LEGEND_SIZE = 15
 
    cosmo = ccl.Cosmology(
        Omega_c=0.25,
@@ -502,31 +478,26 @@ boundary.
    z = np.linspace(0.05, 1.2, 250)
 
    limits = [22.5, 23.5, 24.5, 25.5]
-   colors = cmr.take_cmap_colors(
-       "cmr.guppy",
-       len(limits),
-       cmap_range=(0.0, 0.2),
-   )
 
-   fig, ax = plt.subplots(figsize=(7.0, 5.0))
+   apply_style(n_colors=len(limits))
 
-   for m_lim, color in zip(limits, colors):
+   fig, ax = plt.subplots()
+
+   for m_lim in limits:
        m_limit = absolute_magnitude_limit(
            cosmo,
            z,
            m_lim=m_lim,
            h=0.7,
        )
-       ax.plot(z, m_limit, lw=3, color=color, label=rf"$m_{{\rm lim}}={m_lim}$")
+       ax.plot(z, m_limit, label=rf"$m_{{\rm lim}}={m_lim}$")
 
    ax.invert_yaxis()
-   ax.set_xlabel("Redshift $z$", fontsize=LABEL_SIZE)
-   ax.set_ylabel(r"Absolute magnitude limit $M_{\rm lim}(z)$", fontsize=LABEL_SIZE)
-   ax.set_title("Catalog selection boundary", fontsize=TITLE_SIZE)
-   ax.tick_params(axis="both", labelsize=TICK_SIZE)
-   ax.legend(frameon=True, fontsize=LEGEND_SIZE, loc="best")
+   ax.set_xlabel("Redshift $z$")
+   ax.set_ylabel(r"Absolute magnitude limit $M_{\rm lim}(z)$")
+   ax.set_title("Catalog selection boundary")
+   ax.legend()
    plt.tight_layout()
-
 
 Dependence on the faint-end integration limit
 ---------------------------------------------
@@ -549,7 +520,7 @@ about a much fainter underlying population.
 
    import numpy as np
    import matplotlib.pyplot as plt
-   import cmasher as cmr
+   from lfkit.style import apply_style
    import pyccl as ccl
 
    from lfkit.models import evolving_schechter
@@ -557,11 +528,6 @@ about a much fainter underlying population.
        catalog_fraction,
        out_of_catalog_fraction,
    )
-
-   LABEL_SIZE = 15
-   TICK_SIZE = 13
-   TITLE_SIZE = 17
-   LEGEND_SIZE = 15
 
    cosmo = ccl.Cosmology(
        Omega_c=0.25,
@@ -585,15 +551,12 @@ about a much fainter underlying population.
    }
 
    faint_limits = [-17.0, -16.0, -15.0, -14.0]
-   colors = cmr.take_cmap_colors(
-       "cmr.guppy",
-       len(faint_limits),
-       cmap_range=(0.0, 0.2),
-   )
 
-   fig, ax = plt.subplots(figsize=(7.0, 5.0))
+   apply_style(n_colors=len(faint_limits))
 
-   for m_faint, color in zip(faint_limits, colors):
+   fig, ax = plt.subplots()
+
+   for m_faint in faint_limits:
        f_obs = catalog_fraction(
            cosmo,
            z,
@@ -607,19 +570,15 @@ about a much fainter underlying population.
        ax.plot(
            z,
            f_obs,
-           lw=3,
-           color=color,
            label=rf"$M_{{\rm faint}}={m_faint}$",
        )
 
    ax.set_ylim(-0.05, 1.05)
-   ax.set_xlabel("Redshift $z$", fontsize=LABEL_SIZE)
-   ax.set_ylabel("Observable LF fraction", fontsize=LABEL_SIZE)
-   ax.set_title(r"Completeness for varying faint-end LF limits", fontsize=TITLE_SIZE)
-   ax.tick_params(axis="both", labelsize=TICK_SIZE)
-   ax.legend(frameon=True, fontsize=LEGEND_SIZE, loc="best")
+   ax.set_xlabel("Redshift $z$")
+   ax.set_ylabel("Observable LF fraction")
+   ax.set_title(r"Completeness for varying faint-end LF limits")
+   ax.legend()
    plt.tight_layout()
-
 
 Completeness as a redshift-depth surface
 ----------------------------------------
@@ -653,7 +612,7 @@ redshift range is safe for a magnitude-limited sample.
 
    import numpy as np
    import matplotlib.pyplot as plt
-   import cmasher as cmr
+   from lfkit.style import apply_style, cmap
    import pyccl as ccl
 
    from lfkit.models import evolving_schechter
@@ -662,10 +621,7 @@ redshift range is safe for a magnitude-limited sample.
        out_of_catalog_fraction,
    )
 
-   LABEL_SIZE = 15
    TICK_SIZE = 13
-   TITLE_SIZE = 17
-   LEGEND_SIZE = 15
 
    cosmo = ccl.Cosmology(
        Omega_c=0.25,
@@ -706,6 +662,8 @@ redshift range is safe for a magnitude-limited sample.
 
    completeness = np.asarray(completeness)
 
+   apply_style()
+
    fig, ax = plt.subplots(figsize=(7.2, 5.0))
 
    mesh = ax.pcolormesh(
@@ -713,7 +671,7 @@ redshift range is safe for a magnitude-limited sample.
        limits,
        completeness,
        shading="auto",
-       cmap="cmr.guppy",
+       cmap=cmap,
        vmin=0.0,
        vmax=1.0,
    )
@@ -729,14 +687,12 @@ redshift range is safe for a magnitude-limited sample.
    )
    ax.clabel(contours, inline=True, fontsize=TICK_SIZE, fmt="%.1f")
 
-   ax.set_xlabel("Redshift $z$", fontsize=LABEL_SIZE)
-   ax.set_ylabel(r"Apparent magnitude limit $m_{\rm lim}$", fontsize=LABEL_SIZE)
-   ax.set_title(r"Completeness over $-24 \leq M \leq -14$", fontsize=TITLE_SIZE)
-   ax.tick_params(axis="both", labelsize=TICK_SIZE)
+   ax.set_xlabel("Redshift $z$")
+   ax.set_ylabel(r"Apparent magnitude limit $m_{\rm lim}$")
+   ax.set_title(r"Completeness over $-24 \leq M \leq -14$")
 
    cbar = fig.colorbar(mesh, ax=ax)
-   cbar.set_label(r"Observable LF fraction", fontsize=LABEL_SIZE)
-   cbar.ax.tick_params(labelsize=TICK_SIZE)
+   cbar.set_label(r"Observable LF fraction")
 
    plt.tight_layout()
 
@@ -763,15 +719,11 @@ The lower panel shows the residual relative to the reference cosmology,
 
    import numpy as np
    import matplotlib.pyplot as plt
-   import cmasher as cmr
+   from lfkit.style import apply_style, get_colors
    import pyccl as ccl
 
    from lfkit.lf import absolute_magnitude_limit
 
-   LABEL_SIZE = 15
-   TICK_SIZE = 13
-   TITLE_SIZE = 17
-   LEGEND_SIZE = 15
 
    cosmologies = {
        r"$\Omega_{\rm m}=0.25,\ h=0.70$": ccl.Cosmology(
@@ -818,11 +770,9 @@ The lower panel shows the residual relative to the reference cosmology,
    reference_label = r"$\Omega_{\rm m}=0.30,\ h=0.70$"
    reference = m_limits[reference_label]
 
-   colors = cmr.take_cmap_colors(
-       "cmr.guppy",
-       len(cosmologies),
-       cmap_range=(0.0, 0.2),
-   )
+   colors = get_colors(len(cosmologies))
+
+   apply_style()
 
    fig, (ax_top, ax_bottom) = plt.subplots(
        2,
@@ -833,20 +783,18 @@ The lower panel shows the residual relative to the reference cosmology,
    )
 
    for (label, m_limit), color in zip(m_limits.items(), colors):
-       ax_top.plot(z, m_limit, lw=3, color=color, label=label)
+       ax_top.plot(z, m_limit, color=color, label=label)
        ax_bottom.plot(z, m_limit - reference, lw=2.5, color=color)
 
    ax_top.invert_yaxis()
-   ax_top.set_ylabel(r"$M_{\rm lim}(z)$", fontsize=LABEL_SIZE)
-   ax_top.set_title(r"Catalog boundary for different cosmologies", fontsize=TITLE_SIZE)
-   ax_top.legend(frameon=True, fontsize=LEGEND_SIZE, loc="best")
+   ax_top.set_ylabel(r"$M_{\rm lim}(z)$")
+   ax_top.set_title(r"Catalog boundary for different cosmologies")
+   ax_top.legend()
 
    ax_bottom.axhline(0.0, lw=1.0, color="0.3")
-   ax_bottom.set_xlabel("Redshift $z$", fontsize=LABEL_SIZE)
-   ax_bottom.set_ylabel(r"$\Delta M_{\rm lim}$", fontsize=LABEL_SIZE)
+   ax_bottom.set_xlabel("Redshift $z$")
+   ax_bottom.set_ylabel(r"$\Delta M_{\rm lim}$")
 
-   for ax in (ax_top, ax_bottom):
-       ax.tick_params(axis="both", labelsize=TICK_SIZE)
 
    plt.tight_layout()
 
@@ -871,7 +819,7 @@ The lower panel shows the residual relative to the reference cosmology,
 
    import numpy as np
    import matplotlib.pyplot as plt
-   import cmasher as cmr
+   from lfkit.style import apply_style, get_colors
    import pyccl as ccl
 
    from lfkit.models import evolving_schechter
@@ -880,10 +828,6 @@ The lower panel shows the residual relative to the reference cosmology,
        out_of_catalog_fraction,
    )
 
-   LABEL_SIZE = 15
-   TICK_SIZE = 13
-   TITLE_SIZE = 17
-   LEGEND_SIZE = 15
 
    cosmologies = {
        r"$\Omega_{\rm m}=0.25,\ h=0.70$": ccl.Cosmology(
@@ -915,11 +859,7 @@ The lower panel shows the residual relative to the reference cosmology,
        ),
    }
 
-   colors = cmr.take_cmap_colors(
-       "cmr.guppy",
-       len(cosmologies),
-       cmap_range=(0.0, 0.2),
-   )
+   colors = get_colors(len(cosmologies))
 
    z = np.linspace(0.05, 1.2, 250)
 
@@ -949,6 +889,8 @@ The lower panel shows the residual relative to the reference cosmology,
    reference_label = r"$\Omega_{\rm m}=0.30,\ h=0.70$"
    reference = completeness[reference_label]
 
+   apply_style()
+
    fig, (ax_top, ax_bottom) = plt.subplots(
        2,
        1,
@@ -958,19 +900,17 @@ The lower panel shows the residual relative to the reference cosmology,
    )
 
    for (label, f_obs), color in zip(completeness.items(), colors):
-       ax_top.plot(z, f_obs, lw=3, color=color, label=label)
+       ax_top.plot(z, f_obs, color=color, label=label)
        ax_bottom.plot(z, f_obs - reference, lw=2.5, color=color)
 
    ax_top.set_ylim(-0.05, 1.05)
-   ax_top.set_ylabel("Observable LF fraction", fontsize=LABEL_SIZE)
-   ax_top.set_title(r"Cosmology dependence of LF completeness", fontsize=TITLE_SIZE)
-   ax_top.legend(frameon=True, fontsize=LEGEND_SIZE, loc="best")
+   ax_top.set_ylabel("Observable LF fraction")
+   ax_top.set_title(r"Cosmology dependence of LF completeness")
+   ax_top.legend()
 
    ax_bottom.axhline(0.0, lw=1.0, color="0.3")
-   ax_bottom.set_xlabel("Redshift $z$", fontsize=LABEL_SIZE)
-   ax_bottom.set_ylabel(r"$\Delta$ LF fraction", fontsize=LABEL_SIZE)
+   ax_bottom.set_xlabel("Redshift $z$")
+   ax_bottom.set_ylabel(r"$\Delta$ LF fraction")
 
-   for ax in (ax_top, ax_bottom):
-       ax.tick_params(axis="both", labelsize=TICK_SIZE)
 
    plt.tight_layout()

@@ -81,18 +81,13 @@ redshift.
 
    import numpy as np
    import matplotlib.pyplot as plt
-   import cmasher as cmr
+   from lfkit.style import apply_style
 
    from astropy.cosmology import Planck18
 
    from lfkit.cosmology import luminosity_distance_mpc
    from lfkit.models import evolving_schechter
    from lfkit.lf import lf_integrated_number_density
-
-   LABEL_SIZE = 15
-   TICK_SIZE = 13
-   TITLE_SIZE = 17
-   LEGEND_SIZE = 15
 
    lf_model = evolving_schechter
    lf_kwargs = {
@@ -112,11 +107,12 @@ redshift.
    )
 
    limits = [23.5, 24.5, 25.5]
-   colors = cmr.take_cmap_colors("cmr.guppy", len(limits), cmap_range=(0.0, 0.2))
 
-   fig, ax = plt.subplots(figsize=(7.0, 5.0))
+   apply_style(n_colors=len(limits))
 
-   for m_lim, color in zip(limits, colors):
+   fig, ax = plt.subplots()
+
+   for m_lim in limits:
        number_density = lf_integrated_number_density(
            redshift,
            lf_model,
@@ -130,18 +126,14 @@ redshift.
        ax.plot(
            redshift,
            number_density,
-           lw=3,
-           color=color,
            label=rf"$m_{{\rm lim}}={m_lim}$",
        )
 
-   ax.set_xlabel("Redshift $z$", fontsize=LABEL_SIZE)
-   ax.set_ylabel(r"Number density [$\mathrm{Mpc}^{-3}$]", fontsize=LABEL_SIZE)
-   ax.set_title("Magnitude-limited number density", fontsize=TITLE_SIZE)
-   ax.tick_params(axis="both", labelsize=TICK_SIZE)
-   ax.legend(frameon=True, fontsize=LEGEND_SIZE, loc="best")
+   ax.set_xlabel("Redshift $z$")
+   ax.set_ylabel(r"Number density [$\mathrm{Mpc}^{-3}$]")
+   ax.set_title("Magnitude-limited number density")
+   ax.legend()
    plt.tight_layout()
-
 
 LF-weighted redshift trend
 --------------------------
@@ -157,7 +149,7 @@ comoving volume of the Planck18 cosmology.
 
    import numpy as np
    import matplotlib.pyplot as plt
-   import cmasher as cmr
+   from lfkit.style import apply_style, get_colors
 
    from astropy.cosmology import Planck18
 
@@ -168,10 +160,6 @@ comoving volume of the Planck18 cosmology.
    from lfkit.models import evolving_schechter
    from lfkit.lf import lf_weighted_redshift_density
 
-   LABEL_SIZE = 15
-   TICK_SIZE = 13
-   TITLE_SIZE = 17
-   LEGEND_SIZE = 15
 
    lf_model = evolving_schechter
    lf_kwargs = {
@@ -219,30 +207,29 @@ comoving volume of the Planck18 cosmology.
        lf_kwargs=lf_kwargs,
    )
 
-   red = cmr.take_cmap_colors("cmr.guppy", 3, cmap_range=(0.0, 0.2))[1]
-   blue = cmr.take_cmap_colors("cmr.guppy", 3, cmap_range=(0.8, 1.0))[1]
+   red = get_colors(3)[1]
+   blue = get_colors(3, scheme="blue")[1]
 
-   fig, ax = plt.subplots(figsize=(7.0, 5.0))
+   apply_style()
+
+   fig, ax = plt.subplots()
    ax.plot(
        redshift,
        number_density,
-       lw=3,
        color=red,
        label="LF selection only",
    )
    ax.plot(
        redshift,
        weighted_density,
-       lw=3,
        color=blue,
        label="LF selection + comoving volume",
    )
 
-   ax.set_xlabel("Redshift $z$", fontsize=LABEL_SIZE)
-   ax.set_ylabel("Normalized redshift density", fontsize=LABEL_SIZE)
-   ax.set_title("LF redshift density with volume weighting", fontsize=TITLE_SIZE)
-   ax.tick_params(axis="both", labelsize=TICK_SIZE)
-   ax.legend(frameon=True, fontsize=LEGEND_SIZE, loc="best")
+   ax.set_xlabel("Redshift $z$")
+   ax.set_ylabel("Normalized redshift density")
+   ax.set_title("LF redshift density with volume weighting")
+   ax.legend()
    plt.tight_layout()
 
 
@@ -260,7 +247,7 @@ an illustrative exponential selection function.
 
    import numpy as np
    import matplotlib.pyplot as plt
-   import cmasher as cmr
+   from lfkit.style import apply_style, get_colors
 
    from astropy.cosmology import Planck18
 
@@ -271,10 +258,6 @@ an illustrative exponential selection function.
    from lfkit.models import evolving_schechter
    from lfkit.lf import lf_weighted_redshift_density
 
-   LABEL_SIZE = 15
-   TICK_SIZE = 13
-   TITLE_SIZE = 17
-   LEGEND_SIZE = 15
 
    lf_model = evolving_schechter
    lf_kwargs = {
@@ -325,18 +308,19 @@ an illustrative exponential selection function.
        lf_kwargs=lf_kwargs,
    )
 
-   red = cmr.take_cmap_colors("cmr.guppy", 3, cmap_range=(0.0, 0.2))[1]
-   blue = cmr.take_cmap_colors("cmr.guppy", 3, cmap_range=(0.8, 1.0))[1]
+   red = get_colors(3)[1]
+   blue = get_colors(3, scheme="blue")[1]
 
-   fig, ax = plt.subplots(figsize=(7.0, 5.0))
-   ax.plot(redshift, volume_trend, lw=3, color=red, label=r"$\mathrm{d}V/\mathrm{d}z$")
-   ax.plot(redshift, tapered_trend, lw=3, color=blue, label=r"$(\mathrm{d}V/\mathrm{d}z)e^{-z/0.8}$")
+   apply_style()
 
-   ax.set_xlabel("Redshift $z$", fontsize=LABEL_SIZE)
-   ax.set_ylabel("Normalized weighted trend", fontsize=LABEL_SIZE)
-   ax.set_title("Effect of additional redshift selection", fontsize=TITLE_SIZE)
-   ax.tick_params(axis="both", labelsize=TICK_SIZE)
-   ax.legend(frameon=True, fontsize=LEGEND_SIZE, loc="best")
+   fig, ax = plt.subplots()
+   ax.plot(redshift, volume_trend, color=red, label=r"$\mathrm{d}V/\mathrm{d}z$")
+   ax.plot(redshift, tapered_trend, color=blue, label=r"$(\mathrm{d}V/\mathrm{d}z)e^{-z/0.8}$")
+
+   ax.set_xlabel("Redshift $z$")
+   ax.set_ylabel("Normalized weighted trend")
+   ax.set_title("Effect of additional redshift selection")
+   ax.legend()
    plt.tight_layout()
 
 
@@ -361,7 +345,7 @@ luminosity evolution is introduced only through the evolution correction.
 
    import numpy as np
    import matplotlib.pyplot as plt
-   import cmasher as cmr
+   from lfkit.style import apply_style
 
    from astropy.cosmology import Planck18
 
@@ -372,11 +356,6 @@ luminosity evolution is introduced only through the evolution correction.
    )
    from lfkit.models import schechter
    from lfkit.lf import lf_weighted_redshift_density
-
-   LABEL_SIZE = 15
-   TICK_SIZE = 13
-   TITLE_SIZE = 17
-   LEGEND_SIZE = 15
 
    redshift = np.linspace(0.05, 1.5, 220)
 
@@ -402,13 +381,11 @@ luminosity evolution is introduced only through the evolution correction.
        ("k + e corrections", k_correction, e_correction),
    ]
 
-   colors = cmr.take_cmap_colors(
-       "cmr.guppy", len(scenarios), cmap_range=(0.0, 1.0)
-   )
+   apply_style(n_colors=len(scenarios))
 
-   fig, ax = plt.subplots(figsize=(7.0, 5.0))
+   fig, ax = plt.subplots()
 
-   for (label, k_corr, e_corr), color in zip(scenarios, colors):
+   for (label, k_corr, e_corr) in scenarios:
        density = lf_weighted_redshift_density(
            redshift,
            schechter,
@@ -423,11 +400,10 @@ luminosity evolution is introduced only through the evolution correction.
            lf_kwargs=lf_kwargs,
        )
 
-       ax.plot(redshift, density, lw=3, color=color, label=label)
+       ax.plot(redshift, density, label=label)
 
-   ax.set_xlabel("Redshift $z$", fontsize=LABEL_SIZE)
-   ax.set_ylabel("Normalized redshift density", fontsize=LABEL_SIZE)
-   ax.set_title("Effect of photometric corrections", fontsize=TITLE_SIZE)
-   ax.tick_params(axis="both", labelsize=TICK_SIZE)
-   ax.legend(frameon=True, fontsize=LEGEND_SIZE)
+   ax.set_xlabel("Redshift $z$")
+   ax.set_ylabel("Normalized redshift density")
+   ax.set_title("Effect of photometric corrections")
+   ax.legend()
    plt.tight_layout()

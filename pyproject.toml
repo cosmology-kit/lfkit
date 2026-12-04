@@ -91,14 +91,14 @@ PIP_CACHE_DIR = "{tox_root}/.cache/pip"
 
 [tool.tox.env.py312]
 description = "Run unit tests"
-extras = ["dev", "ccl"]
+extras = ["dev", "ccl", "viz"]
 commands = [
   ["pytest", "-q"],
 ]
 
 [tool.tox.env.cov]
 description = "Coverage report for dev (does not fail)"
-extras = ["dev", "ccl"]
+extras = ["dev", "ccl", "viz"]
 commands = [
   [
     "pytest",
@@ -112,7 +112,7 @@ commands = [
 
 [tool.tox.env.cov-strict]
 description = "Coverage gate (fails if below fail_under)"
-extras = ["dev", "ccl"]
+extras = ["dev", "ccl", "viz"]
 commands = [
   [
     "pytest",

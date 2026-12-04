@@ -22,7 +22,7 @@ straight-line trend when shown on a logarithmic :math:`\Phi(M)` axis.
 
    import numpy as np
    import matplotlib.pyplot as plt
-   import cmasher as cmr
+   from lfkit.style import apply_style
 
    from lfkit.models import (
        broken_power_law_lf,
@@ -31,18 +31,14 @@ straight-line trend when shown on a logarithmic :math:`\Phi(M)` axis.
        power_law_lf,
    )
 
-   LABEL_SIZE = 15
-   TICK_SIZE = 13
-   TITLE_SIZE = 17
-   LEGEND_SIZE = 15
-
    absolute_mag = np.linspace(-24.0, -14.0, 500)
    alphas = [-0.5, -1.0, -1.5]
-   colors = cmr.take_cmap_colors("cmr.guppy", len(alphas), cmap_range=(0.0, 0.2))
 
-   fig, ax = plt.subplots(figsize=(7.0, 5.0))
+   apply_style(n_colors=len(alphas))
 
-   for alpha, color in zip(alphas, colors):
+   fig, ax = plt.subplots()
+
+   for alpha in alphas:
        ax.plot(
            absolute_mag,
            power_law_lf(
@@ -51,23 +47,18 @@ straight-line trend when shown on a logarithmic :math:`\Phi(M)` axis.
                m_star=-20.5,
                alpha=alpha,
            ),
-           lw=3,
-           color=color,
            label=rf"$\alpha={alpha}$",
        )
 
    ax.set_yscale("log")
    ax.invert_xaxis()
-   ax.set_xlabel("Absolute magnitude $M$", fontsize=LABEL_SIZE)
+   ax.set_xlabel("Absolute magnitude $M$")
    ax.set_ylabel(
        r"$\Phi(M)$ [$\mathrm{Mpc}^{-3}\,\mathrm{mag}^{-1}$]",
-       fontsize=LABEL_SIZE,
    )
-   ax.set_title("Single power law luminosity functions", fontsize=TITLE_SIZE)
-   ax.tick_params(axis="both", labelsize=TICK_SIZE)
-   ax.legend(frameon=True, fontsize=LEGEND_SIZE, loc="best")
+   ax.set_title("Single power law luminosity functions")
+   ax.legend()
    plt.tight_layout()
-
 
 Double and broken power laws
 ----------------------------
@@ -82,7 +73,7 @@ and faint sides need different behaviour without using a Schechter cutoff.
 
    import numpy as np
    import matplotlib.pyplot as plt
-   import cmasher as cmr
+   from lfkit.style import apply_style, get_colors
 
    from lfkit.models import (
        broken_power_law_lf,
@@ -91,15 +82,13 @@ and faint sides need different behaviour without using a Schechter cutoff.
        power_law_lf,
    )
 
-   LABEL_SIZE = 15
-   TICK_SIZE = 13
-   TITLE_SIZE = 17
-   LEGEND_SIZE = 15
 
    absolute_mag = np.linspace(-24.0, -14.0, 500)
-   colors = cmr.take_cmap_colors("cmr.guppy", 3, cmap_range=(0.0, 0.2))
+   colors = get_colors(3)
 
-   fig, ax = plt.subplots(figsize=(7.0, 5.0))
+   apply_style()
+
+   fig, ax = plt.subplots()
    ax.plot(
        absolute_mag,
        power_law_lf(
@@ -108,7 +97,6 @@ and faint sides need different behaviour without using a Schechter cutoff.
            m_star=-20.5,
            alpha=-1.4,
        ),
-       lw=3,
        color=colors[0],
        label="Single power law",
    )
@@ -121,7 +109,6 @@ and faint sides need different behaviour without using a Schechter cutoff.
            alpha=-1.4,
            beta=-1.8,
        ),
-       lw=3,
        color=colors[1],
        label="Double power law",
    )
@@ -134,21 +121,18 @@ and faint sides need different behaviour without using a Schechter cutoff.
            alpha_faint=-1.4,
            alpha_bright=-1.8,
        ),
-       lw=3,
        color=colors[2],
        label="Broken power law",
    )
 
    ax.set_yscale("log")
    ax.invert_xaxis()
-   ax.set_xlabel("Absolute magnitude $M$", fontsize=LABEL_SIZE)
+   ax.set_xlabel("Absolute magnitude $M$")
    ax.set_ylabel(
        r"$\Phi(M)$ [$\mathrm{Mpc}^{-3}\,\mathrm{mag}^{-1}$]",
-       fontsize=LABEL_SIZE,
    )
-   ax.set_title("Power-law luminosity functions", fontsize=TITLE_SIZE)
-   ax.tick_params(axis="both", labelsize=TICK_SIZE)
-   ax.legend(frameon=True, fontsize=LEGEND_SIZE, loc="best")
+   ax.set_title("Power-law luminosity functions")
+   ax.legend()
    plt.tight_layout()
 
 
@@ -166,7 +150,7 @@ logarithmic space.
 
    import numpy as np
    import matplotlib.pyplot as plt
-   import cmasher as cmr
+   from lfkit.style import apply_style
 
    from lfkit.models import (
        broken_power_law_lf,
@@ -175,22 +159,14 @@ logarithmic space.
        power_law_lf,
    )
 
-   LABEL_SIZE = 15
-   TICK_SIZE = 13
-   TITLE_SIZE = 17
-   LEGEND_SIZE = 15
-
    absolute_mag = np.linspace(-24.0, -14.0, 500)
    log_phi_stars = [-4.0, -3.5, -3.0]
-   colors = cmr.take_cmap_colors(
-       "cmr.guppy",
-       len(log_phi_stars),
-       cmap_range=(0.0, 0.2),
-   )
 
-   fig, ax = plt.subplots(figsize=(7.0, 5.0))
+   apply_style(n_colors=len(log_phi_stars))
 
-   for log_phi_star, color in zip(log_phi_stars, colors):
+   fig, ax = plt.subplots()
+
+   for log_phi_star in log_phi_stars:
        ax.plot(
            absolute_mag,
            log_power_law_lf(
@@ -199,19 +175,15 @@ logarithmic space.
                m_star=-20.5,
                alpha=-1.1,
            ),
-           lw=3,
-           color=color,
            label=rf"$\log_{{10}}\phi_*={log_phi_star}$",
        )
 
    ax.set_yscale("log")
    ax.invert_xaxis()
-   ax.set_xlabel("Absolute magnitude $M$", fontsize=LABEL_SIZE)
+   ax.set_xlabel("Absolute magnitude $M$")
    ax.set_ylabel(
        r"$\Phi(M)$ [$\mathrm{Mpc}^{-3}\,\mathrm{mag}^{-1}$]",
-       fontsize=LABEL_SIZE,
    )
-   ax.set_title("Log-normalized power law models", fontsize=TITLE_SIZE)
-   ax.tick_params(axis="both", labelsize=TICK_SIZE)
-   ax.legend(frameon=True, fontsize=LEGEND_SIZE, loc="best")
+   ax.set_title("Log-normalized power law models")
+   ax.legend()
    plt.tight_layout()

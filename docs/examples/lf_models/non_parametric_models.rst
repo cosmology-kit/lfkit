@@ -38,7 +38,7 @@ of magnitude.
 
     import matplotlib.pyplot as plt
     import numpy as np
-    import cmasher as cmr
+    from lfkit.style import apply_style, get_colors
 
     from lfkit.models import schechter, tabulated_lf
 
@@ -66,11 +66,11 @@ of magnitude.
         log_phi=True,
     )
 
-    colors = cmr.take_cmap_colors(
-        "cmr.guppy", 4, cmap_range=(0.0, 1.0)
-    )
+    colors = get_colors(4)
 
-    fig, ax = plt.subplots(figsize=(7.0, 5.0))
+    apply_style()
+
+    fig, ax = plt.subplots()
 
     ax.plot(
         magnitude,
@@ -79,9 +79,9 @@ of magnitude.
         linestyle="--",
         label="Analytic reference",
     )
-    ax.plot(magnitude, phi_linear, lw=3, color=colors[0],
+    ax.plot(magnitude, phi_linear, color=colors[0],
             label="Linear interpolation")
-    ax.plot(magnitude, phi_log, lw=3, color=colors[-1],
+    ax.plot(magnitude, phi_log, color=colors[-1],
             label="Logarithmic interpolation")
     ax.scatter(
         magnitude_grid,
@@ -93,11 +93,10 @@ of magnitude.
     )
 
     ax.set_yscale("log")
-    ax.set_xlabel("Absolute magnitude", fontsize=15)
-    ax.set_ylabel(r"$\phi(M)$", fontsize=15)
-    ax.legend(frameon=True, fontsize=13)
+    ax.set_xlabel("Absolute magnitude")
+    ax.set_ylabel(r"$\phi(M)$")
+    ax.legend()
 
-    ax.tick_params(axis="both", labelsize=13)
     fig.tight_layout()
 
 Interpolation is continuous within the supplied grid, but its
@@ -130,7 +129,7 @@ bin.
 
     import matplotlib.pyplot as plt
     import numpy as np
-    import cmasher as cmr
+    from lfkit.style import apply_style, get_colors
 
     from lfkit.models import binned_lf, schechter
 
@@ -154,13 +153,13 @@ bin.
         phi_bin_values=phi_bins,
     )
 
-    colors = cmr.take_cmap_colors(
-        "cmr.guppy", 4, cmap_range=(0.0, 1.0)
-    )
+    colors = get_colors(4)
 
-    fig, ax = plt.subplots(figsize=(7.0, 5.0))
+    apply_style()
 
-    ax.plot(magnitude, phi, lw=3, color=colors[0], label="Binned LF")
+    fig, ax = plt.subplots()
+
+    ax.plot(magnitude, phi, color=colors[0], label="Binned LF")
     ax.scatter(
         magnitude_centers,
         phi_bins,
@@ -169,11 +168,10 @@ bin.
         label="Bin values",
     )
 
-    ax.set_xlabel("Absolute magnitude", fontsize=15)
-    ax.set_ylabel(r"$\phi(M)$", fontsize=15)
-    ax.legend(frameon=True, fontsize=13)
+    ax.set_xlabel("Absolute magnitude")
+    ax.set_ylabel(r"$\phi(M)$")
+    ax.legend()
 
-    ax.tick_params(axis="both", labelsize=13)
     fig.tight_layout()
 
 The bin values in this example are synthetic estimates evaluated at
@@ -206,7 +204,7 @@ luminosity function and evaluates it at intermediate redshifts.
 
     import matplotlib.pyplot as plt
     import numpy as np
-    import cmasher as cmr
+    from lfkit.style import apply_style, get_colors
 
     from lfkit.models import conditional_tabulated_lf, schechter
     from lfkit.parameters import linear, power_law
@@ -242,24 +240,22 @@ luminosity function and evaluates it at intermediate redshifts.
         log_phi=True,
     )
 
-    colors = cmr.take_cmap_colors(
-        "cmr.guppy", 4, cmap_range=(0.0, 1.0)
-    )
+    colors = get_colors(4)
 
-    fig, ax = plt.subplots(figsize=(7.0, 5.0))
+    apply_style()
+
+    fig, ax = plt.subplots()
 
     for z, values, color in zip(redshift, phi, colors):
         ax.plot(
-            magnitude, values,
-            lw=3, color=color, label=f"z = {z:.2f}",
+            magnitude, values, color=color, label=f"z = {z:.2f}",
         )
 
     ax.set_yscale("log")
-    ax.set_xlabel("Absolute magnitude", fontsize=15)
-    ax.set_ylabel(r"$\phi(M \mid z)$", fontsize=15)
-    ax.legend(frameon=True, fontsize=13)
+    ax.set_xlabel("Absolute magnitude")
+    ax.set_ylabel(r"$\phi(M \mid z)$")
+    ax.legend()
 
-    ax.tick_params(axis="both", labelsize=13)
     fig.tight_layout()
 
 The same interface can be used for other conditioning coordinates.
@@ -301,7 +297,7 @@ independently in different redshift or population bins.
 
     import matplotlib.pyplot as plt
     import numpy as np
-    import cmasher as cmr
+    from lfkit.style import apply_style, cmap
 
     from lfkit.models import conditional_binned_lf, schechter
     from lfkit.parameters import linear, power_law
@@ -343,22 +339,23 @@ independently in different redshift or population bins.
         phi_bin_values=phi_bins,
     )
 
-    fig, ax = plt.subplots(figsize=(7.0, 5.0))
+    apply_style()
+
+    fig, ax = plt.subplots()
 
     image = ax.pcolormesh(
         magnitude,
         redshift,
         np.log10(phi),
         shading="auto",
-        cmap="cmr.guppy",
+        cmap=cmap,
     )
 
     fig.colorbar(image, ax=ax, label=r"$\log_{10}\phi(M \mid z)$")
 
-    ax.set_xlabel("Absolute magnitude", fontsize=15)
-    ax.set_ylabel("Redshift", fontsize=15)
+    ax.set_xlabel("Absolute magnitude")
+    ax.set_ylabel("Redshift")
 
-    ax.tick_params(axis="both", labelsize=13)
     fig.tight_layout()
 
 
@@ -389,7 +386,7 @@ is compared with the direct integration of the analytic model.
 
     import numpy as np
     import matplotlib.pyplot as plt
-    import cmasher as cmr
+    from lfkit.style import apply_style, get_colors
 
     from lfkit.lf import (
         conditional_number_density,
@@ -432,9 +429,9 @@ is compared with the direct integration of the analytic model.
         lf_kwargs=lf_kwargs,
     )
 
-    colors = cmr.take_cmap_colors(
-        "cmr.guppy", 3, cmap_range=(0.0, 1.0)
-    )
+    colors = get_colors(3)
+
+    apply_style()
 
     fig, axes = plt.subplots(
         2, 1,
@@ -448,7 +445,6 @@ is compared with the direct integration of the analytic model.
         reference,
         color="black",
         ls="--",
-        lw=3,
         label="Analytic reference",
     )
 
@@ -471,33 +467,27 @@ is compared with the direct integration of the analytic model.
         )
 
         axes[0].plot(
-            redshift, density,
-            lw=3, color=color, label=label,
+            redshift, density, color=color, label=label,
         )
 
         axes[1].plot(
             redshift,
             100.0 * (density / reference - 1.0),
-            lw=3,
             color=color,
         )
 
     axes[0].set_ylabel(
         r"Number density [$\mathrm{Mpc}^{-3}$]",
-        fontsize=15,
     )
     axes[0].set_title(
         "Integrated non-parametric luminosity functions",
-        fontsize=17,
     )
-    axes[0].legend(frameon=True, fontsize=13)
+    axes[0].legend()
 
     axes[1].axhline(0.0, color="black", ls=":", alpha=0.5)
-    axes[1].set_xlabel("Redshift $z$", fontsize=15)
-    axes[1].set_ylabel("Relative difference [%]", fontsize=15)
+    axes[1].set_xlabel("Redshift $z$")
+    axes[1].set_ylabel("Relative difference [%]")
 
-    for ax in axes:
-        ax.tick_params(axis="both", labelsize=13)
 
     fig.tight_layout()
 

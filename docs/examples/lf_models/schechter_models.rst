@@ -58,14 +58,11 @@ resulting luminosity function has units of
 
    import numpy as np
    import matplotlib.pyplot as plt
-   import cmasher as cmr
+   from lfkit.style import apply_style, get_colors
 
    from lfkit.models import schechter
 
 
-   LABEL_SIZE = 15
-   TICK_SIZE = 13
-   TITLE_SIZE = 17
 
    phi_star = 1.0e-3
    m_star = -20.5
@@ -79,23 +76,21 @@ resulting luminosity function has units of
        alpha=alpha,
    )
 
+   apply_style()
+
    fig, ax = plt.subplots(figsize=(7.2, 5.0))
    ax.plot(
        absolute_mag,
        phi,
-       lw=3,
-       color=cmr.take_cmap_colors("cmr.guppy", 3, cmap_range=(0.0, 0.2))[1],
-   )
+       color=get_colors(3)[1],)
 
    ax.set_yscale("log")
    ax.invert_xaxis()
-   ax.set_xlabel("Absolute magnitude $M$", fontsize=LABEL_SIZE)
+   ax.set_xlabel("Absolute magnitude $M$")
    ax.set_ylabel(
        r"$\Phi(M)$ [$\mathrm{Mpc}^{-3}\,\mathrm{mag}^{-1}$]",
-       fontsize=LABEL_SIZE,
    )
-   ax.set_title("Schechter luminosity function", fontsize=TITLE_SIZE, pad=0.5)
-   ax.tick_params(axis="both", labelsize=TICK_SIZE)
+   ax.set_title("Schechter luminosity function", pad=0.5)
 
    plt.tight_layout()
 
@@ -126,43 +121,34 @@ being integrated over a finite magnitude interval.
 
    import numpy as np
    import matplotlib.pyplot as plt
-   import cmasher as cmr
+   from lfkit.style import apply_style
 
    from lfkit.models import schechter
 
-   LABEL_SIZE = 15
-   TICK_SIZE = 13
-   TITLE_SIZE = 17
-   LEGEND_SIZE = 15
-
    absolute_mag = np.linspace(-24.0, -14.0, 500)
    alphas = [-0.5, -0.75, -1.0, -1.25, -1.5]
-   colors = cmr.take_cmap_colors("cmr.guppy", len(alphas), cmap_range=(0.0, 0.2))
 
-   fig, ax = plt.subplots(figsize=(7.0, 5.0))
+   apply_style(n_colors=len(alphas))
 
-   for alpha, color in zip(alphas, colors):
+   fig, ax = plt.subplots()
+
+   for alpha in alphas:
 
        ax.plot(
            absolute_mag,
            schechter(absolute_mag, phi_star=1.0e-3, m_star=-20.5, alpha=alpha),
-           lw=3,
-           color=color,
            label=rf"$\alpha={alpha}$",
        )
 
    ax.set_yscale("log")
    ax.invert_xaxis()
-   ax.set_xlabel("Absolute magnitude $M$", fontsize=LABEL_SIZE)
+   ax.set_xlabel("Absolute magnitude $M$")
    ax.set_ylabel(
        r"$\Phi(M)$ [$\mathrm{Mpc}^{-3}\,\mathrm{mag}^{-1}$]",
-       fontsize=LABEL_SIZE,
    )
-   ax.set_title("Effect of the faint-end slope", fontsize=TITLE_SIZE)
-   ax.tick_params(axis="both", labelsize=TICK_SIZE)
-   ax.legend(frameon=True, fontsize=LEGEND_SIZE, loc="best")
+   ax.set_title("Effect of the faint-end slope")
+   ax.legend()
    plt.tight_layout()
-
 
 Generalized bright-end cutoff
 -----------------------------
@@ -199,27 +185,18 @@ corresponds to :math:`p=2`.
 
    import numpy as np
    import matplotlib.pyplot as plt
-   import cmasher as cmr
+   from lfkit.style import apply_style
 
    from lfkit.models import schechter
-
-   LABEL_SIZE = 15
-   TICK_SIZE = 13
-   TITLE_SIZE = 17
-   LEGEND_SIZE = 15
 
    absolute_mag = np.linspace(-24.0, -14.0, 500)
    cutoff_powers = [0.5, 1.0, 2.0, 3.0]
 
-   colors = cmr.take_cmap_colors(
-       "cmr.guppy",
-       len(cutoff_powers),
-       cmap_range=(0.0, 0.3),
-   )
+   apply_style(n_colors=len(cutoff_powers))
 
-   fig, ax = plt.subplots(figsize=(7.0, 5.0))
+   fig, ax = plt.subplots()
 
-   for power, color in zip(cutoff_powers, colors, strict=True):
+   for power in cutoff_powers:
        phi = schechter(
            absolute_mag,
            phi_star=1.0e-3,
@@ -231,24 +208,19 @@ corresponds to :math:`p=2`.
        ax.plot(
            absolute_mag,
            phi,
-           lw=3,
-           color=color,
            label=rf"$p={power}$",
        )
 
    ax.set_yscale("log")
    ax.set_ylim(1e-8, 1e-2)
    ax.invert_xaxis()
-   ax.set_xlabel("Absolute magnitude $M$", fontsize=LABEL_SIZE)
+   ax.set_xlabel("Absolute magnitude $M$")
    ax.set_ylabel(
        r"$\Phi(M)$ [$\mathrm{Mpc}^{-3}\,\mathrm{mag}^{-1}$]",
-       fontsize=LABEL_SIZE,
    )
-   ax.set_title("Effect of the bright-end cutoff", fontsize=TITLE_SIZE)
-   ax.tick_params(axis="both", labelsize=TICK_SIZE)
-   ax.legend(frameon=True, fontsize=LEGEND_SIZE, loc="best")
+   ax.set_title("Effect of the bright-end cutoff")
+   ax.legend()
    plt.tight_layout()
-
 
 Double Schechter luminosity function
 ------------------------------------
@@ -289,24 +261,21 @@ magnitudes, and slopes, use :func:`lfkit.models.multi_schechter`.
 
    import numpy as np
    import matplotlib.pyplot as plt
-   import cmasher as cmr
+   from lfkit.style import apply_style, get_colors
 
    from lfkit.models import schechter, double_schechter
 
-   LABEL_SIZE = 15
-   TICK_SIZE = 13
-   TITLE_SIZE = 17
-   LEGEND_SIZE = 15
 
 
    absolute_mag = np.linspace(-24.0, -14.0, 500)
-   colors = cmr.take_cmap_colors("cmr.guppy", 2, cmap_range=(0.0, 0.2))
+   colors = get_colors(2)
 
-   fig, ax = plt.subplots(figsize=(7.0, 5.0))
+   apply_style()
+
+   fig, ax = plt.subplots()
    ax.plot(
        absolute_mag,
        schechter(absolute_mag, phi_star=1.0e-3, m_star=-20.5, alpha=-1.1),
-       lw=3,
        color=colors[0],
        label="Schechter",
    )
@@ -320,21 +289,18 @@ magnitudes, and slopes, use :func:`lfkit.models.multi_schechter`.
            beta=-1.5,
            m_transition=-19.5,
        ),
-       lw=3,
        color=colors[1],
        label="Double Schechter",
    )
 
    ax.set_yscale("log")
    ax.invert_xaxis()
-   ax.set_xlabel("Absolute magnitude $M$", fontsize=LABEL_SIZE)
+   ax.set_xlabel("Absolute magnitude $M$")
    ax.set_ylabel(
        r"$\Phi(M)$ [$\mathrm{Mpc}^{-3}\,\mathrm{mag}^{-1}$]",
-       fontsize=LABEL_SIZE,
    )
-   ax.set_title("Schechter and double-Schechter models", fontsize=TITLE_SIZE)
-   ax.tick_params(axis="both", labelsize=TICK_SIZE)
-   ax.legend(frameon=True, fontsize=LEGEND_SIZE, loc="best")
+   ax.set_title("Schechter and double-Schechter models")
+   ax.legend()
    plt.tight_layout()
 
 
@@ -350,14 +316,9 @@ on redshift through LFKit's registered parameter models.
 
    import numpy as np
    import matplotlib.pyplot as plt
-   import cmasher as cmr
+   from lfkit.style import apply_style
 
    from lfkit.models import evolving_schechter
-
-   LABEL_SIZE = 15
-   TICK_SIZE = 13
-   TITLE_SIZE = 17
-   LEGEND_SIZE = 15
 
    evolution_kwargs = {
        "phi_model": "linear_p",
@@ -370,31 +331,27 @@ on redshift through LFKit's registered parameter models.
 
    absolute_mag = np.linspace(-24.0, -14.0, 500)
    redshifts = [0.1, 0.6, 1.1]
-   colors = cmr.take_cmap_colors("cmr.guppy", len(redshifts), cmap_range=(0.0, 0.2))
 
-   fig, ax = plt.subplots(figsize=(7.0, 5.0))
+   apply_style(n_colors=len(redshifts))
 
-   for z_value, color in zip(redshifts, colors):
+   fig, ax = plt.subplots()
+
+   for z_value in redshifts:
        ax.plot(
            absolute_mag,
            evolving_schechter(absolute_mag, z_value, **evolution_kwargs),
-           lw=3,
-           color=color,
            label=rf"$z={z_value}$",
        )
 
    ax.set_yscale("log")
    ax.invert_xaxis()
-   ax.set_xlabel("Absolute magnitude $M$", fontsize=LABEL_SIZE)
+   ax.set_xlabel("Absolute magnitude $M$")
    ax.set_ylabel(
        r"$\Phi(M, z)$ [$\mathrm{Mpc}^{-3}\,\mathrm{mag}^{-1}$]",
-       fontsize=LABEL_SIZE,
    )
-   ax.set_title("Evolving Schechter luminosity function", fontsize=TITLE_SIZE)
-   ax.tick_params(axis="both", labelsize=TICK_SIZE)
-   ax.legend(frameon=True, fontsize=LEGEND_SIZE, loc="best")
+   ax.set_title("Evolving Schechter luminosity function")
+   ax.legend()
    plt.tight_layout()
-
 
 Multiple Schechter populations
 ------------------------------
@@ -422,14 +379,10 @@ do not need to share a characteristic magnitude.
 
    import numpy as np
    import matplotlib.pyplot as plt
-   import cmasher as cmr
+   from lfkit.style import apply_style, get_colors
 
    from lfkit.models import multi_schechter, schechter
 
-   LABEL_SIZE = 15
-   TICK_SIZE = 13
-   TITLE_SIZE = 17
-   LEGEND_SIZE = 15
 
    absolute_mag = np.linspace(-24.0, -14.0, 500)
 
@@ -437,9 +390,9 @@ do not need to share a characteristic magnitude.
    m_stars = [-21.0, -20.0, -18.5]
    alphas = [-0.5, -1.1, -1.5]
 
-   colors = cmr.take_cmap_colors(
-       "cmr.guppy", 3, cmap_range=(0.0, 0.3)
-   )
+   colors = get_colors(3)
+
+   apply_style()
 
    fig, ax = plt.subplots(figsize=(7.2, 5.0))
 
@@ -474,21 +427,18 @@ do not need to share a characteristic magnitude.
        absolute_mag,
        phi_total,
        color="black",
-       lw=3,
        label="Total",
    )
 
    ax.set_yscale("log")
    ax.set_ylim(1e-8, 1e-1)
    ax.invert_xaxis()
-   ax.set_xlabel("Absolute magnitude $M$", fontsize=LABEL_SIZE)
+   ax.set_xlabel("Absolute magnitude $M$")
    ax.set_ylabel(
        r"$\Phi(M)$ [$\mathrm{Mpc}^{-3}\,\mathrm{mag}^{-1}$]",
-       fontsize=LABEL_SIZE,
    )
-   ax.set_title("Multiple Schechter populations", fontsize=TITLE_SIZE)
-   ax.tick_params(axis="both", labelsize=TICK_SIZE)
-   ax.legend(frameon=True, fontsize=LEGEND_SIZE)
+   ax.set_title("Multiple Schechter populations")
+   ax.legend()
    plt.tight_layout()
 
 
@@ -524,14 +474,10 @@ use :func:`lfkit.lf.integrated_number_density` instead.
 
    import numpy as np
    import matplotlib.pyplot as plt
-   import cmasher as cmr
+   from lfkit.style import apply_style, get_colors
 
    from lfkit.models import schechter, truncated_schechter
 
-   LABEL_SIZE = 15
-   TICK_SIZE = 13
-   TITLE_SIZE = 17
-   LEGEND_SIZE = 13
 
    absolute_mag = np.linspace(-24.0, -14.0, 1000)
 
@@ -553,11 +499,11 @@ use :func:`lfkit.lf.integrated_number_density` instead.
        "Two-sided truncation",
    ]
 
-   colors = cmr.take_cmap_colors(
-       "cmr.guppy", 3, cmap_range=(0.0, 0.3)
-   )
+   colors = get_colors(3)
 
    phi = schechter(absolute_mag, **parameters)
+
+   apply_style()
 
    fig, axes = plt.subplots(
        3, 1, figsize=(7.2, 9.0), sharex=True, sharey=True
@@ -585,21 +531,18 @@ use :func:`lfkit.lf.integrated_number_density` instead.
            absolute_mag,
            phi_truncated,
            color=color,
-           lw=3,
            label=label,
        )
 
        ax.set_ylabel(
            r"$\Phi(M)$ [$\mathrm{Mpc}^{-3}\,\mathrm{mag}^{-1}$]",
-           fontsize=LABEL_SIZE,
        )
-       ax.tick_params(axis="both", labelsize=TICK_SIZE)
-       ax.legend(frameon=True, fontsize=LEGEND_SIZE)
+       ax.legend()
        ax.set_ylim(bottom=0.0)
 
-   axes[0].set_title("Magnitude truncation", fontsize=TITLE_SIZE)
+   axes[0].set_title("Magnitude truncation")
    axes[-1].invert_xaxis()
-   axes[-1].set_xlabel("Absolute magnitude $M$", fontsize=LABEL_SIZE)
+   axes[-1].set_xlabel("Absolute magnitude $M$")
 
    plt.tight_layout()
 
@@ -658,17 +601,13 @@ parameters.
 
    import numpy as np
    import matplotlib.pyplot as plt
-   import cmasher as cmr
+   from lfkit.style import apply_style, get_colors
 
    from lfkit.models import (
        schechter_cumulative,
        schechter_cumulative_evolving,
    )
 
-   LABEL_SIZE = 15
-   TICK_SIZE = 13
-   TITLE_SIZE = 17
-   LEGEND_SIZE = 13
 
    magnitude_limit = np.linspace(-24.0, -14.0, 300)
 
@@ -678,9 +617,9 @@ parameters.
    }
 
    alphas = [-0.5, -1.0, -1.5]
-   colors = cmr.take_cmap_colors(
-       "cmr.guppy", 3, cmap_range=(0.0, 0.3)
-   )
+   colors = get_colors(3)
+
+   apply_style()
 
    fig, axes = plt.subplots(1, 3, figsize=(16.0, 4.8))
 
@@ -694,7 +633,6 @@ parameters.
        axes[0].plot(
            magnitude_limit,
            n_bright,
-           lw=3,
            color=color,
            label=rf"$\alpha={alpha}$",
        )
@@ -717,7 +655,6 @@ parameters.
        magnitude_limit,
        n_bright,
        color=colors[0],
-       lw=3,
        label="Brighter",
    )
 
@@ -725,7 +662,6 @@ parameters.
        magnitude_limit,
        n_faint,
        color=colors[1],
-       lw=3,
        label="Fainter",
    )
 
@@ -762,7 +698,6 @@ parameters.
            magnitude_limit,
            n_evolving,
            color=color,
-           lw=3,
            label=rf"$z={z}$",
        )
 
@@ -775,14 +710,12 @@ parameters.
    for ax, title in zip(axes, titles, strict=True):
        ax.set_yscale("log")
        ax.invert_xaxis()
-       ax.set_xlabel("Magnitude threshold", fontsize=LABEL_SIZE)
+       ax.set_xlabel("Magnitude threshold")
        ax.set_ylabel(
            r"$n$ [$\mathrm{Mpc}^{-3}$]",
-           fontsize=LABEL_SIZE,
        )
-       ax.set_title(title, fontsize=TITLE_SIZE)
-       ax.tick_params(axis="both", labelsize=TICK_SIZE)
-       ax.legend(frameon=True, fontsize=LEGEND_SIZE)
+       ax.set_title(title)
+       ax.legend()
 
    plt.tight_layout()
 
@@ -831,7 +764,7 @@ characteristic magnitude.
 
    import numpy as np
    import matplotlib.pyplot as plt
-   import cmasher as cmr
+   from lfkit.style import apply_style, get_colors
 
    from astropy.cosmology import Planck18
 
@@ -841,10 +774,6 @@ characteristic magnitude.
        schechter_from_m,
    )
 
-   LABEL_SIZE = 15
-   TICK_SIZE = 13
-   TITLE_SIZE = 17
-   LEGEND_SIZE = 13
 
    apparent_mag = np.linspace(17.0, 28.0, 500)
    z = 0.6
@@ -899,9 +828,9 @@ characteristic magnitude.
        **photometry_kwargs,
    )
 
-   colors = cmr.take_cmap_colors(
-       "cmr.guppy", 3, cmap_range=(0.0, 0.3)
-   )
+   colors = get_colors(3)
+
+   apply_style()
 
    fig, ax = plt.subplots(figsize=(7.2, 5.0))
 
@@ -915,22 +844,18 @@ characteristic magnitude.
            apparent_mag,
            phi,
            color=color,
-           lw=3,
            label=label,
        )
 
    ax.set_yscale("log")
    ax.set_ylim(1e-8, 1e-1)
    ax.invert_xaxis()
-   ax.set_xlabel("Apparent magnitude $m$", fontsize=LABEL_SIZE)
+   ax.set_xlabel("Apparent magnitude $m$")
    ax.set_ylabel(
        r"$\Phi(M(m,z))$ [$\mathrm{Mpc}^{-3}\,\mathrm{mag}^{-1}$]",
-       fontsize=LABEL_SIZE,
    )
    ax.set_title(
        rf"Schechter models at $z={z}$",
-       fontsize=TITLE_SIZE,
    )
-   ax.tick_params(axis="both", labelsize=TICK_SIZE)
-   ax.legend(frameon=True, fontsize=LEGEND_SIZE)
+   ax.legend()
    plt.tight_layout()

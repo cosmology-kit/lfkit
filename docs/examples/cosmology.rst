@@ -34,7 +34,7 @@ expansion histories.
 
    import numpy as np
    import matplotlib.pyplot as plt
-   import cmasher as cmr
+   from lfkit.style import apply_style, get_colors
 
    from astropy.cosmology import FlatLambdaCDM, Flatw0waCDM
 
@@ -44,10 +44,6 @@ expansion histories.
        hubble_parameter,
    )
 
-   LABEL_SIZE = 15
-   TICK_SIZE = 13
-   TITLE_SIZE = 17
-   LEGEND_SIZE = 12
 
    cosmologies = {
        r"$\Lambda$CDM, $\Omega_m=0.3$": FlatLambdaCDM(
@@ -66,11 +62,9 @@ expansion histories.
 
    z = np.linspace(0.0, 3.0, 500)
 
-   colors = cmr.take_cmap_colors(
-       "cmr.guppy",
-       len(cosmologies),
-       cmap_range=(0.1, 0.8),
-   )
+   colors = get_colors(len(cosmologies))
+
+   apply_style()
 
    fig, axes = plt.subplots(1, 2, figsize=(12.0, 5.0))
 
@@ -84,22 +78,20 @@ expansion histories.
            100.0 * h * expansion,
        )
 
-       axes[0].plot(z, expansion, color=color, lw=3, label=label)
-       axes[1].plot(z, hubble, color=color, lw=3, label=label)
+       axes[0].plot(z, expansion, color=color, label=label)
+       axes[1].plot(z, hubble, color=color, label=label)
 
-   axes[0].set_ylabel(r"$E(z)$", fontsize=LABEL_SIZE)
+   axes[0].set_ylabel(r"$E(z)$")
    axes[1].set_ylabel(
        r"$H(z)$ [$\mathrm{km\,s^{-1}\,Mpc^{-1}}$]",
-       fontsize=LABEL_SIZE,
    )
 
-   axes[0].set_title("Normalized expansion", fontsize=TITLE_SIZE)
-   axes[1].set_title("Hubble parameter", fontsize=TITLE_SIZE)
+   axes[0].set_title("Normalized expansion")
+   axes[1].set_title("Hubble parameter")
 
    for ax in axes:
-       ax.set_xlabel("Redshift $z$", fontsize=LABEL_SIZE)
-       ax.tick_params(axis="both", labelsize=TICK_SIZE)
-       ax.legend(fontsize=LEGEND_SIZE)
+       ax.set_xlabel("Redshift $z$")
+       ax.legend()
 
    plt.tight_layout()
 
@@ -124,7 +116,7 @@ curved cosmologies.
 
    import numpy as np
    import matplotlib.pyplot as plt
-   import cmasher as cmr
+   from lfkit.style import apply_style, get_colors
 
    from astropy.cosmology import LambdaCDM
 
@@ -134,10 +126,6 @@ curved cosmologies.
        luminosity_distance_mpc,
    )
 
-   LABEL_SIZE = 15
-   TICK_SIZE = 13
-   TITLE_SIZE = 17
-   LEGEND_SIZE = 12
 
    cosmologies = {
        r"Open, $\Omega_k=0.1$": LambdaCDM(
@@ -153,11 +141,9 @@ curved cosmologies.
 
    z = np.linspace(0.01, 5.0, 500)
 
-   colors = cmr.take_cmap_colors(
-       "cmr.guppy",
-       len(cosmologies),
-       cmap_range=(0.1, 0.8),
-   )
+   colors = get_colors(len(cosmologies))
+
+   apply_style()
 
    fig, axes = plt.subplots(1, 2, figsize=(12.0, 5.0))
 
@@ -172,32 +158,29 @@ curved cosmologies.
        )
 
        axes[0].plot(
-           z, luminosity, color=color, lw=3, label=label
+           z, luminosity, color=color, label=label
        )
 
        axes[1].plot(
-           z, transverse / radial, color=color, lw=3, label=label
+           z, transverse / radial, color=color, label=label
        )
 
    axes[0].set_ylabel(
        r"$D_{\mathrm{L}}(z)$ [Mpc]",
-       fontsize=LABEL_SIZE,
    )
 
    axes[1].set_ylabel(
        r"$D_{\mathrm{M}}(z)/\chi(z)$",
-       fontsize=LABEL_SIZE,
    )
 
-   axes[0].set_title("Luminosity distance", fontsize=TITLE_SIZE)
-   axes[1].set_title("Effect of spatial curvature", fontsize=TITLE_SIZE)
+   axes[0].set_title("Luminosity distance")
+   axes[1].set_title("Effect of spatial curvature")
 
    axes[1].axhline(1.0, color="gray", ls="--", lw=1)
 
    for ax in axes:
-       ax.set_xlabel("Redshift $z$", fontsize=LABEL_SIZE)
-       ax.tick_params(axis="both", labelsize=TICK_SIZE)
-       ax.legend(fontsize=LEGEND_SIZE)
+       ax.set_xlabel("Redshift $z$")
+       ax.legend()
 
    plt.tight_layout()
 
@@ -221,7 +204,7 @@ It scales linearly with the observed fraction of the sky.
 
    import numpy as np
    import matplotlib.pyplot as plt
-   import cmasher as cmr
+   from lfkit.style import apply_style, get_colors
 
    from astropy.cosmology import Planck18
 
@@ -233,10 +216,6 @@ It scales linearly with the observed fraction of the sky.
        differential_comoving_volume,
    )
 
-   LABEL_SIZE = 15
-   TICK_SIZE = 13
-   TITLE_SIZE = 17
-   LEGEND_SIZE = 12
 
    z = np.linspace(0.01, 3.0, 500)
 
@@ -256,20 +235,18 @@ It scales linearly with the observed fraction of the sky.
        mu + 5.0 * np.log10(h),
    )
 
-   colors = cmr.take_cmap_colors(
-       "cmr.guppy",
-       3,
-       cmap_range=(0.1, 0.8),
-   )
+   colors = get_colors(3)
+
+   apply_style()
 
    fig, axes = plt.subplots(1, 2, figsize=(12.0, 5.0))
 
    axes[0].plot(
-       z, mu, color=colors[0], lw=3, label="Physical"
+       z, mu, color=colors[0], label="Physical"
    )
 
    axes[0].plot(
-       z, mu_scaled, color=colors[1], lw=3, label="Hubble-scaled"
+       z, mu_scaled, color=colors[1], label="Hubble-scaled"
    )
 
    for frac_sky, color in zip([0.1, 0.4, 1.0], colors):
@@ -283,27 +260,23 @@ It scales linearly with the observed fraction of the sky.
            z,
            volume / 1e9,
            color=color,
-           lw=3,
            label=rf"$f_{{\mathrm{{sky}}}}={frac_sky}$",
        )
 
    axes[0].set_ylabel(
        r"Distance modulus $\mu$ [mag]",
-       fontsize=LABEL_SIZE,
    )
 
    axes[1].set_ylabel(
        r"$\mathrm{d}V_{\mathrm{c}}/\mathrm{d}z$ [$\mathrm{Gpc}^3$]",
-       fontsize=LABEL_SIZE,
    )
 
-   axes[0].set_title("Magnitude conventions", fontsize=TITLE_SIZE)
-   axes[1].set_title("Survey volume", fontsize=TITLE_SIZE)
+   axes[0].set_title("Magnitude conventions")
+   axes[1].set_title("Survey volume")
 
    for ax in axes:
-       ax.set_xlabel("Redshift $z$", fontsize=LABEL_SIZE)
-       ax.tick_params(axis="both", labelsize=TICK_SIZE)
-       ax.legend(fontsize=LEGEND_SIZE)
+       ax.set_xlabel("Redshift $z$")
+       ax.legend()
 
    plt.tight_layout()
 
@@ -327,7 +300,7 @@ Increasing ``nz`` improves the interpolation accuracy, while
 
    import numpy as np
    import matplotlib.pyplot as plt
-   import cmasher as cmr
+   from lfkit.style import apply_style, get_colors
 
    from astropy.cosmology import Planck18
 
@@ -336,25 +309,19 @@ Increasing ``nz`` improves the interpolation accuracy, while
        z_from_lookback_time,
    )
 
-   LABEL_SIZE = 15
-   TICK_SIZE = 13
-   TITLE_SIZE = 17
-   LEGEND_SIZE = 12
 
    z = np.linspace(0.01, 5.0, 500)
    time = lookback_time_gyr(Planck18, z)
 
    grid_sizes = [512, 2048, 8192]
 
-   colors = cmr.take_cmap_colors(
-       "cmr.guppy",
-       len(grid_sizes),
-       cmap_range=(0.1, 0.8),
-   )
+   colors = get_colors(len(grid_sizes))
+
+   apply_style()
 
    fig, axes = plt.subplots(1, 2, figsize=(12.0, 5.0))
 
-   axes[0].plot(z, time, color=colors[0], lw=3)
+   axes[0].plot(z, time, color=colors[0])
 
    for nz, color in zip(grid_sizes, colors):
        recovered_z = z_from_lookback_time(
@@ -374,21 +341,19 @@ Increasing ``nz`` improves the interpolation accuracy, while
            label=rf"$n_z={nz}$",
        )
 
-   axes[0].set_ylabel("Lookback time [Gyr]", fontsize=LABEL_SIZE)
+   axes[0].set_ylabel("Lookback time [Gyr]")
    axes[1].set_ylabel(
        r"$|z_{\mathrm{recovered}}-z|$",
-       fontsize=LABEL_SIZE,
    )
 
-   axes[0].set_title("Cosmological time", fontsize=TITLE_SIZE)
-   axes[1].set_title("Redshift inversion accuracy", fontsize=TITLE_SIZE)
+   axes[0].set_title("Cosmological time")
+   axes[1].set_title("Redshift inversion accuracy")
 
    axes[1].set_yscale("log")
-   axes[1].legend(fontsize=LEGEND_SIZE)
+   axes[1].legend()
 
    for ax in axes:
-       ax.set_xlabel("Redshift $z$", fontsize=LABEL_SIZE)
-       ax.tick_params(axis="both", labelsize=TICK_SIZE)
+       ax.set_xlabel("Redshift $z$")
 
    plt.tight_layout()
 

@@ -102,24 +102,13 @@ population evolves.
 
    import numpy as np
    import matplotlib.pyplot as plt
-   import cmasher as cmr
+   from lfkit.style import apply_style
 
    from lfkit.models import make_conditional_lf
    from lfkit.models import schechter
 
-   LABEL_SIZE = 15
-   TICK_SIZE = 13
-   TITLE_SIZE = 17
-   LEGEND_SIZE = 15
-
    absolute_mag = np.linspace(-24.0, -14.0, 500)
    redshifts = [0.1, 0.6, 1.1]
-
-   colors = cmr.take_cmap_colors(
-       "cmr.guppy",
-       len(redshifts),
-       cmap_range=(0.0, 0.2),
-   )
 
    lf = make_conditional_lf(schechter)
    lf_kwargs = {
@@ -138,34 +127,31 @@ population evolves.
        "alpha": -1.1,
    }
 
-   fig, ax = plt.subplots(figsize=(7.0, 5.0))
+   apply_style(n_colors=len(redshifts))
 
-   for z_value, color in zip(redshifts, colors):
+   fig, ax = plt.subplots()
+
+   for z_value in redshifts:
        z = np.full_like(absolute_mag, z_value)
        phi = lf(absolute_mag, z, **lf_kwargs)
 
        ax.plot(
            absolute_mag,
            phi,
-           lw=3,
-           color=color,
            label=rf"$z={z_value}$",
        )
 
    ax.set_yscale("log")
    ax.set_ylim(1.0e-8, 1.0e-1)
    ax.invert_xaxis()
-   ax.set_xlabel("Absolute magnitude $M$", fontsize=LABEL_SIZE)
+   ax.set_xlabel("Absolute magnitude $M$")
    ax.set_ylabel(
        r"$\Phi(M \mid z)$ [$\mathrm{Mpc}^{-3}\,\mathrm{mag}^{-1}$]",
-       fontsize=LABEL_SIZE,
    )
-   ax.set_title("Conditional Schechter luminosity function", fontsize=TITLE_SIZE)
-   ax.tick_params(axis="both", labelsize=TICK_SIZE)
-   ax.legend(frameon=True, fontsize=LEGEND_SIZE, loc="best")
+   ax.set_title("Conditional Schechter luminosity function")
+   ax.legend()
 
    plt.tight_layout()
-
 
 Conditional Schechter surface
 -----------------------------
@@ -188,15 +174,13 @@ problem with the chosen parameterization or redshift dependence.
 
    import numpy as np
    import matplotlib.pyplot as plt
-   import cmasher as cmr
+   from lfkit.style import apply_style, cmap
 
    from lfkit.models import make_conditional_lf
    from lfkit.models import schechter
    from lfkit.lf import evaluate_conditional_lf
 
-   LABEL_SIZE = 15
    TICK_SIZE = 13
-   TITLE_SIZE = 17
 
    absolute_mag = np.linspace(-24.0, -16.0, 220)
    redshift = np.linspace(0.0, 1.5, 180)
@@ -229,6 +213,8 @@ problem with the chosen parameterization or redshift dependence.
 
    log_phi = np.log10(np.clip(phi, 1.0e-8, 1.0e-1))
 
+   apply_style()
+
    fig, ax = plt.subplots(figsize=(7.2, 5.0))
 
    mesh = ax.pcolormesh(
@@ -236,7 +222,7 @@ problem with the chosen parameterization or redshift dependence.
        redshift,
        log_phi,
        shading="auto",
-       cmap="cmr.guppy",
+       cmap=cmap,
    )
 
    contour_levels = [-5.0, -4.0, -3.0, -2.0]
@@ -252,18 +238,15 @@ problem with the chosen parameterization or redshift dependence.
    ax.clabel(contours, inline=True, fontsize=TICK_SIZE, fmt=r"$10^{%.0f}$")
 
    ax.invert_xaxis()
-   ax.set_xlabel("Absolute magnitude $M$", fontsize=LABEL_SIZE)
-   ax.set_ylabel("Redshift $z$", fontsize=LABEL_SIZE)
-   ax.set_title("Conditional Schechter LF surface", fontsize=TITLE_SIZE)
-   ax.tick_params(axis="both", labelsize=TICK_SIZE)
+   ax.set_xlabel("Absolute magnitude $M$")
+   ax.set_ylabel("Redshift $z$")
+   ax.set_title("Conditional Schechter LF surface")
 
    cbar = fig.colorbar(mesh, ax=ax)
    cbar.set_label(
        r"$\log_{10}\Phi(M \mid z)$ "
        r"[$\log_{10}(\mathrm{Mpc}^{-3}\,\mathrm{mag}^{-1})$]",
-       fontsize=LABEL_SIZE,
    )
-   cbar.ax.tick_params(labelsize=TICK_SIZE)
 
    plt.tight_layout()
 
@@ -290,24 +273,13 @@ normalization.
 
    import numpy as np
    import matplotlib.pyplot as plt
-   import cmasher as cmr
+   from lfkit.style import apply_style
 
    from lfkit.models import make_conditional_lf
    from lfkit.models import schechter
 
-   LABEL_SIZE = 15
-   TICK_SIZE = 13
-   TITLE_SIZE = 17
-   LEGEND_SIZE = 15
-
    absolute_mag = np.linspace(-24.0, -14.0, 500)
    sfr_values = [0.3, 1.0, 3.0, 10.0]
-
-   colors = cmr.take_cmap_colors(
-       "cmr.guppy",
-       len(sfr_values),
-       cmap_range=(0.0, 0.2),
-   )
 
    lf = make_conditional_lf(schechter)
    lf_kwargs = {
@@ -328,35 +300,32 @@ normalization.
        },
    }
 
-   fig, ax = plt.subplots(figsize=(7.0, 5.0))
+   apply_style(n_colors=len(sfr_values))
 
-   for sfr_value, color in zip(sfr_values, colors):
+   fig, ax = plt.subplots()
+
+   for sfr_value in sfr_values:
        sfr = np.full_like(absolute_mag, sfr_value)
        phi = lf(absolute_mag, sfr, **lf_kwargs)
 
        ax.plot(
            absolute_mag,
            phi,
-           lw=3,
-           color=color,
            label=rf"$\mathrm{{SFR}}={sfr_value}\ M_\odot\,\mathrm{{yr}}^{{-1}}$",
        )
 
    ax.set_yscale("log")
    ax.set_ylim(1.0e-8, 1.0e-1)
    ax.invert_xaxis()
-   ax.set_xlabel("Absolute magnitude $M$", fontsize=LABEL_SIZE)
+   ax.set_xlabel("Absolute magnitude $M$")
    ax.set_ylabel(
        r"$\Phi(M \mid \mathrm{SFR})$ "
        r"[$\mathrm{Mpc}^{-3}\,\mathrm{mag}^{-1}$]",
-       fontsize=LABEL_SIZE,
    )
-   ax.set_title("SFR-conditioned Schechter LF", fontsize=TITLE_SIZE)
-   ax.tick_params(axis="both", labelsize=TICK_SIZE)
-   ax.legend(frameon=True, fontsize=LEGEND_SIZE, loc="best")
+   ax.set_title("SFR-conditioned Schechter LF")
+   ax.legend()
 
    plt.tight_layout()
-
 
 Lognormal conditional component
 -------------------------------
@@ -377,24 +346,13 @@ scale rather than a broad Schechter-like faint-end tail.
 
    import numpy as np
    import matplotlib.pyplot as plt
-   import cmasher as cmr
+   from lfkit.style import apply_style
 
    from lfkit.models import make_conditional_lf
    from lfkit.models import lognormal_lf
 
-   LABEL_SIZE = 15
-   TICK_SIZE = 13
-   TITLE_SIZE = 17
-   LEGEND_SIZE = 15
-
    absolute_mag = np.linspace(-24.0, -16.0, 500)
    redshifts = [0.1, 0.6, 1.1]
-
-   colors = cmr.take_cmap_colors(
-       "cmr.guppy",
-       len(redshifts),
-       cmap_range=(0.0, 0.2),
-   )
 
    lf = make_conditional_lf(lognormal_lf)
    lf_kwargs = {
@@ -413,35 +371,32 @@ scale rather than a broad Schechter-like faint-end tail.
        },
    }
 
-   fig, ax = plt.subplots(figsize=(7.0, 5.0))
+   apply_style(n_colors=len(redshifts))
 
-   for z_value, color in zip(redshifts, colors):
+   fig, ax = plt.subplots()
+
+   for z_value in redshifts:
        z = np.full_like(absolute_mag, z_value)
        phi = lf(absolute_mag, z, **lf_kwargs)
 
        ax.plot(
            absolute_mag,
            phi,
-           lw=3,
-           color=color,
            label=rf"$z={z_value}$",
        )
 
    ax.set_yscale("log")
    ax.set_ylim(1.0e-8, 1.0e-1)
    ax.invert_xaxis()
-   ax.set_xlabel("Absolute magnitude $M$", fontsize=LABEL_SIZE)
+   ax.set_xlabel("Absolute magnitude $M$")
    ax.set_ylabel(
        r"$\Phi_{\rm lognormal}(M \mid z)$ "
        r"[$\mathrm{Mpc}^{-3}\,\mathrm{mag}^{-1}$]",
-       fontsize=LABEL_SIZE,
    )
-   ax.set_title("Lognormal conditional LF component", fontsize=TITLE_SIZE)
-   ax.tick_params(axis="both", labelsize=TICK_SIZE)
-   ax.legend(frameon=True, fontsize=LEGEND_SIZE, loc="best")
+   ax.set_title("Lognormal conditional LF component")
+   ax.legend()
 
    plt.tight_layout()
-
 
 Double Schechter conditional component
 --------------------------------------
@@ -460,24 +415,13 @@ The model therefore changes both in amplitude and in shape.
 
    import numpy as np
    import matplotlib.pyplot as plt
-   import cmasher as cmr
+   from lfkit.style import apply_style
 
    from lfkit.models import make_conditional_lf
    from lfkit.models import double_schechter
 
-   LABEL_SIZE = 15
-   TICK_SIZE = 13
-   TITLE_SIZE = 17
-   LEGEND_SIZE = 15
-
    absolute_mag = np.linspace(-24.0, -14.0, 500)
    redshifts = [0.1, 0.6, 1.1]
-
-   colors = cmr.take_cmap_colors(
-       "cmr.guppy",
-       len(redshifts),
-       cmap_range=(0.0, 0.2),
-   )
 
    lf = make_conditional_lf(double_schechter)
    lf_kwargs = {
@@ -511,28 +455,27 @@ The model therefore changes both in amplitude and in shape.
        },
    }
 
-   fig, ax = plt.subplots(figsize=(7.0, 5.0))
+   apply_style(n_colors=len(redshifts))
 
-   for z_value, color in zip(redshifts, colors):
+   fig, ax = plt.subplots()
+
+   for z_value in redshifts:
        z = np.full_like(absolute_mag, z_value)
        phi = lf(absolute_mag, z, **lf_kwargs)
-       ax.plot(absolute_mag, phi, lw=3, color=color, label=rf"$z={z_value}$")
+       ax.plot(absolute_mag, phi, label=rf"$z={z_value}$")
 
    ax.set_yscale("log")
    ax.set_ylim(1.0e-8, 1.0e-1)
    ax.invert_xaxis()
-   ax.set_xlabel("Absolute magnitude $M$", fontsize=LABEL_SIZE)
+   ax.set_xlabel("Absolute magnitude $M$")
    ax.set_ylabel(
        r"$\Phi_{\rm double}(M \mid z)$ "
        r"[$\mathrm{Mpc}^{-3}\,\mathrm{mag}^{-1}$]",
-       fontsize=LABEL_SIZE,
    )
-   ax.set_title("Double Schechter conditional LF component", fontsize=TITLE_SIZE)
-   ax.tick_params(axis="both", labelsize=TICK_SIZE)
-   ax.legend(frameon=True, fontsize=LEGEND_SIZE, loc="best")
+   ax.set_title("Double Schechter conditional LF component")
+   ax.legend()
 
    plt.tight_layout()
-
 
 Standard, alternative, and lognormal component shapes
 -----------------------------------------------------
@@ -554,20 +497,16 @@ best suited to describe.
 
    import numpy as np
    import matplotlib.pyplot as plt
-   import cmasher as cmr
+   from lfkit.style import apply_style, get_colors
 
    from lfkit.models import make_conditional_lf
    from lfkit.models import lognormal_lf
    from lfkit.models import schechter
 
-   LABEL_SIZE = 15
-   TICK_SIZE = 13
-   TITLE_SIZE = 17
-   LEGEND_SIZE = 15
 
-   colors_blue = cmr.take_cmap_colors("cmr.guppy", 3, cmap_range=(0.8, 1.0))
-   colors_red = cmr.take_cmap_colors("cmr.guppy", 3, cmap_range=(0.0, 0.2))
-   colors_all = cmr.take_cmap_colors("cmr.guppy", 3, cmap_range=(0.0, 1.0))
+   colors_blue = get_colors(3, scheme="blue")
+   colors_red = get_colors(3)
+   colors_all = get_colors(3, cmap_range=(0.0, 1.0))
 
    absolute_mag = np.linspace(-24.0, -14.0, 600)
    z_value = 0.6
@@ -598,26 +537,25 @@ best suited to describe.
    phi_modified = modified_lf(absolute_mag, z, **modified_lf_kwargs)
    phi_lognormal = lognormal_lf(absolute_mag, z, **lognormal_lf_kwargs)
 
-   fig, ax = plt.subplots(figsize=(7.0, 5.0))
+   apply_style()
+
+   fig, ax = plt.subplots()
 
    ax.plot(
        absolute_mag,
        phi_schechter,
-       lw=3,
        color=colors_blue[1],
        label="Standard Schechter",
    )
    ax.plot(
        absolute_mag,
        phi_modified,
-       lw=3,
        color=colors_red[1],
        label="Alternative Schechter",
    )
    ax.plot(
        absolute_mag,
        phi_lognormal,
-       lw=3,
        color=colors_all[1],
        label="Lognormal",
    )
@@ -625,15 +563,13 @@ best suited to describe.
    ax.set_yscale("log")
    ax.set_ylim(1.0e-8, 1.0e-1)
    ax.invert_xaxis()
-   ax.set_xlabel("Absolute magnitude $M$", fontsize=LABEL_SIZE)
+   ax.set_xlabel("Absolute magnitude $M$")
    ax.set_ylabel(
        r"$\Phi(M \mid z=0.6)$ "
        r"[$\mathrm{Mpc}^{-3}\,\mathrm{mag}^{-1}$]",
-       fontsize=LABEL_SIZE,
    )
-   ax.set_title("Conditional LF component shapes", fontsize=TITLE_SIZE)
-   ax.tick_params(axis="both", labelsize=TICK_SIZE)
-   ax.legend(frameon=True, fontsize=LEGEND_SIZE, loc="best")
+   ax.set_title("Conditional LF component shapes")
+   ax.legend()
 
    plt.tight_layout()
 
@@ -658,18 +594,14 @@ the broader component.
 
    import numpy as np
    import matplotlib.pyplot as plt
-   import cmasher as cmr
+   from lfkit.style import apply_style, get_colors
 
    from lfkit.models import make_conditional_lf
    from lfkit.models import composite_lf, lognormal_lf, schechter
 
-   LABEL_SIZE = 15
-   TICK_SIZE = 13
-   TITLE_SIZE = 17
-   LEGEND_SIZE = 15
 
-   colors_blue = cmr.take_cmap_colors("cmr.guppy", 3, cmap_range=(0.8, 1.0))
-   colors_all = cmr.take_cmap_colors("cmr.guppy", 3, cmap_range=(0.0, 1.0))
+   colors_blue = get_colors(3, scheme="blue")
+   colors_all = get_colors(3, cmap_range=(0.0, 1.0))
 
    absolute_mag = np.linspace(-24.0, -14.0, 500)
    z_value = 0.6
@@ -724,19 +656,19 @@ the broader component.
    lognormal_phi = conditional_lognormal(absolute_mag, z, **lognormal_lf_kwargs)
    total_phi = total_lf(absolute_mag, z, **total_lf_kwargs)
 
-   fig, ax = plt.subplots(figsize=(7.0, 5.0))
+   apply_style()
+
+   fig, ax = plt.subplots()
 
    ax.plot(
        absolute_mag,
        lognormal_phi,
-       lw=3,
        color=colors_blue[1],
        label="Lognormal component",
    )
    ax.plot(
        absolute_mag,
        total_phi,
-       lw=3,
        color=colors_all[1],
        label="Composite total",
    )
@@ -744,14 +676,12 @@ the broader component.
    ax.set_yscale("log")
    ax.set_ylim(1.0e-8, 1.0e-1)
    ax.invert_xaxis()
-   ax.set_xlabel("Absolute magnitude $M$", fontsize=LABEL_SIZE)
+   ax.set_xlabel("Absolute magnitude $M$")
    ax.set_ylabel(
        r"$\Phi(M \mid z)$ [$\mathrm{Mpc}^{-3}\,\mathrm{mag}^{-1}$]",
-       fontsize=LABEL_SIZE,
    )
-   ax.set_title(r"Composite conditional LF at $z=0.6$", fontsize=TITLE_SIZE)
-   ax.tick_params(axis="both", labelsize=TICK_SIZE)
-   ax.legend(frameon=True, fontsize=LEGEND_SIZE, loc="best")
+   ax.set_title(r"Composite conditional LF at $z=0.6$")
+   ax.legend()
 
    plt.tight_layout()
 
@@ -775,24 +705,13 @@ direction.
 
    import numpy as np
    import matplotlib.pyplot as plt
-   import cmasher as cmr
+   from lfkit.style import apply_style
 
    from lfkit.models import make_conditional_lf
    from lfkit.models import composite_lf, lognormal_lf, schechter
 
-   LABEL_SIZE = 15
-   TICK_SIZE = 13
-   TITLE_SIZE = 17
-   LEGEND_SIZE = 15
-
    absolute_mag = np.linspace(-24.0, -14.0, 500)
    redshifts = [0.1, 0.6, 1.1]
-
-   colors = cmr.take_cmap_colors(
-       "cmr.guppy",
-       len(redshifts),
-       cmap_range=(0.0, 0.2),
-   )
 
    lf = make_conditional_lf(composite_lf)
    lognormal_lf_kwargs = {
@@ -839,35 +758,32 @@ direction.
        ],
    }
 
-   fig, ax = plt.subplots(figsize=(7.0, 5.0))
+   apply_style(n_colors=len(redshifts))
 
-   for z_value, color in zip(redshifts, colors):
+   fig, ax = plt.subplots()
+
+   for z_value in redshifts:
        z = np.full_like(absolute_mag, z_value)
        phi = lf(absolute_mag, z, **lf_kwargs)
 
        ax.plot(
            absolute_mag,
            phi,
-           lw=3,
-           color=color,
            label=rf"$z={z_value}$",
        )
 
    ax.set_yscale("log")
    ax.set_ylim(1.0e-8, 1.0e-1)
    ax.invert_xaxis()
-   ax.set_xlabel("Absolute magnitude $M$", fontsize=LABEL_SIZE)
+   ax.set_xlabel("Absolute magnitude $M$")
    ax.set_ylabel(
        r"$\Phi_{\rm total}(M \mid z)$ "
        r"[$\mathrm{Mpc}^{-3}\,\mathrm{mag}^{-1}$]",
-       fontsize=LABEL_SIZE,
    )
-   ax.set_title("Composite conditional LF", fontsize=TITLE_SIZE)
-   ax.tick_params(axis="both", labelsize=TICK_SIZE)
-   ax.legend(frameon=True, fontsize=LEGEND_SIZE, loc="best")
+   ax.set_title("Composite conditional LF")
+   ax.legend()
 
    plt.tight_layout()
-
 
 Integrated conditional number density
 -------------------------------------
@@ -905,7 +821,7 @@ component in the two-component model.
 
    import numpy as np
    import matplotlib.pyplot as plt
-   import cmasher as cmr
+   from lfkit.style import apply_style, get_colors
 
    from lfkit.models import make_conditional_lf
    from lfkit.models import composite_lf, lognormal_lf, schechter
@@ -914,13 +830,9 @@ component in the two-component model.
        integrate_conditional_lf,
    )
 
-   LABEL_SIZE = 15
-   TICK_SIZE = 13
-   TITLE_SIZE = 17
-   LEGEND_SIZE = 15
 
-   colors_blue = cmr.take_cmap_colors("cmr.guppy", 3, cmap_range=(0.8, 1.0))
-   colors_all = cmr.take_cmap_colors("cmr.guppy", 3, cmap_range=(0.0, 1.0))
+   colors_blue = get_colors(3, scheme="blue")
+   colors_all = get_colors(3, cmap_range=(0.0, 1.0))
 
    redshift = np.linspace(0.05, 1.5, 180)
 
@@ -1004,30 +916,29 @@ component in the two-component model.
        rtol=1.0e-12,
    )
 
-   fig, ax = plt.subplots(figsize=(7.0, 5.0))
+   apply_style()
+
+   fig, ax = plt.subplots()
 
    ax.plot(
        redshift,
        n_lognormal,
-       lw=3,
        color=colors_blue[1],
        label="Lognormal component",
    )
    ax.plot(
        redshift,
        n_total,
-       lw=3,
        color=colors_all[1],
        label="Composite total",
    )
 
    ax.set_yscale("log")
    ax.set_ylim(1.0e-4, 1.0e-1)
-   ax.set_xlabel("Redshift $z$", fontsize=LABEL_SIZE)
-   ax.set_ylabel(r"Integrated number density [$\mathrm{Mpc}^{-3}$]", fontsize=LABEL_SIZE)
-   ax.set_title(r"Integrated conditional LF over $-24 \leq M \leq -14$", fontsize=TITLE_SIZE)
-   ax.tick_params(axis="both", labelsize=TICK_SIZE)
-   ax.legend(frameon=True, fontsize=LEGEND_SIZE, loc="best")
+   ax.set_xlabel("Redshift $z$")
+   ax.set_ylabel(r"Integrated number density [$\mathrm{Mpc}^{-3}$]")
+   ax.set_title(r"Integrated conditional LF over $-24 \leq M \leq -14$")
+   ax.legend()
 
    plt.tight_layout()
 
@@ -1052,19 +963,15 @@ number densities alone.
 
    import numpy as np
    import matplotlib.pyplot as plt
-   import cmasher as cmr
+   from lfkit.style import apply_style, get_colors
 
    from lfkit.models import make_conditional_lf
    from lfkit.models import composite_lf, lognormal_lf, schechter
    from lfkit.lf import conditional_number_density
 
-   LABEL_SIZE = 15
-   TICK_SIZE = 13
-   TITLE_SIZE = 17
-   LEGEND_SIZE = 15
 
-   colors_blue = cmr.take_cmap_colors("cmr.guppy", 3, cmap_range=(0.8, 1.0))
-   colors_red = cmr.take_cmap_colors("cmr.guppy", 3, cmap_range=(0.0, 0.2))
+   colors_blue = get_colors(3, scheme="blue")
+   colors_red = get_colors(3)
 
    redshift = np.linspace(0.05, 1.5, 180)
 
@@ -1135,29 +1042,28 @@ number densities alone.
    lognormal_fraction = n_lognormal / n_total
    broad_fraction = 1.0 - lognormal_fraction
 
-   fig, ax = plt.subplots(figsize=(7.0, 5.0))
+   apply_style()
+
+   fig, ax = plt.subplots()
 
    ax.plot(
        redshift,
        lognormal_fraction,
-       lw=3,
        color=colors_blue[1],
        label="Lognormal fraction",
    )
    ax.plot(
        redshift,
        broad_fraction,
-       lw=3,
        color=colors_red[1],
        label="Broad component fraction",
    )
 
    ax.set_ylim(-0.05, 1.05)
-   ax.set_xlabel("Redshift $z$", fontsize=LABEL_SIZE)
-   ax.set_ylabel("Fraction of integrated LF", fontsize=LABEL_SIZE)
-   ax.set_title(r"Component fractions over $-24 \leq M \leq -14$", fontsize=TITLE_SIZE)
-   ax.tick_params(axis="both", labelsize=TICK_SIZE)
-   ax.legend(frameon=True, fontsize=LEGEND_SIZE, loc="center right")
+   ax.set_xlabel("Redshift $z$")
+   ax.set_ylabel("Fraction of integrated LF")
+   ax.set_title(r"Component fractions over $-24 \leq M \leq -14$")
+   ax.legend(loc="center right")
 
    plt.tight_layout()
 
@@ -1181,14 +1087,12 @@ model predicts the largest abundance of galaxies.
 
    import numpy as np
    import matplotlib.pyplot as plt
-   import cmasher as cmr
+   from lfkit.style import apply_style, cmap
 
    from lfkit.models import make_conditional_lf
    from lfkit.models import composite_lf, lognormal_lf, schechter
 
-   LABEL_SIZE = 15
    TICK_SIZE = 13
-   TITLE_SIZE = 17
 
    absolute_mag = np.linspace(-24.0, -14.0, 220)
    redshift = np.linspace(0.0, 1.5, 180)
@@ -1243,6 +1147,8 @@ model predicts the largest abundance of galaxies.
    phi = np.clip(lf(mag_grid, z_grid, **lf_kwargs), 1.0e-8, 1.0e-1)
    log_phi = np.log10(phi)
 
+   apply_style()
+
    fig, ax = plt.subplots(figsize=(7.2, 5.0))
 
    mesh = ax.pcolormesh(
@@ -1250,7 +1156,7 @@ model predicts the largest abundance of galaxies.
        redshift,
        log_phi,
        shading="auto",
-       cmap="cmr.guppy",
+       cmap=cmap,
    )
 
    contour_levels = [-5.0, -4.0, -3.0, -2.0]
@@ -1266,18 +1172,15 @@ model predicts the largest abundance of galaxies.
    ax.clabel(contours, inline=True, fontsize=TICK_SIZE, fmt=r"$10^{%.0f}$")
 
    ax.invert_xaxis()
-   ax.set_xlabel("Absolute magnitude $M$", fontsize=LABEL_SIZE)
-   ax.set_ylabel("Redshift $z$", fontsize=LABEL_SIZE)
-   ax.set_title("Composite conditional LF surface", fontsize=TITLE_SIZE)
-   ax.tick_params(axis="both", labelsize=TICK_SIZE)
+   ax.set_xlabel("Absolute magnitude $M$")
+   ax.set_ylabel("Redshift $z$")
+   ax.set_title("Composite conditional LF surface")
 
    cbar = fig.colorbar(mesh, ax=ax)
    cbar.set_label(
        r"$\log_{10}\Phi_{\rm total}(M \mid z)$ "
        r"[$\log_{10}(\mathrm{Mpc}^{-3}\,\mathrm{mag}^{-1})$]",
-       fontsize=LABEL_SIZE,
    )
-   cbar.ax.tick_params(labelsize=TICK_SIZE)
 
    plt.tight_layout()
 
@@ -1301,24 +1204,13 @@ brighter and more abundant galaxies in this toy model.
 
    import numpy as np
    import matplotlib.pyplot as plt
-   import cmasher as cmr
+   from lfkit.style import apply_style
 
    from lfkit.models import make_conditional_lf
    from lfkit.models import lognormal_lf
 
-   LABEL_SIZE = 15
-   TICK_SIZE = 13
-   TITLE_SIZE = 17
-   LEGEND_SIZE = 15
-
    absolute_mag = np.linspace(-24.0, -16.0, 600)
    log_halo_masses = [11.5, 12.0, 12.5, 13.0]
-
-   colors = cmr.take_cmap_colors(
-       "cmr.guppy",
-       len(log_halo_masses),
-       cmap_range=(0.0, 0.2),
-   )
 
    lf = make_conditional_lf(lognormal_lf)
    lf_kwargs = {
@@ -1337,34 +1229,31 @@ brighter and more abundant galaxies in this toy model.
        },
    }
 
-   fig, ax = plt.subplots(figsize=(7.0, 5.0))
+   apply_style(n_colors=len(log_halo_masses))
 
-   for log_mh, color in zip(log_halo_masses, colors):
+   fig, ax = plt.subplots()
+
+   for log_mh in log_halo_masses:
        condition = np.full_like(absolute_mag, log_mh)
        phi = lf(absolute_mag, condition, **lf_kwargs)
 
        ax.plot(
            absolute_mag,
            phi,
-           lw=3,
-           color=color,
            label=rf"$\log_{{10}} M_h={log_mh}$",
        )
 
    ax.set_yscale("log")
    ax.set_ylim(1.0e-8, 1.0e-1)
    ax.invert_xaxis()
-   ax.set_xlabel("Absolute magnitude $M$", fontsize=LABEL_SIZE)
+   ax.set_xlabel("Absolute magnitude $M$")
    ax.set_ylabel(
        r"$\Phi(M \mid M_h)$ [$\mathrm{Mpc}^{-3}\,\mathrm{mag}^{-1}$]",
-       fontsize=LABEL_SIZE,
    )
-   ax.set_title("Halo-mass conditional lognormal LF", fontsize=TITLE_SIZE)
-   ax.tick_params(axis="both", labelsize=TICK_SIZE)
-   ax.legend(frameon=True, fontsize=LEGEND_SIZE, loc="best")
+   ax.set_title("Halo-mass conditional lognormal LF")
+   ax.legend()
 
    plt.tight_layout()
-
 
 Mean luminosity ratio from a conditional luminosity function
 ------------------------------------------------------------
@@ -1424,7 +1313,7 @@ when evaluated on the same grid.
 
    import numpy as np
    import matplotlib.pyplot as plt
-   import cmasher as cmr
+   from lfkit.style import apply_style, get_colors
 
    from lfkit.models import make_conditional_lf
    from lfkit.models import composite_lf, lognormal_lf, schechter
@@ -1435,9 +1324,6 @@ when evaluated on the same grid.
        luminosity_weight,
    )
 
-   LABEL_SIZE = 15
-   TICK_SIZE = 13
-   TITLE_SIZE = 17
 
    redshift = np.linspace(0.05, 1.5, 180)
    reference_mag = -20.5
@@ -1527,19 +1413,18 @@ when evaluated on the same grid.
 
    mean_luminosity_ratio = weighted_luminosity_ratio / number_density
 
-   fig, ax = plt.subplots(figsize=(7.0, 5.0))
+   apply_style()
+
+   fig, ax = plt.subplots()
 
    ax.plot(
        redshift,
        mean_luminosity_ratio,
-       lw=3,
-       color=cmr.take_cmap_colors("cmr.guppy", 3, cmap_range=(0.0, 0.2))[1],
-   )
+       color=get_colors(3)[1],)
 
-   ax.set_xlabel("Redshift $z$", fontsize=LABEL_SIZE)
-   ax.set_ylabel(r"Mean luminosity ratio $\langle L/L_{\rm ref} \rangle$", fontsize=LABEL_SIZE)
-   ax.set_title("Mean luminosity ratio of the conditional LF", fontsize=TITLE_SIZE)
-   ax.tick_params(axis="both", labelsize=TICK_SIZE)
+   ax.set_xlabel("Redshift $z$")
+   ax.set_ylabel(r"Mean luminosity ratio $\langle L/L_{\rm ref} \rangle$")
+   ax.set_title("Mean luminosity ratio of the conditional LF")
 
    plt.tight_layout()
 
@@ -1563,16 +1448,12 @@ the selection.
 
    import numpy as np
    import matplotlib.pyplot as plt
-   import cmasher as cmr
+   from lfkit.style import apply_style, get_colors
 
    from lfkit.models import make_conditional_lf
    from lfkit.models import composite_lf, lognormal_lf, schechter
    from lfkit.lf import conditional_number_density
 
-   LABEL_SIZE = 15
-   TICK_SIZE = 13
-   TITLE_SIZE = 17
-   LEGEND_SIZE = 15
 
    redshift = np.linspace(0.05, 1.5, 180)
 
@@ -1641,36 +1522,34 @@ the selection.
        n_m=800,
    )
 
-   colors_blue = cmr.take_cmap_colors("cmr.guppy", 3, cmap_range=(0.8, 1.0))
-   colors_red = cmr.take_cmap_colors("cmr.guppy", 3, cmap_range=(0.0, 0.2))
+   colors_blue = get_colors(3, scheme="blue")
+   colors_red = get_colors(3)
 
-   fig, ax = plt.subplots(figsize=(7.0, 5.0))
+   apply_style()
+
+   fig, ax = plt.subplots()
 
    ax.plot(
        redshift,
        n_total,
-       lw=3,
        color=colors_blue[1],
        label="Full magnitude range",
    )
    ax.plot(
        redshift,
        n_selected,
-       lw=3,
        color=colors_red[1],
        label="Brighter than limit",
    )
 
    ax.set_yscale("log")
    ax.set_ylim(1.0e-4, 1.0e-1)
-   ax.set_xlabel("Redshift $z$", fontsize=LABEL_SIZE)
+   ax.set_xlabel("Redshift $z$")
    ax.set_ylabel(
        r"Integrated number density [$\mathrm{Mpc}^{-3}$]",
-       fontsize=LABEL_SIZE,
    )
-   ax.set_title("Selection-limited conditional number density", fontsize=TITLE_SIZE)
-   ax.tick_params(axis="both", labelsize=TICK_SIZE)
-   ax.legend(frameon=True, fontsize=LEGEND_SIZE, loc="best")
+   ax.set_title("Selection-limited conditional number density")
+   ax.legend()
 
    plt.tight_layout()
 
@@ -1703,15 +1582,12 @@ removes a larger fraction of the population.
 
    import numpy as np
    import matplotlib.pyplot as plt
-   import cmasher as cmr
+   from lfkit.style import apply_style, get_colors
 
    from lfkit.models import make_conditional_lf
    from lfkit.models import composite_lf, lognormal_lf, schechter
    from lfkit.lf import conditional_number_density
 
-   LABEL_SIZE = 15
-   TICK_SIZE = 13
-   TITLE_SIZE = 17
 
    redshift = np.linspace(0.05, 1.5, 180)
 
@@ -1782,17 +1658,18 @@ removes a larger fraction of the population.
 
    selected_fraction = n_selected / n_total
 
-   color = cmr.take_cmap_colors("cmr.guppy", 3, cmap_range=(0.0, 0.2))[1]
+   color = get_colors(3)[1]
 
-   fig, ax = plt.subplots(figsize=(7.0, 5.0))
+   apply_style()
 
-   ax.plot(redshift, selected_fraction, lw=3, color=color)
+   fig, ax = plt.subplots()
+
+   ax.plot(redshift, selected_fraction, color=color)
 
    ax.set_ylim(-0.05, 1.05)
-   ax.set_xlabel("Redshift $z$", fontsize=LABEL_SIZE)
-   ax.set_ylabel("Selected fraction", fontsize=LABEL_SIZE)
-   ax.set_title("Fraction brighter than the limiting magnitude", fontsize=TITLE_SIZE)
-   ax.tick_params(axis="both", labelsize=TICK_SIZE)
+   ax.set_xlabel("Redshift $z$")
+   ax.set_ylabel("Selected fraction")
+   ax.set_title("Fraction brighter than the limiting magnitude")
 
    plt.tight_layout()
 
@@ -1879,7 +1756,7 @@ solar absolute magnitude.
 
    import numpy as np
    import matplotlib.pyplot as plt
-   import cmasher as cmr
+   from lfkit.style import apply_style, get_colors
 
    from lfkit.models import (
        cacciato_central_clf,
@@ -1887,17 +1764,13 @@ solar absolute magnitude.
        cacciato_clf,
    )
 
-   LABEL_SIZE = 15
-   TICK_SIZE = 13
-   TITLE_SIZE = 17
-   LEGEND_SIZE = 12
 
    absolute_mag = np.linspace(-32.0, -15.0, 800)
    halo_masses = [1e12, 1e13, 1e14]
 
-   colors = cmr.take_cmap_colors(
-       "cmr.guppy", 3, cmap_range=(0.0, 0.3)
-   )
+   colors = get_colors(3)
+
+   apply_style()
 
    fig, axes = plt.subplots(
        1, 3, figsize=(15.0, 4.8), sharey=True
@@ -1918,25 +1791,22 @@ solar absolute magnitude.
        )
        ax.plot(
            absolute_mag, total,
-           color=colors[2], lw=3, label="Total",
+           color=colors[2], label="Total",
        )
 
        ax.set_yscale("log")
        ax.set_ylim(1e-5, 1e2)
        ax.invert_xaxis()
-       ax.set_xlabel("Magnitude $M$", fontsize=LABEL_SIZE)
+       ax.set_xlabel("Magnitude $M$")
        ax.set_title(
            rf"$M_{{\rm h}}=10^{{{np.log10(halo_mass):.0f}}}"
            r"h^{-1}M_\odot$",
-           fontsize=TITLE_SIZE,
        )
-       ax.tick_params(axis="both", labelsize=TICK_SIZE)
 
    axes[0].set_ylabel(
        r"$\Phi(M\mid M_{\rm h})$ [$\mathrm{mag}^{-1}$]",
-       fontsize=LABEL_SIZE,
    )
-   axes[0].legend(frameon=True, fontsize=LEGEND_SIZE)
+   axes[0].legend()
 
    plt.tight_layout()
 
@@ -1969,7 +1839,7 @@ than a comoving number density.
 
    import numpy as np
    import matplotlib.pyplot as plt
-   import cmasher as cmr
+   from lfkit.style import apply_style, get_colors
 
    from lfkit.lf import conditional_number_density
    from lfkit.models import (
@@ -1978,10 +1848,6 @@ than a comoving number density.
        cacciato_clf,
    )
 
-   LABEL_SIZE = 15
-   TICK_SIZE = 13
-   TITLE_SIZE = 17
-   LEGEND_SIZE = 15
 
    halo_mass = np.geomspace(1e10, 1e15, 200)
 
@@ -1997,11 +1863,11 @@ than a comoving number density.
        "Total": cacciato_clf,
    }
 
-   colors = cmr.take_cmap_colors(
-       "cmr.guppy", 3, cmap_range=(0.0, 0.3)
-   )
+   colors = get_colors(3)
 
-   fig, ax = plt.subplots(figsize=(7.0, 5.0))
+   apply_style()
+
+   fig, ax = plt.subplots()
 
    for (label, model), color, style in zip(
        models.items(), colors, ["--", ":", "-"], strict=True
@@ -2015,7 +1881,6 @@ than a comoving number density.
        ax.plot(
            halo_mass,
            occupation,
-           lw=3,
            ls=style,
            color=color,
            label=label,
@@ -2026,15 +1891,12 @@ than a comoving number density.
    ax.set_ylim(1e-4, 1e3)
    ax.set_xlabel(
        r"Halo mass $M_{\rm h}$ [$h^{-1}M_\odot$]",
-       fontsize=LABEL_SIZE,
    )
    ax.set_ylabel(
        r"$\langle N\mid M_{\rm h}\rangle$",
-       fontsize=LABEL_SIZE,
    )
-   ax.set_title("Halo occupation", fontsize=TITLE_SIZE)
-   ax.tick_params(axis="both", labelsize=TICK_SIZE)
-   ax.legend(frameon=True, fontsize=LEGEND_SIZE, loc="best")
+   ax.set_title("Halo occupation")
+   ax.legend()
 
    plt.tight_layout()
 
@@ -2060,16 +1922,12 @@ galaxy population model.
 
    import numpy as np
    import matplotlib.pyplot as plt
-   import cmasher as cmr
+   from lfkit.style import apply_style, get_colors
 
    from lfkit.models import make_conditional_lf
    from lfkit.models import schechter
    from lfkit.parameters import linear, power_law
 
-   LABEL_SIZE = 15
-   TICK_SIZE = 13
-   TITLE_SIZE = 17
-   LEGEND_SIZE = 13
 
    magnitude = np.linspace(-25.0, -17.0, 400)
    halo_masses = np.array([1.0e12, 1.0e13, 1.0e14])
@@ -2099,9 +1957,9 @@ galaxy population model.
        alpha=-1.1,
    )
 
-   colors = cmr.take_cmap_colors(
-       "cmr.guppy", len(halo_masses), cmap_range=(0.0, 1.0)
-   )
+   colors = get_colors(len(halo_masses))
+
+   apply_style()
 
    fig, axes = plt.subplots(
        1, 3,
@@ -2115,21 +1973,18 @@ galaxy population model.
            ax.plot(
                magnitude,
                phi[i, j],
-               lw=3,
                color=color,
                label=rf"$\log_{{10}} M_h={np.log10(mass):.0f}$",
            )
 
        ax.set_yscale("log")
        ax.set_ylim(1.0e-3, 1.0e3)
-       ax.set_xlabel("Absolute magnitude", fontsize=LABEL_SIZE)
-       ax.set_title(rf"$z={z:.1f}$", fontsize=TITLE_SIZE)
-       ax.tick_params(axis="both", labelsize=TICK_SIZE)
+       ax.set_xlabel("Absolute magnitude")
+       ax.set_title(rf"$z={z:.1f}$")
 
    axes[0].set_ylabel(
        r"$\Phi(M\mid M_h,z)$ [galaxies per halo per mag]",
-       fontsize=LABEL_SIZE,
    )
 
-   axes[-1].legend(frameon=True, fontsize=LEGEND_SIZE)
+   axes[-1].legend()
    fig.tight_layout()
