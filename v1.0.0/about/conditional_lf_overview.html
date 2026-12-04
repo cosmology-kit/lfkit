@@ -1,0 +1,1382 @@
+<!doctype html>
+<html class="no-js" lang="en" data-content_root="../">
+  <head><meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <meta name="color-scheme" content="light dark"><meta name="viewport" content="width=device-width, initial-scale=1" />
+<link rel="index" title="Index" href="../genindex.html"><link rel="search" title="Search" href="../search.html"><link rel="next" title="Population statistics and selection" href="population_statistics_overview.html"><link rel="prev" title="Luminosity function theory" href="luminosity_functions_overview.html">
+        <link rel="canonical" href="https://cosmology-kit.github.io/lfkit/about/conditional_lf_overview.html">
+        <link rel="prefetch" href="../_static/logos/lfkit_logo-icon.png" as="image">
+        <link rel="prefetch" href="../_static/logos/lfkit_logo-icon.png" as="image">
+
+    <link rel="shortcut icon" href="../_static/lfkit_logo-icon.png"><!-- Generated with Sphinx 8.2.3 and Furo 2025.12.19 -->
+        <title>Conditional luminosity functions - LFKit Documentation</title>
+      <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=d111a655" />
+    <link rel="stylesheet" type="text/css" href="../_static/styles/furo.css?v=7bdb33bb" />
+    <link rel="stylesheet" type="text/css" href="../_static/plot_directive.css" />
+    <link rel="stylesheet" type="text/css" href="../_static/copybutton.css?v=76b2166b" />
+    <link rel="stylesheet" type="text/css" href="../_static/sphinx-design.min.css?v=6a604523" />
+    <link rel="stylesheet" type="text/css" href="../_static/styles/furo-extensions.css?v=8dab3a3b" />
+    <link rel="stylesheet" type="text/css" href="../_static/custom.css?v=03637586" />
+    
+    
+
+
+<style>
+  body {
+    --color-code-background: #f2f2f2;
+  --color-code-foreground: #1e1e1e;
+  --color-brand-primary: #28A8C8;
+  --color-brand-content: #28A8C8;
+  --color-link: #28A8C8;
+  --color-link--hover: #FE5019;
+  --color-link--visited: #28A8C8;
+  
+  }
+  @media not print {
+    body[data-theme="dark"] {
+      --color-code-background: #202020;
+  --color-code-foreground: #d0d0d0;
+  --color-brand-primary: #28A8C8;
+  --color-brand-content: #28A8C8;
+  --color-link: #28A8C8;
+  --color-link--hover: #FE5019;
+  --color-link--visited: #28A8C8;
+  
+    }
+    @media (prefers-color-scheme: dark) {
+      body:not([data-theme="light"]) {
+        --color-code-background: #202020;
+  --color-code-foreground: #d0d0d0;
+  --color-brand-primary: #28A8C8;
+  --color-brand-content: #28A8C8;
+  --color-link: #28A8C8;
+  --color-link--hover: #FE5019;
+  --color-link--visited: #28A8C8;
+  
+      }
+    }
+  }
+</style></head>
+  <body>
+    
+    <script>
+      document.body.dataset.theme = localStorage.getItem("theme") || "auto";
+    </script>
+    
+
+<svg xmlns="http://www.w3.org/2000/svg" style="display: none;">
+  <symbol id="svg-toc" viewBox="0 0 24 24">
+    <title>Contents</title>
+    <svg stroke="currentColor" fill="currentColor" stroke-width="0" viewBox="0 0 1024 1024">
+      <path d="M408 442h480c4.4 0 8-3.6 8-8v-56c0-4.4-3.6-8-8-8H408c-4.4 0-8 3.6-8 8v56c0 4.4 3.6 8 8 8zm-8 204c0 4.4 3.6 8 8 8h480c4.4 0 8-3.6 8-8v-56c0-4.4-3.6-8-8-8H408c-4.4 0-8 3.6-8 8v56zm504-486H120c-4.4 0-8 3.6-8 8v56c0 4.4 3.6 8 8 8h784c4.4 0 8-3.6 8-8v-56c0-4.4-3.6-8-8-8zm0 632H120c-4.4 0-8 3.6-8 8v56c0 4.4 3.6 8 8 8h784c4.4 0 8-3.6 8-8v-56c0-4.4-3.6-8-8-8zM115.4 518.9L271.7 642c5.8 4.6 14.4.5 14.4-6.9V388.9c0-7.4-8.5-11.5-14.4-6.9L115.4 505.1a8.74 8.74 0 0 0 0 13.8z"/>
+    </svg>
+  </symbol>
+  <symbol id="svg-menu" viewBox="0 0 24 24">
+    <title>Menu</title>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather-menu">
+      <line x1="3" y1="12" x2="21" y2="12"></line>
+      <line x1="3" y1="6" x2="21" y2="6"></line>
+      <line x1="3" y1="18" x2="21" y2="18"></line>
+    </svg>
+  </symbol>
+  <symbol id="svg-arrow-right" viewBox="0 0 24 24">
+    <title>Expand</title>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather-chevron-right">
+      <polyline points="9 18 15 12 9 6"></polyline>
+    </svg>
+  </symbol>
+  <symbol id="svg-sun" viewBox="0 0 24 24">
+    <title>Light mode</title>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="1" stroke-linecap="round" stroke-linejoin="round" class="feather-sun">
+      <circle cx="12" cy="12" r="5"></circle>
+      <line x1="12" y1="1" x2="12" y2="3"></line>
+      <line x1="12" y1="21" x2="12" y2="23"></line>
+      <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+      <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+      <line x1="1" y1="12" x2="3" y2="12"></line>
+      <line x1="21" y1="12" x2="23" y2="12"></line>
+      <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+      <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+    </svg>
+  </symbol>
+  <symbol id="svg-moon" viewBox="0 0 24 24">
+    <title>Dark mode</title>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="1" stroke-linecap="round" stroke-linejoin="round" class="icon-tabler-moon">
+      <path stroke="none" d="M0 0h24v24H0z" fill="none" />
+      <path d="M12 3c.132 0 .263 0 .393 0a7.5 7.5 0 0 0 7.92 12.446a9 9 0 1 1 -8.313 -12.454z" />
+    </svg>
+  </symbol>
+  <symbol id="svg-sun-with-moon" viewBox="0 0 24 24">
+    <title>Auto light/dark, in light mode</title>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="1" stroke-linecap="round" stroke-linejoin="round"
+      class="icon-custom-derived-from-feather-sun-and-tabler-moon">
+      <path style="opacity: 50%" d="M 5.411 14.504 C 5.471 14.504 5.532 14.504 5.591 14.504 C 3.639 16.319 4.383 19.569 6.931 20.352 C 7.693 20.586 8.512 20.551 9.25 20.252 C 8.023 23.207 4.056 23.725 2.11 21.184 C 0.166 18.642 1.702 14.949 4.874 14.536 C 5.051 14.512 5.231 14.5 5.411 14.5 L 5.411 14.504 Z"/>
+      <line x1="14.5" y1="3.25" x2="14.5" y2="1.25"/>
+      <line x1="14.5" y1="15.85" x2="14.5" y2="17.85"/>
+      <line x1="10.044" y1="5.094" x2="8.63" y2="3.68"/>
+      <line x1="19" y1="14.05" x2="20.414" y2="15.464"/>
+      <line x1="8.2" y1="9.55" x2="6.2" y2="9.55"/>
+      <line x1="20.8" y1="9.55" x2="22.8" y2="9.55"/>
+      <line x1="10.044" y1="14.006" x2="8.63" y2="15.42"/>
+      <line x1="19" y1="5.05" x2="20.414" y2="3.636"/>
+      <circle cx="14.5" cy="9.55" r="3.6"/>
+    </svg>
+  </symbol>
+  <symbol id="svg-moon-with-sun" viewBox="0 0 24 24">
+    <title>Auto light/dark, in dark mode</title>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="1" stroke-linecap="round" stroke-linejoin="round"
+      class="icon-custom-derived-from-feather-sun-and-tabler-moon">
+      <path d="M 8.282 7.007 C 8.385 7.007 8.494 7.007 8.595 7.007 C 5.18 10.184 6.481 15.869 10.942 17.24 C 12.275 17.648 13.706 17.589 15 17.066 C 12.851 22.236 5.91 23.143 2.505 18.696 C -0.897 14.249 1.791 7.786 7.342 7.063 C 7.652 7.021 7.965 7 8.282 7 L 8.282 7.007 Z"/>
+      <line style="opacity: 50%" x1="18" y1="3.705" x2="18" y2="2.5"/>
+      <line style="opacity: 50%" x1="18" y1="11.295" x2="18" y2="12.5"/>
+      <line style="opacity: 50%" x1="15.316" y1="4.816" x2="14.464" y2="3.964"/>
+      <line style="opacity: 50%" x1="20.711" y1="10.212" x2="21.563" y2="11.063"/>
+      <line style="opacity: 50%" x1="14.205" y1="7.5" x2="13.001" y2="7.5"/>
+      <line style="opacity: 50%" x1="21.795" y1="7.5" x2="23" y2="7.5"/>
+      <line style="opacity: 50%" x1="15.316" y1="10.184" x2="14.464" y2="11.036"/>
+      <line style="opacity: 50%" x1="20.711" y1="4.789" x2="21.563" y2="3.937"/>
+      <circle style="opacity: 50%" cx="18" cy="7.5" r="2.169"/>
+    </svg>
+  </symbol>
+  <symbol id="svg-pencil" viewBox="0 0 24 24">
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="1" stroke-linecap="round" stroke-linejoin="round" class="icon-tabler-pencil-code">
+      <path d="M4 20h4l10.5 -10.5a2.828 2.828 0 1 0 -4 -4l-10.5 10.5v4" />
+      <path d="M13.5 6.5l4 4" />
+      <path d="M20 21l2 -2l-2 -2" />
+      <path d="M17 17l-2 2l2 2" />
+    </svg>
+  </symbol>
+  <symbol id="svg-eye" viewBox="0 0 24 24">
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="1" stroke-linecap="round" stroke-linejoin="round" class="icon-tabler-eye-code">
+      <path stroke="none" d="M0 0h24v24H0z" fill="none" />
+      <path d="M10 12a2 2 0 1 0 4 0a2 2 0 0 0 -4 0" />
+      <path
+        d="M11.11 17.958c-3.209 -.307 -5.91 -2.293 -8.11 -5.958c2.4 -4 5.4 -6 9 -6c3.6 0 6.6 2 9 6c-.21 .352 -.427 .688 -.647 1.008" />
+      <path d="M20 21l2 -2l-2 -2" />
+      <path d="M17 17l-2 2l2 2" />
+    </svg>
+  </symbol>
+</svg>
+
+<input type="checkbox" class="sidebar-toggle" name="__navigation" id="__navigation" aria-label="Toggle site navigation sidebar">
+<input type="checkbox" class="sidebar-toggle" name="__toc" id="__toc" aria-label="Toggle table of contents sidebar">
+<label class="overlay sidebar-overlay" for="__navigation"></label>
+<label class="overlay toc-overlay" for="__toc"></label>
+
+<a class="skip-to-content muted-link" href="#furo-main-content">Skip to content</a>
+
+
+
+<div class="page">
+  <header class="mobile-header">
+    <div class="header-left">
+      <label class="nav-overlay-icon" for="__navigation">
+        <span class="icon"><svg><use href="#svg-menu"></use></svg></span>
+      </label>
+    </div>
+    <div class="header-center">
+      <a href="../index.html"><div class="brand">LFKit Documentation</div></a>
+    </div>
+    <div class="header-right">
+      <div class="theme-toggle-container theme-toggle-header">
+        <button class="theme-toggle" aria-label="Toggle Light / Dark / Auto color theme">
+          <svg class="theme-icon-when-auto-light"><use href="#svg-sun-with-moon"></use></svg>
+          <svg class="theme-icon-when-auto-dark"><use href="#svg-moon-with-sun"></use></svg>
+          <svg class="theme-icon-when-dark"><use href="#svg-moon"></use></svg>
+          <svg class="theme-icon-when-light"><use href="#svg-sun"></use></svg>
+        </button>
+      </div>
+      <label class="toc-overlay-icon toc-header-icon" for="__toc">
+        <span class="icon"><svg><use href="#svg-toc"></use></svg></span>
+      </label>
+    </div>
+  </header>
+  <aside class="sidebar-drawer">
+    <div class="sidebar-container">
+      
+      <div class="sidebar-sticky"><a class="sidebar-brand" href="../index.html">
+  <div class="sidebar-logo-container">
+    <img class="sidebar-logo only-light" src="../_static/logos/lfkit_logo-icon.png" alt="Light Logo"/>
+    <img class="sidebar-logo only-dark" src="../_static/logos/lfkit_logo-icon.png" alt="Dark Logo"/>
+  </div>
+  
+  <span class="sidebar-brand-text">LFKit Documentation</span>
+  
+</a><form class="sidebar-search-container" method="get" action="../search.html" role="search">
+  <input class="sidebar-search" placeholder="Search" name="q" aria-label="Search">
+  <input type="hidden" name="check_keywords" value="yes">
+  <input type="hidden" name="area" value="default">
+</form>
+<div id="searchbox"></div><div class="sidebar-scroll"><div class="sidebar-tree">
+  <ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="../installation.html"> Installation</a></li>
+<li class="toctree-l1 current has-children"><a class="reference internal" href="index.html"> About LFKit</a><input aria-label="Toggle navigation of  About LFKit" checked="" class="toctree-checkbox" id="toctree-checkbox-1" name="toctree-checkbox-1" role="switch" type="checkbox"/><label for="toctree-checkbox-1"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="luminosity_functions_overview.html"> Luminosity function theory</a></li>
+<li class="toctree-l2 current current-page"><a class="current reference internal" href="#"> Conditional luminosity functions</a></li>
+<li class="toctree-l2"><a class="reference internal" href="population_statistics_overview.html"> Population statistics and selection</a></li>
+<li class="toctree-l2"><a class="reference internal" href="corrections_overview.html"> Photometric Corrections</a></li>
+<li class="toctree-l2"><a class="reference internal" href="photometry_overview.html"> Photometry Overview</a></li>
+<li class="toctree-l2"><a class="reference internal" href="cosmology_overview.html"> Cosmology</a></li>
+<li class="toctree-l2"><a class="reference internal" href="parameters_overview.html"> Parameter evolution</a></li>
+</ul>
+</li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../examples/index.html"> Examples</a><input aria-label="Toggle navigation of  Examples" class="toctree-checkbox" id="toctree-checkbox-2" name="toctree-checkbox-2" role="switch" type="checkbox"/><label for="toctree-checkbox-2"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l2 has-children"><a class="reference internal" href="../examples/lf_models/index.html"> Luminosity function models</a><input aria-label="Toggle navigation of  Luminosity function models" class="toctree-checkbox" id="toctree-checkbox-3" name="toctree-checkbox-3" role="switch" type="checkbox"/><label for="toctree-checkbox-3"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l3"><a class="reference internal" href="../examples/lf_models/model_registry.html"> Available luminosity function models</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../examples/lf_models/schechter_models.html"> Schechter family models</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../examples/lf_models/saunders_models.html"> Saunders family models</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../examples/lf_models/non_parametric_models.html"> Non-parametric luminosity functions</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../examples/lf_models/gaussian_models.html"> Gaussian-like models</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../examples/lf_models/power_law_models.html"> Power-law models</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../examples/lf_models/composite_models.html"> Composite models</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../examples/parameter_evolution.html"> Parameter evolution</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../examples/conditional_luminosity_function.html"> Conditional luminosity functions</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../examples/magnitude_integrals.html"> Magnitude integrals</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../examples/magnitudes_and_luminosities.html"> Magnitudes and luminosities</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../examples/cosmology.html"> Cosmology</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../examples/redshift_density.html"> LF-weighted redshift density</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../examples/fractions.html"> Luminosity function fractions</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../examples/catalog_completeness.html"> Catalog completeness</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../examples/kcorrect_examples.html"> kcorrect examples</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../examples/kcorrect_grids.html"> k-correction grids</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../examples/poggianti_examples.html"> Poggianti (1997) examples</a></li>
+</ul>
+</li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../api/index.html">API reference</a><input aria-label="Toggle navigation of API reference" class="toctree-checkbox" id="toctree-checkbox-4" name="toctree-checkbox-4" role="switch" type="checkbox"/><label for="toctree-checkbox-4"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l2 has-children"><a class="reference internal" href="../api/generated/lfkit.html">lfkit</a><input aria-label="Toggle navigation of lfkit" class="toctree-checkbox" id="toctree-checkbox-5" name="toctree-checkbox-5" role="switch" type="checkbox"/><label for="toctree-checkbox-5"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l3 has-children"><a class="reference internal" href="../api/generated/lfkit.corrections.html">lfkit.corrections</a><input aria-label="Toggle navigation of lfkit.corrections" class="toctree-checkbox" id="toctree-checkbox-6" name="toctree-checkbox-6" role="switch" type="checkbox"/><label for="toctree-checkbox-6"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l4"><a class="reference internal" href="../api/generated/lfkit.corrections.color_anchors.html">lfkit.corrections.color_anchors</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../api/generated/lfkit.corrections.evaluators.html">lfkit.corrections.evaluators</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../api/generated/lfkit.corrections.filters.html">lfkit.corrections.filters</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../api/generated/lfkit.corrections.kcorrect_backend.html">lfkit.corrections.kcorrect_backend</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../api/generated/lfkit.corrections.kcorrect_from_color.html">lfkit.corrections.kcorrect_from_color</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../api/generated/lfkit.corrections.kcorrect_grids.html">lfkit.corrections.kcorrect_grids</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../api/generated/lfkit.corrections.poggianti1997.html">lfkit.corrections.poggianti1997</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../api/generated/lfkit.corrections.responses.html">lfkit.corrections.responses</a></li>
+</ul>
+</li>
+<li class="toctree-l3 has-children"><a class="reference internal" href="../api/generated/lfkit.cosmology.html">lfkit.cosmology</a><input aria-label="Toggle navigation of lfkit.cosmology" class="toctree-checkbox" id="toctree-checkbox-7" name="toctree-checkbox-7" role="switch" type="checkbox"/><label for="toctree-checkbox-7"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l4"><a class="reference internal" href="../api/generated/lfkit.cosmology.background.html">lfkit.cosmology.background</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../api/generated/lfkit.cosmology.distances.html">lfkit.cosmology.distances</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../api/generated/lfkit.cosmology.times.html">lfkit.cosmology.times</a></li>
+</ul>
+</li>
+<li class="toctree-l3 has-children"><a class="reference internal" href="../api/generated/lfkit.lf.html">lfkit.lf</a><input aria-label="Toggle navigation of lfkit.lf" class="toctree-checkbox" id="toctree-checkbox-8" name="toctree-checkbox-8" role="switch" type="checkbox"/><label for="toctree-checkbox-8"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l4"><a class="reference internal" href="../api/generated/lfkit.lf.completeness.html">lfkit.lf.completeness</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../api/generated/lfkit.lf.conditional.html">lfkit.lf.conditional</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../api/generated/lfkit.lf.conditional_integrals.html">lfkit.lf.conditional_integrals</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../api/generated/lfkit.lf.fractions.html">lfkit.lf.fractions</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../api/generated/lfkit.lf.integrals.html">lfkit.lf.integrals</a></li>
+<li class="toctree-l4 has-children"><a class="reference internal" href="../api/generated/lfkit.lf.models.html">lfkit.lf.models</a><input aria-label="Toggle navigation of lfkit.lf.models" class="toctree-checkbox" id="toctree-checkbox-9" name="toctree-checkbox-9" role="switch" type="checkbox"/><label for="toctree-checkbox-9"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l5"><a class="reference internal" href="../api/generated/lfkit.lf.models.cacciato.html">lfkit.lf.models.cacciato</a></li>
+<li class="toctree-l5"><a class="reference internal" href="../api/generated/lfkit.lf.models.composite.html">lfkit.lf.models.composite</a></li>
+<li class="toctree-l5"><a class="reference internal" href="../api/generated/lfkit.lf.models.gaussian.html">lfkit.lf.models.gaussian</a></li>
+<li class="toctree-l5"><a class="reference internal" href="../api/generated/lfkit.lf.models.modifiers.html">lfkit.lf.models.modifiers</a></li>
+<li class="toctree-l5"><a class="reference internal" href="../api/generated/lfkit.lf.models.non_parametric.html">lfkit.lf.models.non_parametric</a></li>
+<li class="toctree-l5"><a class="reference internal" href="../api/generated/lfkit.lf.models.power_law.html">lfkit.lf.models.power_law</a></li>
+<li class="toctree-l5"><a class="reference internal" href="../api/generated/lfkit.lf.models.saunders.html">lfkit.lf.models.saunders</a></li>
+<li class="toctree-l5"><a class="reference internal" href="../api/generated/lfkit.lf.models.schechter.html">lfkit.lf.models.schechter</a></li>
+</ul>
+</li>
+<li class="toctree-l4"><a class="reference internal" href="../api/generated/lfkit.lf.redshift_density.html">lfkit.lf.redshift_density</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../api/generated/lfkit.lf.registry.html">lfkit.lf.registry</a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="../api/generated/lfkit.models.html">lfkit.models</a></li>
+<li class="toctree-l3 has-children"><a class="reference internal" href="../api/generated/lfkit.parameters.html">lfkit.parameters</a><input aria-label="Toggle navigation of lfkit.parameters" class="toctree-checkbox" id="toctree-checkbox-10" name="toctree-checkbox-10" role="switch" type="checkbox"/><label for="toctree-checkbox-10"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l4"><a class="reference internal" href="../api/generated/lfkit.parameters.evolution.html">lfkit.parameters.evolution</a></li>
+</ul>
+</li>
+<li class="toctree-l3 has-children"><a class="reference internal" href="../api/generated/lfkit.photometry.html">lfkit.photometry</a><input aria-label="Toggle navigation of lfkit.photometry" class="toctree-checkbox" id="toctree-checkbox-11" name="toctree-checkbox-11" role="switch" type="checkbox"/><label for="toctree-checkbox-11"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l4"><a class="reference internal" href="../api/generated/lfkit.photometry.fluxes.html">lfkit.photometry.fluxes</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../api/generated/lfkit.photometry.luminosities.html">lfkit.photometry.luminosities</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../api/generated/lfkit.photometry.magnitudes.html">lfkit.photometry.magnitudes</a></li>
+</ul>
+</li>
+<li class="toctree-l3 has-children"><a class="reference internal" href="../api/generated/lfkit.utils.html">lfkit.utils</a><input aria-label="Toggle navigation of lfkit.utils" class="toctree-checkbox" id="toctree-checkbox-12" name="toctree-checkbox-12" role="switch" type="checkbox"/><label for="toctree-checkbox-12"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l4"><a class="reference internal" href="../api/generated/lfkit.utils.evaluators.html">lfkit.utils.evaluators</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../api/generated/lfkit.utils.integrators.html">lfkit.utils.integrators</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../api/generated/lfkit.utils.interpolation.html">lfkit.utils.interpolation</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../api/generated/lfkit.utils.io.html">lfkit.utils.io</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../api/generated/lfkit.utils.numerics.html">lfkit.utils.numerics</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../api/generated/lfkit.utils.types.html">lfkit.utils.types</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../api/generated/lfkit.utils.units.html">lfkit.utils.units</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../api/generated/lfkit.utils.validators.html">lfkit.utils.validators</a></li>
+</ul>
+</li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../references.html"> References</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../citation.html"> Citation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../contributing.html"> Contributing</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../license.html"> License</a></li>
+</ul>
+
+</div>
+</div>
+
+      </div>
+      
+    </div>
+  </aside>
+  <div class="main">
+    <div class="content">
+      <div class="article-container">
+        <a href="#" class="back-to-top muted-link">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+            <path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8v12z"></path>
+          </svg>
+          <span>Back to top</span>
+        </a>
+        <div class="content-icon-container">
+          <div class="view-this-page">
+  <a class="muted-link" href="https://github.com/cosmology-kit/lfkit/blob/main/docs/about/conditional_lf_overview.rst?plain=true" title="View this page">
+    <svg><use href="#svg-eye"></use></svg>
+    <span class="visually-hidden">View this page</span>
+  </a>
+</div><div class="edit-this-page">
+  <a class="muted-link" href="https://github.com/cosmology-kit/lfkit/edit/main/docs/about/conditional_lf_overview.rst" rel="edit" title="Edit this page">
+    <svg><use href="#svg-pencil"></use></svg>
+    <span class="visually-hidden">Edit this page</span>
+  </a>
+</div><div class="theme-toggle-container theme-toggle-content">
+            <button class="theme-toggle" aria-label="Toggle Light / Dark / Auto color theme">
+              <svg class="theme-icon-when-auto-light"><use href="#svg-sun-with-moon"></use></svg>
+              <svg class="theme-icon-when-auto-dark"><use href="#svg-moon-with-sun"></use></svg>
+              <svg class="theme-icon-when-dark"><use href="#svg-moon"></use></svg>
+              <svg class="theme-icon-when-light"><use href="#svg-sun"></use></svg>
+            </button>
+          </div>
+          <label class="toc-overlay-icon toc-content-icon" for="__toc">
+            <span class="icon"><svg><use href="#svg-toc"></use></svg></span>
+          </label>
+        </div>
+        <article role="main" id="furo-main-content">
+          <section id="lfkitlogo-conditional-luminosity-functions">
+<h1><a class="reference internal" href="../_images/lfkit_logo-icon.png"><img alt="LFKit logo" src="../_images/lfkit_logo-icon.png" style="width: 50px;" /></a> Conditional luminosity functions<a class="headerlink" href="#lfkitlogo-conditional-luminosity-functions" title="Link to this heading"><span>#</span></a></h1>
+<p>Conditional luminosity functions describe galaxy populations at fixed
+physical coordinates, such as redshift, halo mass, stellar mass,
+environment, richness, or star formation rate.</p>
+<section id="definitions-and-normalization">
+<h2>Definitions and normalization<a class="headerlink" href="#definitions-and-normalization" title="Link to this heading"><span>#</span></a></h2>
+<p>For conditioning coordinates <span class="math notranslate nohighlight">\(\boldsymbol{c}\)</span>, the luminosity-space
+and magnitude-space representations satisfy</p>
+<div class="math-wrapper docutils container">
+<div class="math notranslate nohighlight">
+\[\Phi_M(M\mid\boldsymbol{c})
+=
+0.4\ln(10)L\Phi_L(L\mid\boldsymbol{c}).\]</div>
+</div>
+<p>A redshift-dependent luminosity function can describe comoving galaxy
+number density per unit magnitude, whereas a halo conditional luminosity
+function describes expected galaxy counts per halo per unit magnitude.</p>
+<p>Neither is necessarily a normalized probability density.</p>
+<p>For a finite magnitude interval, define</p>
+<div class="math-wrapper docutils container">
+<div class="math notranslate nohighlight">
+\[N(\boldsymbol{c})
+=
+\int_{M_{\mathrm{bright}}}^{M_{\mathrm{faint}}}
+\Phi_M(M\mid\boldsymbol{c})\,\mathrm{d}M.\]</div>
+</div>
+<p>When the luminosity function is nonnegative and this integral
+is finite and positive, a normalized conditional probability
+density within the interval is</p>
+<div class="math-wrapper docutils container">
+<div class="math notranslate nohighlight">
+\[p(M\mid\boldsymbol{c})
+=
+\frac{\Phi_M(M\mid\boldsymbol{c})}{N(\boldsymbol{c})}.\]</div>
+</div>
+<p>The probability density is defined within the specified magnitude
+interval and is zero outside it.</p>
+<p>For a halo conditional luminosity function, this describes the
+magnitude distribution of galaxies within the selected population,
+rather than the probability distribution of galaxy occupation counts.</p>
+<p>LFKit does not automatically perform this normalization.</p>
+<p>The general luminosity function conventions are described in
+<a class="reference internal" href="luminosity_functions_overview.html"><span class="doc"> Luminosity function theory</span></a>.</p>
+</section>
+<section id="conditional-parameter-models">
+<h2>Conditional parameter models<a class="headerlink" href="#conditional-parameter-models" title="Link to this heading"><span>#</span></a></h2>
+<p>A conditional luminosity function can be constructed by allowing
+the parameters of an existing luminosity function to depend on
+external physical coordinates,</p>
+<div class="math-wrapper docutils container">
+<div class="math notranslate nohighlight">
+\[\Phi_M(M\mid\boldsymbol{c})
+=
+\Phi_M(M;\boldsymbol{\theta}(\boldsymbol{c})).\]</div>
+</div>
+<p>For a generalized Schechter function,</p>
+<div class="math-wrapper docutils container">
+<div class="math notranslate nohighlight">
+\[\Phi_M(M\mid\boldsymbol{c})
+=
+0.4\ln(10)\phi_\star(\boldsymbol{c})
+x^{\alpha(\boldsymbol{c})+1}
+\exp[-x^{p(\boldsymbol{c})}],\]</div>
+</div>
+<p>where</p>
+<div class="math-wrapper docutils container">
+<div class="math notranslate nohighlight">
+\[x=10^{-0.4[M-M_\star(\boldsymbol{c})]}.\]</div>
+</div>
+<p>Each model parameter may remain constant or depend on the
+conditioning coordinates.</p>
+<p>LFKit supports numerical parameter values, arrays, named parameter
+evolution models, and custom parameter callables.</p>
+<p>Named evolution model dictionaries require exactly one conditioning
+variable.</p>
+<p>Multiple conditioning variables can be handled through compatible
+parameter arrays or custom parameter callables.</p>
+<p>The general conditional construction is implemented by
+<code class="xref py py-func docutils literal notranslate"><span class="pre">lfkit.models.make_conditional_lf()</span></code>.</p>
+<p>The available parameter evolution models are described in
+<a class="reference internal" href="parameters_overview.html"><span class="doc"> Parameter evolution</span></a>.</p>
+<section id="multidimensional-evaluation">
+<h3>Multidimensional evaluation<a class="headerlink" href="#multidimensional-evaluation" title="Link to this heading"><span>#</span></a></h3>
+<p>A conditional luminosity function may depend simultaneously on
+halo mass and redshift,</p>
+<div class="math-wrapper docutils container">
+<div class="math notranslate nohighlight">
+\[\Phi_M(M\mid M_{\mathrm{h}},z).\]</div>
+</div>
+<p>For example, the normalization may follow</p>
+<div class="math-wrapper docutils container">
+<div class="math notranslate nohighlight">
+\[\phi_\star(M_{\mathrm{h}},z)
+=
+\phi_{\star,0}
+\left(\frac{M_{\mathrm{h}}}{M_{\mathrm{ref}}}\right)^a
+(1+z)^b.\]</div>
+</div>
+<p>A Cartesian evaluation grid contains values</p>
+<div class="math-wrapper docutils container">
+<div class="math notranslate nohighlight">
+\[\Phi_{jki}
+=
+\Phi_M(M_i\mid M_{\mathrm{h},j},z_k).\]</div>
+</div>
+<p>LFKit uses NumPy broadcasting rather than automatically constructing
+Cartesian products.</p>
+<p>The output shape and axis ordering therefore depend on the shapes
+of the supplied coordinate arrays.</p>
+</section>
+<section id="conditional-composite-populations">
+<h3>Conditional composite populations<a class="headerlink" href="#conditional-composite-populations" title="Link to this heading"><span>#</span></a></h3>
+<p>A conditional luminosity function may contain multiple population
+components,</p>
+<div class="math-wrapper docutils container">
+<div class="math notranslate nohighlight">
+\[\Phi_M(M\mid\boldsymbol{c})
+=
+\sum_{i=1}^{N}
+\Phi_{M,i}(M\mid\boldsymbol{c}).\]</div>
+</div>
+<p>Each component may have its own functional form and independent
+condition-dependent parameters.</p>
+<p>Examples include red and blue galaxies, central and satellite
+galaxies, and populations with different spectral properties.</p>
+<p>The integrated abundance of the composite population is the sum
+of the individual component abundances over a common interval.</p>
+<p>When the composite model represents a total galaxy population,
+the components must describe disjoint populations to avoid
+double-counting galaxies.</p>
+</section>
+</section>
+<section id="cacciato-conditional-luminosity-functions">
+<h2>Cacciato conditional luminosity functions<a class="headerlink" href="#cacciato-conditional-luminosity-functions" title="Link to this heading"><span>#</span></a></h2>
+<p>The conditional luminosity function formalism introduced by
+<span class="bibtex-citation" id="id1">Yang <em>et al.</em> [<a class="reference internal" href="../references.html#id9" title="X. Yang, H. J. Mo, and F. C. van den Bosch. Constraining galaxy formation and cosmology with the conditional luminosity function of galaxies. Monthly Notices of the Royal Astronomical Society, 339:1057–1080, 2003. URL: https://ui.adsabs.harvard.edu/abs/2003MNRAS.339.1057Y, doi:10.1046/j.1365-8711.2003.06254.x.">2003</a>]</span> connects galaxy luminosities to the masses
+of their host dark matter halos.</p>
+<p>LFKit implements the central and satellite parameterization
+used by <span class="bibtex-citation" id="id2">Cacciato [<a class="reference internal" href="../references.html#id8" title="M. et al. Cacciato. Cosmological constraints from a combination of galaxy clustering and lensing – iii. application to sdss data. Monthly Notices of the Royal Astronomical Society, 430(2):767–786, 2013. URL: https://doi.org/10.1093/mnras/sts525, doi:10.1093/mnras/sts525.">2013</a>]</span>.</p>
+<p>The total conditional luminosity function is decomposed into
+central and satellite contributions,</p>
+<div class="math-wrapper docutils container">
+<div class="math notranslate nohighlight">
+\[\Phi_L(L\mid M_{\mathrm{h}})
+=
+\Phi_{\mathrm{c},L}(L\mid M_{\mathrm{h}})
++
+\Phi_{\mathrm{s},L}(L\mid M_{\mathrm{h}}).\]</div>
+</div>
+<p>The central population follows a lognormal luminosity distribution,
+while the satellite population follows a generalized Schechter
+distribution with a quadratic bright-end cutoff.</p>
+<section id="central-luminosity-relation">
+<h3>Central luminosity relation<a class="headerlink" href="#central-luminosity-relation" title="Link to this heading"><span>#</span></a></h3>
+<p>The characteristic central galaxy luminosity is</p>
+<div class="math-wrapper docutils container">
+<div class="math notranslate nohighlight">
+\[L_{\mathrm{c}}(M_{\mathrm{h}})
+=
+L_0
+\frac{(M_{\mathrm{h}}/M_1)^{\gamma_1}}
+{(1+M_{\mathrm{h}}/M_1)^{\gamma_1-\gamma_2}}.\]</div>
+</div>
+<p>The low-mass and high-mass asymptotic relations are</p>
+<div class="math-wrapper docutils container">
+<div class="math notranslate nohighlight">
+\[\begin{split}L_{\mathrm{c}}
+\propto
+\begin{cases}
+M_{\mathrm{h}}^{\gamma_1},
+&amp; M_{\mathrm{h}}\ll M_1, \\
+M_{\mathrm{h}}^{\gamma_2},
+&amp; M_{\mathrm{h}}\gg M_1.
+\end{cases}\end{split}\]</div>
+</div>
+<p>Defining <span class="math notranslate nohighlight">\(y=M_{\mathrm{h}}/M_1\)</span>, the local logarithmic
+slope is</p>
+<div class="math-wrapper docutils container">
+<div class="math notranslate nohighlight">
+\[\frac{\mathrm{d}\ln L_{\mathrm{c}}}
+{\mathrm{d}\ln M_{\mathrm{h}}}
+=
+\frac{\gamma_1+\gamma_2y}{1+y}.\]</div>
+</div>
+<p>At the characteristic halo mass,</p>
+<div class="math-wrapper docutils container">
+<div class="math notranslate nohighlight">
+\[L_{\mathrm{c}}(M_1)
+=
+L_0\,2^{\gamma_2-\gamma_1}.\]</div>
+</div>
+<p>The normalization <span class="math notranslate nohighlight">\(L_0\)</span> is therefore not equal to the
+central luminosity at <span class="math notranslate nohighlight">\(M_1\)</span>.</p>
+</section>
+<section id="central-conditional-luminosity-function">
+<h3>Central conditional luminosity function<a class="headerlink" href="#central-conditional-luminosity-function" title="Link to this heading"><span>#</span></a></h3>
+<p>The central luminosity distribution is</p>
+<div class="math-wrapper docutils container">
+<div class="math notranslate nohighlight">
+\[\Phi_{\mathrm{c},L}(L\mid M_{\mathrm{h}})
+=
+\frac{1}{\sqrt{2\pi}\ln(10)\sigma_{\mathrm{c}}L}
+\exp\left[
+    -\frac{\log_{10}^2(L/L_{\mathrm{c}})}
+    {2\sigma_{\mathrm{c}}^2}
+\right].\]</div>
+</div>
+<p>The scatter <span class="math notranslate nohighlight">\(\sigma_{\mathrm{c}}\)</span> is expressed in dex.</p>
+<p>The distribution satisfies</p>
+<div class="math-wrapper docutils container">
+<div class="math notranslate nohighlight">
+\[\int_0^\infty
+\Phi_{\mathrm{c},L}(L\mid M_{\mathrm{h}})
+\,\mathrm{d}L=1.\]</div>
+</div>
+<p>The model therefore assigns one central galaxy per halo when
+integrated over the entire luminosity domain.</p>
+<p>The characteristic central magnitude is</p>
+<div class="math-wrapper docutils container">
+<div class="math notranslate nohighlight">
+\[M_{\mathrm{c}}
+=
+M_{\mathrm{ref}}
+-
+2.5\log_{10}(L_{\mathrm{c}}/L_{\mathrm{ref}}).\]</div>
+</div>
+<p>In magnitude space, the central distribution becomes</p>
+<div class="math-wrapper docutils container">
+<div class="math notranslate nohighlight">
+\[\Phi_{\mathrm{c},M}(M\mid M_{\mathrm{h}})
+=
+\frac{1}{\sqrt{2\pi}\sigma_M}
+\exp\left[
+    -\frac{(M-M_{\mathrm{c}})^2}{2\sigma_M^2}
+\right],\]</div>
+</div>
+<p>where</p>
+<div class="math-wrapper docutils container">
+<div class="math notranslate nohighlight">
+\[\sigma_M=2.5\sigma_{\mathrm{c}}.\]</div>
+</div>
+<p>The characteristic luminosity is the median of the lognormal
+distribution, rather than its arithmetic mean.</p>
+<p>The central model is implemented by
+<code class="xref py py-func docutils literal notranslate"><span class="pre">lfkit.models.cacciato_central_clf()</span></code>.</p>
+</section>
+<section id="satellite-characteristic-luminosity">
+<h3>Satellite characteristic luminosity<a class="headerlink" href="#satellite-characteristic-luminosity" title="Link to this heading"><span>#</span></a></h3>
+<p>The satellite characteristic luminosity is related to the central
+characteristic luminosity through</p>
+<div class="math-wrapper docutils container">
+<div class="math notranslate nohighlight">
+\[L_{\mathrm{s}}^\star=f_L L_{\mathrm{c}},\]</div>
+</div>
+<p>where the original parameterization adopts <span class="math notranslate nohighlight">\(f_L=0.562\)</span>.</p>
+<p>The corresponding characteristic magnitude is</p>
+<div class="math-wrapper docutils container">
+<div class="math notranslate nohighlight">
+\[M_{\mathrm{s}}^\star
+=
+M_{\mathrm{c}}-2.5\log_{10}f_L.\]</div>
+</div>
+<p>This relation specifies a characteristic luminosity scale rather
+than a hard upper luminosity limit for satellite galaxies.</p>
+</section>
+<section id="satellite-normalization">
+<h3>Satellite normalization<a class="headerlink" href="#satellite-normalization" title="Link to this heading"><span>#</span></a></h3>
+<p>Define the logarithmic halo mass coordinate</p>
+<div class="math-wrapper docutils container">
+<div class="math notranslate nohighlight">
+\[u=\log_{10}
+\left(
+    \frac{M_{\mathrm{h}}}{10^{12}h^{-1}M_\odot}
+\right).\]</div>
+</div>
+<p>The satellite normalization is</p>
+<div class="math-wrapper docutils container">
+<div class="math notranslate nohighlight">
+\[\phi_{\mathrm{s}}^\star
+=
+10^{b_0+b_1u+b_2u^2}.\]</div>
+</div>
+<p>Its logarithmic slope and curvature are</p>
+<div class="math-wrapper docutils container">
+<div class="math notranslate nohighlight">
+\[\frac{\mathrm{d}\log_{10}\phi_{\mathrm{s}}^\star}
+{\mathrm{d}\log_{10}M_{\mathrm{h}}}
+=
+b_1+2b_2u,\]</div>
+</div>
+<p>and</p>
+<div class="math-wrapper docutils container">
+<div class="math notranslate nohighlight">
+\[\frac{\mathrm{d}^2\log_{10}\phi_{\mathrm{s}}^\star}
+{\mathrm{d}(\log_{10}M_{\mathrm{h}})^2}
+=
+2b_2.\]</div>
+</div>
+<p>This phenomenological relation should not be assumed to remain
+accurate arbitrarily far outside its calibration domain.</p>
+</section>
+<section id="satellite-conditional-luminosity-function">
+<h3>Satellite conditional luminosity function<a class="headerlink" href="#satellite-conditional-luminosity-function" title="Link to this heading"><span>#</span></a></h3>
+<p>The satellite luminosity distribution is</p>
+<div class="math-wrapper docutils container">
+<div class="math notranslate nohighlight">
+\[\Phi_{\mathrm{s},L}(L\mid M_{\mathrm{h}})
+=
+\frac{\phi_{\mathrm{s}}^\star}{L_{\mathrm{s}}^\star}
+x_{\mathrm{s}}^{\alpha_{\mathrm{s}}}
+\exp(-x_{\mathrm{s}}^2),\]</div>
+</div>
+<p>where</p>
+<div class="math-wrapper docutils container">
+<div class="math notranslate nohighlight">
+\[x_{\mathrm{s}}=L/L_{\mathrm{s}}^\star.\]</div>
+</div>
+<p>The magnitude-space representation is</p>
+<div class="math-wrapper docutils container">
+<div class="math notranslate nohighlight">
+\[\Phi_{\mathrm{s},M}(M\mid M_{\mathrm{h}})
+=
+0.4\ln(10)\phi_{\mathrm{s}}^\star
+x_{\mathrm{s}}^{\alpha_{\mathrm{s}}+1}
+\exp(-x_{\mathrm{s}}^2),\]</div>
+</div>
+<p>with</p>
+<div class="math-wrapper docutils container">
+<div class="math notranslate nohighlight">
+\[x_{\mathrm{s}}=10^{-0.4(M-M_{\mathrm{s}}^\star)}.\]</div>
+</div>
+<p>This is a generalized Schechter function with cutoff power two.</p>
+<p>The quadratic cutoff replaces the standard exponential cutoff
+rather than introducing an additional multiplicative cutoff.</p>
+<p>The satellite model is implemented by
+<code class="xref py py-func docutils literal notranslate"><span class="pre">lfkit.models.cacciato_satellite_clf()</span></code>.</p>
+<p>The total central and satellite population is implemented by
+<code class="xref py py-func docutils literal notranslate"><span class="pre">lfkit.models.cacciato_clf()</span></code>.</p>
+</section>
+<section id="default-parameters">
+<h3>Default parameters<a class="headerlink" href="#default-parameters" title="Link to this heading"><span>#</span></a></h3>
+<p>LFKit adopts the following reference parameter values from
+the fiducial model of <span class="bibtex-citation" id="id3">Cacciato [<a class="reference internal" href="../references.html#id8" title="M. et al. Cacciato. Cosmological constraints from a combination of galaxy clustering and lensing – iii. application to sdss data. Monthly Notices of the Royal Astronomical Society, 430(2):767–786, 2013. URL: https://doi.org/10.1093/mnras/sts525, doi:10.1093/mnras/sts525.">2013</a>]</span>.</p>
+<div class="table-wrapper colwidths-given docutils container">
+<table class="docutils align-default">
+<colgroup>
+<col style="width: 25.0%" />
+<col style="width: 20.0%" />
+<col style="width: 55.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>Parameter</p></th>
+<th class="head"><p>Default</p></th>
+<th class="head"><p>Interpretation</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">log_m1</span></code></p></td>
+<td><p>11.24</p></td>
+<td><p>Base-10 logarithm of characteristic halo mass in
+units of <span class="math notranslate nohighlight">\(h^{-1}M_\odot\)</span></p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">log_l0</span></code></p></td>
+<td><p>9.95</p></td>
+<td><p>Base-10 logarithm of luminosity normalization in
+units of <span class="math notranslate nohighlight">\(h^{-2}L_\odot\)</span></p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">gamma1</span></code></p></td>
+<td><p>3.18</p></td>
+<td><p>Low-mass luminosity slope</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">gamma2</span></code></p></td>
+<td><p>0.245</p></td>
+<td><p>High-mass luminosity slope</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">sigma_c</span></code></p></td>
+<td><p>0.157</p></td>
+<td><p>Central luminosity scatter in dex</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">alpha_s</span></code></p></td>
+<td><p>-1.18</p></td>
+<td><p>Satellite faint-end slope</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">b0</span></code></p></td>
+<td><p>-1.17</p></td>
+<td><p>Satellite log-normalization</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">b1</span></code></p></td>
+<td><p>1.53</p></td>
+<td><p>Satellite normalization slope</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">b2</span></code></p></td>
+<td><p>-0.217</p></td>
+<td><p>Satellite normalization curvature</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">luminosity_fraction</span></code></p></td>
+<td><p>0.562</p></td>
+<td><p>Satellite-to-central characteristic luminosity ratio</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>The first nine quantities constitute the standard independent
+physical parameter set.</p>
+<p>The luminosity ratio is fixed in the original parameterization
+but is configurable in LFKit.</p>
+<p>These values provide a reference model rather than a universal
+description of galaxy populations.</p>
+</section>
+<section id="mass-and-luminosity-conventions">
+<h3>Mass and luminosity conventions<a class="headerlink" href="#mass-and-luminosity-conventions" title="Link to this heading"><span>#</span></a></h3>
+<p>The original parameterization uses halo masses in units of
+<span class="math notranslate nohighlight">\(h^{-1}M_\odot\)</span> and luminosities in units of
+<span class="math notranslate nohighlight">\(h^{-2}L_\odot\)</span>.</p>
+<p>The corresponding numerical values are</p>
+<div class="math-wrapper docutils container">
+<div class="math notranslate nohighlight">
+\[M_{\mathrm{input}}
+=
+hM_{\mathrm{phys}}/M_\odot,\]</div>
+</div>
+<p>and</p>
+<div class="math-wrapper docutils container">
+<div class="math notranslate nohighlight">
+\[L_{\mathrm{input}}
+=
+h^2L_{\mathrm{phys}}/L_\odot.\]</div>
+</div>
+<p>For a specified photometric band, the physical absolute magnitude is</p>
+<div class="math-wrapper docutils container">
+<div class="math notranslate nohighlight">
+\[M
+=
+M_{\odot,\mathrm{band}}
+-
+2.5\log_{10}L_{\mathrm{input}}
++
+5\log_{10}h.\]</div>
+</div>
+<p>Equivalently,</p>
+<div class="math-wrapper docutils container">
+<div class="math notranslate nohighlight">
+\[M-5\log_{10}h
+=
+M_{\odot,\mathrm{band}}
+-
+2.5\log_{10}L_{\mathrm{input}}.\]</div>
+</div>
+<p>The LFKit <code class="docutils literal notranslate"><span class="pre">m_reference</span></code> parameter specifies the magnitude
+corresponding to unit numerical luminosity.</p>
+<p>For physical absolute magnitudes, the reference magnitude is</p>
+<div class="math-wrapper docutils container">
+<div class="math notranslate nohighlight">
+\[M_{\mathrm{ref}}
+=
+M_{\odot,\mathrm{band}}+5\log_{10}h.\]</div>
+</div>
+<p>For magnitudes expressed in the reduced convention
+<span class="math notranslate nohighlight">\(M-5\log_{10}h\)</span>, the reference magnitude is</p>
+<div class="math-wrapper docutils container">
+<div class="math notranslate nohighlight">
+\[M_{\mathrm{ref}}=M_{\odot,\mathrm{band}}.\]</div>
+</div>
+<p>The default value of zero is a numerical reference convention,
+not a physical solar absolute magnitude.</p>
+<p>LFKit does not automatically convert halo mass units or determine
+the appropriate photometric zero point.</p>
+<p>The halo mass definition must also be consistent with the
+definition used to calibrate the model.</p>
+</section>
+</section>
+<section id="connection-to-halo-occupation">
+<h2>Connection to halo occupation<a class="headerlink" href="#connection-to-halo-occupation" title="Link to this heading"><span>#</span></a></h2>
+<p>The conditional luminosity function determines the mean galaxy
+occupation within a specified luminosity interval,</p>
+<div class="math-wrapper docutils container">
+<div class="math notranslate nohighlight">
+\[\langle N\mid M_{\mathrm{h}}\rangle
+=
+\int_{L_{\min}}^{L_{\max}}
+\Phi_L(L\mid M_{\mathrm{h}})\,\mathrm{d}L.\]</div>
+</div>
+<p>Equivalently,</p>
+<div class="math-wrapper docutils container">
+<div class="math notranslate nohighlight">
+\[\langle N\mid M_{\mathrm{h}}\rangle
+=
+\int_{M_{\mathrm{bright}}}^{M_{\mathrm{faint}}}
+\Phi_M(M\mid M_{\mathrm{h}})\,\mathrm{d}M.\]</div>
+</div>
+<p>The total occupation is the sum of the central and satellite
+occupations.</p>
+<section id="central-occupation">
+<h3>Central occupation<a class="headerlink" href="#central-occupation" title="Link to this heading"><span>#</span></a></h3>
+<p>For a sample brighter than a luminosity threshold, the central
+occupation has the analytical expression</p>
+<div class="math-wrapper docutils container">
+<div class="math notranslate nohighlight">
+\[\langle N_{\mathrm{c}}\mid M_{\mathrm{h}}\rangle
+=
+\frac{1}{2}
+\operatorname{erfc}
+\left[
+    \frac{\log_{10}(L_{\min}/L_{\mathrm{c}})}
+    {\sqrt{2}\sigma_{\mathrm{c}}}
+\right].\]</div>
+</div>
+<p>The central occupation lies between zero and one.</p>
+<p>For a finite magnitude interval,</p>
+<div class="math-wrapper docutils container">
+<div class="math notranslate nohighlight">
+\[\langle N_{\mathrm{c}}\mid M_{\mathrm{h}}\rangle
+=
+\frac{1}{2}
+\left[
+    \operatorname{erf}
+    \left(
+        \frac{M_{\mathrm{faint}}-M_{\mathrm{c}}}
+        {\sqrt{2}\sigma_M}
+    \right)
+    -
+    \operatorname{erf}
+    \left(
+        \frac{M_{\mathrm{bright}}-M_{\mathrm{c}}}
+        {\sqrt{2}\sigma_M}
+    \right)
+\right].\]</div>
+</div>
+<p>If the central luminosity relation is locally approximated by</p>
+<div class="math-wrapper docutils container">
+<div class="math notranslate nohighlight">
+\[L_{\mathrm{c}}(M_{\mathrm{h}})
+\simeq
+L_{\min}
+\left(\frac{M_{\mathrm{h}}}{M_{\mathrm{th}}}\right)
+^{\gamma_{\mathrm{eff}}},\]</div>
+</div>
+<p>the central occupation takes the familiar error-function form,</p>
+<div class="math-wrapper docutils container">
+<div class="math notranslate nohighlight">
+\[\langle N_{\mathrm{c}}\mid M_{\mathrm{h}}\rangle
+\simeq
+\frac{1}{2}
+\left[
+    1+\operatorname{erf}
+    \left(
+        \frac{\log_{10}(M_{\mathrm{h}}/M_{\mathrm{th}})}
+        {\sigma_{\log M}}
+    \right)
+\right],\]</div>
+</div>
+<p>where <span class="math notranslate nohighlight">\(M_{\mathrm{th}}\)</span> is the halo mass at which
+the characteristic central luminosity equals the luminosity
+threshold.</p>
+<p>For a positive local luminosity slope, the error-function
+width parameter is</p>
+<div class="math-wrapper docutils container">
+<div class="math notranslate nohighlight">
+\[\sigma_{\log M}
+=
+\frac{\sqrt{2}\sigma_{\mathrm{c}}}{\gamma_{\mathrm{eff}}}.\]</div>
+</div>
+<p>This width parameter differs from the standard deviation
+of the corresponding Gaussian in logarithmic halo mass
+by a factor of <span class="math notranslate nohighlight">\(\sqrt{2}\)</span>.</p>
+<p>A constant luminosity scatter therefore need not imply a constant
+effective halo mass scatter across different luminosity thresholds.</p>
+</section>
+<section id="satellite-occupation">
+<h3>Satellite occupation<a class="headerlink" href="#satellite-occupation" title="Link to this heading"><span>#</span></a></h3>
+<p>Define the dimensionless luminosity limits</p>
+<div class="math-wrapper docutils container">
+<div class="math notranslate nohighlight">
+\[x_{\min}=\frac{L_{\min}}{L_{\mathrm{s}}^\star},
+\qquad
+x_{\max}=\frac{L_{\max}}{L_{\mathrm{s}}^\star}.\]</div>
+</div>
+<p>For a sample brighter than a luminosity threshold, the
+satellite occupation is</p>
+<div class="math-wrapper docutils container">
+<div class="math notranslate nohighlight">
+\[\langle N_{\mathrm{s}}\mid M_{\mathrm{h}}\rangle
+=
+\phi_{\mathrm{s}}^\star
+\int_{x_{\min}}^\infty
+x^{\alpha_{\mathrm{s}}}\exp(-x^2)\,\mathrm{d}x.\]</div>
+</div>
+<p>Using the substitution <span class="math notranslate nohighlight">\(t=x^2\)</span> gives</p>
+<div class="math-wrapper docutils container">
+<div class="math notranslate nohighlight">
+\[\langle N_{\mathrm{s}}\mid M_{\mathrm{h}}\rangle
+=
+\frac{\phi_{\mathrm{s}}^\star}{2}
+\Gamma\left(
+    \frac{\alpha_{\mathrm{s}}+1}{2},
+    x_{\min}^2
+\right).\]</div>
+</div>
+<p>For a finite luminosity interval,</p>
+<div class="math-wrapper docutils container">
+<div class="math notranslate nohighlight">
+\[\langle N_{\mathrm{s}}\mid M_{\mathrm{h}}\rangle
+=
+\frac{\phi_{\mathrm{s}}^\star}{2}
+\left[
+    \Gamma\left(
+        \frac{\alpha_{\mathrm{s}}+1}{2},x_{\min}^2
+    \right)
+    -
+    \Gamma\left(
+        \frac{\alpha_{\mathrm{s}}+1}{2},x_{\max}^2
+    \right)
+\right].\]</div>
+</div>
+<p>These expressions are finite for any finite faint-end slope
+when the lower luminosity threshold is strictly positive.</p>
+<p>The unrestricted satellite occupation converges only for
+<span class="math notranslate nohighlight">\(\alpha_{\mathrm{s}}&gt;-1\)</span>.</p>
+<p>For the default slope of -1.18, the total satellite occupation
+diverges as the lower luminosity threshold approaches zero.</p>
+<p>A finite magnitude interval or luminosity threshold is therefore
+required for physical number-count predictions.</p>
+</section>
+</section>
+<section id="conditional-luminosity-moments">
+<h2>Conditional luminosity moments<a class="headerlink" href="#conditional-luminosity-moments" title="Link to this heading"><span>#</span></a></h2>
+<p>The luminosity moment of order <span class="math notranslate nohighlight">\(k\)</span> is</p>
+<div class="math-wrapper docutils container">
+<div class="math notranslate nohighlight">
+\[J_k(M_{\mathrm{h}})
+=
+\int L^k\Phi_L(L\mid M_{\mathrm{h}})\,\mathrm{d}L.\]</div>
+</div>
+<p>The zeroth moment gives the mean occupation, while the first
+moment gives the expected total luminosity per halo.</p>
+<p>For the central lognormal distribution, the unrestricted moment is</p>
+<div class="math-wrapper docutils container">
+<div class="math notranslate nohighlight">
+\[J_{k,\mathrm{c}}
+=
+L_{\mathrm{c}}^k
+\exp\left[
+    \frac{k^2}{2}(\ln(10)\sigma_{\mathrm{c}})^2
+\right].\]</div>
+</div>
+<p>For the satellite population,</p>
+<div class="math-wrapper docutils container">
+<div class="math notranslate nohighlight">
+\[J_{k,\mathrm{s}}
+=
+\frac{\phi_{\mathrm{s}}^\star
+(L_{\mathrm{s}}^\star)^k}{2}
+\Gamma\left(
+    \frac{\alpha_{\mathrm{s}}+k+1}{2}
+\right),\]</div>
+</div>
+<p>provided <span class="math notranslate nohighlight">\(\alpha_{\mathrm{s}}+k+1&gt;0\)</span>.</p>
+<p>For a finite luminosity interval,</p>
+<div class="math-wrapper docutils container">
+<div class="math notranslate nohighlight">
+\[J_{k,\mathrm{s}}
+=
+\frac{\phi_{\mathrm{s}}^\star
+(L_{\mathrm{s}}^\star)^k}{2}
+\left[
+    \Gamma\left(
+        \frac{\alpha_{\mathrm{s}}+k+1}{2},x_{\min}^2
+    \right)
+    -
+    \Gamma\left(
+        \frac{\alpha_{\mathrm{s}}+k+1}{2},x_{\max}^2
+    \right)
+\right].\]</div>
+</div>
+<p>For the default satellite slope, the unrestricted number integral
+diverges, but the first luminosity moment remains finite.</p>
+<p>Number-weighted and luminosity-weighted statistics therefore have
+different sensitivities to the faint galaxy population.</p>
+</section>
+<section id="selection-weighted-conditional-populations">
+<h2>Selection-weighted conditional populations<a class="headerlink" href="#selection-weighted-conditional-populations" title="Link to this heading"><span>#</span></a></h2>
+<p>A selection function <span class="math notranslate nohighlight">\(S(M,\boldsymbol{c})\)</span> defines the
+expected selected abundance,</p>
+<div class="math-wrapper docutils container">
+<div class="math notranslate nohighlight">
+\[N_{\mathrm{sel}}(\boldsymbol{c})
+=
+\int
+S(M,\boldsymbol{c})
+\Phi_M(M\mid\boldsymbol{c})\,\mathrm{d}M.\]</div>
+</div>
+<p>A physical selection probability must lie between zero and one.</p>
+<p>More general weighted integrals take the form</p>
+<div class="math-wrapper docutils container">
+<div class="math notranslate nohighlight">
+\[I_w(\boldsymbol{c})
+=
+\int
+w(M,\boldsymbol{c})
+\Phi_M(M\mid\boldsymbol{c})\,\mathrm{d}M.\]</div>
+</div>
+<p>The weight may represent luminosity, another observable, or a
+signed statistical weight.</p>
+<p>LFKit permits finite signed weights in its general conditional
+weighted integration interfaces.</p>
+</section>
+<section id="connection-to-the-halo-mass-function">
+<h2>Connection to the halo mass function<a class="headerlink" href="#connection-to-the-halo-mass-function" title="Link to this heading"><span>#</span></a></h2>
+<p>Following the halo-model framework described by
+<span class="bibtex-citation" id="id4">van den Bosch [<a class="reference internal" href="../references.html#id7" title="F. C. et al. van den Bosch. Cosmological constraints from a combination of galaxy clustering and lensing – i. theoretical framework. Monthly Notices of the Royal Astronomical Society, 430(2):725–746, 2013. URL: https://doi.org/10.1093/mnras/sts006, doi:10.1093/mnras/sts006.">2013</a>]</span>, the galaxy luminosity function
+can be obtained by marginalizing the halo conditional
+luminosity function over halo mass,</p>
+<div class="math-wrapper docutils container">
+<div class="math notranslate nohighlight">
+\[\Phi_{\mathrm{gal},M}(M,z)
+=
+\int
+\frac{\mathrm{d}n_{\mathrm{h}}}{\mathrm{d}M_{\mathrm{h}}}
+\Phi_M(M\mid M_{\mathrm{h}},z)
+\,\mathrm{d}M_{\mathrm{h}}.\]</div>
+</div>
+<p>The halo mass function supplies the differential comoving
+number density of halos at redshift <span class="math notranslate nohighlight">\(z\)</span>.</p>
+<p>The halo mass definition and mass units must be consistent
+between the halo mass function and the conditional luminosity
+function.</p>
+<p>The resulting galaxy luminosity function has units of comoving
+number density per unit magnitude.</p>
+<p>For logarithmic halo mass integration, the appropriate Jacobian is</p>
+<div class="math-wrapper docutils container">
+<div class="math notranslate nohighlight">
+\[\frac{\mathrm{d}n_{\mathrm{h}}}
+{\mathrm{d}\log_{10}M_{\mathrm{h}}}
+=
+\ln(10)M_{\mathrm{h}}
+\frac{\mathrm{d}n_{\mathrm{h}}}{\mathrm{d}M_{\mathrm{h}}}.\]</div>
+</div>
+<section id="galaxy-number-density-and-satellite-fraction">
+<h3>Galaxy number density and satellite fraction<a class="headerlink" href="#galaxy-number-density-and-satellite-fraction" title="Link to this heading"><span>#</span></a></h3>
+<p>The comoving number density of a selected galaxy population is</p>
+<div class="math-wrapper docutils container">
+<div class="math notranslate nohighlight">
+\[n_{\mathrm{gal}}(z)
+=
+\int
+\frac{\mathrm{d}n_{\mathrm{h}}}{\mathrm{d}M_{\mathrm{h}}}
+\langle N_{\mathrm{sel}}\mid M_{\mathrm{h}},z\rangle
+\,\mathrm{d}M_{\mathrm{h}}.\]</div>
+</div>
+<p>The satellite fraction is</p>
+<div class="math-wrapper docutils container">
+<div class="math notranslate nohighlight">
+\[f_{\mathrm{sat}}(z)
+=
+\frac{
+    \displaystyle\int
+    \frac{\mathrm{d}n_{\mathrm{h}}}{\mathrm{d}M_{\mathrm{h}}}
+    \langle N_{\mathrm{s,sel}}\mid M_{\mathrm{h}},z\rangle
+    \,\mathrm{d}M_{\mathrm{h}}
+}{n_{\mathrm{gal}}(z)},\]</div>
+</div>
+<p>provided the total number density is positive.</p>
+<p>The central fraction is <span class="math notranslate nohighlight">\(1-f_{\mathrm{sat}}\)</span>.</p>
+</section>
+<section id="effective-galaxy-bias">
+<h3>Effective galaxy bias<a class="headerlink" href="#effective-galaxy-bias" title="Link to this heading"><span>#</span></a></h3>
+<p>Under a mass-dependent halo occupation model, the effective
+large-scale linear galaxy bias is</p>
+<div class="math-wrapper docutils container">
+<div class="math notranslate nohighlight">
+\[b_{\mathrm{gal}}(z)
+=
+\frac{
+    \displaystyle\int
+    \frac{\mathrm{d}n_{\mathrm{h}}}{\mathrm{d}M_{\mathrm{h}}}
+    b_{\mathrm{h}}(M_{\mathrm{h}},z)
+    \langle N_{\mathrm{sel}}\mid M_{\mathrm{h}},z\rangle
+    \,\mathrm{d}M_{\mathrm{h}}
+}{n_{\mathrm{gal}}(z)}.\]</div>
+</div>
+<p>Here <span class="math notranslate nohighlight">\(b_{\mathrm{h}}(M_{\mathrm{h}},z)\)</span> is the
+large-scale linear halo bias, and the expression requires
+a positive selected galaxy number density.</p>
+<p>This illustrates how luminosity selection changes galaxy clustering
+by changing the distribution of occupied halo masses.</p>
+<p>Additional dependencies, such as halo assembly bias, require
+a more general conditioning model.</p>
+</section>
+<section id="observed-redshift-distributions">
+<h3>Observed redshift distributions<a class="headerlink" href="#observed-redshift-distributions" title="Link to this heading"><span>#</span></a></h3>
+<p>After marginalizing over halo mass, the expected galaxy counts
+per unit redshift are</p>
+<div class="math-wrapper docutils container">
+<div class="math notranslate nohighlight">
+\[\frac{\mathrm{d}N}{\mathrm{d}z}
+=
+\frac{\mathrm{d}V_{\mathrm{c}}}{\mathrm{d}z}
+n_{\mathrm{gal}}(z),\]</div>
+</div>
+<p>where the comoving volume element corresponds to the survey
+solid angle.</p>
+<p>The normalized redshift probability density over a specified
+redshift interval is</p>
+<div class="math-wrapper docutils container">
+<div class="math notranslate nohighlight">
+\[p(z)
+=
+\frac{
+    \mathrm{d}N/\mathrm{d}z
+}{
+    \displaystyle
+    \int_{z_{\min}}^{z_{\max}}
+    \frac{\mathrm{d}N}{\mathrm{d}z'}
+    \,\mathrm{d}z'
+}.\]</div>
+</div>
+<p>This normalization requires a finite and positive integrated
+galaxy count.</p>
+<p>The distribution describes true cosmological redshifts.
+Modeling photometric redshift distributions additionally
+requires a redshift observation or error model.</p>
+</section>
+</section>
+<section id="numerical-evaluation-and-integration">
+<h2>Numerical evaluation and integration<a class="headerlink" href="#numerical-evaluation-and-integration" title="Link to this heading"><span>#</span></a></h2>
+<p>LFKit provides the following general conditional interfaces.</p>
+<ul class="simple">
+<li><p><code class="xref py py-func docutils literal notranslate"><span class="pre">lfkit.lf.evaluate_conditional_lf()</span></code></p></li>
+<li><p><code class="xref py py-func docutils literal notranslate"><span class="pre">lfkit.lf.integrate_conditional_lf()</span></code></p></li>
+<li><p><code class="xref py py-func docutils literal notranslate"><span class="pre">lfkit.lf.integrate_weighted_conditional_lf()</span></code></p></li>
+<li><p><code class="xref py py-func docutils literal notranslate"><span class="pre">lfkit.lf.conditional_number_density()</span></code></p></li>
+<li><p><code class="xref py py-func docutils literal notranslate"><span class="pre">lfkit.lf.conditional_weighted_density()</span></code></p></li>
+</ul>
+<p>Conditional luminosity function values must be finite and
+nonnegative.</p>
+<p>Explicit-grid integration uses the composite trapezoidal rule,</p>
+<div class="math-wrapper docutils container">
+<div class="math notranslate nohighlight">
+\[I
+\simeq
+\sum_{i=0}^{N-2}
+\frac{M_{i+1}-M_i}{2}
+\left[
+    \Phi_M(M_i\mid\boldsymbol{c})
+    +
+    \Phi_M(M_{i+1}\mid\boldsymbol{c})
+\right].\]</div>
+</div>
+<p>The magnitude integration axis is removed while the conditioning
+coordinates are retained.</p>
+<p>The magnitude grid should be ordered from brighter to fainter
+magnitudes.</p>
+<p>The magnitude-limit interfaces construct integration grids
+internally and support condition-dependent integration limits.</p>
+<p>Empty or reversed magnitude intervals return zero.</p>
+<p>For smooth integrands, the composite trapezoidal rule generally
+exhibits second-order convergence with magnitude grid spacing.</p>
+<p>Narrow distributions, steep faint-end slopes, sharp selection
+boundaries, and discontinuous binned models may require finer
+integration grids.</p>
+<p>The analytical occupation and moment expressions above provide
+independent reference results for numerical validation.</p>
+</section>
+<section id="scope-and-limitations">
+<h2>Scope and limitations<a class="headerlink" href="#scope-and-limitations" title="Link to this heading"><span>#</span></a></h2>
+<p>A conditional luminosity function specifies the expected galaxy
+abundance as a function of luminosity and conditioning variables.</p>
+<p>It does not uniquely determine the probability distribution of
+galaxy counts.</p>
+<p>Additional assumptions are required to predict occupation
+variances, factorial moments, and central-satellite correlations.</p>
+<p>LFKit provides conditional luminosity functions and their
+numerical magnitude integrals.</p>
+<p>It does not implement halo mass functions, halo bias, halo
+profiles, stochastic halo occupation distributions, or
+halo-model power spectra.</p>
+<p>The halo-model expressions presented here describe theoretical
+connections to external cosmological calculations rather than
+additional LFKit interfaces.</p>
+</section>
+</section>
+
+        </article>
+      </div>
+      <footer>
+        
+        <div class="related-pages">
+          <a class="next-page" href="population_statistics_overview.html">
+              <div class="page-info">
+                <div class="context">
+                  <span>Next</span>
+                </div>
+                <div class="title"> Population statistics and selection</div>
+              </div>
+              <svg class="furo-related-icon"><use href="#svg-arrow-right"></use></svg>
+            </a>
+          <a class="prev-page" href="luminosity_functions_overview.html">
+              <svg class="furo-related-icon"><use href="#svg-arrow-right"></use></svg>
+              <div class="page-info">
+                <div class="context">
+                  <span>Previous</span>
+                </div>
+                
+                <div class="title"> Luminosity function theory</div>
+                
+              </div>
+            </a>
+        </div>
+        <div class="bottom-of-page">
+          <div class="left-details">
+            <div class="copyright">
+                Copyright &#169; 2026, Nikolina Šarčević
+            </div>
+            Made with <a href="https://www.sphinx-doc.org/">Sphinx</a> and <a class="muted-link" href="https://pradyunsg.me">@pradyunsg</a>'s
+            
+            <a href="https://github.com/pradyunsg/furo">Furo</a>
+            
+          </div>
+          <div class="right-details">
+            <div class="icons">
+              <a class="muted-link lfkit-github-icon" href="https://github.com/cosmology-kit/lfkit" aria-label="GitHub">
+                <svg stroke="currentColor" fill="currentColor" stroke-width="0"
+                     viewBox="0 0 16 16">
+                     style="color: #FE5019;">
+                    <path d="M8 0C3.58 0 0 3.58 0 8c0 3.54
+                    2.29 6.53 5.47 7.59.4.07.55-.17.55-.38
+                    0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49
+                    -2.69-.94-.09-.23-.48-.94-.82-1.13
+                    -.28-.15-.68-.52-.01-.53.63-.01 1.08.58
+                    1.23.82.72 1.21 1.87.87 2.33.66
+                    .07-.52.28-.87.51-1.07-1.78-.2-3.64-.89
+                    -3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2
+                    -.36-1.02.08-2.12 0 0 .67-.21 2.2.82
+                    A7.65 7.65 0 0 1 8 3.87c.68 0 1.36.09
+                    2 .26 1.53-1.04 2.2-.82 2.2-.82.44
+                    1.1.16 1.92.08 2.12.51.56.82 1.27.82
+                    2.15 0 3.07-1.87 3.75-3.65 3.95.29
+                    .25.54.73.54 1.48 0 1.07-.01 1.93-.01
+                    2.2 0 .21.15.46.55.38A8.013 8.013
+                    0 0 0 16 8c0-4.42-3.58-8-8-8z">
+                    </path>
+                </svg>
+            </a>
+              
+            </div>
+          </div>
+        </div>
+        
+      </footer>
+    </div>
+    <aside class="toc-drawer">
+      
+      
+      <div class="toc-sticky toc-scroll">
+        <div class="toc-title-container">
+          <span class="toc-title">
+            On this page
+          </span>
+        </div>
+        <div class="toc-tree-container">
+          <div class="toc-tree">
+            <ul>
+<li><a class="reference internal" href="#"> Conditional luminosity functions</a><ul>
+<li><a class="reference internal" href="#definitions-and-normalization">Definitions and normalization</a></li>
+<li><a class="reference internal" href="#conditional-parameter-models">Conditional parameter models</a><ul>
+<li><a class="reference internal" href="#multidimensional-evaluation">Multidimensional evaluation</a></li>
+<li><a class="reference internal" href="#conditional-composite-populations">Conditional composite populations</a></li>
+</ul>
+</li>
+<li><a class="reference internal" href="#cacciato-conditional-luminosity-functions">Cacciato conditional luminosity functions</a><ul>
+<li><a class="reference internal" href="#central-luminosity-relation">Central luminosity relation</a></li>
+<li><a class="reference internal" href="#central-conditional-luminosity-function">Central conditional luminosity function</a></li>
+<li><a class="reference internal" href="#satellite-characteristic-luminosity">Satellite characteristic luminosity</a></li>
+<li><a class="reference internal" href="#satellite-normalization">Satellite normalization</a></li>
+<li><a class="reference internal" href="#satellite-conditional-luminosity-function">Satellite conditional luminosity function</a></li>
+<li><a class="reference internal" href="#default-parameters">Default parameters</a></li>
+<li><a class="reference internal" href="#mass-and-luminosity-conventions">Mass and luminosity conventions</a></li>
+</ul>
+</li>
+<li><a class="reference internal" href="#connection-to-halo-occupation">Connection to halo occupation</a><ul>
+<li><a class="reference internal" href="#central-occupation">Central occupation</a></li>
+<li><a class="reference internal" href="#satellite-occupation">Satellite occupation</a></li>
+</ul>
+</li>
+<li><a class="reference internal" href="#conditional-luminosity-moments">Conditional luminosity moments</a></li>
+<li><a class="reference internal" href="#selection-weighted-conditional-populations">Selection-weighted conditional populations</a></li>
+<li><a class="reference internal" href="#connection-to-the-halo-mass-function">Connection to the halo mass function</a><ul>
+<li><a class="reference internal" href="#galaxy-number-density-and-satellite-fraction">Galaxy number density and satellite fraction</a></li>
+<li><a class="reference internal" href="#effective-galaxy-bias">Effective galaxy bias</a></li>
+<li><a class="reference internal" href="#observed-redshift-distributions">Observed redshift distributions</a></li>
+</ul>
+</li>
+<li><a class="reference internal" href="#numerical-evaluation-and-integration">Numerical evaluation and integration</a></li>
+<li><a class="reference internal" href="#scope-and-limitations">Scope and limitations</a></li>
+</ul>
+</li>
+</ul>
+
+          </div>
+        </div>
+      </div>
+      
+      
+    </aside>
+  </div>
+</div><script src="../_static/documentation_options.js?v=5929fcd5"></script>
+    <script src="../_static/doctools.js?v=9bcbadda"></script>
+    <script src="../_static/sphinx_highlight.js?v=dc90522c"></script>
+    <script src="../_static/scripts/furo.js?v=46bd48cc"></script>
+    <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
+    <script src="../_static/copybutton.js?v=f16c4c56"></script>
+    <script data-sd-tabs-storage-prefix="sphinx-design-tab-id-" src="../_static/design-tabs.js?v=fcb327ea"></script>
+    <script async="async" src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+    </body>
+</html>

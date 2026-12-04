@@ -1,0 +1,1892 @@
+<!doctype html>
+<html class="no-js" lang="en" data-content_root="../">
+  <head><meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <meta name="color-scheme" content="light dark"><meta name="viewport" content="width=device-width, initial-scale=1" />
+<link rel="index" title="Index" href="../genindex.html"><link rel="search" title="Search" href="../search.html"><link rel="next" title="Photometric Corrections" href="corrections_overview.html"><link rel="prev" title="Conditional luminosity functions" href="conditional_lf_overview.html">
+        <link rel="canonical" href="https://cosmology-kit.github.io/lfkit/about/population_statistics_overview.html">
+        <link rel="prefetch" href="../_static/logos/lfkit_logo-icon.png" as="image">
+        <link rel="prefetch" href="../_static/logos/lfkit_logo-icon.png" as="image">
+
+    <link rel="shortcut icon" href="../_static/lfkit_logo-icon.png"><!-- Generated with Sphinx 8.2.3 and Furo 2025.12.19 -->
+        <title>Population statistics and selection - LFKit Documentation</title>
+      <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=d111a655" />
+    <link rel="stylesheet" type="text/css" href="../_static/styles/furo.css?v=7bdb33bb" />
+    <link rel="stylesheet" type="text/css" href="../_static/plot_directive.css" />
+    <link rel="stylesheet" type="text/css" href="../_static/copybutton.css?v=76b2166b" />
+    <link rel="stylesheet" type="text/css" href="../_static/sphinx-design.min.css?v=6a604523" />
+    <link rel="stylesheet" type="text/css" href="../_static/styles/furo-extensions.css?v=8dab3a3b" />
+    <link rel="stylesheet" type="text/css" href="../_static/custom.css?v=03637586" />
+    
+    
+
+
+<style>
+  body {
+    --color-code-background: #f2f2f2;
+  --color-code-foreground: #1e1e1e;
+  --color-brand-primary: #28A8C8;
+  --color-brand-content: #28A8C8;
+  --color-link: #28A8C8;
+  --color-link--hover: #FE5019;
+  --color-link--visited: #28A8C8;
+  
+  }
+  @media not print {
+    body[data-theme="dark"] {
+      --color-code-background: #202020;
+  --color-code-foreground: #d0d0d0;
+  --color-brand-primary: #28A8C8;
+  --color-brand-content: #28A8C8;
+  --color-link: #28A8C8;
+  --color-link--hover: #FE5019;
+  --color-link--visited: #28A8C8;
+  
+    }
+    @media (prefers-color-scheme: dark) {
+      body:not([data-theme="light"]) {
+        --color-code-background: #202020;
+  --color-code-foreground: #d0d0d0;
+  --color-brand-primary: #28A8C8;
+  --color-brand-content: #28A8C8;
+  --color-link: #28A8C8;
+  --color-link--hover: #FE5019;
+  --color-link--visited: #28A8C8;
+  
+      }
+    }
+  }
+</style></head>
+  <body>
+    
+    <script>
+      document.body.dataset.theme = localStorage.getItem("theme") || "auto";
+    </script>
+    
+
+<svg xmlns="http://www.w3.org/2000/svg" style="display: none;">
+  <symbol id="svg-toc" viewBox="0 0 24 24">
+    <title>Contents</title>
+    <svg stroke="currentColor" fill="currentColor" stroke-width="0" viewBox="0 0 1024 1024">
+      <path d="M408 442h480c4.4 0 8-3.6 8-8v-56c0-4.4-3.6-8-8-8H408c-4.4 0-8 3.6-8 8v56c0 4.4 3.6 8 8 8zm-8 204c0 4.4 3.6 8 8 8h480c4.4 0 8-3.6 8-8v-56c0-4.4-3.6-8-8-8H408c-4.4 0-8 3.6-8 8v56zm504-486H120c-4.4 0-8 3.6-8 8v56c0 4.4 3.6 8 8 8h784c4.4 0 8-3.6 8-8v-56c0-4.4-3.6-8-8-8zm0 632H120c-4.4 0-8 3.6-8 8v56c0 4.4 3.6 8 8 8h784c4.4 0 8-3.6 8-8v-56c0-4.4-3.6-8-8-8zM115.4 518.9L271.7 642c5.8 4.6 14.4.5 14.4-6.9V388.9c0-7.4-8.5-11.5-14.4-6.9L115.4 505.1a8.74 8.74 0 0 0 0 13.8z"/>
+    </svg>
+  </symbol>
+  <symbol id="svg-menu" viewBox="0 0 24 24">
+    <title>Menu</title>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather-menu">
+      <line x1="3" y1="12" x2="21" y2="12"></line>
+      <line x1="3" y1="6" x2="21" y2="6"></line>
+      <line x1="3" y1="18" x2="21" y2="18"></line>
+    </svg>
+  </symbol>
+  <symbol id="svg-arrow-right" viewBox="0 0 24 24">
+    <title>Expand</title>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather-chevron-right">
+      <polyline points="9 18 15 12 9 6"></polyline>
+    </svg>
+  </symbol>
+  <symbol id="svg-sun" viewBox="0 0 24 24">
+    <title>Light mode</title>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="1" stroke-linecap="round" stroke-linejoin="round" class="feather-sun">
+      <circle cx="12" cy="12" r="5"></circle>
+      <line x1="12" y1="1" x2="12" y2="3"></line>
+      <line x1="12" y1="21" x2="12" y2="23"></line>
+      <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+      <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+      <line x1="1" y1="12" x2="3" y2="12"></line>
+      <line x1="21" y1="12" x2="23" y2="12"></line>
+      <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+      <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+    </svg>
+  </symbol>
+  <symbol id="svg-moon" viewBox="0 0 24 24">
+    <title>Dark mode</title>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="1" stroke-linecap="round" stroke-linejoin="round" class="icon-tabler-moon">
+      <path stroke="none" d="M0 0h24v24H0z" fill="none" />
+      <path d="M12 3c.132 0 .263 0 .393 0a7.5 7.5 0 0 0 7.92 12.446a9 9 0 1 1 -8.313 -12.454z" />
+    </svg>
+  </symbol>
+  <symbol id="svg-sun-with-moon" viewBox="0 0 24 24">
+    <title>Auto light/dark, in light mode</title>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="1" stroke-linecap="round" stroke-linejoin="round"
+      class="icon-custom-derived-from-feather-sun-and-tabler-moon">
+      <path style="opacity: 50%" d="M 5.411 14.504 C 5.471 14.504 5.532 14.504 5.591 14.504 C 3.639 16.319 4.383 19.569 6.931 20.352 C 7.693 20.586 8.512 20.551 9.25 20.252 C 8.023 23.207 4.056 23.725 2.11 21.184 C 0.166 18.642 1.702 14.949 4.874 14.536 C 5.051 14.512 5.231 14.5 5.411 14.5 L 5.411 14.504 Z"/>
+      <line x1="14.5" y1="3.25" x2="14.5" y2="1.25"/>
+      <line x1="14.5" y1="15.85" x2="14.5" y2="17.85"/>
+      <line x1="10.044" y1="5.094" x2="8.63" y2="3.68"/>
+      <line x1="19" y1="14.05" x2="20.414" y2="15.464"/>
+      <line x1="8.2" y1="9.55" x2="6.2" y2="9.55"/>
+      <line x1="20.8" y1="9.55" x2="22.8" y2="9.55"/>
+      <line x1="10.044" y1="14.006" x2="8.63" y2="15.42"/>
+      <line x1="19" y1="5.05" x2="20.414" y2="3.636"/>
+      <circle cx="14.5" cy="9.55" r="3.6"/>
+    </svg>
+  </symbol>
+  <symbol id="svg-moon-with-sun" viewBox="0 0 24 24">
+    <title>Auto light/dark, in dark mode</title>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="1" stroke-linecap="round" stroke-linejoin="round"
+      class="icon-custom-derived-from-feather-sun-and-tabler-moon">
+      <path d="M 8.282 7.007 C 8.385 7.007 8.494 7.007 8.595 7.007 C 5.18 10.184 6.481 15.869 10.942 17.24 C 12.275 17.648 13.706 17.589 15 17.066 C 12.851 22.236 5.91 23.143 2.505 18.696 C -0.897 14.249 1.791 7.786 7.342 7.063 C 7.652 7.021 7.965 7 8.282 7 L 8.282 7.007 Z"/>
+      <line style="opacity: 50%" x1="18" y1="3.705" x2="18" y2="2.5"/>
+      <line style="opacity: 50%" x1="18" y1="11.295" x2="18" y2="12.5"/>
+      <line style="opacity: 50%" x1="15.316" y1="4.816" x2="14.464" y2="3.964"/>
+      <line style="opacity: 50%" x1="20.711" y1="10.212" x2="21.563" y2="11.063"/>
+      <line style="opacity: 50%" x1="14.205" y1="7.5" x2="13.001" y2="7.5"/>
+      <line style="opacity: 50%" x1="21.795" y1="7.5" x2="23" y2="7.5"/>
+      <line style="opacity: 50%" x1="15.316" y1="10.184" x2="14.464" y2="11.036"/>
+      <line style="opacity: 50%" x1="20.711" y1="4.789" x2="21.563" y2="3.937"/>
+      <circle style="opacity: 50%" cx="18" cy="7.5" r="2.169"/>
+    </svg>
+  </symbol>
+  <symbol id="svg-pencil" viewBox="0 0 24 24">
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="1" stroke-linecap="round" stroke-linejoin="round" class="icon-tabler-pencil-code">
+      <path d="M4 20h4l10.5 -10.5a2.828 2.828 0 1 0 -4 -4l-10.5 10.5v4" />
+      <path d="M13.5 6.5l4 4" />
+      <path d="M20 21l2 -2l-2 -2" />
+      <path d="M17 17l-2 2l2 2" />
+    </svg>
+  </symbol>
+  <symbol id="svg-eye" viewBox="0 0 24 24">
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="1" stroke-linecap="round" stroke-linejoin="round" class="icon-tabler-eye-code">
+      <path stroke="none" d="M0 0h24v24H0z" fill="none" />
+      <path d="M10 12a2 2 0 1 0 4 0a2 2 0 0 0 -4 0" />
+      <path
+        d="M11.11 17.958c-3.209 -.307 -5.91 -2.293 -8.11 -5.958c2.4 -4 5.4 -6 9 -6c3.6 0 6.6 2 9 6c-.21 .352 -.427 .688 -.647 1.008" />
+      <path d="M20 21l2 -2l-2 -2" />
+      <path d="M17 17l-2 2l2 2" />
+    </svg>
+  </symbol>
+</svg>
+
+<input type="checkbox" class="sidebar-toggle" name="__navigation" id="__navigation" aria-label="Toggle site navigation sidebar">
+<input type="checkbox" class="sidebar-toggle" name="__toc" id="__toc" aria-label="Toggle table of contents sidebar">
+<label class="overlay sidebar-overlay" for="__navigation"></label>
+<label class="overlay toc-overlay" for="__toc"></label>
+
+<a class="skip-to-content muted-link" href="#furo-main-content">Skip to content</a>
+
+
+
+<div class="page">
+  <header class="mobile-header">
+    <div class="header-left">
+      <label class="nav-overlay-icon" for="__navigation">
+        <span class="icon"><svg><use href="#svg-menu"></use></svg></span>
+      </label>
+    </div>
+    <div class="header-center">
+      <a href="../index.html"><div class="brand">LFKit Documentation</div></a>
+    </div>
+    <div class="header-right">
+      <div class="theme-toggle-container theme-toggle-header">
+        <button class="theme-toggle" aria-label="Toggle Light / Dark / Auto color theme">
+          <svg class="theme-icon-when-auto-light"><use href="#svg-sun-with-moon"></use></svg>
+          <svg class="theme-icon-when-auto-dark"><use href="#svg-moon-with-sun"></use></svg>
+          <svg class="theme-icon-when-dark"><use href="#svg-moon"></use></svg>
+          <svg class="theme-icon-when-light"><use href="#svg-sun"></use></svg>
+        </button>
+      </div>
+      <label class="toc-overlay-icon toc-header-icon" for="__toc">
+        <span class="icon"><svg><use href="#svg-toc"></use></svg></span>
+      </label>
+    </div>
+  </header>
+  <aside class="sidebar-drawer">
+    <div class="sidebar-container">
+      
+      <div class="sidebar-sticky"><a class="sidebar-brand" href="../index.html">
+  <div class="sidebar-logo-container">
+    <img class="sidebar-logo only-light" src="../_static/logos/lfkit_logo-icon.png" alt="Light Logo"/>
+    <img class="sidebar-logo only-dark" src="../_static/logos/lfkit_logo-icon.png" alt="Dark Logo"/>
+  </div>
+  
+  <span class="sidebar-brand-text">LFKit Documentation</span>
+  
+</a><form class="sidebar-search-container" method="get" action="../search.html" role="search">
+  <input class="sidebar-search" placeholder="Search" name="q" aria-label="Search">
+  <input type="hidden" name="check_keywords" value="yes">
+  <input type="hidden" name="area" value="default">
+</form>
+<div id="searchbox"></div><div class="sidebar-scroll"><div class="sidebar-tree">
+  <ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="../installation.html"> Installation</a></li>
+<li class="toctree-l1 current has-children"><a class="reference internal" href="index.html"> About LFKit</a><input aria-label="Toggle navigation of  About LFKit" checked="" class="toctree-checkbox" id="toctree-checkbox-1" name="toctree-checkbox-1" role="switch" type="checkbox"/><label for="toctree-checkbox-1"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="luminosity_functions_overview.html"> Luminosity function theory</a></li>
+<li class="toctree-l2"><a class="reference internal" href="conditional_lf_overview.html"> Conditional luminosity functions</a></li>
+<li class="toctree-l2 current current-page"><a class="current reference internal" href="#"> Population statistics and selection</a></li>
+<li class="toctree-l2"><a class="reference internal" href="corrections_overview.html"> Photometric Corrections</a></li>
+<li class="toctree-l2"><a class="reference internal" href="photometry_overview.html"> Photometry Overview</a></li>
+<li class="toctree-l2"><a class="reference internal" href="cosmology_overview.html"> Cosmology</a></li>
+<li class="toctree-l2"><a class="reference internal" href="parameters_overview.html"> Parameter evolution</a></li>
+</ul>
+</li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../examples/index.html"> Examples</a><input aria-label="Toggle navigation of  Examples" class="toctree-checkbox" id="toctree-checkbox-2" name="toctree-checkbox-2" role="switch" type="checkbox"/><label for="toctree-checkbox-2"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l2 has-children"><a class="reference internal" href="../examples/lf_models/index.html"> Luminosity function models</a><input aria-label="Toggle navigation of  Luminosity function models" class="toctree-checkbox" id="toctree-checkbox-3" name="toctree-checkbox-3" role="switch" type="checkbox"/><label for="toctree-checkbox-3"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l3"><a class="reference internal" href="../examples/lf_models/model_registry.html"> Available luminosity function models</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../examples/lf_models/schechter_models.html"> Schechter family models</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../examples/lf_models/saunders_models.html"> Saunders family models</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../examples/lf_models/non_parametric_models.html"> Non-parametric luminosity functions</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../examples/lf_models/gaussian_models.html"> Gaussian-like models</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../examples/lf_models/power_law_models.html"> Power-law models</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../examples/lf_models/composite_models.html"> Composite models</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../examples/parameter_evolution.html"> Parameter evolution</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../examples/conditional_luminosity_function.html"> Conditional luminosity functions</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../examples/magnitude_integrals.html"> Magnitude integrals</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../examples/magnitudes_and_luminosities.html"> Magnitudes and luminosities</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../examples/cosmology.html"> Cosmology</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../examples/redshift_density.html"> LF-weighted redshift density</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../examples/fractions.html"> Luminosity function fractions</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../examples/catalog_completeness.html"> Catalog completeness</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../examples/kcorrect_examples.html"> kcorrect examples</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../examples/kcorrect_grids.html"> k-correction grids</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../examples/poggianti_examples.html"> Poggianti (1997) examples</a></li>
+</ul>
+</li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../api/index.html">API reference</a><input aria-label="Toggle navigation of API reference" class="toctree-checkbox" id="toctree-checkbox-4" name="toctree-checkbox-4" role="switch" type="checkbox"/><label for="toctree-checkbox-4"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l2 has-children"><a class="reference internal" href="../api/generated/lfkit.html">lfkit</a><input aria-label="Toggle navigation of lfkit" class="toctree-checkbox" id="toctree-checkbox-5" name="toctree-checkbox-5" role="switch" type="checkbox"/><label for="toctree-checkbox-5"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l3 has-children"><a class="reference internal" href="../api/generated/lfkit.corrections.html">lfkit.corrections</a><input aria-label="Toggle navigation of lfkit.corrections" class="toctree-checkbox" id="toctree-checkbox-6" name="toctree-checkbox-6" role="switch" type="checkbox"/><label for="toctree-checkbox-6"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l4"><a class="reference internal" href="../api/generated/lfkit.corrections.color_anchors.html">lfkit.corrections.color_anchors</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../api/generated/lfkit.corrections.evaluators.html">lfkit.corrections.evaluators</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../api/generated/lfkit.corrections.filters.html">lfkit.corrections.filters</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../api/generated/lfkit.corrections.kcorrect_backend.html">lfkit.corrections.kcorrect_backend</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../api/generated/lfkit.corrections.kcorrect_from_color.html">lfkit.corrections.kcorrect_from_color</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../api/generated/lfkit.corrections.kcorrect_grids.html">lfkit.corrections.kcorrect_grids</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../api/generated/lfkit.corrections.poggianti1997.html">lfkit.corrections.poggianti1997</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../api/generated/lfkit.corrections.responses.html">lfkit.corrections.responses</a></li>
+</ul>
+</li>
+<li class="toctree-l3 has-children"><a class="reference internal" href="../api/generated/lfkit.cosmology.html">lfkit.cosmology</a><input aria-label="Toggle navigation of lfkit.cosmology" class="toctree-checkbox" id="toctree-checkbox-7" name="toctree-checkbox-7" role="switch" type="checkbox"/><label for="toctree-checkbox-7"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l4"><a class="reference internal" href="../api/generated/lfkit.cosmology.background.html">lfkit.cosmology.background</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../api/generated/lfkit.cosmology.distances.html">lfkit.cosmology.distances</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../api/generated/lfkit.cosmology.times.html">lfkit.cosmology.times</a></li>
+</ul>
+</li>
+<li class="toctree-l3 has-children"><a class="reference internal" href="../api/generated/lfkit.lf.html">lfkit.lf</a><input aria-label="Toggle navigation of lfkit.lf" class="toctree-checkbox" id="toctree-checkbox-8" name="toctree-checkbox-8" role="switch" type="checkbox"/><label for="toctree-checkbox-8"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l4"><a class="reference internal" href="../api/generated/lfkit.lf.completeness.html">lfkit.lf.completeness</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../api/generated/lfkit.lf.conditional.html">lfkit.lf.conditional</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../api/generated/lfkit.lf.conditional_integrals.html">lfkit.lf.conditional_integrals</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../api/generated/lfkit.lf.fractions.html">lfkit.lf.fractions</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../api/generated/lfkit.lf.integrals.html">lfkit.lf.integrals</a></li>
+<li class="toctree-l4 has-children"><a class="reference internal" href="../api/generated/lfkit.lf.models.html">lfkit.lf.models</a><input aria-label="Toggle navigation of lfkit.lf.models" class="toctree-checkbox" id="toctree-checkbox-9" name="toctree-checkbox-9" role="switch" type="checkbox"/><label for="toctree-checkbox-9"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l5"><a class="reference internal" href="../api/generated/lfkit.lf.models.cacciato.html">lfkit.lf.models.cacciato</a></li>
+<li class="toctree-l5"><a class="reference internal" href="../api/generated/lfkit.lf.models.composite.html">lfkit.lf.models.composite</a></li>
+<li class="toctree-l5"><a class="reference internal" href="../api/generated/lfkit.lf.models.gaussian.html">lfkit.lf.models.gaussian</a></li>
+<li class="toctree-l5"><a class="reference internal" href="../api/generated/lfkit.lf.models.modifiers.html">lfkit.lf.models.modifiers</a></li>
+<li class="toctree-l5"><a class="reference internal" href="../api/generated/lfkit.lf.models.non_parametric.html">lfkit.lf.models.non_parametric</a></li>
+<li class="toctree-l5"><a class="reference internal" href="../api/generated/lfkit.lf.models.power_law.html">lfkit.lf.models.power_law</a></li>
+<li class="toctree-l5"><a class="reference internal" href="../api/generated/lfkit.lf.models.saunders.html">lfkit.lf.models.saunders</a></li>
+<li class="toctree-l5"><a class="reference internal" href="../api/generated/lfkit.lf.models.schechter.html">lfkit.lf.models.schechter</a></li>
+</ul>
+</li>
+<li class="toctree-l4"><a class="reference internal" href="../api/generated/lfkit.lf.redshift_density.html">lfkit.lf.redshift_density</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../api/generated/lfkit.lf.registry.html">lfkit.lf.registry</a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="../api/generated/lfkit.models.html">lfkit.models</a></li>
+<li class="toctree-l3 has-children"><a class="reference internal" href="../api/generated/lfkit.parameters.html">lfkit.parameters</a><input aria-label="Toggle navigation of lfkit.parameters" class="toctree-checkbox" id="toctree-checkbox-10" name="toctree-checkbox-10" role="switch" type="checkbox"/><label for="toctree-checkbox-10"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l4"><a class="reference internal" href="../api/generated/lfkit.parameters.evolution.html">lfkit.parameters.evolution</a></li>
+</ul>
+</li>
+<li class="toctree-l3 has-children"><a class="reference internal" href="../api/generated/lfkit.photometry.html">lfkit.photometry</a><input aria-label="Toggle navigation of lfkit.photometry" class="toctree-checkbox" id="toctree-checkbox-11" name="toctree-checkbox-11" role="switch" type="checkbox"/><label for="toctree-checkbox-11"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l4"><a class="reference internal" href="../api/generated/lfkit.photometry.fluxes.html">lfkit.photometry.fluxes</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../api/generated/lfkit.photometry.luminosities.html">lfkit.photometry.luminosities</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../api/generated/lfkit.photometry.magnitudes.html">lfkit.photometry.magnitudes</a></li>
+</ul>
+</li>
+<li class="toctree-l3 has-children"><a class="reference internal" href="../api/generated/lfkit.utils.html">lfkit.utils</a><input aria-label="Toggle navigation of lfkit.utils" class="toctree-checkbox" id="toctree-checkbox-12" name="toctree-checkbox-12" role="switch" type="checkbox"/><label for="toctree-checkbox-12"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l4"><a class="reference internal" href="../api/generated/lfkit.utils.evaluators.html">lfkit.utils.evaluators</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../api/generated/lfkit.utils.integrators.html">lfkit.utils.integrators</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../api/generated/lfkit.utils.interpolation.html">lfkit.utils.interpolation</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../api/generated/lfkit.utils.io.html">lfkit.utils.io</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../api/generated/lfkit.utils.numerics.html">lfkit.utils.numerics</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../api/generated/lfkit.utils.types.html">lfkit.utils.types</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../api/generated/lfkit.utils.units.html">lfkit.utils.units</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../api/generated/lfkit.utils.validators.html">lfkit.utils.validators</a></li>
+</ul>
+</li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../references.html"> References</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../citation.html"> Citation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../contributing.html"> Contributing</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../license.html"> License</a></li>
+</ul>
+
+</div>
+</div>
+
+      </div>
+      
+    </div>
+  </aside>
+  <div class="main">
+    <div class="content">
+      <div class="article-container">
+        <a href="#" class="back-to-top muted-link">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+            <path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8v12z"></path>
+          </svg>
+          <span>Back to top</span>
+        </a>
+        <div class="content-icon-container">
+          <div class="view-this-page">
+  <a class="muted-link" href="https://github.com/cosmology-kit/lfkit/blob/main/docs/about/population_statistics_overview.rst?plain=true" title="View this page">
+    <svg><use href="#svg-eye"></use></svg>
+    <span class="visually-hidden">View this page</span>
+  </a>
+</div><div class="edit-this-page">
+  <a class="muted-link" href="https://github.com/cosmology-kit/lfkit/edit/main/docs/about/population_statistics_overview.rst" rel="edit" title="Edit this page">
+    <svg><use href="#svg-pencil"></use></svg>
+    <span class="visually-hidden">Edit this page</span>
+  </a>
+</div><div class="theme-toggle-container theme-toggle-content">
+            <button class="theme-toggle" aria-label="Toggle Light / Dark / Auto color theme">
+              <svg class="theme-icon-when-auto-light"><use href="#svg-sun-with-moon"></use></svg>
+              <svg class="theme-icon-when-auto-dark"><use href="#svg-moon-with-sun"></use></svg>
+              <svg class="theme-icon-when-dark"><use href="#svg-moon"></use></svg>
+              <svg class="theme-icon-when-light"><use href="#svg-sun"></use></svg>
+            </button>
+          </div>
+          <label class="toc-overlay-icon toc-content-icon" for="__toc">
+            <span class="icon"><svg><use href="#svg-toc"></use></svg></span>
+          </label>
+        </div>
+        <article role="main" id="furo-main-content">
+          <section id="lfkitlogo-population-statistics-and-selection">
+<h1><a class="reference internal" href="../_images/lfkit_logo-icon.png"><img alt="LFKit logo" src="../_images/lfkit_logo-icon.png" style="width: 50px;" /></a> Population statistics and selection<a class="headerlink" href="#lfkitlogo-population-statistics-and-selection" title="Link to this heading"><span>#</span></a></h1>
+<p>Luminosity functions provide a common mathematical framework
+for predicting galaxy abundances, luminosity densities,
+population fractions, catalog completeness, and redshift
+distributions.</p>
+<p>These quantities are obtained by integrating luminosity
+functions over physically motivated magnitude intervals,
+optionally including selection probabilities or other weights.</p>
+<p>The underlying luminosity function models are described in
+<a class="reference internal" href="luminosity_functions_overview.html"><span class="doc"> Luminosity function theory</span></a>.</p>
+<section id="integrated-number-density">
+<h2>Integrated number density<a class="headerlink" href="#integrated-number-density" title="Link to this heading"><span>#</span></a></h2>
+<p>Let <span class="math notranslate nohighlight">\(\Phi_M(M,z)\)</span> denote the galaxy luminosity function
+per unit absolute magnitude.</p>
+<p>The comoving number density within a finite magnitude interval is</p>
+<div class="math-wrapper docutils container">
+<div class="math notranslate nohighlight">
+\[n_{\mathrm{gal}}(z)
+=
+\int_{M_{\mathrm{bright}}(z)}^{M_{\mathrm{faint}}(z)}
+\Phi_M(M,z)\,\mathrm{d}M.\]</div>
+</div>
+<p>For a luminosity function expressed in units of
+<span class="math notranslate nohighlight">\(\mathrm{Mpc}^{-3}\,\mathrm{mag}^{-1}\)</span>,
+the integrated number density has units of
+<span class="math notranslate nohighlight">\(\mathrm{Mpc}^{-3}\)</span>.</p>
+<p>The volume convention is inherited from the luminosity function.</p>
+<p>LFKit does not automatically convert between physical and
+Hubble-scaled volume units.</p>
+<p>The magnitude boundaries may be constant or redshift dependent.</p>
+<p>Because smaller absolute magnitudes correspond to brighter
+galaxies, a nonempty magnitude interval satisfies</p>
+<div class="math-wrapper docutils container">
+<div class="math notranslate nohighlight">
+\[M_{\mathrm{bright}} &lt; M_{\mathrm{faint}}.\]</div>
+</div>
+<p>The generic number-density integration interface returns zero
+for empty or reversed intervals.</p>
+<p>The corresponding interface is
+<code class="xref py py-func docutils literal notranslate"><span class="pre">lfkit.lf.integrated_number_density()</span></code>.</p>
+</section>
+<section id="general-weighted-integrals">
+<h2>General weighted integrals<a class="headerlink" href="#general-weighted-integrals" title="Link to this heading"><span>#</span></a></h2>
+<p>A magnitude-dependent observable or statistical weight can
+be incorporated through</p>
+<div class="math-wrapper docutils container">
+<div class="math notranslate nohighlight">
+\[I_w(z)
+=
+\int_{M_{\mathrm{bright}}}^{M_{\mathrm{faint}}}
+w(M,z)\Phi_M(M,z)\,\mathrm{d}M.\]</div>
+</div>
+<p>The weight may depend on absolute magnitude, redshift,
+or both.</p>
+<p>Examples include relative luminosity, selection probability,
+galaxy properties, and statistical weights.</p>
+<p>The units of the weighted integral are determined by the
+units of the luminosity function and the weight.</p>
+<p>For a constant weight,</p>
+<div class="math-wrapper docutils container">
+<div class="math notranslate nohighlight">
+\[w(M,z)=w_0,\]</div>
+</div>
+<p>the weighted integral reduces to</p>
+<div class="math-wrapper docutils container">
+<div class="math notranslate nohighlight">
+\[I_w(z)=w_0n_{\mathrm{gal}}(z).\]</div>
+</div>
+<p>The general weighting interface accepts finite positive,
+negative, and zero weights.</p>
+<p>Consequently, a general weighted integral need not represent
+a physical number density or probability.</p>
+<p>The corresponding interface is
+<code class="xref py py-func docutils literal notranslate"><span class="pre">lfkit.lf.lf_weighted_integral()</span></code>.</p>
+<section id="linearity-of-population-integrals">
+<h3>Linearity of population integrals<a class="headerlink" href="#linearity-of-population-integrals" title="Link to this heading"><span>#</span></a></h3>
+<p>For a composite luminosity function,</p>
+<div class="math-wrapper docutils container">
+<div class="math notranslate nohighlight">
+\[\Phi_M(M,z)
+=
+\sum_i\Phi_{M,i}(M,z),\]</div>
+</div>
+<p>integration is linear,</p>
+<div class="math-wrapper docutils container">
+<div class="math notranslate nohighlight">
+\[I_w(z)
+=
+\sum_i
+\int
+w(M,z)\Phi_{M,i}(M,z)\,\mathrm{d}M.\]</div>
+</div>
+<p>If different populations have different weights, the total
+weighted statistic instead becomes</p>
+<div class="math-wrapper docutils container">
+<div class="math notranslate nohighlight">
+\[I_{\mathrm{tot}}(z)
+=
+\sum_i
+\int
+w_i(M,z)\Phi_{M,i}(M,z)\,\mathrm{d}M.\]</div>
+</div>
+<p>This distinction is important when galaxy populations have
+different selection probabilities, luminosity-dependent
+properties, or photometric corrections.</p>
+</section>
+</section>
+<section id="luminosity-density">
+<h2>Luminosity density<a class="headerlink" href="#luminosity-density" title="Link to this heading"><span>#</span></a></h2>
+<p>The luminosity associated with an absolute magnitude is
+defined relative to a reference luminosity,</p>
+<div class="math-wrapper docutils container">
+<div class="math notranslate nohighlight">
+\[\ell(M)
+\equiv
+\frac{L(M)}{L_{\mathrm{ref}}}
+=
+10^{-0.4(M-M_{\mathrm{ref}})}.\]</div>
+</div>
+<p>The reference magnitude determines the reference luminosity
+used to express the dimensionless luminosity ratio.</p>
+<p>The reference magnitude and galaxy magnitudes must use
+the same photometric band, magnitude system, and Hubble
+scaling convention.</p>
+<p>The relative luminosity density is</p>
+<div class="math-wrapper docutils container">
+<div class="math notranslate nohighlight">
+\[j_{\mathrm{rel}}(z)
+=
+\int_{M_{\mathrm{bright}}}^{M_{\mathrm{faint}}}
+\ell(M)\Phi_M(M,z)\,\mathrm{d}M.\]</div>
+</div>
+<p>The corresponding physical luminosity density is</p>
+<div class="math-wrapper docutils container">
+<div class="math notranslate nohighlight">
+\[j_L(z)=L_{\mathrm{ref}}j_{\mathrm{rel}}(z).\]</div>
+</div>
+<p>For example, choosing the solar absolute magnitude in the
+appropriate photometric band as the reference magnitude
+gives luminosities in solar luminosity units, provided the
+magnitude and luminosity conventions are consistent.</p>
+<p>The default reference magnitude of zero does not automatically
+correspond to a solar luminosity unit.</p>
+<p>The relevant interfaces are</p>
+<ul class="simple">
+<li><p><code class="xref py py-func docutils literal notranslate"><span class="pre">lfkit.lf.luminosity_weight()</span></code></p></li>
+<li><p><code class="xref py py-func docutils literal notranslate"><span class="pre">lfkit.lf.integrated_luminosity_density()</span></code></p></li>
+</ul>
+<section id="mean-luminosity">
+<h3>Mean luminosity<a class="headerlink" href="#mean-luminosity" title="Link to this heading"><span>#</span></a></h3>
+<p>The number-weighted mean relative luminosity is</p>
+<div class="math-wrapper docutils container">
+<div class="math notranslate nohighlight">
+\[\langle\ell\rangle(z)
+=
+\frac{
+    \displaystyle\int
+    \ell(M)\Phi_M(M,z)\,\mathrm{d}M
+}{
+    \displaystyle\int
+    \Phi_M(M,z)\,\mathrm{d}M
+}.\]</div>
+</div>
+<p>Equivalently,</p>
+<div class="math-wrapper docutils container">
+<div class="math notranslate nohighlight">
+\[\langle\ell\rangle(z)
+=
+\frac{j_{\mathrm{rel}}(z)}{n_{\mathrm{gal}}(z)}.\]</div>
+</div>
+<p>The physical mean luminosity is obtained by multiplying
+the result by the reference luminosity.</p>
+<p>LFKit returns zero wherever the integrated number density
+is zero.</p>
+<p>This is a numerical convention for an undefined population
+mean rather than a physical statement about galaxy luminosity.</p>
+<p>The corresponding interface is
+<code class="xref py py-func docutils literal notranslate"><span class="pre">lfkit.lf.mean_luminosity()</span></code>.</p>
+</section>
+<section id="general-luminosity-moments">
+<h3>General luminosity moments<a class="headerlink" href="#general-luminosity-moments" title="Link to this heading"><span>#</span></a></h3>
+<p>Higher-order luminosity moments can be expressed as</p>
+<div class="math-wrapper docutils container">
+<div class="math notranslate nohighlight">
+\[J_k(z)
+=
+\int
+\ell(M)^k\Phi_M(M,z)\,\mathrm{d}M.\]</div>
+</div>
+<p>The zeroth moment is the number density,</p>
+<div class="math-wrapper docutils container">
+<div class="math notranslate nohighlight">
+\[J_0(z)=n_{\mathrm{gal}}(z),\]</div>
+</div>
+<p>while the first moment is the relative luminosity density,</p>
+<div class="math-wrapper docutils container">
+<div class="math notranslate nohighlight">
+\[J_1(z)=j_{\mathrm{rel}}(z).\]</div>
+</div>
+<p>For a population with finite and positive number density,
+and provided the corresponding luminosity moment exists,
+the normalized moments are</p>
+<div class="math-wrapper docutils container">
+<div class="math notranslate nohighlight">
+\[\langle\ell^k\rangle(z)
+=
+\frac{J_k(z)}{J_0(z)}.\]</div>
+</div>
+<p>Provided the first and second luminosity moments are finite,
+the luminosity variance is</p>
+<div class="math-wrapper docutils container">
+<div class="math notranslate nohighlight">
+\[\operatorname{Var}(\ell)
+=
+\frac{J_2}{J_0}
+-
+\left(\frac{J_1}{J_0}\right)^2.\]</div>
+</div>
+<p>These are general theoretical weighted-integral identities.</p>
+<p>LFKit provides the generic weighting interface rather than
+separate specialized functions for every moment.</p>
+</section>
+<section id="sensitivity-to-faint-galaxies">
+<h3>Sensitivity to faint galaxies<a class="headerlink" href="#sensitivity-to-faint-galaxies" title="Link to this heading"><span>#</span></a></h3>
+<p>For a Schechter luminosity function, the faint-end behavior
+in luminosity space is</p>
+<div class="math-wrapper docutils container">
+<div class="math notranslate nohighlight">
+\[\Phi_L(L)\propto L^\alpha.\]</div>
+</div>
+<p>The faint-end contribution to the moment of order
+<span class="math notranslate nohighlight">\(k\)</span> scales as</p>
+<div class="math-wrapper docutils container">
+<div class="math notranslate nohighlight">
+\[J_k
+\propto
+\int_0^{L_{\max}}L^{\alpha+k}\,\mathrm{d}L.\]</div>
+</div>
+<p>This integral converges at zero luminosity only when</p>
+<div class="math-wrapper docutils container">
+<div class="math notranslate nohighlight">
+\[\alpha+k+1&gt;0.\]</div>
+</div>
+<p>The unrestricted number density therefore requires</p>
+<div class="math-wrapper docutils container">
+<div class="math notranslate nohighlight">
+\[\alpha&gt;-1,\]</div>
+</div>
+<p>whereas the unrestricted luminosity density requires</p>
+<div class="math-wrapper docutils container">
+<div class="math notranslate nohighlight">
+\[\alpha&gt;-2.\]</div>
+</div>
+<p>A galaxy population may have a finite total luminosity density
+while its extrapolated total number density diverges.</p>
+<p>Finite magnitude boundaries are consequently an important
+part of the physical population definition.</p>
+<p>For the standard Schechter luminosity function
+introduced by <span class="bibtex-citation" id="id1">Schechter [<a class="reference internal" href="../references.html#id2" title="P. Schechter. An analytic expression for the luminosity function for galaxies. The Astrophysical Journal, 203:297–306, 1976. URL: https://ui.adsabs.harvard.edu/abs/1976ApJ...203..297S, doi:10.1086/154079.">1976</a>]</span>, the unrestricted
+relative luminosity moment has the analytical expression</p>
+<div class="math-wrapper docutils container">
+<div class="math notranslate nohighlight">
+\[J_k(z)
+=
+\phi_\star(z)
+\left(\frac{L_\star(z)}{L_{\mathrm{ref}}}\right)^k
+\Gamma(\alpha(z)+k+1),\]</div>
+</div>
+<p>provided <span class="math notranslate nohighlight">\(\alpha(z)+k+1&gt;0\)</span>.</p>
+<p>The unrestricted number density is therefore</p>
+<div class="math-wrapper docutils container">
+<div class="math notranslate nohighlight">
+\[n_{\mathrm{gal}}(z)
+=
+\phi_\star(z)\Gamma(\alpha(z)+1),\]</div>
+</div>
+<p>while the physical luminosity density is</p>
+<div class="math-wrapper docutils container">
+<div class="math notranslate nohighlight">
+\[j_L(z)
+=
+\phi_\star(z)L_\star(z)\Gamma(\alpha(z)+2).\]</div>
+</div>
+<p>These analytical results provide reference limits for
+numerically integrated luminosity functions.</p>
+</section>
+</section>
+<section id="population-fractions">
+<h2>Population fractions<a class="headerlink" href="#population-fractions" title="Link to this heading"><span>#</span></a></h2>
+<p>Suppose a luminosity function describes a selected galaxy
+population and another describes the total population.</p>
+<p>Their integrated number densities over a common magnitude
+interval are</p>
+<div class="math-wrapper docutils container">
+<div class="math notranslate nohighlight">
+\[n_{\mathrm{pop}}(z)
+=
+\int
+\Phi_{\mathrm{pop},M}(M,z)\,\mathrm{d}M,\]</div>
+</div>
+<p>and</p>
+<div class="math-wrapper docutils container">
+<div class="math notranslate nohighlight">
+\[n_{\mathrm{tot}}(z)
+=
+\int
+\Phi_{\mathrm{tot},M}(M,z)\,\mathrm{d}M.\]</div>
+</div>
+<p>The population fraction is</p>
+<div class="math-wrapper docutils container">
+<div class="math notranslate nohighlight">
+\[f_{\mathrm{pop}}(z)
+=
+\frac{n_{\mathrm{pop}}(z)}{n_{\mathrm{tot}}(z)}.\]</div>
+</div>
+<p>The complementary population fraction is</p>
+<div class="math-wrapper docutils container">
+<div class="math notranslate nohighlight">
+\[f_{\mathrm{comp}}(z)
+=
+\frac{
+    n_{\mathrm{tot}}(z)-n_{\mathrm{pop}}(z)
+}{n_{\mathrm{tot}}(z)}.\]</div>
+</div>
+<p>For positive total number density,</p>
+<div class="math-wrapper docutils container">
+<div class="math notranslate nohighlight">
+\[f_{\mathrm{comp}}(z)=1-f_{\mathrm{pop}}(z).\]</div>
+</div>
+<p>Both fractions return zero wherever the total number
+density is zero.</p>
+<p>A physically consistent population decomposition requires
+the selected population to be a subset of the total population.</p>
+<p>For luminosity functions defined using the same photometric
+and population conventions, this requires</p>
+<div class="math-wrapper docutils container">
+<div class="math notranslate nohighlight">
+\[0\leq\Phi_{\mathrm{pop},M}(M,z)
+\leq\Phi_{\mathrm{tot},M}(M,z).\]</div>
+</div>
+<p>For a finite and positive total number density, the
+corresponding population fraction satisfies</p>
+<div class="math-wrapper docutils container">
+<div class="math notranslate nohighlight">
+\[0\leq f_{\mathrm{pop}}(z)\leq1.\]</div>
+</div>
+<p>Independently calibrated luminosity functions need not
+automatically satisfy this condition.</p>
+<p>LFKit does not clip population fractions to the interval
+between zero and one.</p>
+<p>Fractions outside this interval may indicate inconsistent
+population models or numerical integration errors.</p>
+<p>The relevant interfaces are</p>
+<ul class="simple">
+<li><p><code class="xref py py-func docutils literal notranslate"><span class="pre">lfkit.lf.fraction()</span></code></p></li>
+<li><p><code class="xref py py-func docutils literal notranslate"><span class="pre">lfkit.lf.complement_fraction()</span></code></p></li>
+</ul>
+<section id="red-and-blue-galaxy-populations">
+<h3>Red and blue galaxy populations<a class="headerlink" href="#red-and-blue-galaxy-populations" title="Link to this heading"><span>#</span></a></h3>
+<p>For a population partitioned into mutually exclusive red
+and blue galaxy populations,</p>
+<div class="math-wrapper docutils container">
+<div class="math notranslate nohighlight">
+\[\Phi_{\mathrm{tot},M}
+=
+\Phi_{\mathrm{red},M}
++
+\Phi_{\mathrm{blue},M}.\]</div>
+</div>
+<p>The corresponding number densities satisfy</p>
+<div class="math-wrapper docutils container">
+<div class="math notranslate nohighlight">
+\[n_{\mathrm{tot}}
+=
+n_{\mathrm{red}}+n_{\mathrm{blue}}.\]</div>
+</div>
+<p>The red and blue fractions are</p>
+<div class="math-wrapper docutils container">
+<div class="math notranslate nohighlight">
+\[f_{\mathrm{red}}
+=
+\frac{n_{\mathrm{red}}}
+{n_{\mathrm{red}}+n_{\mathrm{blue}}},\]</div>
+</div>
+<p>and</p>
+<div class="math-wrapper docutils container">
+<div class="math notranslate nohighlight">
+\[f_{\mathrm{blue}}
+=
+\frac{n_{\mathrm{blue}}}
+{n_{\mathrm{red}}+n_{\mathrm{blue}}}.\]</div>
+</div>
+<p>For a nonempty population,</p>
+<div class="math-wrapper docutils container">
+<div class="math notranslate nohighlight">
+\[f_{\mathrm{red}}+f_{\mathrm{blue}}=1.\]</div>
+</div>
+<p>The paired red and blue interface constructs the total
+number density from the sum of the two supplied populations.</p>
+<p>Alternatively, the individual red and blue fraction
+interfaces accept an independently supplied total luminosity
+function.</p>
+<p>The individual blue fraction interface requires a blue
+luminosity function, rather than inferring the blue population
+from a red luminosity function.</p>
+<p>The complementary fraction interface can be used when only
+the red and total luminosity functions are available.</p>
+<p>The relevant interfaces are</p>
+<ul class="simple">
+<li><p><code class="xref py py-func docutils literal notranslate"><span class="pre">lfkit.lf.red_fraction()</span></code></p></li>
+<li><p><code class="xref py py-func docutils literal notranslate"><span class="pre">lfkit.lf.blue_fraction()</span></code></p></li>
+<li><p><code class="xref py py-func docutils literal notranslate"><span class="pre">lfkit.lf.red_blue()</span></code></p></li>
+<li><p><code class="xref py py-func docutils literal notranslate"><span class="pre">lfkit.lf.population_densities()</span></code></p></li>
+</ul>
+</section>
+<section id="magnitude-dependent-population-composition">
+<h3>Magnitude-dependent population composition<a class="headerlink" href="#magnitude-dependent-population-composition" title="Link to this heading"><span>#</span></a></h3>
+<p>Population fractions generally depend on the magnitude
+interval used to define the sample.</p>
+<p>For a threshold-selected population,</p>
+<div class="math-wrapper docutils container">
+<div class="math notranslate nohighlight">
+\[f_{\mathrm{pop}}(z;M_{\mathrm{lim}})
+=
+\frac{
+    \displaystyle\int_{M_{\mathrm{bright}}}^{M_{\mathrm{lim}}}
+    \Phi_{\mathrm{pop},M}(M,z)\,\mathrm{d}M
+}{
+    \displaystyle\int_{M_{\mathrm{bright}}}^{M_{\mathrm{lim}}}
+    \Phi_{\mathrm{tot},M}(M,z)\,\mathrm{d}M
+}.\]</div>
+</div>
+<p>Different luminosity function shapes can produce a
+redshift-dependent observed population fraction even when
+the underlying luminosity functions do not evolve.</p>
+<p>This occurs because an apparent magnitude selection generally
+corresponds to a redshift-dependent absolute magnitude interval.</p>
+<p>Observed changes in population composition therefore need
+not arise exclusively from physical galaxy evolution.</p>
+</section>
+</section>
+<section id="magnitude-window-selection">
+<h2>Magnitude-window selection<a class="headerlink" href="#magnitude-window-selection" title="Link to this heading"><span>#</span></a></h2>
+<p>A magnitude selection fraction describes the fraction of
+a single luminosity function contained within a selected
+magnitude interval.</p>
+<p>Let the reference interval be</p>
+<div class="math-wrapper docutils container">
+<div class="math notranslate nohighlight">
+\[[M_{\mathrm{tot,b}},M_{\mathrm{tot,f}}],\]</div>
+</div>
+<p>and the selected interval be</p>
+<div class="math-wrapper docutils container">
+<div class="math notranslate nohighlight">
+\[[M_{\mathrm{sel,b}},M_{\mathrm{sel,f}}].\]</div>
+</div>
+<p>The selection fraction is</p>
+<div class="math-wrapper docutils container">
+<div class="math notranslate nohighlight">
+\[f_{\mathrm{sel}}(z)
+=
+\frac{
+    \displaystyle
+    \int_{M_{\mathrm{sel,b}}}^{M_{\mathrm{sel,f}}}
+    \Phi_M(M,z)\,\mathrm{d}M
+}{
+    \displaystyle
+    \int_{M_{\mathrm{tot,b}}}^{M_{\mathrm{tot,f}}}
+    \Phi_M(M,z)\,\mathrm{d}M
+}.\]</div>
+</div>
+<p>Every nonempty selected interval must be contained within
+its corresponding reference interval.</p>
+<p>Empty selected intervals return zero.</p>
+<p>A zero reference number density also produces a zero
+selection fraction.</p>
+<p>Unlike a population fraction, this statistic compares
+different magnitude intervals of the same luminosity
+function.</p>
+<p>The corresponding interface is
+<code class="xref py py-func docutils literal notranslate"><span class="pre">lfkit.lf.selection_fraction()</span></code>.</p>
+<section id="cumulative-number-densities">
+<h3>Cumulative number densities<a class="headerlink" href="#cumulative-number-densities" title="Link to this heading"><span>#</span></a></h3>
+<p>The cumulative number density brighter than a threshold
+within a finite reference interval is</p>
+<div class="math-wrapper docutils container">
+<div class="math notranslate nohighlight">
+\[n_{\mathrm{bright}}(z)
+=
+\int_{M_{\mathrm{bright}}}
+     ^{\min(M_{\mathrm{thr}},M_{\mathrm{faint}})}
+\Phi_M(M,z)\,\mathrm{d}M.\]</div>
+</div>
+<p>The cumulative number density fainter than the threshold is</p>
+<div class="math-wrapper docutils container">
+<div class="math notranslate nohighlight">
+\[n_{\mathrm{faint}}(z)
+=
+\int_{\max(M_{\mathrm{thr}},M_{\mathrm{bright}})}
+     ^{M_{\mathrm{faint}}}
+\Phi_M(M,z)\,\mathrm{d}M.\]</div>
+</div>
+<p>An interval whose upper boundary does not exceed its lower
+boundary contributes zero.</p>
+<p>These two populations partition the reference magnitude
+interval.</p>
+<p>Their exact integrals satisfy</p>
+<div class="math-wrapper docutils container">
+<div class="math notranslate nohighlight">
+\[n_{\mathrm{bright}}+n_{\mathrm{faint}}
+=
+n_{\mathrm{tot}}.\]</div>
+</div>
+<p>The corresponding cumulative selection fractions are</p>
+<div class="math-wrapper docutils container">
+<div class="math notranslate nohighlight">
+\[S_{\mathrm{bright}}(z)
+=
+\frac{n_{\mathrm{bright}}(z)}{n_{\mathrm{tot}}(z)},\]</div>
+</div>
+<p>and</p>
+<div class="math-wrapper docutils container">
+<div class="math notranslate nohighlight">
+\[S_{\mathrm{faint}}(z)
+=
+\frac{n_{\mathrm{faint}}(z)}{n_{\mathrm{tot}}(z)}.\]</div>
+</div>
+<p>For a finite and positive reference number density,
+the complementary cumulative selection fractions satisfy</p>
+<div class="math-wrapper docutils container">
+<div class="math notranslate nohighlight">
+\[S_{\mathrm{bright}}(z)
++
+S_{\mathrm{faint}}(z)
+=
+1.\]</div>
+</div>
+<p>The identity applies to the exact integrals. Numerical
+integration over independently constructed magnitude grids
+may introduce small differences.</p>
+<p>The relevant interfaces are</p>
+<ul class="simple">
+<li><p><code class="xref py py-func docutils literal notranslate"><span class="pre">lfkit.lf.cumulative_number_density()</span></code></p></li>
+<li><p><code class="xref py py-func docutils literal notranslate"><span class="pre">lfkit.lf.cumulative_selection_function()</span></code></p></li>
+</ul>
+</section>
+</section>
+<section id="probabilistic-selection">
+<h2>Probabilistic selection<a class="headerlink" href="#probabilistic-selection" title="Link to this heading"><span>#</span></a></h2>
+<p>A more general galaxy selection is described by a probability</p>
+<div class="math-wrapper docutils container">
+<div class="math notranslate nohighlight">
+\[0\leq S(M,z)\leq 1.\]</div>
+</div>
+<p>The expected selected luminosity function is</p>
+<div class="math-wrapper docutils container">
+<div class="math notranslate nohighlight">
+\[\Phi_{\mathrm{sel},M}(M,z)
+=
+S(M,z)\Phi_M(M,z).\]</div>
+</div>
+<p>The corresponding selected number density is</p>
+<div class="math-wrapper docutils container">
+<div class="math notranslate nohighlight">
+\[n_{\mathrm{sel}}(z)
+=
+\int
+S(M,z)\Phi_M(M,z)\,\mathrm{d}M.\]</div>
+</div>
+<p>For a nonnegative luminosity function,</p>
+<div class="math-wrapper docutils container">
+<div class="math notranslate nohighlight">
+\[0\leq n_{\mathrm{sel}}(z)\leq n_{\mathrm{tot}}(z).\]</div>
+</div>
+<p>The expected rejected number density is</p>
+<div class="math-wrapper docutils container">
+<div class="math notranslate nohighlight">
+\[n_{\mathrm{rej}}(z)
+=
+\int
+[1-S(M,z)]\Phi_M(M,z)\,\mathrm{d}M.\]</div>
+</div>
+<p>The exact selected and rejected integrals sum to the
+total number density.</p>
+<p>Unlike the generic weighted-integral interface, the
+selection-weighted interface requires finite weights
+between zero and one.</p>
+<p>The corresponding interface is
+<code class="xref py py-func docutils literal notranslate"><span class="pre">lfkit.lf.selection_weighted_number_density()</span></code>.</p>
+<section id="sharp-magnitude-selection">
+<h3>Sharp magnitude selection<a class="headerlink" href="#sharp-magnitude-selection" title="Link to this heading"><span>#</span></a></h3>
+<p>An idealized magnitude-limited sample can be represented
+by a step selection function,</p>
+<div class="math-wrapper docutils container">
+<div class="math notranslate nohighlight">
+\[\begin{split}S_{\mathrm{sharp}}(M,z)
+=
+\begin{cases}
+1, &amp; M\leq M_{\mathrm{lim}}(z),\\
+0, &amp; M&gt;M_{\mathrm{lim}}(z).
+\end{cases}\end{split}\]</div>
+</div>
+<p>Within a finite reference magnitude interval, integrating
+this selection is equivalent to restricting the upper
+magnitude boundary to</p>
+<div class="math-wrapper docutils container">
+<div class="math notranslate nohighlight">
+\[\min(M_{\mathrm{lim}}(z),M_{\mathrm{faint}}).\]</div>
+</div>
+<p>If the limiting magnitude is brighter than or equal to
+the reference bright boundary, the selected number
+density is zero.</p>
+<p>The finite magnitude-window and cumulative integration
+interfaces provide this sharp-selection behavior directly.</p>
+</section>
+<section id="smooth-magnitude-selection">
+<h3>Smooth magnitude selection<a class="headerlink" href="#smooth-magnitude-selection" title="Link to this heading"><span>#</span></a></h3>
+<p>Realistic detection probabilities may decrease gradually
+rather than discontinuously at a limiting magnitude.</p>
+<p>LFKit provides a logistic selection model,</p>
+<div class="math-wrapper docutils container">
+<div class="math notranslate nohighlight">
+\[S_{\mathrm{smooth}}(M,x)
+=
+\frac{1}{
+    1+\exp[(M-M_{\mathrm{lim}}(x))/w]
+},\]</div>
+</div>
+<p>where <span class="math notranslate nohighlight">\(x\)</span> is an optional conditioning coordinate
+and <span class="math notranslate nohighlight">\(w&gt;0\)</span> is the transition width in magnitudes.</p>
+<p>The limiting magnitude satisfies</p>
+<div class="math-wrapper docutils container">
+<div class="math notranslate nohighlight">
+\[S_{\mathrm{smooth}}(M_{\mathrm{lim}},x)
+=
+\frac{1}{2}.\]</div>
+</div>
+<p>The magnitude derivative is</p>
+<div class="math-wrapper docutils container">
+<div class="math notranslate nohighlight">
+\[\frac{\partial S_{\mathrm{smooth}}}{\partial M}
+=
+-\frac{S_{\mathrm{smooth}}
+(1-S_{\mathrm{smooth}})}{w}.\]</div>
+</div>
+<p>At the midpoint,</p>
+<div class="math-wrapper docutils container">
+<div class="math notranslate nohighlight">
+\[\left.
+\frac{\partial S_{\mathrm{smooth}}}{\partial M}
+\right|_{M=M_{\mathrm{lim}}}
+=
+-\frac{1}{4w}.\]</div>
+</div>
+<p>The magnitude interval between selection probabilities
+of 0.9 and 0.1 is</p>
+<div class="math-wrapper docutils container">
+<div class="math notranslate nohighlight">
+\[\Delta M_{90\rightarrow10}
+=
+2w\ln(9).\]</div>
+</div>
+<p>The default transition width of 0.35 magnitudes therefore
+corresponds to a 90-to-10 percent transition spanning
+approximately 1.54 magnitudes.</p>
+<p>The transition width is not a Gaussian magnitude uncertainty.</p>
+<p>As the width approaches zero, the logistic model approaches
+a sharp magnitude selection away from the limiting magnitude.</p>
+<p>The limiting magnitude may be numerical, callable, or
+specified using a named parameter evolution model.</p>
+<p>A callable or declarative limiting magnitude requires
+a conditioning coordinate.</p>
+<p>The corresponding interface is
+<code class="xref py py-func docutils literal notranslate"><span class="pre">lfkit.lf.smooth_magnitude_selection()</span></code>.</p>
+</section>
+</section>
+<section id="apparent-magnitude-selection">
+<h2>Apparent magnitude selection<a class="headerlink" href="#apparent-magnitude-selection" title="Link to this heading"><span>#</span></a></h2>
+<p>Galaxy catalogs are commonly selected using observed
+apparent magnitudes rather than intrinsic absolute magnitudes.</p>
+<p>The relation between apparent and absolute magnitude is</p>
+<div class="math-wrapper docutils container">
+<div class="math notranslate nohighlight">
+\[m=M+\mu(z)+k(z)+e(z),\]</div>
+</div>
+<p>where <span class="math notranslate nohighlight">\(\mu\)</span> is the distance modulus, <span class="math notranslate nohighlight">\(k\)</span>
+is the k-correction, and <span class="math notranslate nohighlight">\(e\)</span> is the evolution correction.</p>
+<p>For physical absolute magnitudes,</p>
+<div class="math-wrapper docutils container">
+<div class="math notranslate nohighlight">
+\[\mu(z)
+=
+5\log_{10}
+\left(\frac{D_L(z)}{\mathrm{Mpc}}\right)+25.\]</div>
+</div>
+<p>An apparent magnitude limit therefore corresponds to</p>
+<div class="math-wrapper docutils container">
+<div class="math notranslate nohighlight">
+\[M_{\mathrm{lim}}(z)
+=
+m_{\mathrm{lim}}-\mu(z)-k(z)-e(z).\]</div>
+</div>
+<p>Even a constant apparent magnitude limit generally
+produces a redshift-dependent absolute magnitude threshold.</p>
+<p>The photometric conventions are described in
+<a class="reference internal" href="photometry_overview.html"><span class="doc"> Photometry Overview</span></a> and <a class="reference internal" href="corrections_overview.html"><span class="doc"> Photometric Corrections</span></a>.</p>
+<section id="hubble-scaled-magnitudes">
+<h3>Hubble-scaled magnitudes<a class="headerlink" href="#hubble-scaled-magnitudes" title="Link to this heading"><span>#</span></a></h3>
+<p>When the luminosity function is calibrated using</p>
+<div class="math-wrapper docutils container">
+<div class="math notranslate nohighlight">
+\[M_h=M-5\log_{10}h,\]</div>
+</div>
+<p>the corresponding distance modulus is</p>
+<div class="math-wrapper docutils container">
+<div class="math notranslate nohighlight">
+\[\mu_h(z)
+=
+5\log_{10}
+\left(\frac{hD_L(z)}{\mathrm{Mpc}}\right)+25.\]</div>
+</div>
+<p>The magnitude conversion becomes</p>
+<div class="math-wrapper docutils container">
+<div class="math notranslate nohighlight">
+\[M_h
+=
+m-\mu_h(z)-k(z)-e(z).\]</div>
+</div>
+<p>LFKit uses physical absolute magnitudes by default.</p>
+<p>The Hubble-scaled convention must be requested explicitly
+through the <code class="docutils literal notranslate"><span class="pre">h</span></code> parameter.</p>
+<p>The luminosity function normalization and volume convention
+must be handled consistently with the magnitude convention.</p>
+<p>Changing the magnitude convention alone does not rescale
+the luminosity function number density.</p>
+</section>
+<section id="mixed-apparent-and-absolute-magnitude-windows">
+<h3>Mixed apparent and absolute magnitude windows<a class="headerlink" href="#mixed-apparent-and-absolute-magnitude-windows" title="Link to this heading"><span>#</span></a></h3>
+<p>A galaxy population may be defined using two absolute
+magnitude limits, two apparent magnitude limits, or a
+mixture of the two.</p>
+<p>For example, an apparent faint limit and an absolute
+bright limit define</p>
+<div class="math-wrapper docutils container">
+<div class="math notranslate nohighlight">
+\[n_{\mathrm{sel}}(z)
+=
+\int_{M_{\mathrm{bright}}}
+     ^{m_{\mathrm{faint}}-\mu(z)-k(z)-e(z)}
+\Phi_M(M,z)\,\mathrm{d}M.\]</div>
+</div>
+<p>If both boundaries are apparent magnitudes, they are
+converted independently into absolute magnitudes.</p>
+<p>Exactly one absolute or apparent value must be supplied
+for each boundary.</p>
+<p>A positive luminosity distance is required whenever an
+apparent magnitude boundary is used.</p>
+<p>Distance and correction inputs may be numerical values,
+arrays, or redshift-dependent callables.</p>
+<p>The corresponding interface is
+<code class="xref py py-func docutils literal notranslate"><span class="pre">lfkit.lf.magnitude_window_number_density()</span></code>.</p>
+</section>
+</section>
+<section id="catalog-completeness">
+<h2>Catalog completeness<a class="headerlink" href="#catalog-completeness" title="Link to this heading"><span>#</span></a></h2>
+<p>Catalog completeness describes the fraction of a reference
+galaxy population observable under a specified catalog
+selection.</p>
+<p>Consider a finite reference magnitude interval,</p>
+<div class="math-wrapper docutils container">
+<div class="math notranslate nohighlight">
+\[[M_{\mathrm{bright}},M_{\mathrm{faint}}].\]</div>
+</div>
+<p>For a catalog with a sharp apparent faint magnitude limit,
+the observable absolute magnitude interval is</p>
+<div class="math-wrapper docutils container">
+<div class="math notranslate nohighlight">
+\[[M_{\mathrm{bright}},
+\min(M_{\mathrm{lim}}(z),M_{\mathrm{faint}})].\]</div>
+</div>
+<p>The missing population occupies the complementary interval,</p>
+<div class="math-wrapper docutils container">
+<div class="math notranslate nohighlight">
+\[[\max(M_{\mathrm{lim}}(z),M_{\mathrm{bright}}),
+M_{\mathrm{faint}}].\]</div>
+</div>
+<p>Intervals with nonpositive width contribute zero.</p>
+<section id="observed-number-density">
+<h3>Observed number density<a class="headerlink" href="#observed-number-density" title="Link to this heading"><span>#</span></a></h3>
+<p>The expected observed galaxy number density is</p>
+<div class="math-wrapper docutils container">
+<div class="math notranslate nohighlight">
+\[n_{\mathrm{obs}}(z)
+=
+\int_{M_{\mathrm{bright}}}
+     ^{\min(M_{\mathrm{lim}}(z),M_{\mathrm{faint}})}
+\Phi_M(M,z)\,\mathrm{d}M.\]</div>
+</div>
+</section>
+<section id="missing-number-density">
+<h3>Missing number density<a class="headerlink" href="#missing-number-density" title="Link to this heading"><span>#</span></a></h3>
+<p>The expected missing galaxy number density is</p>
+<div class="math-wrapper docutils container">
+<div class="math notranslate nohighlight">
+\[n_{\mathrm{miss}}(z)
+=
+\int_{\max(M_{\mathrm{lim}}(z),M_{\mathrm{bright}})}
+     ^{M_{\mathrm{faint}}}
+\Phi_M(M,z)\,\mathrm{d}M.\]</div>
+</div>
+<p>The exact integrals satisfy</p>
+<div class="math-wrapper docutils container">
+<div class="math notranslate nohighlight">
+\[n_{\mathrm{obs}}(z)+n_{\mathrm{miss}}(z)
+=
+n_{\mathrm{tot}}(z).\]</div>
+</div>
+<p>LFKit evaluates the observed and missing integrals
+numerically over their respective magnitude intervals.</p>
+</section>
+<section id="completeness-and-missing-fractions">
+<h3>Completeness and missing fractions<a class="headerlink" href="#completeness-and-missing-fractions" title="Link to this heading"><span>#</span></a></h3>
+<p>The catalog completeness fraction is</p>
+<div class="math-wrapper docutils container">
+<div class="math notranslate nohighlight">
+\[f_{\mathrm{obs}}(z)
+=
+\frac{n_{\mathrm{obs}}(z)}
+{n_{\mathrm{obs}}(z)+n_{\mathrm{miss}}(z)}.\]</div>
+</div>
+<p>The out-of-catalog fraction is</p>
+<div class="math-wrapper docutils container">
+<div class="math notranslate nohighlight">
+\[f_{\mathrm{miss}}(z)
+=
+\frac{n_{\mathrm{miss}}(z)}
+{n_{\mathrm{obs}}(z)+n_{\mathrm{miss}}(z)}.\]</div>
+</div>
+<p>For a positive total number density,</p>
+<div class="math-wrapper docutils container">
+<div class="math notranslate nohighlight">
+\[f_{\mathrm{obs}}(z)+f_{\mathrm{miss}}(z)=1.\]</div>
+</div>
+<p>Both fractions return zero wherever the combined number
+density is zero.</p>
+<p>The denominator used by these interfaces is the sum of
+the separately integrated observed and missing populations.</p>
+<p>It is not an independently evaluated integral over the
+full reference magnitude interval.</p>
+</section>
+<section id="limiting-cases">
+<h3>Limiting cases<a class="headerlink" href="#limiting-cases" title="Link to this heading"><span>#</span></a></h3>
+<p>If the catalog limiting magnitude is fainter than the
+reference faint boundary,</p>
+<div class="math-wrapper docutils container">
+<div class="math notranslate nohighlight">
+\[M_{\mathrm{lim}}(z)\geq M_{\mathrm{faint}},\]</div>
+</div>
+<p>the entire reference population is observable.</p>
+<p>For a nonempty population,</p>
+<div class="math-wrapper docutils container">
+<div class="math notranslate nohighlight">
+\[f_{\mathrm{obs}}=1,
+\qquad
+f_{\mathrm{miss}}=0.\]</div>
+</div>
+<p>If the limiting magnitude is brighter than the reference
+bright boundary,</p>
+<div class="math-wrapper docutils container">
+<div class="math notranslate nohighlight">
+\[M_{\mathrm{lim}}(z)\leq M_{\mathrm{bright}},\]</div>
+</div>
+<p>the reference population is entirely missing.</p>
+<p>For a nonempty population,</p>
+<div class="math-wrapper docutils container">
+<div class="math notranslate nohighlight">
+\[f_{\mathrm{obs}}=0,
+\qquad
+f_{\mathrm{miss}}=1.\]</div>
+</div>
+</section>
+<section id="interpretation-of-catalog-completeness">
+<h3>Interpretation of catalog completeness<a class="headerlink" href="#interpretation-of-catalog-completeness" title="Link to this heading"><span>#</span></a></h3>
+<p>Catalog completeness is defined relative to the supplied
+luminosity function and finite reference magnitude interval.</p>
+<p>It is not an absolute fraction of all galaxies in the
+Universe.</p>
+<p>In particular, changing the reference faint magnitude
+boundary can substantially change the inferred completeness
+when the luminosity function has a steep faint-end slope.</p>
+<p>The completeness model implemented here describes missing
+galaxies implied by a sharp apparent magnitude limit.</p>
+<p>It does not automatically include angular masks, blending,
+surface-brightness selection, spectroscopic failures, or
+other observational selection effects.</p>
+<p>More general selection probabilities can be incorporated
+through the selection-weighted integration interface.</p>
+<p>Magnitude-limited catalog completeness calculations are
+relevant to galaxy population modeling, survey selection
+studies, cosmological forecasting, and galaxy-catalog
+priors in gravitational-wave cosmology.</p>
+<p>The relevant interfaces are</p>
+<ul class="simple">
+<li><p><code class="xref py py-func docutils literal notranslate"><span class="pre">lfkit.lf.absolute_magnitude_limit()</span></code></p></li>
+<li><p><code class="xref py py-func docutils literal notranslate"><span class="pre">lfkit.lf.observed_number_density()</span></code></p></li>
+<li><p><code class="xref py py-func docutils literal notranslate"><span class="pre">lfkit.lf.missing_number_density()</span></code></p></li>
+<li><p><code class="xref py py-func docutils literal notranslate"><span class="pre">lfkit.lf.catalog_fraction()</span></code></p></li>
+<li><p><code class="xref py py-func docutils literal notranslate"><span class="pre">lfkit.lf.out_of_catalog_fraction()</span></code></p></li>
+</ul>
+<p>These interfaces accept an Astropy or PyCCL cosmology
+object and numerical photometric correction values.</p>
+</section>
+</section>
+<section id="luminosity-function-derived-redshift-distributions">
+<h2>Luminosity-function-derived redshift distributions<a class="headerlink" href="#luminosity-function-derived-redshift-distributions" title="Link to this heading"><span>#</span></a></h2>
+<p>A luminosity function describes the abundance of galaxies
+as a function of intrinsic luminosity and redshift.</p>
+<p>Combined with a magnitude selection and a cosmological
+volume element, it can be used to predict the redshift
+distribution of an observed galaxy sample.</p>
+<section id="lf-integrated-number-density">
+<h3>LF-integrated number density<a class="headerlink" href="#lf-integrated-number-density" title="Link to this heading"><span>#</span></a></h3>
+<p>For a magnitude-limited sample, the LF-integrated number
+density is</p>
+<div class="math-wrapper docutils container">
+<div class="math notranslate nohighlight">
+\[n_{\mathrm{LF}}(z)
+=
+\int_{M_{\mathrm{bright}}}^{M_{\mathrm{lim}}(z)}
+\Phi_M(M,z)\,\mathrm{d}M,\]</div>
+</div>
+<p>where</p>
+<div class="math-wrapper docutils container">
+<div class="math notranslate nohighlight">
+\[M_{\mathrm{lim}}(z)
+=
+m_{\mathrm{lim}}-\mu(z)-k(z)-e(z).\]</div>
+</div>
+<p>This quantity is a comoving number density rather than
+a galaxy count per unit redshift.</p>
+<p>Its redshift dependence arises from the evolution of
+the luminosity function and the changing observable
+magnitude interval.</p>
+<p>Unlike the catalog completeness interfaces, this
+calculation does not impose a separate reference faint
+absolute magnitude boundary.</p>
+<p>The corresponding interface is
+<code class="xref py py-func docutils literal notranslate"><span class="pre">lfkit.lf.lf_integrated_number_density()</span></code>.</p>
+</section>
+<section id="cosmological-volume-weighting">
+<h3>Cosmological volume weighting<a class="headerlink" href="#cosmological-volume-weighting" title="Link to this heading"><span>#</span></a></h3>
+<p>The expected galaxy count in a comoving volume element is</p>
+<div class="math-wrapper docutils container">
+<div class="math notranslate nohighlight">
+\[\mathrm{d}N
+=
+n_{\mathrm{LF}}(z)\,\mathrm{d}V_{\mathrm{c}}.\]</div>
+</div>
+<p>For a survey covering a solid angle <span class="math notranslate nohighlight">\(\Omega_{\mathrm{s}}\)</span>,</p>
+<div class="math-wrapper docutils container">
+<div class="math notranslate nohighlight">
+\[\frac{\mathrm{d}N}{\mathrm{d}z}
+=
+\Omega_{\mathrm{s}}
+\frac{\mathrm{d}V_{\mathrm{c}}}
+     {\mathrm{d}z\,\mathrm{d}\Omega}
+n_{\mathrm{LF}}(z).\]</div>
+</div>
+<p>Following <span class="bibtex-citation" id="id2">Hogg [<a class="reference internal" href="../references.html#id4" title="David W. Hogg. Distance measures in cosmology. 2000. URL: https://arxiv.org/abs/astro-ph/9905116, arXiv:astro-ph/9905116.">2000</a>]</span>, the differential comoving
+volume per unit solid angle is</p>
+<div class="math-wrapper docutils container">
+<div class="math notranslate nohighlight">
+\[\frac{\mathrm{d}V_{\mathrm{c}}}
+     {\mathrm{d}z\,\mathrm{d}\Omega}
+=
+\frac{cD_M^2(z)}{H(z)},\]</div>
+</div>
+<p>where <span class="math notranslate nohighlight">\(D_M\)</span> is the transverse comoving distance.</p>
+<p>Equivalently, for a survey covering a fraction
+<span class="math notranslate nohighlight">\(f_{\mathrm{sky}}\)</span> of the full sky,</p>
+<div class="math-wrapper docutils container">
+<div class="math notranslate nohighlight">
+\[\frac{\mathrm{d}N}{\mathrm{d}z}
+=
+4\pi f_{\mathrm{sky}}
+\frac{cD_M^2(z)}{H(z)}
+n_{\mathrm{LF}}(z).\]</div>
+</div>
+<p>The cosmological distance and volume conventions are
+described in <a class="reference internal" href="cosmology_overview.html"><span class="doc"> Cosmology</span></a>.</p>
+</section>
+<section id="general-redshift-weighting">
+<h3>General redshift weighting<a class="headerlink" href="#general-redshift-weighting" title="Link to this heading"><span>#</span></a></h3>
+<p>LFKit generalizes the volume-weighted redshift distribution
+to an arbitrary nonnegative redshift weight,</p>
+<div class="math-wrapper docutils container">
+<div class="math notranslate nohighlight">
+\[q(z)=W(z)n_{\mathrm{LF}}(z).\]</div>
+</div>
+<p>The weight may represent a cosmological volume element,
+a redshift-dependent survey factor, or a combination
+of such quantities.</p>
+<p>Its numerical values must be finite and nonnegative.</p>
+<p>The physical interpretation and units of the unnormalized
+result depend on the supplied weight.</p>
+<p>Only when the weight represents the appropriate survey
+volume per unit redshift does the result directly
+represent expected galaxy counts per unit redshift.</p>
+<p>The corresponding interface is
+<code class="xref py py-func docutils literal notranslate"><span class="pre">lfkit.lf.lf_weighted_redshift_density()</span></code>.</p>
+</section>
+<section id="normalized-redshift-distributions">
+<h3>Normalized redshift distributions<a class="headerlink" href="#normalized-redshift-distributions" title="Link to this heading"><span>#</span></a></h3>
+<p>For a nonnegative weighted redshift distribution with
+finite and positive integrated abundance, a normalized
+redshift probability density is obtained from</p>
+<div class="math-wrapper docutils container">
+<div class="math notranslate nohighlight">
+\[p(z)
+=
+\frac{q(z)}
+{\displaystyle\int_{z_{\min}}^{z_{\max}}
+q(z')\,\mathrm{d}z'}.\]</div>
+</div>
+<p>By construction,</p>
+<div class="math-wrapper docutils container">
+<div class="math notranslate nohighlight">
+\[\int_{z_{\min}}^{z_{\max}}
+p(z)\,\mathrm{d}z=1.\]</div>
+</div>
+<p>Normalization removes the overall abundance information
+and retains the shape of the redshift distribution.</p>
+<p>For a constant positive factor <span class="math notranslate nohighlight">\(A\)</span>,</p>
+<div class="math-wrapper docutils container">
+<div class="math notranslate nohighlight">
+\[\frac{Aq(z)}{\int Aq(z')\,\mathrm{d}z'}
+=
+p(z).\]</div>
+</div>
+<p>Consequently, a constant survey area or a common
+multiplicative luminosity function normalization cancels
+from the normalized distribution.</p>
+<p>A redshift-dependent multiplicative factor generally
+changes the distribution shape.</p>
+<p>The normalization applies only to the supplied redshift
+interval.</p>
+<p>It does not account for galaxies outside that interval.</p>
+<p>The predicted distribution is expressed in terms of the
+redshift coordinate used to evaluate the luminosity function
+and cosmological volume element.</p>
+<p>A photometric redshift distribution generally requires an
+additional observational redshift error model.</p>
+<p>LFKit normalizes the weighted distribution by default.</p>
+<p>Setting <code class="docutils literal notranslate"><span class="pre">normalize=False</span></code> retains the original
+weighted abundance information.</p>
+</section>
+<section id="number-density-counts-and-probability-density">
+<h3>Number density, counts and probability density<a class="headerlink" href="#number-density-counts-and-probability-density" title="Link to this heading"><span>#</span></a></h3>
+<p>The following quantities have distinct physical meanings.</p>
+<div class="table-wrapper colwidths-given docutils container">
+<table class="docutils align-default">
+<colgroup>
+<col style="width: 25.0%" />
+<col style="width: 40.0%" />
+<col style="width: 35.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>Quantity</p></th>
+<th class="head"><p>Interpretation</p></th>
+<th class="head"><p>Typical units</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><span class="math notranslate nohighlight">\(\Phi_M(M,z)\)</span></p></td>
+<td><p>Differential luminosity function</p></td>
+<td><p><span class="math notranslate nohighlight">\(\mathrm{Mpc}^{-3}\,\mathrm{mag}^{-1}\)</span></p></td>
+</tr>
+<tr class="row-odd"><td><p><span class="math notranslate nohighlight">\(n_{\mathrm{LF}}(z)\)</span></p></td>
+<td><p>Selected comoving number density</p></td>
+<td><p><span class="math notranslate nohighlight">\(\mathrm{Mpc}^{-3}\)</span></p></td>
+</tr>
+<tr class="row-even"><td><p><span class="math notranslate nohighlight">\(\mathrm{d}N/\mathrm{d}z\)</span></p></td>
+<td><p>Expected galaxy counts per redshift</p></td>
+<td><p>Galaxies per unit redshift</p></td>
+</tr>
+<tr class="row-odd"><td><p><span class="math notranslate nohighlight">\(p(z)\)</span></p></td>
+<td><p>Normalized redshift probability density</p></td>
+<td><p>Probability per unit redshift</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>The notation <span class="math notranslate nohighlight">\(n(z)\)</span> is commonly used for several
+of these quantities in cosmology.</p>
+<p>Their normalization and physical units must therefore
+be stated explicitly.</p>
+</section>
+<section id="population-dependent-redshift-distributions">
+<h3>Population-dependent redshift distributions<a class="headerlink" href="#population-dependent-redshift-distributions" title="Link to this heading"><span>#</span></a></h3>
+<p>For several mutually exclusive galaxy populations, the total
+unnormalized redshift distribution is</p>
+<div class="math-wrapper docutils container">
+<div class="math notranslate nohighlight">
+\[q_{\mathrm{tot}}(z)
+=
+\sum_i q_i(z).\]</div>
+</div>
+<p>Each population may have a different luminosity function
+and different photometric corrections.</p>
+<p>For a common survey volume element,</p>
+<div class="math-wrapper docutils container">
+<div class="math notranslate nohighlight">
+\[q_i(z)
+=
+\frac{\mathrm{d}V_{\mathrm{c}}}{\mathrm{d}z}
+\int_{M_{\mathrm{bright},i}}^{M_{\mathrm{lim},i}(z)}
+\Phi_{M,i}(M,z)\,\mathrm{d}M.\]</div>
+</div>
+<p>Population-dependent photometric corrections produce
+population-dependent limiting absolute magnitudes.</p>
+<p>For example,</p>
+<div class="math-wrapper docutils container">
+<div class="math notranslate nohighlight">
+\[M_{\mathrm{lim},i}(z)
+=
+m_{\mathrm{lim}}-\mu(z)-k_i(z)-e_i(z).\]</div>
+</div>
+<p>If each population is normalized independently,</p>
+<div class="math-wrapper docutils container">
+<div class="math notranslate nohighlight">
+\[p_i(z)=\frac{q_i(z)}{N_i},\]</div>
+</div>
+<p>where</p>
+<div class="math-wrapper docutils container">
+<div class="math notranslate nohighlight">
+\[N_i=\int q_i(z)\,\mathrm{d}z,\]</div>
+</div>
+<p>the normalized total distribution is</p>
+<div class="math-wrapper docutils container">
+<div class="math notranslate nohighlight">
+\[p_{\mathrm{tot}}(z)
+=
+\frac{\sum_i N_i p_i(z)}{\sum_i N_i}.\]</div>
+</div>
+<p>Individually normalized population distributions must
+therefore be combined using their relative abundances.</p>
+<p>An equally weighted average of independently normalized
+population distributions gives equal weight to populations
+regardless of their actual galaxy counts.</p>
+<p>Such an average represents the combined population only
+when the individual populations have equal integrated
+abundances.</p>
+</section>
+<section id="sensitivity-to-the-magnitude-limit">
+<h3>Sensitivity to the magnitude limit<a class="headerlink" href="#sensitivity-to-the-magnitude-limit" title="Link to this heading"><span>#</span></a></h3>
+<p>Consider the integrated number density</p>
+<div class="math-wrapper docutils container">
+<div class="math notranslate nohighlight">
+\[n_{\mathrm{LF}}(z)
+=
+\int_{M_{\mathrm{bright}}}^{M_{\mathrm{lim}}(z)}
+\Phi_M(M,z)\,\mathrm{d}M.\]</div>
+</div>
+<p>For a nonempty interval and a continuous luminosity
+function at the upper boundary, the sensitivity to
+the limiting magnitude is</p>
+<div class="math-wrapper docutils container">
+<div class="math notranslate nohighlight">
+\[\frac{\partial n_{\mathrm{LF}}}
+     {\partial M_{\mathrm{lim}}}
+=
+\Phi_M(M_{\mathrm{lim}},z).\]</div>
+</div>
+<p>At fixed redshift, cosmology, and photometric corrections,</p>
+<div class="math-wrapper docutils container">
+<div class="math notranslate nohighlight">
+\[\frac{\partial M_{\mathrm{lim}}}
+     {\partial m_{\mathrm{lim}}}=1,\]</div>
+</div>
+<p>the apparent magnitude depth sensitivity is</p>
+<div class="math-wrapper docutils container">
+<div class="math notranslate nohighlight">
+\[\frac{\partial n_{\mathrm{LF}}}
+     {\partial m_{\mathrm{lim}}}
+=
+\Phi_M(M_{\mathrm{lim}},z).\]</div>
+</div>
+<p>At fixed luminosity function, distance modulus, apparent
+magnitude limit, and bright absolute magnitude boundary,</p>
+<div class="math-wrapper docutils container">
+<div class="math notranslate nohighlight">
+\[\frac{\partial n_{\mathrm{LF}}}{\partial k}
+=
+\frac{\partial n_{\mathrm{LF}}}{\partial e}
+=
+-\Phi_M(M_{\mathrm{lim}},z).\]</div>
+</div>
+<p>These relations show how photometric corrections
+and survey depth propagate into predicted galaxy
+abundances.</p>
+<p>They apply locally away from empty intervals,
+clipped boundaries, and discontinuities.</p>
+<p>They are theoretical sensitivity relations rather
+than separate derivative interfaces implemented
+by LFKit.</p>
+</section>
+<section id="redshift-evolution-of-the-selected-population">
+<h3>Redshift evolution of the selected population<a class="headerlink" href="#redshift-evolution-of-the-selected-population" title="Link to this heading"><span>#</span></a></h3>
+<p>For a redshift-dependent luminosity function and
+redshift-dependent magnitude boundaries,</p>
+<div class="math-wrapper docutils container">
+<div class="math notranslate nohighlight">
+\[n(z)
+=
+\int_{a(z)}^{b(z)}
+\Phi_M(M,z)\,\mathrm{d}M.\]</div>
+</div>
+<p>For a nonempty magnitude interval, differentiable integration
+boundaries, and a sufficiently regular luminosity function,
+Leibniz’s integral rule gives</p>
+<div class="math-wrapper docutils container">
+<div class="math notranslate nohighlight">
+\[\frac{\mathrm{d}n}{\mathrm{d}z}
+=
+\int_{a(z)}^{b(z)}
+\frac{\partial\Phi_M(M,z)}{\partial z}
+\,\mathrm{d}M
++
+\Phi_M(b(z),z)\frac{\mathrm{d}b}{\mathrm{d}z}
+-
+\Phi_M(a(z),z)\frac{\mathrm{d}a}{\mathrm{d}z}.\]</div>
+</div>
+<p>The first contribution describes intrinsic evolution
+of the luminosity function.</p>
+<p>The remaining contributions describe changes in the
+magnitude-selection boundaries.</p>
+<p>For a fixed bright boundary and an apparent faint limit,</p>
+<div class="math-wrapper docutils container">
+<div class="math notranslate nohighlight">
+\[\frac{\mathrm{d}M_{\mathrm{lim}}}{\mathrm{d}z}
+=
+-\frac{\mathrm{d}\mu}{\mathrm{d}z}
+-\frac{\mathrm{d}k}{\mathrm{d}z}
+-\frac{\mathrm{d}e}{\mathrm{d}z},\]</div>
+</div>
+<p>assuming the apparent magnitude limit is constant.</p>
+<p>For a volume-weighted redshift distribution, define</p>
+<div class="math-wrapper docutils container">
+<div class="math notranslate nohighlight">
+\[q(z)=V'(z)n(z),\]</div>
+</div>
+<p>where</p>
+<div class="math-wrapper docutils container">
+<div class="math notranslate nohighlight">
+\[V'(z)=\frac{\mathrm{d}V_{\mathrm{c}}}{\mathrm{d}z}.\]</div>
+</div>
+<p>Its redshift derivative is</p>
+<div class="math-wrapper docutils container">
+<div class="math notranslate nohighlight">
+\[\frac{\mathrm{d}q}{\mathrm{d}z}
+=
+V'(z)\frac{\mathrm{d}n}{\mathrm{d}z}
++
+n(z)\frac{\mathrm{d}V'}{\mathrm{d}z}.\]</div>
+</div>
+<p>The redshift dependence therefore includes intrinsic
+luminosity function evolution, changing magnitude-selection
+boundaries, and the evolving cosmological volume element.</p>
+</section>
+<section id="avoiding-double-counting-of-luminosity-evolution">
+<h3>Avoiding double counting of luminosity evolution<a class="headerlink" href="#avoiding-double-counting-of-luminosity-evolution" title="Link to this heading"><span>#</span></a></h3>
+<p>An evolving luminosity function may already incorporate
+the redshift evolution of galaxy luminosities through
+its characteristic magnitude or other parameters.</p>
+<p>An evolution correction may also describe a change
+in galaxy luminosity relative to a reference epoch.</p>
+<p>These two contributions must be defined consistently.</p>
+<p>For example, a fixed reference-epoch luminosity function
+can be combined with an evolution correction that
+describes the magnitude change relative to that epoch.</p>
+<p>Alternatively, an evolving luminosity function can
+directly describe the galaxy population at each redshift.</p>
+<p>Applying an additional evolution correction representing
+the same physical luminosity evolution would double
+count that contribution.</p>
+<p>The appropriate choice depends on the calibration
+and magnitude convention of the luminosity function.</p>
+</section>
+</section>
+<section id="numerical-integration-and-accuracy">
+<h2>Numerical integration and accuracy<a class="headerlink" href="#numerical-integration-and-accuracy" title="Link to this heading"><span>#</span></a></h2>
+<p>LFKit evaluates finite magnitude integrals numerically
+on magnitude grids.</p>
+<p>The default magnitude resolution is 512 grid points.</p>
+<p>The magnitude boundaries and redshift coordinates may
+be broadcast together, allowing a different magnitude
+interval at each redshift.</p>
+<p>Luminosity function values must be finite and
+nonnegative.</p>
+<p>Redshift values must be finite and nonnegative.</p>
+<p>General weights must be finite, while selection
+probabilities must additionally lie between zero and one.</p>
+<p>Apparent magnitude conversions using supplied luminosity
+distances require strictly positive distances.</p>
+<p>A redshift grid starting at exactly zero is therefore
+not generally suitable when using physical cosmological
+luminosity distances.</p>
+<section id="magnitude-integration-accuracy">
+<h3>Magnitude integration accuracy<a class="headerlink" href="#magnitude-integration-accuracy" title="Link to this heading"><span>#</span></a></h3>
+<p>The accuracy of a finite-grid integral depends on
+the magnitude resolution and integrand structure.</p>
+<p>Particular care is required for</p>
+<ul class="simple">
+<li><p>Steep faint-end slopes.</p></li>
+<li><p>Narrow luminosity distributions.</p></li>
+<li><p>Rapid bright-end suppression.</p></li>
+<li><p>Discontinuous binned luminosity functions.</p></li>
+<li><p>Narrow or rapidly varying selection functions.</p></li>
+<li><p>Strong luminosity-dependent weights.</p></li>
+</ul>
+<p>For smooth integrands, the composite trapezoidal rule
+generally exhibits second-order convergence.</p>
+<p>Integrals over independently constructed magnitude
+grids need not satisfy analytical partition identities
+exactly at finite numerical resolution.</p>
+<p>For example, the sum of separately integrated bright
+and faint populations may differ slightly from an
+independently integrated total population.</p>
+<p>Increasing the magnitude resolution can reduce these
+differences.</p>
+</section>
+<section id="redshift-normalization-accuracy">
+<h3>Redshift normalization accuracy<a class="headerlink" href="#redshift-normalization-accuracy" title="Link to this heading"><span>#</span></a></h3>
+<p>The normalized redshift distribution is evaluated
+using trapezoidal integration over the supplied
+redshift grid.</p>
+<p>A one-dimensional, increasing redshift grid should
+be used for normalization.</p>
+<p>The integrated weighted distribution must be positive
+and finite.</p>
+<p>A distribution with zero total abundance cannot
+be normalized into a probability density.</p>
+<p>The redshift grid must also adequately resolve
+the shape of the selected population.</p>
+<p>Magnitude integration resolution and redshift
+normalization resolution are separate numerical
+considerations.</p>
+</section>
+</section>
+<section id="scope-and-limitations">
+<h2>Scope and limitations<a class="headerlink" href="#scope-and-limitations" title="Link to this heading"><span>#</span></a></h2>
+<p>The population statistics implemented by LFKit are
+deterministic expectations derived from supplied
+luminosity functions and selection models.</p>
+<p>They do not automatically describe statistical
+uncertainties in luminosity function parameters,
+galaxy count fluctuations, cosmic variance,
+or observational selection calibration.</p>
+<p>Such uncertainties can be propagated externally
+by evaluating the population statistics for different
+model parameters or realizations.</p>
+<p>For conditional galaxy populations, including
+halo-dependent number counts and luminosity moments,
+see <a class="reference internal" href="conditional_lf_overview.html"><span class="doc"> Conditional luminosity functions</span></a>.</p>
+</section>
+</section>
+
+        </article>
+      </div>
+      <footer>
+        
+        <div class="related-pages">
+          <a class="next-page" href="corrections_overview.html">
+              <div class="page-info">
+                <div class="context">
+                  <span>Next</span>
+                </div>
+                <div class="title"> Photometric Corrections</div>
+              </div>
+              <svg class="furo-related-icon"><use href="#svg-arrow-right"></use></svg>
+            </a>
+          <a class="prev-page" href="conditional_lf_overview.html">
+              <svg class="furo-related-icon"><use href="#svg-arrow-right"></use></svg>
+              <div class="page-info">
+                <div class="context">
+                  <span>Previous</span>
+                </div>
+                
+                <div class="title"> Conditional luminosity functions</div>
+                
+              </div>
+            </a>
+        </div>
+        <div class="bottom-of-page">
+          <div class="left-details">
+            <div class="copyright">
+                Copyright &#169; 2026, Nikolina Šarčević
+            </div>
+            Made with <a href="https://www.sphinx-doc.org/">Sphinx</a> and <a class="muted-link" href="https://pradyunsg.me">@pradyunsg</a>'s
+            
+            <a href="https://github.com/pradyunsg/furo">Furo</a>
+            
+          </div>
+          <div class="right-details">
+            <div class="icons">
+              <a class="muted-link lfkit-github-icon" href="https://github.com/cosmology-kit/lfkit" aria-label="GitHub">
+                <svg stroke="currentColor" fill="currentColor" stroke-width="0"
+                     viewBox="0 0 16 16">
+                     style="color: #FE5019;">
+                    <path d="M8 0C3.58 0 0 3.58 0 8c0 3.54
+                    2.29 6.53 5.47 7.59.4.07.55-.17.55-.38
+                    0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49
+                    -2.69-.94-.09-.23-.48-.94-.82-1.13
+                    -.28-.15-.68-.52-.01-.53.63-.01 1.08.58
+                    1.23.82.72 1.21 1.87.87 2.33.66
+                    .07-.52.28-.87.51-1.07-1.78-.2-3.64-.89
+                    -3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2
+                    -.36-1.02.08-2.12 0 0 .67-.21 2.2.82
+                    A7.65 7.65 0 0 1 8 3.87c.68 0 1.36.09
+                    2 .26 1.53-1.04 2.2-.82 2.2-.82.44
+                    1.1.16 1.92.08 2.12.51.56.82 1.27.82
+                    2.15 0 3.07-1.87 3.75-3.65 3.95.29
+                    .25.54.73.54 1.48 0 1.07-.01 1.93-.01
+                    2.2 0 .21.15.46.55.38A8.013 8.013
+                    0 0 0 16 8c0-4.42-3.58-8-8-8z">
+                    </path>
+                </svg>
+            </a>
+              
+            </div>
+          </div>
+        </div>
+        
+      </footer>
+    </div>
+    <aside class="toc-drawer">
+      
+      
+      <div class="toc-sticky toc-scroll">
+        <div class="toc-title-container">
+          <span class="toc-title">
+            On this page
+          </span>
+        </div>
+        <div class="toc-tree-container">
+          <div class="toc-tree">
+            <ul>
+<li><a class="reference internal" href="#"> Population statistics and selection</a><ul>
+<li><a class="reference internal" href="#integrated-number-density">Integrated number density</a></li>
+<li><a class="reference internal" href="#general-weighted-integrals">General weighted integrals</a><ul>
+<li><a class="reference internal" href="#linearity-of-population-integrals">Linearity of population integrals</a></li>
+</ul>
+</li>
+<li><a class="reference internal" href="#luminosity-density">Luminosity density</a><ul>
+<li><a class="reference internal" href="#mean-luminosity">Mean luminosity</a></li>
+<li><a class="reference internal" href="#general-luminosity-moments">General luminosity moments</a></li>
+<li><a class="reference internal" href="#sensitivity-to-faint-galaxies">Sensitivity to faint galaxies</a></li>
+</ul>
+</li>
+<li><a class="reference internal" href="#population-fractions">Population fractions</a><ul>
+<li><a class="reference internal" href="#red-and-blue-galaxy-populations">Red and blue galaxy populations</a></li>
+<li><a class="reference internal" href="#magnitude-dependent-population-composition">Magnitude-dependent population composition</a></li>
+</ul>
+</li>
+<li><a class="reference internal" href="#magnitude-window-selection">Magnitude-window selection</a><ul>
+<li><a class="reference internal" href="#cumulative-number-densities">Cumulative number densities</a></li>
+</ul>
+</li>
+<li><a class="reference internal" href="#probabilistic-selection">Probabilistic selection</a><ul>
+<li><a class="reference internal" href="#sharp-magnitude-selection">Sharp magnitude selection</a></li>
+<li><a class="reference internal" href="#smooth-magnitude-selection">Smooth magnitude selection</a></li>
+</ul>
+</li>
+<li><a class="reference internal" href="#apparent-magnitude-selection">Apparent magnitude selection</a><ul>
+<li><a class="reference internal" href="#hubble-scaled-magnitudes">Hubble-scaled magnitudes</a></li>
+<li><a class="reference internal" href="#mixed-apparent-and-absolute-magnitude-windows">Mixed apparent and absolute magnitude windows</a></li>
+</ul>
+</li>
+<li><a class="reference internal" href="#catalog-completeness">Catalog completeness</a><ul>
+<li><a class="reference internal" href="#observed-number-density">Observed number density</a></li>
+<li><a class="reference internal" href="#missing-number-density">Missing number density</a></li>
+<li><a class="reference internal" href="#completeness-and-missing-fractions">Completeness and missing fractions</a></li>
+<li><a class="reference internal" href="#limiting-cases">Limiting cases</a></li>
+<li><a class="reference internal" href="#interpretation-of-catalog-completeness">Interpretation of catalog completeness</a></li>
+</ul>
+</li>
+<li><a class="reference internal" href="#luminosity-function-derived-redshift-distributions">Luminosity-function-derived redshift distributions</a><ul>
+<li><a class="reference internal" href="#lf-integrated-number-density">LF-integrated number density</a></li>
+<li><a class="reference internal" href="#cosmological-volume-weighting">Cosmological volume weighting</a></li>
+<li><a class="reference internal" href="#general-redshift-weighting">General redshift weighting</a></li>
+<li><a class="reference internal" href="#normalized-redshift-distributions">Normalized redshift distributions</a></li>
+<li><a class="reference internal" href="#number-density-counts-and-probability-density">Number density, counts and probability density</a></li>
+<li><a class="reference internal" href="#population-dependent-redshift-distributions">Population-dependent redshift distributions</a></li>
+<li><a class="reference internal" href="#sensitivity-to-the-magnitude-limit">Sensitivity to the magnitude limit</a></li>
+<li><a class="reference internal" href="#redshift-evolution-of-the-selected-population">Redshift evolution of the selected population</a></li>
+<li><a class="reference internal" href="#avoiding-double-counting-of-luminosity-evolution">Avoiding double counting of luminosity evolution</a></li>
+</ul>
+</li>
+<li><a class="reference internal" href="#numerical-integration-and-accuracy">Numerical integration and accuracy</a><ul>
+<li><a class="reference internal" href="#magnitude-integration-accuracy">Magnitude integration accuracy</a></li>
+<li><a class="reference internal" href="#redshift-normalization-accuracy">Redshift normalization accuracy</a></li>
+</ul>
+</li>
+<li><a class="reference internal" href="#scope-and-limitations">Scope and limitations</a></li>
+</ul>
+</li>
+</ul>
+
+          </div>
+        </div>
+      </div>
+      
+      
+    </aside>
+  </div>
+</div><script src="../_static/documentation_options.js?v=5929fcd5"></script>
+    <script src="../_static/doctools.js?v=9bcbadda"></script>
+    <script src="../_static/sphinx_highlight.js?v=dc90522c"></script>
+    <script src="../_static/scripts/furo.js?v=46bd48cc"></script>
+    <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
+    <script src="../_static/copybutton.js?v=f16c4c56"></script>
+    <script data-sd-tabs-storage-prefix="sphinx-design-tab-id-" src="../_static/design-tabs.js?v=fcb327ea"></script>
+    <script async="async" src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+    </body>
+</html>
