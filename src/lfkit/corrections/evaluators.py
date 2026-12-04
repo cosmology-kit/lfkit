@@ -1,4 +1,4 @@
-"""Functional evaluators for photometric k- and evolution corrections."""
+"""Functional evaluators for photometric k- and e-corrections."""
 
 from __future__ import annotations
 
@@ -7,12 +7,12 @@ from pathlib import Path
 from typing import Any, Literal, overload
 
 import numpy as np
-from numpy.typing import ArrayLike, NDArray
+from numpy.typing import ArrayLike
 
 import lfkit.corrections.poggianti1997 as pogg
 from lfkit.utils.interpolation import as_1d_finite_grid, build_1d_interpolator
+from lfkit.utils.types import FloatArray
 
-FloatArray = NDArray[np.float64]
 CorrectionFunction = Callable[[ArrayLike], ArrayLike]
 Metadata = dict[str, Any]
 
@@ -50,7 +50,7 @@ def evaluate_e_correction(
 
     Args:
         z: Scalar or array-like redshift values.
-        e_func: Optional evolution-correction callable.
+        e_func: Optional e-correction callable.
             If None, the correction is zero.
 
     Returns:
@@ -67,12 +67,12 @@ def evaluate_ke_correction(
     k_func: CorrectionFunction,
     e_func: CorrectionFunction | None = None,
 ) -> FloatArray:
-    """Evaluate the sum of k- and evolution corrections.
+    """Evaluate the sum of k- and e-corrections.
 
     Args:
         z: Scalar or array-like redshift values.
         k_func: Callable evaluating the k-correction.
-        e_func: Optional evolution-correction callable.
+        e_func: Optional e-correction callable.
 
     Returns:
         Array containing k(z) + e(z).

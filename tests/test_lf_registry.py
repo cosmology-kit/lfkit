@@ -16,16 +16,11 @@ from lfkit.lf.models.schechter import (
 )
 
 EXPECTED_LF_MODELS = {
-    "two_component",
-    "gamma",
-    "generalized_gamma",
     "gaussian",
     "lognormal",
     "binned",
-    "distance_binned",
-    "distance_tabulated",
-    "redshift_binned",
-    "redshift_tabulated",
+    "conditional_binned",
+    "conditional_tabulated",
     "tabulated",
     "broken_power_law",
     "double_power_law",
@@ -37,7 +32,6 @@ EXPECTED_LF_MODELS = {
     "saunders",
     "double_schechter",
     "evolving_schechter",
-    "modified_schechter",
     "multi_schechter",
     "schechter",
     "schechter_cumulative",
@@ -55,7 +49,6 @@ EXPECTED_FROM_M_MODELS = {
 def test_lf_registry_contains_expected_models() -> None:
     """Tests that the registry contains all explicitly supported LF models."""
     assert set(registry.LF_MODELS) == EXPECTED_LF_MODELS
-    assert len(registry.LF_MODELS) == 27
 
 
 def test_from_m_registry_contains_expected_models() -> None:

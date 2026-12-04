@@ -62,7 +62,7 @@ def test_conditional_parameter_alias() -> None:
     }
 
 
-def test_luminosity_function_alias() -> None:
+def test_lf_alias() -> None:
     """Tests that luminosity functions accept arbitrary arguments."""
     assert get_origin(lf_types.LuminosityFunction) is Callable
     assert get_args(lf_types.LuminosityFunction) == (

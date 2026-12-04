@@ -44,7 +44,7 @@ def test_total_magnitude_correction_e_only_scalar() -> None:
 
 
 def test_total_magnitude_correction_adds_array_terms() -> None:
-    """Tests that total_magnitude_correction combines K and E corrections."""
+    """Tests that total_magnitude_correction combines k- and e-corrections."""
     k_corr = np.array([0.1, 0.2, 0.3])
     e_corr = np.array([0.05, 0.10, 0.15])
 
@@ -104,7 +104,7 @@ def test_absolute_magnitude_without_corrections(
 
 
 def test_absolute_magnitude_with_corrections(monkeypatch: pytest.MonkeyPatch) -> None:
-    """Tests that absolute_magnitude applies M = m - mu - K - E."""
+    """Tests that absolute_magnitude applies M = m - mu - k - e."""
 
     def mock_distance_modulus(
         cosmo_obj: object,
@@ -173,7 +173,7 @@ def test_apparent_magnitude_without_corrections(
 
 
 def test_apparent_magnitude_with_corrections(monkeypatch: pytest.MonkeyPatch) -> None:
-    """Tests that apparent_magnitude applies m = M + mu + K + E."""
+    """Tests that apparent_magnitude applies m = M + mu + k + e."""
 
     def mock_distance_modulus(
         cosmo_obj: object,
@@ -357,7 +357,7 @@ def test_apparent_magnitude_broadcasts_scalar_correction(
 
 
 def test_absolute_magnitude_from_luminosity_distance_scalar() -> None:
-    """Tests apparent-to-absolute conversion from scalar luminosity distance."""
+    """Tests that the implementation correctly handles apparent-to-absolute conversion from scalar luminosity distance."""
     result = absolute_magnitude_from_luminosity_distance(
         26.0,
         10.0,
@@ -368,7 +368,7 @@ def test_absolute_magnitude_from_luminosity_distance_scalar() -> None:
 
 
 def test_apparent_magnitude_from_luminosity_distance_scalar() -> None:
-    """Tests absolute-to-apparent conversion from scalar luminosity distance."""
+    """Tests that the implementation correctly handles absolute-to-apparent conversion from scalar luminosity distance."""
     result = apparent_magnitude_from_luminosity_distance(
         -4.0,
         10.0,
@@ -398,7 +398,7 @@ def test_luminosity_distance_magnitude_conversions_are_inverse() -> None:
 def test_luminosity_distance_magnitude_conversions_are_inverse_with_corrections() -> (
     None
 ):
-    """Tests luminosity-distance conversions invert each other with corrections."""
+    """Tests that the implementation correctly handles luminosity-distance conversions invert each other with corrections."""
     apparent_mag = np.array([24.0, 25.0, 26.0])
     luminosity_distance = np.array([10.0, 20.0, 30.0])
     k_corr = np.array([0.0, 0.2, 0.4])
@@ -421,7 +421,7 @@ def test_luminosity_distance_magnitude_conversions_are_inverse_with_corrections(
 
 
 def test_absolute_magnitude_from_luminosity_distance_with_corrections() -> None:
-    """Tests apparent-to-absolute conversion with K and evolution corrections."""
+    """Tests that the implementation correctly handles apparent-to-absolute conversion with k- and e-corrections."""
     result = absolute_magnitude_from_luminosity_distance(
         26.0,
         10.0,
@@ -433,7 +433,7 @@ def test_absolute_magnitude_from_luminosity_distance_with_corrections() -> None:
 
 
 def test_apparent_magnitude_from_luminosity_distance_with_corrections() -> None:
-    """Tests absolute-to-apparent conversion with K and evolution corrections."""
+    """Tests that the implementation correctly handles absolute-to-apparent conversion with k- and e-corrections."""
     result = apparent_magnitude_from_luminosity_distance(
         -4.7,
         10.0,
@@ -445,7 +445,7 @@ def test_apparent_magnitude_from_luminosity_distance_with_corrections() -> None:
 
 
 def test_absolute_magnitude_from_luminosity_distance_broadcasts_arrays() -> None:
-    """Tests apparent-to-absolute conversion with broadcastable inputs."""
+    """Tests that the implementation correctly handles apparent-to-absolute conversion with broadcastable inputs."""
     result = absolute_magnitude_from_luminosity_distance(
         26.0,
         np.array([10.0, 100.0]),
@@ -455,7 +455,7 @@ def test_absolute_magnitude_from_luminosity_distance_broadcasts_arrays() -> None
 
 
 def test_apparent_magnitude_from_luminosity_distance_broadcasts_arrays() -> None:
-    """Tests absolute-to-apparent conversion with broadcastable inputs."""
+    """Tests that the implementation correctly handles absolute-to-apparent conversion with broadcastable inputs."""
     result = apparent_magnitude_from_luminosity_distance(
         np.array([-4.0, -9.0]),
         np.array([10.0, 100.0]),
@@ -465,7 +465,7 @@ def test_apparent_magnitude_from_luminosity_distance_broadcasts_arrays() -> None
 
 
 def test_absolute_magnitude_from_luminosity_distance_broadcasts_corrections() -> None:
-    """Tests apparent-to-absolute conversion with array corrections."""
+    """Tests that the implementation correctly handles apparent-to-absolute conversion with array corrections."""
     result = absolute_magnitude_from_luminosity_distance(
         26.0,
         10.0,
@@ -477,7 +477,7 @@ def test_absolute_magnitude_from_luminosity_distance_broadcasts_corrections() ->
 
 
 def test_apparent_magnitude_from_luminosity_distance_broadcasts_corrections() -> None:
-    """Tests absolute-to-apparent conversion with array corrections."""
+    """Tests that the implementation correctly handles absolute-to-apparent conversion with array corrections."""
     result = apparent_magnitude_from_luminosity_distance(
         -4.0,
         10.0,
@@ -664,13 +664,6 @@ def test_magnitudes_exports_expected_public_names() -> None:
     }
 
     assert set(magnitudes.__all__) == expected
-
-
-def test_magnitudes_api_aliases_match_public_functions() -> None:
-    """Tests that magnitudes API aliases point to public functions."""
-    for public_name in magnitudes.__api_aliases__:
-        assert public_name in magnitudes.__all__
-        assert callable(getattr(magnitudes, public_name))
 
 
 def test_magnitude_roundtrip_with_cosmology(cosmology):
@@ -880,7 +873,7 @@ def test_negative_evolution_recovers_fainter_reference_magnitude() -> None:
 
 
 def test_total_magnitude_correction_matches_correction_evaluator() -> None:
-    """Tests consistency between photometry and correction evaluators."""
+    """Tests that consistent results are obtained from photometry and correction evaluators."""
     from lfkit.corrections.evaluators import evaluate_ke_correction
 
     z = np.array([0.0, 0.5, 1.0])
@@ -902,7 +895,7 @@ def test_total_magnitude_correction_matches_correction_evaluator() -> None:
 
 
 def test_poggianti_evolution_correction_sign_convention() -> None:
-    """Tests magnitude conversions with signed Poggianti evolution corrections."""
+    """Tests that the implementation correctly handles magnitude conversions with signed Poggianti evolution corrections."""
     from lfkit.corrections.evaluators import (
         evaluate_ke_correction,
         make_poggianti_corrections,

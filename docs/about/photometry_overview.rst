@@ -5,54 +5,31 @@
 |lfkitlogo| Photometry Overview
 ===============================
 
-A luminosity function describes the abundance of galaxies as a function of
-intrinsic brightness. It is a number-density distribution: it tells us how many
-galaxies exist per unit volume and per luminosity or magnitude interval. If it
-is normalized by the total number density, it can also be interpreted as a
-probability density over luminosity or magnitude.
+Photometric quantities connect the intrinsic properties of galaxies
+to their observed brightness.
 
-In luminosity units, the luminosity function is often written as
-:math:`\Phi(L, z)`, where :math:`L` is luminosity and :math:`z` is redshift.
-The quantity
+LFKit provides conversions between luminosity, absolute magnitude,
+apparent magnitude, linear flux, and photometric inverse variance.
 
-.. math::
+These conversions allow luminosity function models to be connected
+to observed galaxy populations and survey magnitude limits.
 
-   \Phi(L, z)\,\mathrm{d}L
+For executable examples, see
+:doc:`../examples/magnitudes_and_luminosities`.
 
-is the comoving number density of galaxies with luminosities between
-:math:`L` and :math:`L+\mathrm{d}L` at redshift :math:`z`.
-
-Equivalently, in absolute magnitude space, the luminosity function is written as
-:math:`\Phi(M, z)`, where :math:`M` is absolute magnitude. In this case,
-
-.. math::
-
-   \Phi(M, z)\,\mathrm{d}M
-
-is the comoving number density of galaxies with absolute magnitudes between
-:math:`M` and :math:`M+\mathrm{d}M`.
-
-Luminosity and absolute magnitude are intrinsic quantities. Surveys instead
-measure fluxes, which are usually reported as apparent magnitudes :math:`m`.
-Therefore, using a luminosity function with observed data usually requires
-converting between apparent magnitude and absolute magnitude using a luminosity
-distance, and sometimes additional photometric corrections.
-
-For worked examples of the LFKit public API, see the dedicated example pages:
-
-- :doc:`../examples/lf_models/index`
-- :doc:`../examples/magnitudes_and_luminosities`
-- :doc:`../examples/magnitude_integrals`
-- :doc:`../examples/redshift_density`
-- :doc:`../examples/catalog_completeness`
+For the underlying population models and their applications, see
+:doc:`luminosity_functions_overview`,
+:doc:`conditional_lf_overview`, and
+:doc:`population_statistics_overview`.
 
 
 Luminosity and magnitude
 ------------------------
 
-Luminosity :math:`L` is the total energy emitted by a galaxy per unit time.
-Flux :math:`F` is the energy received by an observer per unit area and per unit
-time. The two are related by the luminosity distance :math:`d_L`:
+Bolometric luminosity :math:`L` is the total energy emitted by a galaxy
+per unit time, integrated over all wavelengths.
+Bolometric flux :math:`F` is the corresponding energy received by an
+observer per unit area and per unit time. The two are related by the luminosity distance :math:`d_L`:
 
 .. math::
 
@@ -61,10 +38,17 @@ time. The two are related by the luminosity distance :math:`d_L`:
 This is why luminosity is not directly observed. It is inferred from the
 measured flux once a distance has been specified.
 
+In photometric applications, luminosities and fluxes are often defined
+within specific wavelength bands rather than integrated over the
+entire spectrum. The conversion between observed-frame flux and
+rest-frame luminosity must then account for the redshifted spectrum
+and the photometric bandpass.
+
 Astronomy often uses magnitudes instead of luminosities. Apparent magnitude
 :math:`m` describes how bright an object appears to the observer. Absolute
 magnitude :math:`M` describes the intrinsic brightness of the object, defined as
-the apparent magnitude it would have at a standard reference distance.
+the apparent magnitude it would have at a distance of 10 pc,
+in the specified rest-frame photometric band.
 
 By convention, more negative magnitudes are brighter. A galaxy with
 :math:`M=-22` is brighter than a galaxy with :math:`M=-18`.
@@ -85,14 +69,29 @@ or equivalently,
    10^{-0.4(M - M_0)}.
 
 Here :math:`M_0` is the magnitude corresponding to the reference luminosity
-:math:`L_0`. This relation is why brighter objects have smaller, more negative
+:math:`L_0`. Both luminosities must use the same photometric band,
+magnitude system, and luminosity convention.
+
+This relation is why brighter objects have smaller, more negative
 magnitudes.
+
+When luminosity is expressed in solar units, the reference luminosity
+and magnitude can be chosen as the solar luminosity and absolute
+magnitude in the corresponding photometric band:
+
+.. math::
+
+   \frac{L}{L_{\odot,b}}
+   =
+   10^{-0.4(M_b-M_{\odot,b})},
+
+where :math:`b` denotes the photometric band.
 
 The conversion between apparent and absolute magnitude can be written as
 
 .. math::
 
-   M = m - \mu(z) - K(z) - E(z),
+   M = m - \mu(z) - k(z) - e(z),
 
 where:
 
@@ -100,8 +99,8 @@ where:
   epoch when an evolution correction is applied,
 - :math:`m` is apparent magnitude,
 - :math:`\mu(z)` is the distance modulus,
-- :math:`K(z)` is the k-correction,
-- :math:`E(z)` is the signed evolution correction,
+- :math:`k(z)` is the k-correction,
+- :math:`e(z)` is the signed evolution correction,
 - :math:`z` is redshift.
 
 The distance modulus encodes the effect of distance. The k-correction accounts
@@ -113,7 +112,7 @@ LFKit uses signed evolution corrections:
 
 .. math::
 
-   E(z) = M_{\rm evolved}(z) - M_{\rm ref}.
+   e(z) = M_{\rm evolved}(z) - M_{\rm ref}.
 
 Negative values describe intrinsic brightening relative to the reference
 epoch, while positive values describe intrinsic fading.
@@ -126,7 +125,9 @@ For further details, see :doc:`corrections_overview`.
 Distance modulus and cosmological conventions
 ---------------------------------------------
 
-For a luminosity distance expressed in Mpc, the distance modulus is
+Following the cosmological distance conventions described by
+:cite:t:`hogg1999`, the distance modulus for a luminosity distance
+expressed in Mpc is
 
 .. math::
 
@@ -136,7 +137,15 @@ For a luminosity distance expressed in Mpc, the distance modulus is
 
 Some luminosity function measurements use a convention in which
 the distance is rescaled by the dimensionless Hubble parameter
-:math:`h`. In this case,
+
+.. math::
+
+   h =
+   \frac{H_0}{100\,\mathrm{km}\,\mathrm{s}^{-1}\,\mathrm{Mpc}^{-1}},
+
+where :math:`H_0` is the present-day Hubble parameter.
+
+In this convention,
 
 .. math::
 
@@ -153,8 +162,18 @@ The corresponding absolute magnitude is
    M_h = M - 5\log_{10}(h).
 
 LFKit supports both conventions through the optional ``h`` argument
-in its magnitude conversion functions. By default, no rescaling
-is applied.
+in its magnitude conversion functions, apparent-magnitude luminosity
+function models, catalog completeness utilities, magnitude-window
+integrals, and redshift-density calculations.
+
+The default ``h=None`` uses physical absolute magnitudes, as does
+``h=1.0``. An explicit positive value of ``h`` selects the corresponding
+Hubble-scaled magnitude convention.
+
+The luminosity function parameters and absolute magnitude bounds must
+be expressed in the same convention. Magnitude rescaling does not
+automatically change luminosity units, luminosity function normalizations,
+or number density units.
 
 The conversions accept either a cosmology object and redshift or
 a directly supplied luminosity distance. Both interfaces use the
@@ -173,9 +192,25 @@ requirements on their distance and magnitude inputs.
 AB magnitudes and fluxes
 ------------------------
 
-In the AB magnitude system, the flux density can be expressed
-in maggies, a linear flux unit normalized such that an AB magnitude
-of zero corresponds to one maggie.
+The AB magnitude system described by :cite:t:`oke1983` is defined
+using flux density per unit frequency. Its magnitude zero point
+corresponds to a flux density of approximately
+:math:`3631\,\mathrm{Jy}`.
+
+The flux density can be expressed in maggies, a linear flux unit
+normalized such that an AB magnitude of zero corresponds to one
+maggie:
+
+.. math::
+
+   f =
+   \frac{f_\nu}{f_{\nu,0}},
+
+where :math:`f_{\nu,0}\simeq3631\,\mathrm{Jy}` and
+:math:`f` is the numerical flux in maggies.
+
+For broadband photometry, :math:`f_\nu` represents the effective
+flux density associated with the photometric bandpass.
 
 The conversion is
 
@@ -210,321 +245,176 @@ The corresponding inverse variance is
    \mathrm{ivar}_f =
    \frac{1}{\sigma_f^2}.
 
-Non-positive or non-finite propagated uncertainties receive zero
-inverse variance. Inverse variances that cannot be represented
-as finite floating-point values are also masked.
+The inverse variance can equivalently be expressed as
+
+.. math::
+
+   \mathrm{ivar}_f =
+   \frac{10^{0.8m_{\mathrm{AB}}}}
+   {(0.4\ln 10)^2\sigma_m^2}.
+
+Non-finite magnitudes and non-positive or non-finite magnitude
+uncertainties receive zero inverse variance. Inverse variances
+outside the representable floating-point range are also masked.
+
+A zero inverse variance indicates that a measurement receives no
+statistical weight. It does not imply zero measured flux.
 
 This propagation assumes small magnitude uncertainties and does
 not account for covariance between photometric bands.
 
 
-Magnitude-space luminosity functions
-------------------------------------
-
-LFKit works primarily in rest-frame absolute magnitude space. This is a natural
-choice for galaxy luminosity functions because absolute magnitude is an
-intrinsic brightness variable.
-
-A magnitude-space luminosity function :math:`\Phi(M, z)` gives the number
-density of galaxies per unit magnitude. If :math:`\Phi(M, z)` has units of
-:math:`{\rm Mpc}^{-3}\,{\rm mag}^{-1}`, then integrating it over a finite
-absolute magnitude interval gives a number density in
-:math:`{\rm Mpc}^{-3}`:
-
-.. math::
-
-   n(z) =
-   \int_{M_{\rm bright}}^{M_{\rm faint}}
-   \Phi(M, z)\,\mathrm{d}M.
-
-Here:
-
-- :math:`n(z)` is the integrated number density at redshift :math:`z`,
-- :math:`M_{\rm bright}` is the bright absolute magnitude limit,
-- :math:`M_{\rm faint}` is the faint absolute magnitude limit,
-- :math:`\Phi(M, z)` is the luminosity function per unit magnitude.
-
-Because brighter galaxies have more negative magnitudes,
-:math:`M_{\rm bright}` is usually more negative than :math:`M_{\rm faint}`.
-
-
-The Schechter luminosity function
----------------------------------
-
-A common model for galaxy luminosity functions is the Schechter function. In
-luminosity space, it is usually written as
-
-.. math::
-
-   \Phi(L)\,\mathrm{d}L =
-   \phi_\star
-   \left(\frac{L}{L_\star}\right)^\alpha
-   \exp\left(-\frac{L}{L_\star}\right)
-   \frac{\mathrm{d}L}{L_\star}.
-
-Here:
-
-- :math:`L` is galaxy luminosity,
-- :math:`L_\star` is the characteristic luminosity,
-- :math:`\phi_\star` is the normalization,
-- :math:`\alpha` is the faint-end slope.
-
-The Schechter form combines two behaviours. At low luminosities, the model is
-approximately a power law controlled by :math:`\alpha`. At high luminosities,
-the exponential term suppresses the abundance of very bright galaxies.
-
-
-Schechter function in magnitude space
--------------------------------------
-
-The magnitude-space form follows from the luminosity-space form by using the
-luminosity ratio
-
-.. math::
-
-   \frac{L}{L_\star}
-   =
-   10^{-0.4(M - M_\star)}.
-
-The change of variables from luminosity to magnitude also introduces the factor
-:math:`0.4\ln(10)`.
-
-In absolute magnitude space, the Schechter luminosity function can be written as
-
-.. math::
-
-   \Phi(M) =
-   0.4 \ln(10) \, \phi_\star \,
-   x^{\alpha + 1} \exp(-x),
-
-with
-
-.. math::
-
-   x = 10^{-0.4(M - M_\star)}.
-
-Here:
-
-- :math:`M` is absolute magnitude,
-- :math:`M_\star` is the characteristic absolute magnitude,
-- :math:`\phi_\star` is the normalization,
-- :math:`\alpha` is the faint-end slope,
-- :math:`x` is the luminosity ratio :math:`L/L_\star` written in magnitude form.
-
-The parameter :math:`M_\star` marks the transition between the power law part of
-the luminosity function and the exponential bright-end cutoff. The parameter
-:math:`\alpha` controls how rapidly the abundance rises toward fainter
-magnitudes. More negative values of :math:`\alpha` produce a steeper faint end.
-
-The normalization :math:`\phi_\star` sets the overall abundance scale. If
-:math:`\phi_\star` is supplied in :math:`{\rm Mpc}^{-3}`, then
-:math:`\Phi(M)` is usually interpreted as a number density per magnitude,
-:math:`{\rm Mpc}^{-3}\,{\rm mag}^{-1}`.
-
-
-Redshift evolution
+Photometric colors
 ------------------
 
-Galaxy populations evolve with redshift, so luminosity function parameters are
-often allowed to depend on :math:`z`. A redshift-dependent Schechter model can
-be written schematically as
+A photometric color is the difference between magnitudes
+measured in two photometric bands,
 
 .. math::
 
-   \Phi(M, z) =
-   \Phi\left(M \mid \phi_\star(z), M_\star(z), \alpha(z)\right).
+    C_{ab}=m_a-m_b.
 
-Here:
-
-- :math:`\phi_\star(z)` describes evolution in the overall normalization,
-- :math:`M_\star(z)` describes evolution in the characteristic magnitude,
-- :math:`\alpha(z)` describes evolution in the faint-end slope.
-
-Changing :math:`\phi_\star(z)` changes the total abundance scale. Changing
-:math:`M_\star(z)` shifts the characteristic magnitude where the luminosity
-function turns over. Changing :math:`\alpha(z)` mainly changes the relative
-abundance of faint galaxies.
-
-Different analyses use different parameterizations for this evolution. For
-example, one may use a constant parameter, a linear trend with redshift, or a
-survey-specific empirical model. The important point is that the luminosity
-function model and the photometric evolution correction should be defined
-consistently.
-
-
-Apparent magnitude limits
--------------------------
-
-Observed catalogs are often selected by an apparent magnitude limit
-:math:`m_{\rm lim}`. A luminosity function, however, is usually evaluated in
-absolute magnitude space. The corresponding absolute magnitude limit is
+For AB magnitudes, the corresponding ratio of flux densities
+expressed in maggies is
 
 .. math::
 
-   M_{\rm lim}(z)
-   =
-   m_{\rm lim} - \mu(z) - K(z) - E(z).
+    \frac{f_a}{f_b}
+    =
+    10^{-0.4C_{ab}}.
 
-Here:
+A positive color therefore indicates a smaller flux density
+in band :math:`a` than in band :math:`b`.
 
-- :math:`M_{\rm lim}(z)` is the redshift-dependent absolute magnitude limit,
-- :math:`m_{\rm lim}` is the apparent magnitude limit of the catalog,
-- :math:`\mu(z)` is the distance modulus,
-- :math:`K(z)` is the k-correction,
-- :math:`E(z)` is the signed evolution correction.
+Colors constrain the relative spectral energy distribution
+rather than its overall normalization.
 
-The dependence on :math:`z` is important. The same apparent magnitude limit
-corresponds to different intrinsic luminosities at different redshifts. At
-higher redshift, a fixed apparent magnitude cut usually selects only brighter
-galaxies.
+Adding the same magnitude offset to both bands leaves
+the color unchanged.
 
-This is the basic reason magnitude-limited samples become increasingly
-incomplete for faint galaxies at larger distances.
-
-
-Number-density integrals
-------------------------
-
-Integrating a luminosity function over magnitude gives the number density of
-galaxies inside a chosen magnitude range:
+For correlated magnitude measurements, the color variance is
 
 .. math::
 
-   n(z) =
-   \int_{M_{\rm bright}}^{M_{\rm faint}}
-   \Phi(M, z)\,\mathrm{d}M.
+    \sigma_{C_{ab}}^2
+    =
+    \sigma_{m_a}^2+\sigma_{m_b}^2
+    -
+    2\operatorname{Cov}(m_a,m_b).
 
-This quantity is useful when the luminosity function is used to predict the
-abundance of a galaxy sample. Changing the integration limits changes the
-population being counted. A brighter cut selects only luminous galaxies, while a
-fainter cut includes more of the faint galaxy population.
+For independent measurements, the covariance term vanishes.
 
-For a magnitude-limited catalog, the observed number density can be written as
+The color variance relation is a general photometric identity
+rather than a separate LFKit uncertainty propagation interface.
 
-.. math::
+Colors are particularly useful for constraining spectral
+template mixtures and constructing k-corrections.
 
-   n_{\rm obs}(z) =
-   \int_{M_{\rm bright}}^{\min[M_{\rm lim}(z), M_{\rm faint}]}
-   \Phi(M, z)\,\mathrm{d}M.
-
-The missing, or out-of-catalog, number density can be written as
-
-.. math::
-
-   n_{\rm miss}(z) =
-   \int_{\max[M_{\rm lim}(z), M_{\rm bright}]}^{M_{\rm faint}}
-   \Phi(M, z)\,\mathrm{d}M.
-
-Here:
-
-- :math:`n_{\rm obs}(z)` is the number density above the catalog selection,
-- :math:`n_{\rm miss}(z)` is the number density below the catalog selection,
-- :math:`M_{\rm lim}(z)` is the absolute magnitude limit implied by the apparent
-  magnitude cut.
-
-These definitions split the same reference luminosity function into the part
-that is observable and the part that is missed by the magnitude limit.
+For further details, see :doc:`corrections_overview`.
 
 
-Completeness fractions
-----------------------
+Magnitude differences and luminosity ratios
+-------------------------------------------
 
-The catalog completeness fraction is the fraction of the reference population
-that is retained by the magnitude limit:
+For two luminosities expressed in the same photometric
+system and reference convention,
 
 .. math::
 
-   f_{\rm obs}(z) =
-   \frac{n_{\rm obs}(z)}
-        {n_{\rm obs}(z) + n_{\rm miss}(z)}.
+    \Delta M
+    =
+    M_2-M_1
+    =
+    -2.5\log_{10}\left(\frac{L_2}{L_1}\right).
 
-The missing fraction is
-
-.. math::
-
-   f_{\rm miss}(z) = 1 - f_{\rm obs}(z).
-
-Here:
-
-- :math:`f_{\rm obs}(z)` is the observed or in-catalog fraction,
-- :math:`f_{\rm miss}(z)` is the missing or out-of-catalog fraction.
-
-These fractions only describe the selection caused by the apparent magnitude
-limit. Other survey effects, such as masks, blending, targeting, color cuts, or
-spectroscopic failures, are separate selection effects and should be modeled
-elsewhere.
-
-
-LF-weighted redshift trends
----------------------------
-
-A luminosity function can also be used to build a redshift-dependent selection
-trend. For a magnitude-limited sample, one common ingredient is the
-magnitude-integrated luminosity function as a function of redshift:
+Equivalently,
 
 .. math::
 
-   S(z) =
-   \int_{M_{\rm bright}}^{M_{\rm lim}(z)}
-   \Phi(M, z)\,\mathrm{d}M.
+    \frac{L_2}{L_1}
+    =
+    10^{-0.4\Delta M}.
 
-Here:
+An increase in luminosity corresponds to a decrease in
+absolute magnitude.
 
-- :math:`S(z)` is the luminosity function selection factor,
-- :math:`M_{\rm bright}` is the bright integration limit,
-- :math:`M_{\rm lim}(z)` is the redshift-dependent faint limit implied by the
-  apparent magnitude cut.
+A luminosity ratio of two corresponds to a magnitude
+difference of approximately -0.753 magnitudes.
 
-This selection factor describes how much of the luminosity function is retained
-at each redshift. It is not by itself a full survey redshift distribution. To
-build a redshift distribution, it is often combined with a volume factor or
-another redshift-dependent weight:
+These relations are independent of the overall luminosity
+normalization, provided both quantities use the same
+photometric convention.
+
+They are useful for defining relative luminosity scales,
+luminosity evolution, and characteristic magnitudes of
+different galaxy populations.
+
+
+Photometric selection boundaries
+--------------------------------
+
+An apparent magnitude threshold defines a redshift-dependent
+absolute magnitude threshold,
 
 .. math::
 
-   n(z) \propto S(z)\,W(z),
+    M_{\mathrm{lim}}(z)
+    =
+    m_{\mathrm{lim}}-\mu(z)-k(z)-e(z).
 
-where :math:`W(z)` is a chosen redshift or volume weight.
+For a faint apparent magnitude limit, galaxies satisfying
+:math:`m\leq m_{\mathrm{lim}}` are selected.
 
-The exact form of :math:`W(z)` depends on the analysis. For example, it may
-represent the comoving volume element, an input parent population, or another
-survey-specific weighting function.
+At fixed redshift and for fixed photometric corrections, the
+corresponding absolute magnitude selection is
+
+.. math::
+
+   M \leq M_{\mathrm{lim}}(z).
+
+The selected population therefore lies on the brighter side of
+the absolute magnitude threshold.
+
+A fixed apparent magnitude threshold generally selects
+progressively brighter intrinsic galaxy populations as
+the luminosity distance increases.
+
+The exact selection boundary also depends on the spectral
+and evolutionary properties of the population.
+
+Different galaxy populations can therefore have different
+absolute magnitude thresholds even when observed using
+the same apparent magnitude limit.
+
+The conversion of these boundaries into galaxy number
+densities, selection fractions, catalog completeness,
+and redshift distributions is described in
+:doc:`population_statistics_overview`.
 
 
-Luminosity evolution and double counting
-----------------------------------------
+Consistency of photometric and population models
+------------------------------------------------
 
-Luminosity evolution can enter an analysis in more than one place. It may appear
-in the photometric conversion through an evolution correction :math:`E(z)`, or
-it may appear directly in the luminosity function through a redshift-dependent
-parameter such as :math:`M_\star(z)`.
+Photometric conversions and luminosity function models
+must use consistent conventions for
 
-These two choices are not automatically equivalent. Using both at the same time
-can be correct if the conventions are defined carefully, but it can also double
-count evolution if both terms describe the same physical effect.
+* Photometric bands and magnitude systems.
+* Reference luminosities and magnitude zero points.
+* Rest-frame and observed-frame quantities.
+* Physical or Hubble-scaled magnitudes.
+* Reference epochs and luminosity evolution.
 
-A useful rule is to keep the roles separate:
+In particular, an evolution correction should not duplicate
+luminosity evolution already included in the luminosity
+function parameters.
 
-- :math:`E(z)` belongs to the apparent-to-absolute magnitude conversion,
-- :math:`M_\star(z)`, :math:`\phi_\star(z)`, and :math:`\alpha(z)` belong to the
-  luminosity function model.
+The evolution correction changes the mapping between
+apparent magnitude and the reference absolute magnitude.
 
-The analysis should define which part of the evolution is handled by the
-photometric correction and which part is handled by the luminosity function
-parameterization.
+The luminosity function describes the abundance of galaxies
+in the adopted absolute magnitude convention.
 
+These two ingredients must be defined consistently.
 
-What LFKit models
------------------
-
-LFKit focuses on the luminosity function side of these calculations. In this
-layer, the relevant ingredients are intrinsic luminosity or magnitude,
-redshift-dependent luminosity function parameters, apparent-to-absolute
-magnitude conversions, and number-density integrals.
-
-LFKit does not model every survey selection effect. Angular masks, survey area,
-blending, targeting, spectroscopic success rates, and other catalog-level
-effects should be handled by the calling analysis code.
-
-The theory described here is implemented in the public LFKit interface and shown
-with executable examples in the example pages.
+For further discussion, see :doc:`corrections_overview`
+and :doc:`population_statistics_overview`.

@@ -45,7 +45,12 @@ def _pillar_modules(pillar_name):
 
     if pillar_name == "lf":
         modules = [
-            module for module in modules if module.__name__ != "lfkit.lf.registry"
+            module
+            for module in modules
+            if module.__name__ not in {
+                "lfkit.lf.conditional",
+                "lfkit.lf.registry",
+            }
         ]
 
     return modules
@@ -53,7 +58,7 @@ def _pillar_modules(pillar_name):
 
 @pytest.mark.parametrize("pillar_name", PILLARS)
 def test_public_exports_are_complete(pillar_name):
-    """Every declared implementation export is publicly accessible."""
+    """Tests that every declared implementation export is publicly accessible."""
     pillar = importlib.import_module(f"lfkit.{pillar_name}")
     expected = {}
 
@@ -80,7 +85,7 @@ def test_public_exports_are_complete(pillar_name):
 
 @pytest.mark.parametrize("pillar_name", PILLARS)
 def test_public_exports_are_unique(pillar_name):
-    """Public namespaces contain no duplicate export names."""
+    """Tests that public namespaces contain no duplicate export names."""
     pillar = importlib.import_module(f"lfkit.{pillar_name}")
 
     assert len(pillar.__all__) == len(set(pillar.__all__))
@@ -88,7 +93,7 @@ def test_public_exports_are_unique(pillar_name):
 
 @pytest.mark.parametrize("pillar_name", PILLARS)
 def test_implementation_functions_are_declared(pillar_name):
-    """Public implementation functions are explicitly exported."""
+    """Tests that public implementation functions are explicitly exported."""
     for module in _pillar_modules(pillar_name):
         public_functions = {
             name
@@ -103,7 +108,7 @@ def test_implementation_functions_are_declared(pillar_name):
 
 @pytest.mark.parametrize("pillar_name", PILLARS)
 def test_pillar_imports_independently(pillar_name):
-    """Each pillar imports successfully in a fresh Python process."""
+    """Tests that each pillar imports successfully in a fresh Python process."""
     result = subprocess.run(
         [
             sys.executable,
@@ -119,15 +124,16 @@ def test_pillar_imports_independently(pillar_name):
     assert result.returncode == 0, result.stderr
 
 
-def test_conditional_model_shared_identity():
-    """The conditional constructor is shared by both public pillars."""
+def test_conditional_model_public_namespace():
+    """Tests that the conditional constructor is exposed only through models."""
     from lfkit import lf, models
 
-    assert lf.conditionalize_lf_model is models.conditionalize_lf_model
+    assert callable(models.make_conditional_lf)
+    assert not hasattr(lf, "make_conditional_lf")
 
 
 def test_model_registry_preserves_identity():
-    """Registry lookups return the original public model functions."""
+    """Tests that registry lookups return the original public model functions."""
     from lfkit import models
 
     assert models.get_lf_model("schechter") is models.schechter
@@ -136,7 +142,7 @@ def test_model_registry_preserves_identity():
 
 
 def test_all_registered_models_are_public():
-    """Every registered model is exposed through the models pillar."""
+    """Tests that every registered model is exposed through the models pillar."""
     from lfkit import models
 
     public_objects = [getattr(models, name) for name in models.__all__]

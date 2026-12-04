@@ -18,3 +18,4 @@ lfkit.lf.integrals
       mean_luminosity
       selection_fraction
       selection_weighted_number_density
+      smooth_magnitude_selection

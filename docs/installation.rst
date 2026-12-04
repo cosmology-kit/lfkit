@@ -6,20 +6,22 @@
 |lfkitlogo| Installation
 ========================
 
+LFKit requires Python 3.10 or later.
+
 LFKit can be installed from PyPI. The PyPI distribution name is ``py-lfkit``::
 
-   pip3 install py-lfkit
+   python -m pip install py-lfkit
 
 LFKit can additionally be installed from source.
 To create an editable installation, clone the repository and run::
 
    git clone https://github.com/cosmology-kit/lfkit.git
    cd lfkit
-   pip install -e .
+   python -m pip install -e .
 
 Alternatively, install directly from GitHub with ``pip``::
 
-   pip install git+https://github.com/cosmology-kit/lfkit.git
+   python -m pip install git+https://github.com/cosmology-kit/lfkit.git
 
 
 Development installation
@@ -30,18 +32,18 @@ with the development dependencies::
 
    git clone https://github.com/cosmology-kit/lfkit.git
    cd lfkit
-   pip install -e ".[dev]"
+   python -m pip install -e ".[dev]"
 
 This allows local changes to the source code to be picked up without
 reinstalling the package.
 
-To run the full test suite with both supported cosmology backends, install::
+To include tests for both supported cosmology backends, install::
 
-   pip install -e ".[dev,ccl]"
+   python -m pip install -e ".[dev,ccl]"
 
 To build the documentation, install::
 
-   pip install -e ".[docs,viz,ccl]"
+   python -m pip install -e ".[docs,viz,ccl]"
 
 
 Optional dependencies
@@ -53,12 +55,12 @@ for a standard installation.
 
 To install LFKit with PyCCL support, run::
 
-   pip install "py-lfkit[ccl]"
+   python -m pip install "py-lfkit[ccl]"
 
 For plotting and visualization utilities, install::
 
-   pip install "py-lfkit[viz]"
+   python -m pip install "py-lfkit[viz]"
 
 Multiple optional dependency groups can be installed together::
 
-   pip install "py-lfkit[ccl,viz]"
+   python -m pip install "py-lfkit[ccl,viz]"

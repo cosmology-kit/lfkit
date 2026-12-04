@@ -30,12 +30,12 @@ def test_load_csv_accepts_string_path(tmp_path) -> None:
 
 
 def test_io_exports_expected_public_names() -> None:
-    """Tests the generic I/O public API."""
+    """Tests that the implementation correctly handles the generic I/O public API."""
     assert set(io.__all__) == {"load_csv", "load_packaged_csv"}
 
 
 def test_load_packaged_csv_reads_existing_resource() -> None:
-    """Tests reading a CSV directly from packaged resources."""
+    """Tests that the implementation correctly handles reading a CSV directly from packaged resources."""
     table = load_packaged_csv(
         "kcorr.csv",
         pkg="lfkit.data.poggianti1997",
@@ -48,7 +48,7 @@ def test_load_packaged_csv_reads_existing_resource() -> None:
 
 
 def test_load_csv_returns_one_dimensional_single_row(tmp_path) -> None:
-    """Tests consistent shape for a one-row CSV file."""
+    """Tests that the implementation correctly handles consistent shape for a one-row CSV file."""
     path = tmp_path / "table.csv"
     path.write_text("x,y\n1.0,2.0\n")
 

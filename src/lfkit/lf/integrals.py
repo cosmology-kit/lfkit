@@ -23,18 +23,27 @@ magnitude-grid logic.
 
 from __future__ import annotations
 
-from collections.abc import Callable, Mapping
+from collections.abc import Mapping
 from functools import wraps
 from inspect import Parameter, signature
 from typing import Any
 
 import numpy as np
+from scipy.special import expit
 
+from lfkit.parameters import evaluate_parameter_model
+from lfkit.photometry.luminosities import luminosity_ratio
 from lfkit.photometry.magnitudes import absolute_magnitude_from_luminosity_distance
 from lfkit.utils.evaluators import evaluate_parameter
 from lfkit.utils.integrators import integrate_between_variable_bounds
 from lfkit.utils.numerics import safe_divide
-from lfkit.utils.types import FloatArray, FloatInput, LuminosityFunction
+from lfkit.utils.types import (
+    ConditionalParameter,
+    FloatArray,
+    FloatInput,
+    LuminosityFunction,
+    ParameterValue,
+)
 from lfkit.utils.validators import validate_array
 
 __all__ = [
@@ -48,103 +57,68 @@ __all__ = [
     "mean_luminosity",
     "selection_fraction",
     "selection_weighted_number_density",
+    "smooth_magnitude_selection",
 ]
-
-__api_aliases__ = {
-    "integrated_number_density": "number_density",
-    "lf_weighted_integral": "weighted",
-    "selection_weighted_number_density": "selection_weighted_number_density",
-    "integrated_luminosity_density": "luminosity_density",
-    "mean_luminosity": "mean_luminosity",
-    "cumulative_number_density": "cumulative_number_density",
-    "magnitude_window_number_density": "magnitude_window_number_density",
-    "selection_fraction": "selection_fraction",
-    "cumulative_selection_function": "selection_function",
-    "luminosity_weight": "luminosity_weight",
-}
 
 
 def _bind_lf(
-    model_fn: Callable[..., FloatArray],
+    model_fn: LuminosityFunction,
     /,
     **params: Any,
 ) -> LuminosityFunction:
-    """Bind parameters to a redshift-dependent LF model.
-
-    This converts a model function with signature approximately
-
-    ``model_fn(absolute_mag, z, **params)``
-
-    into the common integration signature
-
-    ``lf(absolute_mag, z)``.
+    """Bind model parameters to a redshift-dependent luminosity function.
 
     Args:
-        model_fn: Luminosity-function model callable.
-        **params: Parameters passed to ``model_fn`` every time it is evaluated.
+        model_fn: Redshift-dependent luminosity function.
+        **params: Luminosity-function model parameters.
 
     Returns:
-        Callable with signature ``lf(absolute_mag, z)``.
-
-    Raises:
-        TypeError: If ``model_fn`` cannot be called with the supplied
-            parameters.
-
-    Examples:
-        >>> lf = _bind_lf(
-        ...     evolving_schechter,
-        ...     phi_model="linear_p",
-        ...     phi_kwargs={"phi0": 1e-3, "p": 1.0},
-        ...     m_star_model="linear_q",
-        ...     m_star_kwargs={"m0": -21.0, "q": 1.0},
-        ...     alpha_model="constant",
-        ...     alpha_kwargs={"alpha0": -0.9},
-        ... )
+        Callable accepting absolute magnitude and redshift.
     """
+
+    parameters = signature(
+        model_fn,
+        follow_wrapped=False,
+    ).parameters
+
+    redshift_param = parameters.get("z")
+
+    if redshift_param is None:
+        redshift_param = parameters.get("redshift")
 
     @wraps(model_fn)
     def lf(absolute_mag: FloatArray, z: FloatArray) -> FloatArray:
-        return np.asarray(model_fn(absolute_mag, z, **params), dtype=float)
+        if redshift_param is not None and redshift_param.kind is Parameter.KEYWORD_ONLY:
+            return np.asarray(
+                model_fn(
+                    absolute_mag,
+                    **{redshift_param.name: z},
+                    **params,
+                ),
+                dtype=float,
+            )
+
+        return np.asarray(
+            model_fn(absolute_mag, z, **params),
+            dtype=float,
+        )
 
     return lf
 
 
 def _bind_static_lf(
-    model_fn: Callable[..., FloatArray],
+    model_fn: LuminosityFunction,
     /,
     **params: Any,
 ) -> LuminosityFunction:
-    """Bind parameters to a redshift-independent LF model.
-
-    This converts a static model function with signature approximately
-
-    ``model_fn(absolute_mag, **params)``
-
-    into the common integration signature
-
-    ``lf(absolute_mag, z)``.
-
-    The redshift argument is accepted but ignored. This lets static and
-    evolving luminosity functions use the same integration API.
+    """Adapt a static luminosity function for redshift-dependent integration.
 
     Args:
-        model_fn: Redshift-independent luminosity function model callable.
-        **params: Parameters passed to ``model_fn`` every time it is evaluated.
+        model_fn: Redshift-independent luminosity function.
+        **params: Luminosity-function model parameters.
 
     Returns:
-        Callable with signature ``lf(absolute_mag, z)``.
-
-    Raises:
-        TypeError: If ``model_fn`` cannot be called with the supplied
-            parameters.
-
-    Examples:
-        >>> lf = _bind_static_lf(
-        ...     schechter,
-        ...     phi_star=1e-3,
-        ...     m_star=-21.0,
-        ...     alpha=-0.9,
-        ... )
+        Callable accepting absolute magnitude and ignoring redshift.
     """
 
     @wraps(model_fn)
@@ -178,6 +152,9 @@ def _resolve_lf(
 
     params = dict(lf_kwargs or {})
 
+    if getattr(lf, "_lfkit_conditional", False):
+        return _bind_lf(lf, **params)
+
     try:
         model_signature = signature(lf, follow_wrapped=False)
     except (TypeError, ValueError) as exc:
@@ -193,9 +170,6 @@ def _resolve_lf(
         redshift_param = parameters.get("redshift")
 
     if redshift_param is not None:
-        if redshift_param.kind is Parameter.POSITIONAL_ONLY:
-            raise TypeError("LF redshift must accept positional or keyword arguments.")
-
         return _bind_lf(lf, **params)
 
     positional = [
@@ -239,10 +213,11 @@ def integrated_number_density(
                \phi(M, z) \, dM.
 
     Magnitudes are ordered so that more negative values are brighter.
+    Empty magnitude intervals return zero.
 
     Args:
         z: Redshift value or array-like of redshift values.
-        lf: Luminosity-function callable with signature ``lf(M, z)``.
+        lf: Static or redshift-dependent luminosity function.
         m_bright: Bright absolute magnitude bound. May be scalar or array-like.
         m_faint: Faint absolute magnitude bound. May be scalar or array-like.
         n_m: Number of magnitude-grid points used for the integral.
@@ -272,7 +247,8 @@ def lf_weighted_integral(
     *,
     m_bright: FloatInput,
     m_faint: FloatInput,
-    weight_fn: Callable[[FloatArray, FloatArray], FloatArray],
+    weight: ConditionalParameter,
+    weight_kwargs: Mapping[str, Any] | None = None,
     n_m: int = 512,
     lf_kwargs: dict[str, Any] | None = None,
 ) -> FloatArray:
@@ -287,11 +263,13 @@ def lf_weighted_integral(
 
     Args:
         z: Redshift value or array-like of redshift values.
-        lf: Luminosity-function callable with signature ``lf(M, z)``.
+        lf: Static or redshift-dependent luminosity function.
         m_bright: Bright absolute magnitude bound. May be scalar or array-like.
         m_faint: Faint absolute magnitude bound. May be scalar or array-like.
-        weight_fn: Weight callable with signature ``weight_fn(M, z)``. Its
-            return values must be broadcastable to the magnitude-redshift grid.
+        weight: Numerical weight or callable accepting absolute magnitude
+            and redshift. Values may be positive, negative, or zero and
+            must be finite and broadcastable to the magnitude-redshift grid.
+        weight_kwargs: Optional keyword arguments for the weight callable.
         n_m: Number of magnitude-grid points used for the integral.
         lf_kwargs: Optional dictionary of luminosity-function model parameters.
 
@@ -300,8 +278,11 @@ def lf_weighted_integral(
 
     Raises:
         ValueError: If redshift values are negative, if the magnitude
-            bounds are invalid, or if ``weight_fn`` returns invalid values.
+            bounds are invalid, or if ``weight`` returns invalid values.
     """
+    if weight is None:
+        raise TypeError("weight must be a numerical value or callable.")
+
     resolved_lf = _resolve_lf(lf, lf_kwargs)
 
     return _integrated_lf_between_bounds(
@@ -310,7 +291,8 @@ def lf_weighted_integral(
         m_lower=m_bright,
         m_upper=m_faint,
         n_m=n_m,
-        weight_fn=weight_fn,
+        weight=weight,
+        weight_kwargs=weight_kwargs,
     )
 
 
@@ -320,7 +302,8 @@ def selection_weighted_number_density(
     *,
     m_bright: FloatInput,
     m_faint: FloatInput,
-    selection_fn: Callable[[FloatArray, FloatArray], FloatArray],
+    selection: ConditionalParameter,
+    selection_kwargs: Mapping[str, Any] | None = None,
     n_m: int = 512,
     lf_kwargs: dict[str, Any] | None = None,
 ) -> FloatArray:
@@ -336,12 +319,13 @@ def selection_weighted_number_density(
 
     Args:
         z: Redshift value or array-like of redshift values.
-        lf: Luminosity-function callable with signature ``lf(M, z)``.
+        lf: Static or redshift-dependent luminosity function.
         m_bright: Bright absolute magnitude bound. May be scalar or array-like.
         m_faint: Faint absolute magnitude bound. May be scalar or array-like.
-        selection_fn: Selection callable with signature ``selection_fn(M, z)``.
-            Values should usually lie between 0 and 1, although this function
-            only requires finite non-negative values.
+        selection: Numerical selection probability or callable accepting
+            absolute magnitude and redshift. Values must be finite and lie
+            between zero and one, inclusive.
+        selection_kwargs: Optional keyword arguments for the selection callable.
         n_m: Number of magnitude-grid points used for the integral.
         lf_kwargs: Optional dictionary of luminosity-function model parameters.
 
@@ -350,23 +334,94 @@ def selection_weighted_number_density(
 
     Raises:
         ValueError: If redshift values are negative, if the magnitude
-            bounds are invalid, or if ``selection_fn`` returns invalid values.
+            bounds are invalid, or if ``selection`` returns invalid values.
     """
-    return lf_weighted_integral(
+    if selection is None:
+        raise TypeError("selection must be a numerical value or callable.")
+
+    resolved_lf = _resolve_lf(lf, lf_kwargs)
+
+    return _integrated_lf_between_bounds(
         z,
-        lf,
-        m_bright=m_bright,
-        m_faint=m_faint,
-        weight_fn=selection_fn,
+        resolved_lf,
+        m_lower=m_bright,
+        m_upper=m_faint,
         n_m=n_m,
-        lf_kwargs=lf_kwargs,
+        weight=selection,
+        weight_kwargs=selection_kwargs,
+        is_selection=True,
     )
+
+
+def smooth_magnitude_selection(
+    absolute_mag: FloatInput,
+    condition: FloatInput | None = None,
+    *,
+    m_limit: ConditionalParameter | Mapping[str, Any],
+    width: ParameterValue = 0.35,
+) -> FloatArray:
+    r"""Return the smooth selection probability of a galaxy population.
+
+    The selection probability decreases towards fainter magnitudes
+    according to
+
+    .. math::
+
+        S(M \mid x) =
+        \frac{1}{1 + \exp[(M - M_{\mathrm{lim}}(x))/w]}.
+
+    Args:
+        absolute_mag: Absolute magnitude values.
+        condition: Optional conditioning variable, such as redshift.
+        m_limit: Limiting magnitude at which the selection probability
+            is one half. May be numerical, callable, or a named
+            parameter-model configuration.
+        width: Positive width of the selection transition in magnitudes.
+
+    Returns:
+        Selection probabilities between zero and one.
+
+    Raises:
+        ValueError: If inputs are non-finite, the width is not positive,
+            or a conditional limiting magnitude requires a missing
+            conditioning variable.
+    """
+    absolute_mag = validate_array(
+        absolute_mag,
+        name="absolute_mag",
+    )
+
+    coordinates = () if condition is None else (condition,)
+
+    if isinstance(m_limit, Mapping):
+        if condition is None:
+            raise ValueError("A declarative m_limit requires a conditioning variable.")
+        m_limit = evaluate_parameter_model(condition, **m_limit)
+    elif callable(m_limit) and condition is None:
+        raise ValueError("A callable m_limit requires a conditioning variable.")
+
+    limit = evaluate_parameter(
+        m_limit,
+        *coordinates,
+        name="m_limit",
+    )
+
+    width = evaluate_parameter(
+        width,
+        *coordinates,
+        name="width",
+        domain="positive",
+    )
+
+    with np.errstate(over="ignore"):
+        selection = expit((limit - absolute_mag) / width)
+
+    return np.asarray(selection, dtype=np.float64)
 
 
 def luminosity_weight(
     absolute_mag: FloatInput,
-    _z: FloatInput | None = None,
-    *,
+    *_conditions: FloatInput,
     m_reference: float = 0.0,
 ) -> FloatArray:
     r"""Return relative luminosity weights for absolute magnitudes.
@@ -380,8 +435,8 @@ def luminosity_weight(
 
     Args:
         absolute_mag: Absolute magnitude value(s).
-        _z: Optional redshift argument, accepted for compatibility with
-            weight callables of signature ``weight_fn(M, z)``.
+        *_conditions: Optional conditioning variables. Luminosity weights
+            are independent of these variables.
         m_reference: Reference absolute magnitude defining the luminosity unit.
 
     Returns:
@@ -395,11 +450,10 @@ def luminosity_weight(
 
     absolute_mag_arr = validate_array(absolute_mag, name="absolute_mag")
 
-    exponent = -0.4 * (absolute_mag_arr - m_reference)
-    exponent = np.clip(exponent, -300.0, 300.0)
-
-    weight = 10.0**exponent
-    return np.asarray(weight, dtype=float)
+    return luminosity_ratio(
+        absolute_mag_arr,
+        reference_magnitude=m_reference,
+    )
 
 
 def integrated_luminosity_density(
@@ -431,7 +485,7 @@ def integrated_luminosity_density(
 
     Args:
         z: Redshift value or array-like of redshift values.
-        lf: Luminosity-function callable with signature ``lf(M, z)``.
+        lf: Static or redshift-dependent luminosity function.
         m_bright: Bright absolute magnitude bound. May be scalar or array-like.
         m_faint: Faint absolute magnitude bound. May be scalar or array-like.
         m_reference: Reference absolute magnitude defining the luminosity unit.
@@ -439,30 +493,22 @@ def integrated_luminosity_density(
         lf_kwargs: Optional dictionary of LF model parameters.
 
     Returns:
-        NumPy array of luminosity densities in units of the reference
-        luminosity.
+        NumPy array of luminosity densities in reference luminosity
+        units per unit volume, with the volume convention inherited
+        from the luminosity function.
 
     Raises:
         ValueError: If ``m_reference`` is not finite, if redshift values are
             negative, or if the magnitude bounds are invalid.
     """
 
-    def weight_fn(
-        absolute_mag: FloatArray,
-        redshift: FloatArray,
-    ) -> FloatArray:
-        return luminosity_weight(
-            absolute_mag,
-            redshift,
-            m_reference=m_reference,
-        )
-
     return lf_weighted_integral(
         z,
         lf,
         m_bright=m_bright,
         m_faint=m_faint,
-        weight_fn=weight_fn,
+        weight=luminosity_weight,
+        weight_kwargs={"m_reference": m_reference},
         n_m=n_m,
         lf_kwargs=lf_kwargs,
     )
@@ -493,7 +539,7 @@ def mean_luminosity(
 
     Args:
         z: Redshift value or array-like of redshift values.
-        lf: Luminosity-function callable with signature ``lf(M, z)``.
+        lf: Static or redshift-dependent luminosity function.
         m_bright: Bright absolute magnitude bound. May be scalar or array-like.
         m_faint: Faint absolute magnitude bound. May be scalar or array-like.
         m_reference: Reference absolute magnitude defining the luminosity unit.
@@ -560,7 +606,7 @@ def cumulative_number_density(
 
     Args:
         z: Redshift value or array-like of redshift values.
-        lf: Luminosity-function callable with signature ``lf(M, z)``.
+        lf: Static or redshift-dependent luminosity function.
         m_threshold: Absolute magnitude threshold. May be scalar or array-like.
         m_bright: Bright absolute magnitude bound. May be scalar or array-like.
         m_faint: Faint absolute magnitude bound. May be scalar or array-like.
@@ -632,27 +678,43 @@ def selection_fraction(
             \phi(M,z)\,dM
         }.
 
-    This is the generic numerical analogue of model-specific analytic
-    selection functions. It works for any luminosity function callable with
-    signature ``lf(M, z)``.
+    Every nonempty selected magnitude window must be contained within
+    its corresponding total magnitude window. Empty selected windows
+    return zero.
 
     Args:
         z: Redshift value or array-like of redshift values.
-        lf: Luminosity-function callable with signature ``lf(M, z)``.
+        lf: Static or redshift-dependent luminosity function.
         m_selected_bright: Bright bound of the selected magnitude window.
         m_selected_faint: Faint bound of the selected magnitude window.
         m_total_bright: Bright bound of the reference total window.
         m_total_faint: Faint bound of the reference total window.
         n_m: Number of magnitude-grid points used for each integral.
+        lf_kwargs: Optional luminosity function parameters.
 
     Returns:
         NumPy array of selected fractions. Entries are zero where the total
         number density is zero.
 
     Raises:
-        ValueError: If redshift values are negative or if any magnitude
-            window is invalid.
+        ValueError: If inputs are invalid or a nonempty selected
+            window extends beyond the total magnitude window.
     """
+    selected_bright, selected_faint, total_bright, total_faint = np.broadcast_arrays(
+        validate_array(m_selected_bright, name="m_selected_bright"),
+        validate_array(m_selected_faint, name="m_selected_faint"),
+        validate_array(m_total_bright, name="m_total_bright"),
+        validate_array(m_total_faint, name="m_total_faint"),
+    )
+
+    nonempty = selected_faint > selected_bright
+    outside = (selected_bright < total_bright) | (selected_faint > total_faint)
+
+    if np.any(nonempty & outside):
+        raise ValueError(
+            "The selected magnitude window must lie within the total magnitude window."
+        )
+
     selected = integrated_number_density(
         z,
         lf,
@@ -718,13 +780,14 @@ def cumulative_selection_function(
 
     Args:
         z: Redshift value or array-like of redshift values.
-        lf: Luminosity-function callable with signature ``lf(M, z)``.
+        lf: Static or redshift-dependent luminosity function.
         m_threshold: Absolute magnitude threshold.
         m_bright: Bright absolute magnitude bound of the reference window.
         m_faint: Faint absolute magnitude bound of the reference window.
         brighter_than: If True, return the brighter-than-threshold fraction.
             If False, return the fainter-than-threshold fraction.
         n_m: Number of magnitude-grid points used for each integral.
+        lf_kwargs: Optional dictionary of luminosity-function model parameters.
 
     Returns:
         NumPy array of cumulative selection fractions. Entries are zero where
@@ -764,9 +827,10 @@ def magnitude_window_number_density(
     m_faint: FloatInput | None = None,
     apparent_m_bright: FloatInput | None = None,
     apparent_m_faint: FloatInput | None = None,
-    luminosity_distance_mpc_fn: Callable[[FloatArray], FloatArray] | None = None,
-    k_correction_fn: Callable[[FloatArray], FloatArray] | None = None,
-    e_correction_fn: Callable[[FloatArray], FloatArray] | None = None,
+    luminosity_distance_mpc: ConditionalParameter | None = None,
+    h: float | None = None,
+    k_correction: ConditionalParameter | None = None,
+    e_correction: ConditionalParameter | None = None,
     n_m: int = 512,
     lf_kwargs: dict[str, Any] | None = None,
 ) -> FloatArray:
@@ -781,21 +845,23 @@ def magnitude_window_number_density(
     magnitude limits are converted to absolute magnitude limits at each
     redshift before integration.
 
-    This helper is science-use-case agnostic. It only defines the LF integral
-    over a magnitude window; interpretation of that selected population belongs
-    to the calling analysis.
+    This allows apparent and absolute magnitude selections to be
+    combined when defining a galaxy population.
 
     Args:
         z: Redshift value or array-like of redshift values.
-        lf: Luminosity-function callable with signature ``lf(M, z)``.
+        lf: Static or redshift-dependent luminosity function.
         m_bright: Bright absolute magnitude bound.
         m_faint: Faint absolute magnitude bound.
         apparent_m_bright: Bright apparent magnitude bound.
         apparent_m_faint: Faint apparent magnitude bound.
-        luminosity_distance_mpc_fn: Callable returning luminosity distance in
-            Mpc. Required when either apparent magnitude bound is supplied.
-        k_correction_fn: Optional K-correction callable evaluated at ``z``.
-        e_correction_fn: Optional E-correction callable evaluated at ``z``.
+        luminosity_distance_mpc: Luminosity distance in Mpc, supplied as
+            a scalar, array, or callable of redshift. Required when either
+            apparent magnitude bound is supplied.
+        h: Optional dimensionless Hubble parameter for h-scaled
+            absolute magnitudes. If None, use physical absolute magnitudes.
+        k_correction: Optional scalar, array, or callable k-correction.
+        e_correction: Optional scalar, array, or callable evolution correction.
         n_m: Number of magnitude-grid points used for the integral.
         lf_kwargs: Optional dictionary of LF model parameters.
 
@@ -805,7 +871,7 @@ def magnitude_window_number_density(
     Raises:
         ValueError: If a bright or faint bound is missing, if both absolute and
             apparent values are supplied for the same bound, or if an apparent
-            bound is supplied without a luminosity-distance callable.
+            bound is supplied without a luminosity distance.
     """
     z_arr = validate_array(z, name="z")
 
@@ -813,18 +879,20 @@ def magnitude_window_number_density(
         z_arr,
         absolute_mag=m_bright,
         apparent_mag=apparent_m_bright,
-        luminosity_distance_mpc_fn=luminosity_distance_mpc_fn,
-        k_correction_fn=k_correction_fn,
-        e_correction_fn=e_correction_fn,
+        luminosity_distance_mpc=luminosity_distance_mpc,
+        h=h,
+        k_correction=k_correction,
+        e_correction=e_correction,
         bound_name="bright",
     )
     m_faint_resolved = _resolve_magnitude_window_bound(
         z_arr,
         absolute_mag=m_faint,
         apparent_mag=apparent_m_faint,
-        luminosity_distance_mpc_fn=luminosity_distance_mpc_fn,
-        k_correction_fn=k_correction_fn,
-        e_correction_fn=e_correction_fn,
+        luminosity_distance_mpc=luminosity_distance_mpc,
+        h=h,
+        k_correction=k_correction,
+        e_correction=e_correction,
         bound_name="faint",
     )
 
@@ -843,9 +911,10 @@ def _resolve_magnitude_window_bound(
     *,
     absolute_mag: FloatInput | None,
     apparent_mag: FloatInput | None,
-    luminosity_distance_mpc_fn: Callable[[FloatArray], FloatArray] | None,
-    k_correction_fn: Callable[[FloatArray], FloatArray] | None,
-    e_correction_fn: Callable[[FloatArray], FloatArray] | None,
+    luminosity_distance_mpc: ConditionalParameter | None,
+    h: float | None,
+    k_correction: ConditionalParameter | None,
+    e_correction: ConditionalParameter | None,
     bound_name: str,
 ) -> FloatArray:
     r"""Return an absolute magnitude bound for a magnitude window.
@@ -854,9 +923,11 @@ def _resolve_magnitude_window_bound(
         z: Redshift values.
         absolute_mag: Absolute magnitude bound.
         apparent_mag: Apparent magnitude bound.
-        luminosity_distance_mpc_fn: Callable returning luminosity distance in Mpc.
-        k_correction_fn: Optional K-correction callable.
-        e_correction_fn: Optional E-correction callable.
+        luminosity_distance_mpc: Scalar, array, or callable luminosity distance in Mpc.
+        h: Optional dimensionless Hubble parameter for h-scaled
+            absolute magnitudes. If None, use physical absolute magnitudes.
+        k_correction: Optional scalar, array, or callable k-correction.
+        e_correction: Optional scalar, array, or callable evolution correction.
         bound_name: Human-readable bound name used in error messages.
 
     Returns:
@@ -865,7 +936,7 @@ def _resolve_magnitude_window_bound(
     Raises:
         ValueError: If neither or both of ``absolute_mag`` and
             ``apparent_mag`` are supplied, or if an apparent magnitude bound is
-            supplied without ``luminosity_distance_mpc_fn``.
+            supplied without ``luminosity_distance_mpc``.
     """
     if absolute_mag is None and apparent_mag is None:
         raise ValueError(
@@ -880,9 +951,9 @@ def _resolve_magnitude_window_bound(
     if absolute_mag is not None:
         return validate_array(absolute_mag, name=f"m_{bound_name}")
 
-    if luminosity_distance_mpc_fn is None:
+    if luminosity_distance_mpc is None:
         raise ValueError(
-            "luminosity_distance_mpc_fn is required when apparent magnitude "
+            "luminosity_distance_mpc is required when apparent magnitude "
             f"bounds are supplied. Missing conversion for apparent_m_{bound_name}."
         )
 
@@ -890,29 +961,30 @@ def _resolve_magnitude_window_bound(
         apparent_mag,
         name=f"apparent_m_{bound_name}",
     )
-    luminosity_distance_mpc = evaluate_parameter(
-        luminosity_distance_mpc_fn,
+    distance_arr = evaluate_parameter(
+        luminosity_distance_mpc,
         z,
-        name="luminosity_distance_mpc_fn",
+        name="luminosity_distance_mpc",
         domain="positive",
     )
 
-    k_correction = evaluate_parameter(
-        k_correction_fn if k_correction_fn is not None else 0.0,
+    k_correction_arr = evaluate_parameter(
+        k_correction if k_correction is not None else 0.0,
         z,
-        name="k_correction_fn",
+        name="k_correction",
     )
-    e_correction = evaluate_parameter(
-        e_correction_fn if e_correction_fn is not None else 0.0,
+    e_correction_arr = evaluate_parameter(
+        e_correction if e_correction is not None else 0.0,
         z,
-        name="e_correction_fn",
+        name="e_correction",
     )
 
     return absolute_magnitude_from_luminosity_distance(
         apparent_mag_arr,
-        luminosity_distance_mpc,
-        k_correction=k_correction,
-        e_correction=e_correction,
+        distance_arr,
+        h=h,
+        k_correction=k_correction_arr,
+        e_correction=e_correction_arr,
     )
 
 
@@ -923,7 +995,9 @@ def _integrated_lf_between_bounds(
     m_lower: FloatInput,
     m_upper: FloatInput,
     n_m: int,
-    weight_fn: Callable[[FloatArray, FloatArray], FloatArray] | None = None,
+    weight: ConditionalParameter | None = None,
+    weight_kwargs: Mapping[str, Any] | None = None,
+    is_selection: bool = False,
 ) -> FloatArray:
     r"""Return a finite-range luminosity function integral.
 
@@ -933,7 +1007,9 @@ def _integrated_lf_between_bounds(
         m_lower: Lower magnitude bound.
         m_upper: Upper magnitude bound.
         n_m: Number of magnitude-grid points.
-        weight_fn: Optional weighting function.
+        weight: Optional numerical weight or weighting callable.
+        weight_kwargs: Optional keyword arguments for the weight callable.
+        is_selection: Whether weights represent selection probabilities.
 
     Returns:
         Luminosity function integral evaluated at ``z``.
@@ -959,18 +1035,19 @@ def _integrated_lf_between_bounds(
             domain="non_negative",
         )
 
-        if weight_fn is None:
+        if weight is None:
             return phi
 
-        weight = evaluate_parameter(
-            weight_fn,
+        weight_arr = evaluate_parameter(
+            weight,
             absolute_mag,
             redshift,
-            name="weight_fn",
-            domain="non_negative",
+            name="selection" if is_selection else "weight",
+            domain="probability" if is_selection else "real",
+            parameter_kwargs=weight_kwargs,
         )
 
-        return phi * weight
+        return phi * weight_arr
 
     return integrate_between_variable_bounds(
         z_arr,

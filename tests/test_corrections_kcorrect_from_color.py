@@ -57,7 +57,7 @@ def test_kcorrect_calls_fit_coeffs(monkeypatch):
 
 
 def test_kcorrect_calls_backend(monkeypatch):
-    """Tests that build_kcorrect backend is used to compute K(z)."""
+    """Tests that build_kcorrect backend is used to compute k(z)."""
 
     monkeypatch.setattr(
         kcmod,
@@ -83,7 +83,7 @@ def test_kcorrect_calls_backend(monkeypatch):
         color_value=0.3,
     )
 
-    assert len(calls) == len(z)
+    assert len(calls) == len(z) + 1
     assert np.allclose(zout, z)
 
 
@@ -119,7 +119,7 @@ def test_kcorrect_band_shift_branch(monkeypatch):
 
 
 def test_kcorrect_anchor_z0(monkeypatch):
-    """Tests that anchor_z0 subtracts the first valid K(z)."""
+    """Tests that anchor_z0 subtracts the correction at zero redshift."""
 
     monkeypatch.setattr(
         kcmod,
@@ -176,7 +176,7 @@ def test_kcorrect_filters_nonfinite(monkeypatch):
 
 
 def test_kcorrect_raises_if_too_few_finite(monkeypatch):
-    """Tests that function raises if <2 finite K(z) values."""
+    """Tests that function raises if <2 finite k(z) values."""
 
     monkeypatch.setattr(
         kcmod,
@@ -196,4 +196,79 @@ def test_kcorrect_raises_if_too_few_finite(monkeypatch):
             response_out="r",
             color=("g", "r"),
             color_value=0.5,
+        )
+
+
+@pytest.mark.parametrize("band_shift", [None, 0.0, 0.1, 0.3])
+def test_kcorrect_anchor_is_independent_of_grid(monkeypatch, band_shift) -> None:
+    """Tests that zero-redshift anchoring is independent of the evaluation grid."""
+    from unittest.mock import Mock
+
+    class DummyKC:
+        def kcorrect(self, redshift, coeffs, band_shift=None):
+            offset = 1.0 if band_shift is None else 1.0 + band_shift
+            return [offset + 2.0 * redshift]
+
+    monkeypatch.setattr(
+        kcmod,
+        "fit_coeffs_from_bandcolor",
+        Mock(return_value=(np.array([1.0]), ["g", "r"])),
+    )
+    monkeypatch.setattr(
+        kcmod,
+        "build_kcorrect",
+        Mock(return_value=DummyKC()),
+    )
+
+    kwargs = {
+        "response_out": "r",
+        "color": ("g", "r"),
+        "color_value": 0.7,
+        "band_shift": band_shift,
+        "anchor_z0": True,
+    }
+
+    z_full = np.linspace(0.0, 2.0, 21)
+    z_sub = z_full[5:]
+
+    _, k_full = kcmod.kcorrect_from_bandcolor(
+        z=z_full,
+        **kwargs,
+    )
+    _, k_sub = kcmod.kcorrect_from_bandcolor(
+        z=z_sub,
+        **kwargs,
+    )
+
+    np.testing.assert_allclose(k_full, 2.0 * z_full)
+    np.testing.assert_allclose(k_sub, 2.0 * z_sub)
+    np.testing.assert_allclose(k_sub, k_full[5:])
+
+
+def test_kcorrect_anchor_rejects_nonfinite_zero(monkeypatch) -> None:
+    """Tests that zero-redshift anchoring rejects a non-finite reference correction."""
+    from unittest.mock import Mock
+
+    class DummyKC:
+        def kcorrect(self, redshift, coeffs, **kwargs):
+            return [np.nan if redshift == 0.0 else redshift]
+
+    monkeypatch.setattr(
+        kcmod,
+        "fit_coeffs_from_bandcolor",
+        Mock(return_value=(np.array([1.0]), ["g", "r"])),
+    )
+    monkeypatch.setattr(
+        kcmod,
+        "build_kcorrect",
+        Mock(return_value=DummyKC()),
+    )
+
+    with pytest.raises(ValueError, match="non-finite k"):
+        kcmod.kcorrect_from_bandcolor(
+            z=np.array([0.5, 1.0, 1.5]),
+            response_out="r",
+            color=("g", "r"),
+            color_value=0.7,
+            anchor_z0=True,
         )

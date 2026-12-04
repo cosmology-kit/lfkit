@@ -24,7 +24,22 @@ def saunders_lf(
     alpha: ParameterValue,
     sigma: ParameterValue,
 ) -> FloatArray:
-    r"""Return a Saunders luminosity function in magnitude space."""
+    r"""Return a Saunders luminosity function in magnitude space.
+
+    The faint-end power is :math:`x^\alpha`, where
+    :math:`x=L/L_\star`. The standard logarithmic cutoff has
+    exponent two.
+
+    Args:
+        absolute_mag: Absolute magnitude value(s).
+        phi_star: Non-negative normalization.
+        m_star: Characteristic magnitude.
+        alpha: Faint-end exponent in magnitude space.
+        sigma: Positive width of the logarithmic cutoff.
+
+    Returns:
+        NumPy array of Saunders luminosity function values.
+    """
     return generalized_saunders_lf(
         absolute_mag,
         phi_star=phi_star,
@@ -68,11 +83,16 @@ def generalized_saunders_lf(
 
     For ``beta = 2``, this reduces to the standard Saunders form.
 
+    The faint-end exponent is defined directly through
+    :math:`x^\alpha`. In the convention where the Saunders
+    faint-end factor is :math:`x^{1-\alpha_{\rm S}}`, the
+    corresponding LFKit exponent is :math:`\alpha=1-\alpha_{\rm S}`.
+
     Args:
         absolute_mag: Absolute magnitude value(s).
         phi_star: Non-negative normalization.
         m_star: Characteristic magnitude used to define ``x``.
-        alpha: Faint-end luminosity slope parameter.
+        alpha: Faint-end exponent in magnitude space.
         sigma: Positive width of the bright-end logarithmic cutoff.
         beta: Positive exponent controlling the bright-end cutoff shape.
 
@@ -139,7 +159,7 @@ def evolving_saunders_lf(
         redshift: Redshift value(s).
         phi_star: Non-negative normalization at ``z = 0``.
         m_star: Characteristic magnitude at ``z = 0``.
-        alpha: Faint-end luminosity slope parameter.
+        alpha: Faint-end exponent in magnitude space.
         sigma: Positive width of the bright-end logarithmic cutoff.
         p: Density evolution exponent.
         q: Linear magnitude evolution coefficient.

@@ -3,12 +3,11 @@
 import numpy as np
 import pytest
 
-from lfkit.photometry.luminosities import  luminosity_ratio
+from lfkit.photometry.luminosities import luminosity_ratio
 from lfkit.lf.models.schechter import (
     schechter,
     evolving_schechter,
     double_schechter,
-    modified_schechter,
     truncated_schechter,
     multi_schechter,
     schechter_cumulative,
@@ -114,14 +113,15 @@ def test_schechter_cumulative_positive():
     assert np.all(n > 0)
 
 
-def test_schechter_cumulative_invalid_alpha():
-    """Tests that schechter_cumulative raises for alpha <= -1."""
-    with pytest.raises(ValueError):
+def test_schechter_cumulative_rejects_divergent_faint_end():
+    """Tests that fainter-than cumulative density rejects divergent slopes."""
+    with pytest.raises(ValueError, match="diverges"):
         schechter_cumulative(
             [-20.0],
             phi_star=1e-3,
             m_star=-20.0,
             alpha=-1.5,
+            brighter_than=False,
         )
 
 
@@ -165,7 +165,7 @@ def test_schechter_broadcasting_scalar_params():
 def test_luminosity_ratio_accepts_list_input():
     """Tests that luminosity_ratio correctly handles list inputs."""
     M = [-20.0, -21.0]
-    out = luminosity_ratio(M, m_star=-20.0)
+    out = luminosity_ratio(M, reference_magnitude=-20.0)
 
     assert isinstance(out, np.ndarray)
     assert out.shape == (2,)
@@ -375,7 +375,7 @@ def test_double_schechter_rejects_nonfinite_beta() -> None:
 
 def test_schechter_cumulative_rejects_nonfinite_phi_star() -> None:
     """Tests that schechter_cumulative rejects non-finite phi_star."""
-    with pytest.raises(ValueError, match="phi_star must be finite"):
+    with pytest.raises(ValueError, match="phi_star contains NaN or infinite values"):
         schechter_cumulative(
             [-20.0],
             phi_star=np.inf,
@@ -448,8 +448,8 @@ def test_schechter_cumulative_evolving_rejects_negative_phi_star() -> None:
 
 
 def test_schechter_cumulative_evolving_rejects_divergent_alpha() -> None:
-    """Tests that evolving cumulative rejects alpha <= -1."""
-    with pytest.raises(ValueError, match="undefined where alpha <= -1"):
+    """Tests that evolving fainter-than density rejects divergent slopes."""
+    with pytest.raises(ValueError, match="diverges"):
         schechter_cumulative_evolving(
             [-20.0],
             [0.5],
@@ -459,6 +459,7 @@ def test_schechter_cumulative_evolving_rejects_divergent_alpha() -> None:
             m_star_kwargs={"m_star": -20.0},
             alpha_model="constant",
             alpha_kwargs={"alpha": -1.0},
+            brighter_than=False,
         )
 
 
@@ -475,123 +476,6 @@ def test_double_schechter_accepts_array_phi_star() -> None:
     )
 
     assert result.shape == (2,)
-    assert np.all(result >= 0.0)
-
-
-def test_modified_schechter_matches_schechter_when_beta_is_one() -> None:
-    """Tests that modified_schechter reduces to schechter for beta=1."""
-    m = np.array([-22.0, -21.0, -20.0, -19.0])
-
-    result = modified_schechter(
-        m,
-        phi_star=1e-3,
-        m_star=-20.0,
-        alpha=-1.2,
-        beta=1.0,
-    )
-    expected = schechter(
-        m,
-        phi_star=1e-3,
-        m_star=-20.0,
-        alpha=-1.2,
-    )
-
-    np.testing.assert_allclose(result, expected)
-
-
-def test_modified_schechter_matches_manual_formula() -> None:
-    """Tests that modified_schechter matches the analytic formula."""
-    m = np.array([-22.0, -21.0, -20.0])
-    phi_star = 1e-3
-    m_star = -20.0
-    alpha = -1.2
-    beta = 0.8
-
-    result = modified_schechter(
-        m,
-        phi_star=phi_star,
-        m_star=m_star,
-        alpha=alpha,
-        beta=beta,
-    )
-
-    x = luminosity_ratio(m, m_star)
-    expected = (
-        0.4
-        * np.log(10.0)
-        * beta
-        * phi_star
-        * x ** (alpha + 1.0)
-        * np.exp(-(x**beta))
-    )
-
-    np.testing.assert_allclose(result, expected)
-
-
-def test_modified_schechter_rejects_negative_phi_star() -> None:
-    """Tests that modified_schechter rejects negative phi_star."""
-    with pytest.raises(ValueError, match="phi_star must be non-negative"):
-        modified_schechter(
-            [-20.0],
-            phi_star=-1e-3,
-            m_star=-20.0,
-            alpha=-1.0,
-            beta=1.0,
-        )
-
-
-def test_modified_schechter_zero_phi_star_warning() -> None:
-    """Tests that modified_schechter warns when phi_star is zero."""
-    with pytest.warns(UserWarning):
-        result = modified_schechter(
-            [-20.0],
-            phi_star=0.0,
-            m_star=-20.0,
-            alpha=-1.0,
-            beta=1.0,
-        )
-
-    np.testing.assert_allclose(result, np.array([0.0]))
-
-
-def test_modified_schechter_rejects_nonpositive_beta() -> None:
-    """Tests that modified_schechter rejects beta <= 0."""
-    with pytest.raises(ValueError, match="beta must be positive"):
-        modified_schechter(
-            [-20.0],
-            phi_star=1e-3,
-            m_star=-20.0,
-            alpha=-1.0,
-            beta=0.0,
-        )
-
-
-def test_modified_schechter_rejects_nonfinite_beta() -> None:
-    """Tests that modified_schechter rejects non-finite beta."""
-    with pytest.raises(ValueError, match="beta contains NaN or infinite values"):
-        modified_schechter(
-            [-20.0],
-            phi_star=1e-3,
-            m_star=-20.0,
-            alpha=-1.0,
-            beta=np.inf,
-        )
-
-
-def test_modified_schechter_accepts_array_parameters() -> None:
-    """Tests that modified_schechter supports array-valued parameters."""
-    m = np.array([-22.0, -21.0, -20.0])
-
-    result = modified_schechter(
-        m,
-        phi_star=np.array([1e-3, 2e-3, 3e-3]),
-        m_star=-20.0,
-        alpha=np.array([-1.2, -1.0, -0.8]),
-        beta=np.array([0.8, 1.0, 1.2]),
-    )
-
-    assert result.shape == m.shape
-    assert np.all(np.isfinite(result))
     assert np.all(result >= 0.0)
 
 
@@ -728,9 +612,8 @@ def test_multi_schechter_matches_sum_of_components() -> None:
         alphas=np.array([-1.2, -0.5]),
     )
 
-    expected = (
-        schechter(m, phi_star=1e-3, m_star=-20.0, alpha=-1.2)
-        + schechter(m, phi_star=2e-3, m_star=-19.5, alpha=-0.5)
+    expected = schechter(m, phi_star=1e-3, m_star=-20.0, alpha=-1.2) + schechter(
+        m, phi_star=2e-3, m_star=-19.5, alpha=-0.5
     )
 
     np.testing.assert_allclose(result, expected)
@@ -813,3 +696,324 @@ def test_multi_schechter_rejects_nonfinite_component_values() -> None:
             m_stars=np.array([np.nan]),
             alphas=np.array([-1.2]),
         )
+
+
+@pytest.mark.parametrize("cutoff_power", [0.5, 1.0, 1.5, 2.0, 3.0])
+def test_schechter_generalized_cutoff_matches_formula(
+    cutoff_power: float,
+) -> None:
+    """Tests that the implementation correctly handles the generalized Schechter form against its analytic expression."""
+    absolute_mag = np.linspace(-24.0, -16.0, 200)
+    phi_star = 0.004
+    m_star = -21.0
+    alpha = -1.18
+
+    x = 10.0 ** (0.4 * (m_star - absolute_mag))
+
+    expected = (
+        0.4 * np.log(10.0) * phi_star * x ** (alpha + 1.0) * np.exp(-(x**cutoff_power))
+    )
+
+    result = schechter(
+        absolute_mag,
+        phi_star=phi_star,
+        m_star=m_star,
+        alpha=alpha,
+        cutoff_power=cutoff_power,
+    )
+
+    np.testing.assert_allclose(result, expected, rtol=1e-12, atol=0.0)
+
+
+def test_schechter_default_cutoff_matches_explicit_unit_power() -> None:
+    """Tests that the default cutoff preserves the standard Schechter form."""
+    absolute_mag = np.linspace(-25.0, -15.0, 200)
+
+    params = {
+        "phi_star": 0.004,
+        "m_star": -21.0,
+        "alpha": -1.18,
+    }
+
+    np.testing.assert_array_equal(
+        schechter(absolute_mag, **params),
+        schechter(absolute_mag, **params, cutoff_power=1.0),
+    )
+
+
+@pytest.mark.parametrize("cutoff_power", [0.5, 1.0, 2.0, 3.0])
+def test_schechter_cutoff_at_characteristic_magnitude(
+    cutoff_power: float,
+) -> None:
+    """Tests that the characteristic magnitude retains its normalization."""
+    phi_star = 0.004
+    m_star = -21.0
+
+    result = schechter(
+        m_star,
+        phi_star=phi_star,
+        m_star=m_star,
+        alpha=-1.18,
+        cutoff_power=cutoff_power,
+    )
+
+    expected = 0.4 * np.log(10.0) * phi_star / np.e
+
+    assert isinstance(result, np.ndarray)
+    assert result.shape == ()
+
+    np.testing.assert_allclose(result, expected, rtol=1e-12)
+
+
+def test_schechter_accepts_array_cutoff_powers() -> None:
+    """Tests that the implementation correctly handles independently varying bright-end cutoff exponents."""
+    absolute_mag = np.array([-23.0, -22.0, -20.0])
+    cutoff_power = np.array([0.5, 1.0, 2.0])
+
+    result = schechter(
+        absolute_mag,
+        phi_star=0.004,
+        m_star=-21.0,
+        alpha=-1.18,
+        cutoff_power=cutoff_power,
+    )
+
+    x = 10.0 ** (0.4 * (-21.0 - absolute_mag))
+
+    expected = 0.4 * np.log(10.0) * 0.004 * x ** (-0.18) * np.exp(-(x**cutoff_power))
+
+    np.testing.assert_allclose(result, expected, rtol=1e-12)
+
+
+def test_schechter_cutoff_broadcasts_conditioning_grid() -> None:
+    """Tests that the implementation correctly handles cutoff evolution across a conditioning grid."""
+    absolute_mag = np.linspace(-24.0, -16.0, 100)[None, :]
+    m_star = np.linspace(-22.0, -20.0, 20)[:, None]
+    cutoff_power = np.linspace(0.5, 3.0, 20)[:, None]
+
+    result = schechter(
+        absolute_mag,
+        phi_star=0.004,
+        m_star=m_star,
+        alpha=-1.18,
+        cutoff_power=cutoff_power,
+    )
+
+    x = 10.0 ** (0.4 * (m_star - absolute_mag))
+
+    expected = 0.4 * np.log(10.0) * 0.004 * x ** (-0.18) * np.exp(-(x**cutoff_power))
+
+    assert result.shape == (20, 100)
+    assert np.all(np.isfinite(result))
+    assert np.all(result >= 0.0)
+
+    np.testing.assert_allclose(result, expected, rtol=1e-12)
+
+
+@pytest.mark.parametrize("cutoff_power", [0.0, -1.0, -2.0])
+def test_schechter_rejects_nonpositive_cutoff_power(
+    cutoff_power: float,
+) -> None:
+    """Tests that the cutoff exponent must be strictly positive."""
+    with pytest.raises(ValueError, match="cutoff_power must be positive"):
+        schechter(
+            -21.0,
+            phi_star=0.004,
+            m_star=-21.0,
+            alpha=-1.18,
+            cutoff_power=cutoff_power,
+        )
+
+
+@pytest.mark.parametrize("cutoff_power", [np.nan, np.inf, -np.inf])
+def test_schechter_rejects_nonfinite_cutoff_power(
+    cutoff_power: float,
+) -> None:
+    """Tests that the cutoff exponent must be finite."""
+    with pytest.raises(ValueError, match="cutoff_power"):
+        schechter(
+            -21.0,
+            phi_star=0.004,
+            m_star=-21.0,
+            alpha=-1.18,
+            cutoff_power=cutoff_power,
+        )
+
+
+def test_schechter_supports_declarative_cutoff_evolution() -> None:
+    """Tests that the implementation correctly handles conditional evolution of the bright-end cutoff exponent."""
+    from lfkit.models import make_conditional_lf
+
+    absolute_mag = np.linspace(-24.0, -16.0, 100)[None, :]
+    condition = np.linspace(0.0, 2.0, 20)[:, None]
+
+    clf = make_conditional_lf(schechter)
+
+    result = clf(
+        absolute_mag,
+        condition,
+        phi_star=0.004,
+        m_star=-21.0,
+        alpha=-1.18,
+        cutoff_power={
+            "model": "linear",
+            "intercept": 1.0,
+            "slope": 0.5,
+        },
+    )
+
+    expected = schechter(
+        absolute_mag,
+        phi_star=0.004,
+        m_star=-21.0,
+        alpha=-1.18,
+        cutoff_power=1.0 + 0.5 * condition,
+    )
+
+    assert result.shape == (20, 100)
+
+    np.testing.assert_allclose(result, expected, rtol=1e-12)
+
+
+@pytest.mark.parametrize(
+    "alpha",
+    [-3.0, -2.5, -2.0, -1.5, -1.1, -1.000001, -1.0, -0.999999, -0.5, 0.5],
+)
+def test_schechter_cumulative_matches_quadrature(alpha):
+    """Tests that brighter-than cumulative densities match independent quadrature."""
+    from scipy.integrate import quad
+
+    magnitude_limits = np.array([-24.0, -22.0, -20.5, -18.0, -15.0, -10.0])
+    phi_star = 1e-3
+    m_star = -20.5
+
+    x_limits = 10.0 ** (0.4 * (m_star - magnitude_limits))
+
+    def integrand(x):
+        return x**alpha * np.exp(-x)
+
+    expected = np.array(
+        [
+            phi_star
+            * quad(
+                integrand,
+                x_limit,
+                np.inf,
+                epsabs=0.0,
+                epsrel=1e-10,
+            )[0]
+            for x_limit in x_limits
+        ]
+    )
+
+    result = schechter_cumulative(
+        magnitude_limits,
+        phi_star=phi_star,
+        m_star=m_star,
+        alpha=alpha,
+        brighter_than=True,
+    )
+
+    np.testing.assert_allclose(result, expected, rtol=1e-8, atol=0.0)
+
+    assert result.shape == magnitude_limits.shape
+    assert np.all(np.isfinite(result))
+    assert np.all(result >= 0.0)
+    assert np.all(np.diff(result) >= 0.0)
+
+
+@pytest.mark.parametrize("alpha", [-2.5, -2.0, -1.5, -1.1, -1.0, -0.5])
+def test_schechter_cumulative_evolving_matches_static(alpha):
+    """Tests that evolving cumulative densities recover constant Schechter models."""
+    magnitude_limits = np.linspace(-24.0, -14.0, 20)
+    redshift = np.linspace(0.1, 2.0, 10)[:, None]
+
+    expected = schechter_cumulative(
+        magnitude_limits,
+        phi_star=1e-3,
+        m_star=-20.5,
+        alpha=alpha,
+    )
+
+    result = schechter_cumulative_evolving(
+        magnitude_limits[None, :],
+        redshift,
+        phi_model="constant",
+        phi_kwargs={"phi_star": 1e-3},
+        m_star_model="constant",
+        m_star_kwargs={"m_star": -20.5},
+        alpha_model="constant",
+        alpha_kwargs={"alpha": alpha},
+    )
+
+    assert result.shape == (10, 20)
+
+    np.testing.assert_allclose(
+        result,
+        np.broadcast_to(expected, result.shape),
+        rtol=1e-12,
+        atol=0.0,
+    )
+
+
+@pytest.mark.parametrize("alpha", [-3.0, -2.0, -1.5, -1.0])
+def test_schechter_cumulative_steep_slope_zero_normalization(alpha):
+    """Tests that zero normalization gives zero brighter-than density."""
+    result = schechter_cumulative(
+        [-24.0, -20.0, -16.0],
+        phi_star=0.0,
+        m_star=-20.5,
+        alpha=alpha,
+    )
+
+    np.testing.assert_array_equal(result, np.zeros(3))
+
+
+@pytest.mark.parametrize("alpha", [-3.0, -2.0, -1.5, -1.0])
+def test_schechter_cumulative_divergent_faint_end(alpha):
+    """Tests that divergent fainter-than cumulative densities are rejected."""
+    with pytest.raises(ValueError, match="diverges"):
+        schechter_cumulative(
+            -18.0,
+            phi_star=1e-3,
+            m_star=-20.5,
+            alpha=alpha,
+            brighter_than=False,
+        )
+
+
+@pytest.mark.parametrize("alpha", [-0.99, -0.5, 0.0, 1.0])
+def test_schechter_cumulative_faint_end_matches_quadrature(alpha):
+    """Tests that convergent fainter-than densities match independent quadrature."""
+    from scipy.integrate import quad
+
+    magnitude_limits = np.array([-24.0, -20.5, -18.0, -14.0])
+    x_limits = 10.0 ** (0.4 * (-20.5 - magnitude_limits))
+
+    def integrand(x):
+        return x**alpha * np.exp(-x)
+
+    expected = np.array(
+        [
+            1e-3
+            * quad(
+                integrand,
+                0.0,
+                x_limit,
+                epsabs=0.0,
+                epsrel=1e-10,
+            )[0]
+            for x_limit in x_limits
+        ]
+    )
+
+    result = schechter_cumulative(
+        magnitude_limits,
+        phi_star=1e-3,
+        m_star=-20.5,
+        alpha=alpha,
+        brighter_than=False,
+    )
+
+    np.testing.assert_allclose(result, expected, rtol=1e-8, atol=0.0)
+    assert np.all(np.diff(result) <= 0.0)

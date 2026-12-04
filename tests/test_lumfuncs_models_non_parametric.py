@@ -5,15 +5,12 @@ from __future__ import annotations
 import numpy as np
 import pytest
 
-from lfkit.lf.models.non_parametric import (
+from lfkit.models import (
     binned_lf,
-    distance_binned_lf,
-    distance_tabulated_lf,
-    redshift_binned_lf,
-    redshift_tabulated_lf,
+    conditional_binned_lf,
+    conditional_tabulated_lf,
     tabulated_lf,
 )
-
 
 MAG_GRID = np.array([-24.0, -22.0, -20.0, -18.0])
 PHI_GRID = np.array([1.0e-5, 5.0e-4, 1.0e-3, 2.0e-4])
@@ -21,11 +18,9 @@ PHI_GRID = np.array([1.0e-5, 5.0e-4, 1.0e-3, 2.0e-4])
 MAG_EDGES = np.array([-24.0, -22.0, -20.0, -18.0])
 PHI_BINS = np.array([1.0e-5, 5.0e-4, 1.0e-3])
 
-Z_GRID = np.array([0.1, 0.5, 1.0])
-Z_EDGES = np.array([0.1, 0.5, 1.0, 1.5])
+CONDITION_GRID = np.array([0.1, 0.5, 1.0])
+CONDITION_EDGES = np.array([0.1, 0.5, 1.0, 1.5])
 
-DIST_GRID = np.array([100.0, 500.0, 1000.0])
-DIST_EDGES = np.array([100.0, 500.0, 1000.0, 1500.0])
 
 PHI_2D_GRID = np.array(
     [
@@ -217,13 +212,13 @@ def test_binned_lf_rejects_wrong_number_of_bin_values() -> None:
         )
 
 
-def test_redshift_tabulated_lf_interpolates_in_magnitude_and_redshift() -> None:
-    """Tests bilinear interpolation for redshift_tabulated_lf."""
-    result = redshift_tabulated_lf(
+def test_conditional_tabulated_lf_interpolates_in_magnitude_and_condition() -> None:
+    """Tests that conditional_tabulated_lf performs bilinear interpolation."""
+    result = conditional_tabulated_lf(
         -21.0,
         0.3,
         magnitude_grid=MAG_GRID,
-        redshift_grid=Z_GRID,
+        condition_grid=CONDITION_GRID,
         phi_grid=PHI_2D_GRID,
     )
 
@@ -231,13 +226,13 @@ def test_redshift_tabulated_lf_interpolates_in_magnitude_and_redshift() -> None:
     assert result == pytest.approx(8.0e-4)
 
 
-def test_redshift_tabulated_lf_accepts_broadcastable_inputs() -> None:
-    """Tests that redshift_tabulated_lf broadcasts magnitude and redshift."""
-    result = redshift_tabulated_lf(
+def test_conditional_tabulated_lf_accepts_broadcastable_inputs() -> None:
+    """Tests that conditional_tabulated_lf broadcasts magnitude and condition."""
+    result = conditional_tabulated_lf(
         np.array([-21.0, -21.0]),
         0.3,
         magnitude_grid=MAG_GRID,
-        redshift_grid=Z_GRID,
+        condition_grid=CONDITION_GRID,
         phi_grid=PHI_2D_GRID,
     )
 
@@ -245,13 +240,13 @@ def test_redshift_tabulated_lf_accepts_broadcastable_inputs() -> None:
     np.testing.assert_allclose(result, np.array([8.0e-4, 8.0e-4]))
 
 
-def test_redshift_tabulated_lf_uses_fill_value_outside_grid() -> None:
-    """Tests that redshift_tabulated_lf fills outside magnitude or redshift grid."""
-    result = redshift_tabulated_lf(
+def test_conditional_tabulated_lf_uses_fill_value_outside_grid() -> None:
+    """Tests that conditional_tabulated_lf fills outside magnitude or condition grid."""
+    result = conditional_tabulated_lf(
         np.array([-25.0, -21.0, -21.0]),
         np.array([0.3, 2.0, 0.3]),
         magnitude_grid=MAG_GRID,
-        redshift_grid=Z_GRID,
+        condition_grid=CONDITION_GRID,
         phi_grid=PHI_2D_GRID,
         fill_value=4.0,
     )
@@ -259,13 +254,13 @@ def test_redshift_tabulated_lf_uses_fill_value_outside_grid() -> None:
     np.testing.assert_allclose(result, np.array([4.0, 4.0, 8.0e-4]))
 
 
-def test_redshift_tabulated_lf_interpolates_in_log_phi() -> None:
-    """Tests that redshift_tabulated_lf supports log interpolation."""
-    result = redshift_tabulated_lf(
+def test_conditional_tabulated_lf_interpolates_in_log_phi() -> None:
+    """Tests that conditional_tabulated_lf supports log interpolation."""
+    result = conditional_tabulated_lf(
         -21.0,
         0.3,
         magnitude_grid=np.array([-22.0, -20.0]),
-        redshift_grid=np.array([0.1, 0.5]),
+        condition_grid=np.array([0.1, 0.5]),
         phi_grid=np.array([[1.0e-4, 1.0e-2], [1.0e-3, 1.0e-1]]),
         log_phi=True,
     )
@@ -273,62 +268,38 @@ def test_redshift_tabulated_lf_interpolates_in_log_phi() -> None:
     assert result == pytest.approx(np.sqrt(1.0e-3 * 1.0e-2))
 
 
-def test_redshift_tabulated_lf_rejects_negative_redshift() -> None:
-    """Tests that redshift_tabulated_lf rejects negative requested redshift."""
-    with pytest.raises(ValueError, match="redshift must be non-negative"):
-        redshift_tabulated_lf(
-            -21.0,
-            -0.1,
-            magnitude_grid=MAG_GRID,
-            redshift_grid=Z_GRID,
-            phi_grid=PHI_2D_GRID,
-        )
-
-
-def test_redshift_tabulated_lf_rejects_negative_redshift_grid() -> None:
-    """Tests that redshift_tabulated_lf rejects negative redshift grid values."""
-    with pytest.raises(ValueError, match="redshift_grid contains negative values"):
-        redshift_tabulated_lf(
-            -21.0,
-            0.3,
-            magnitude_grid=MAG_GRID,
-            redshift_grid=np.array([-0.1, 0.5, 1.0]),
-            phi_grid=PHI_2D_GRID,
-        )
-
-
-def test_redshift_tabulated_lf_rejects_wrong_phi_grid_shape() -> None:
-    """Tests that redshift_tabulated_lf validates phi_grid shape."""
+def test_conditional_tabulated_lf_rejects_wrong_phi_grid_shape() -> None:
+    """Tests that conditional_tabulated_lf validates phi_grid shape."""
     with pytest.raises(ValueError, match=r"phi_grid must have shape"):
-        redshift_tabulated_lf(
+        conditional_tabulated_lf(
             -21.0,
             0.3,
             magnitude_grid=MAG_GRID,
-            redshift_grid=Z_GRID,
+            condition_grid=CONDITION_GRID,
             phi_grid=np.ones((2, 4)),
         )
 
 
-def test_redshift_binned_lf_returns_piecewise_constant_values() -> None:
-    """Tests that redshift_binned_lf returns values from magnitude-redshift bins."""
-    result = redshift_binned_lf(
+def test_conditional_binned_lf_returns_piecewise_constant_values() -> None:
+    """Tests that conditional_binned_lf returns values from magnitude-condition bins."""
+    result = conditional_binned_lf(
         np.array([-23.0, -21.0, -19.0]),
         np.array([0.2, 0.7, 1.2]),
         magnitude_bin_edges=MAG_EDGES,
-        redshift_bin_edges=Z_EDGES,
+        condition_bin_edges=CONDITION_EDGES,
         phi_bin_values=PHI_2D_BINS,
     )
 
     np.testing.assert_allclose(result, np.array([1.0e-5, 6.0e-4, 1.2e-3]))
 
 
-def test_redshift_binned_lf_uses_fill_value_outside_bins() -> None:
-    """Tests that redshift_binned_lf fills outside magnitude or redshift bins."""
-    result = redshift_binned_lf(
+def test_conditional_binned_lf_uses_fill_value_outside_bins() -> None:
+    """Tests that conditional_binned_lf fills outside magnitude or condition bins."""
+    result = conditional_binned_lf(
         np.array([-25.0, -21.0, -21.0]),
         np.array([0.2, 2.0, 0.7]),
         magnitude_bin_edges=MAG_EDGES,
-        redshift_bin_edges=Z_EDGES,
+        condition_bin_edges=CONDITION_EDGES,
         phi_bin_values=PHI_2D_BINS,
         fill_value=8.0,
     )
@@ -336,180 +307,191 @@ def test_redshift_binned_lf_uses_fill_value_outside_bins() -> None:
     np.testing.assert_allclose(result, np.array([8.0, 8.0, 6.0e-4]))
 
 
-def test_redshift_binned_lf_rejects_negative_redshift() -> None:
-    """Tests that redshift_binned_lf rejects negative requested redshift."""
-    with pytest.raises(ValueError, match="redshift must be non-negative"):
-        redshift_binned_lf(
-            -21.0,
-            -0.1,
-            magnitude_bin_edges=MAG_EDGES,
-            redshift_bin_edges=Z_EDGES,
-            phi_bin_values=PHI_2D_BINS,
-        )
-
-
-def test_redshift_binned_lf_rejects_wrong_phi_bin_shape() -> None:
-    """Tests that redshift_binned_lf validates phi_bin_values shape."""
+def test_conditional_binned_lf_rejects_wrong_phi_bin_shape() -> None:
+    """Tests that conditional_binned_lf validates phi_bin_values shape."""
     with pytest.raises(ValueError, match=r"phi_bin_values must have shape"):
-        redshift_binned_lf(
+        conditional_binned_lf(
             -21.0,
             0.7,
             magnitude_bin_edges=MAG_EDGES,
-            redshift_bin_edges=Z_EDGES,
+            condition_bin_edges=CONDITION_EDGES,
             phi_bin_values=np.ones((2, 3)),
         )
 
 
-def test_distance_tabulated_lf_interpolates_in_magnitude_and_distance() -> None:
-    """Tests bilinear interpolation for distance_tabulated_lf."""
-    result = distance_tabulated_lf(
+@pytest.mark.parametrize(
+    ("scale", "offset"),
+    [
+        (1.0, 0.0),
+        (1000.0, 0.0),
+        (10.0, 12.0),
+        (1.0, -2.0),
+    ],
+)
+def test_conditional_tabulated_lf_arbitrary_coordinates(
+    scale: float,
+    offset: float,
+) -> None:
+    """Tests that interpolation supports arbitrary conditioning coordinates."""
+    result = conditional_tabulated_lf(
         -21.0,
-        300.0,
+        0.3 * scale + offset,
         magnitude_grid=MAG_GRID,
-        distance_grid=DIST_GRID,
+        condition_grid=CONDITION_GRID * scale + offset,
         phi_grid=PHI_2D_GRID,
     )
 
-    assert np.asarray(result).shape == ()
     assert result == pytest.approx(8.0e-4)
 
 
-def test_distance_tabulated_lf_accepts_broadcastable_inputs() -> None:
-    """Tests that distance_tabulated_lf broadcasts magnitude and distance."""
-    result = distance_tabulated_lf(
-        np.array([-21.0, -21.0]),
-        300.0,
-        magnitude_grid=MAG_GRID,
-        distance_grid=DIST_GRID,
-        phi_grid=PHI_2D_GRID,
+@pytest.mark.parametrize(
+    ("scale", "offset"),
+    [
+        (1.0, 0.0),
+        (1000.0, 0.0),
+        (10.0, 12.0),
+        (1.0, -2.0),
+    ],
+)
+def test_conditional_binned_lf_arbitrary_coordinates(
+    scale: float,
+    offset: float,
+) -> None:
+    """Tests that conditional bins support arbitrary conditioning coordinates."""
+    result = conditional_binned_lf(
+        [-23.0, -21.0, -19.0],
+        np.array([0.2, 0.7, 1.2]) * scale + offset,
+        magnitude_bin_edges=MAG_EDGES,
+        condition_bin_edges=CONDITION_EDGES * scale + offset,
+        phi_bin_values=PHI_2D_BINS,
     )
 
-    assert result.shape == (2,)
-    np.testing.assert_allclose(result, np.array([8.0e-4, 8.0e-4]))
-
-
-def test_distance_tabulated_lf_uses_fill_value_outside_grid() -> None:
-    """Tests that distance_tabulated_lf fills outside magnitude or distance grid."""
-    result = distance_tabulated_lf(
-        np.array([-25.0, -21.0, -21.0]),
-        np.array([300.0, 2000.0, 300.0]),
-        magnitude_grid=MAG_GRID,
-        distance_grid=DIST_GRID,
-        phi_grid=PHI_2D_GRID,
-        fill_value=4.0,
+    np.testing.assert_allclose(
+        result,
+        [1.0e-5, 6.0e-4, 1.2e-3],
     )
 
-    np.testing.assert_allclose(result, np.array([4.0, 4.0, 8.0e-4]))
+
+@pytest.mark.parametrize("log_phi", [False, True])
+def test_conditional_tabulated_lf_recovers_grid(
+    log_phi: bool,
+) -> None:
+    """Tests that conditional interpolation recovers the supplied grid values."""
+    result = conditional_tabulated_lf(
+        MAG_GRID[None, :],
+        CONDITION_GRID[:, None],
+        magnitude_grid=MAG_GRID,
+        condition_grid=CONDITION_GRID,
+        phi_grid=PHI_2D_GRID,
+        log_phi=log_phi,
+    )
+
+    assert result.shape == PHI_2D_GRID.shape
+    np.testing.assert_allclose(result, PHI_2D_GRID)
 
 
-def test_distance_tabulated_lf_interpolates_in_log_phi() -> None:
-    """Tests that distance_tabulated_lf supports log interpolation."""
-    result = distance_tabulated_lf(
-        -21.0,
-        300.0,
-        magnitude_grid=np.array([-22.0, -20.0]),
-        distance_grid=np.array([100.0, 500.0]),
-        phi_grid=np.array([[1.0e-4, 1.0e-2], [1.0e-3, 1.0e-1]]),
+def test_conditional_binned_lf_recovers_grid() -> None:
+    """Tests that conditional bins recover all supplied bin values."""
+    magnitude = 0.5 * (MAG_EDGES[:-1] + MAG_EDGES[1:])
+    condition = 0.5 * (CONDITION_EDGES[:-1] + CONDITION_EDGES[1:])
+
+    result = conditional_binned_lf(
+        magnitude[None, :],
+        condition[:, None],
+        magnitude_bin_edges=MAG_EDGES,
+        condition_bin_edges=CONDITION_EDGES,
+        phi_bin_values=PHI_2D_BINS,
+    )
+
+    assert result.shape == PHI_2D_BINS.shape
+    np.testing.assert_allclose(result, PHI_2D_BINS)
+
+
+def test_conditional_binned_lf_boundary_convention() -> None:
+    """Tests that conditional bins are left-inclusive and right-exclusive."""
+    result = conditional_binned_lf(
+        [-24.0, -22.0, -18.0, -21.0],
+        [0.1, 0.5, 0.7, 1.5],
+        magnitude_bin_edges=MAG_EDGES,
+        condition_bin_edges=CONDITION_EDGES,
+        phi_bin_values=PHI_2D_BINS,
+        fill_value=9.0,
+    )
+
+    np.testing.assert_allclose(
+        result,
+        [1.0e-5, 6.0e-4, 9.0, 9.0],
+    )
+
+
+@pytest.mark.parametrize("fill_value", [0.0, 1.0e-6])
+def test_conditional_tabulated_lf_logarithmic_fill(
+    fill_value: float,
+) -> None:
+    """Tests that logarithmic interpolation preserves out-of-range fill values."""
+    result = conditional_tabulated_lf(
+        [-25.0, -21.0],
+        [0.3, 2.0],
+        magnitude_grid=MAG_GRID,
+        condition_grid=CONDITION_GRID,
+        phi_grid=PHI_2D_GRID,
+        fill_value=fill_value,
         log_phi=True,
     )
 
-    assert result == pytest.approx(np.sqrt(1.0e-3 * 1.0e-2))
-
-
-def test_distance_tabulated_lf_rejects_negative_distance() -> None:
-    """Tests that distance_tabulated_lf rejects negative requested distance."""
-    with pytest.raises(ValueError, match="comoving_distance must be non-negative"):
-        distance_tabulated_lf(
-            -21.0,
-            -1.0,
-            magnitude_grid=MAG_GRID,
-            distance_grid=DIST_GRID,
-            phi_grid=PHI_2D_GRID,
-        )
-
-
-def test_distance_tabulated_lf_rejects_negative_distance_grid() -> None:
-    """Tests that distance_tabulated_lf rejects negative distance grid values."""
-    with pytest.raises(ValueError, match="distance_grid contains negative values"):
-        distance_tabulated_lf(
-            -21.0,
-            300.0,
-            magnitude_grid=MAG_GRID,
-            distance_grid=np.array([-100.0, 500.0, 1000.0]),
-            phi_grid=PHI_2D_GRID,
-        )
-
-
-def test_distance_tabulated_lf_rejects_wrong_phi_grid_shape() -> None:
-    """Tests that distance_tabulated_lf validates phi_grid shape."""
-    with pytest.raises(ValueError, match=r"phi_grid must have shape"):
-        distance_tabulated_lf(
-            -21.0,
-            300.0,
-            magnitude_grid=MAG_GRID,
-            distance_grid=DIST_GRID,
-            phi_grid=np.ones((2, 4)),
-        )
-
-
-def test_distance_binned_lf_returns_piecewise_constant_values() -> None:
-    """Tests that distance_binned_lf returns values from magnitude-distance bins."""
-    result = distance_binned_lf(
-        np.array([-23.0, -21.0, -19.0]),
-        np.array([200.0, 700.0, 1200.0]),
-        magnitude_bin_edges=MAG_EDGES,
-        distance_bin_edges=DIST_EDGES,
-        phi_bin_values=PHI_2D_BINS,
+    np.testing.assert_allclose(
+        result,
+        [fill_value, fill_value],
+        atol=0.0,
     )
 
-    np.testing.assert_allclose(result, np.array([1.0e-5, 6.0e-4, 1.2e-3]))
 
-
-def test_distance_binned_lf_uses_fill_value_outside_bins() -> None:
-    """Tests that distance_binned_lf fills outside magnitude or distance bins."""
-    result = distance_binned_lf(
-        np.array([-25.0, -21.0, -21.0]),
-        np.array([200.0, 2000.0, 700.0]),
-        magnitude_bin_edges=MAG_EDGES,
-        distance_bin_edges=DIST_EDGES,
-        phi_bin_values=PHI_2D_BINS,
-        fill_value=8.0,
-    )
-
-    np.testing.assert_allclose(result, np.array([8.0, 8.0, 6.0e-4]))
-
-
-def test_distance_binned_lf_rejects_negative_distance() -> None:
-    """Tests that distance_binned_lf rejects negative requested distance."""
-    with pytest.raises(ValueError, match="comoving_distance must be non-negative"):
-        distance_binned_lf(
+@pytest.mark.parametrize("fill_value", [-1.0, np.nan, np.inf])
+def test_conditional_tabulated_lf_rejects_invalid_fill(
+    fill_value: float,
+) -> None:
+    """Tests that conditional interpolation rejects invalid fill values."""
+    with pytest.raises(ValueError, match="fill_value"):
+        conditional_tabulated_lf(
             -21.0,
-            -1.0,
-            magnitude_bin_edges=MAG_EDGES,
-            distance_bin_edges=DIST_EDGES,
-            phi_bin_values=PHI_2D_BINS,
+            0.3,
+            magnitude_grid=MAG_GRID,
+            condition_grid=CONDITION_GRID,
+            phi_grid=PHI_2D_GRID,
+            fill_value=fill_value,
         )
 
 
-def test_distance_binned_lf_rejects_negative_distance_edges() -> None:
-    """Tests that distance_binned_lf rejects negative distance bin edges."""
-    with pytest.raises(ValueError, match="distance_bin_edges contains negative values"):
-        distance_binned_lf(
+@pytest.mark.parametrize("fill_value", [-1.0, np.nan, np.inf])
+def test_conditional_binned_lf_rejects_invalid_fill(
+    fill_value: float,
+) -> None:
+    """Tests that conditional bins reject invalid fill values."""
+    with pytest.raises(ValueError, match="fill_value"):
+        conditional_binned_lf(
             -21.0,
-            300.0,
+            0.3,
             magnitude_bin_edges=MAG_EDGES,
-            distance_bin_edges=np.array([-100.0, 500.0, 1000.0, 1500.0]),
+            condition_bin_edges=CONDITION_EDGES,
             phi_bin_values=PHI_2D_BINS,
+            fill_value=fill_value,
         )
 
 
-def test_distance_binned_lf_rejects_wrong_phi_bin_shape() -> None:
-    """Tests that distance_binned_lf validates phi_bin_values shape."""
-    with pytest.raises(ValueError, match=r"phi_bin_values must have shape"):
-        distance_binned_lf(
+@pytest.mark.parametrize("value", [0.0, -1.0])
+def test_conditional_tabulated_lf_rejects_nonpositive_log_values(
+    value: float,
+) -> None:
+    """Tests that logarithmic interpolation requires positive LF values."""
+    phi = PHI_2D_GRID.copy()
+    phi[0, 0] = value
+
+    with pytest.raises(ValueError, match="phi_grid must be positive"):
+        conditional_tabulated_lf(
             -21.0,
-            700.0,
-            magnitude_bin_edges=MAG_EDGES,
-            distance_bin_edges=DIST_EDGES,
-            phi_bin_values=np.ones((2, 3)),
+            0.3,
+            magnitude_grid=MAG_GRID,
+            condition_grid=CONDITION_GRID,
+            phi_grid=phi,
+            log_phi=True,
         )

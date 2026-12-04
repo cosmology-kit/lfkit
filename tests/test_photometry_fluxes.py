@@ -5,7 +5,7 @@ from __future__ import annotations
 import numpy as np
 import pytest
 
-from lfkit.photometry.fluxes import (
+from lfkit.photometry import (
     mag_to_maggies,
     magerr_to_ivar_maggies,
     maggies_to_mag,
@@ -49,7 +49,7 @@ def test_magerr_to_ivar_maggies_matches_propagation_and_masks_bad():
     expected[ok] = 1.0 / (sigma_f[ok] ** 2)
 
     assert np.all(np.isfinite(ivar))
-    assert np.allclose(ivar, expected, rtol=0.0, atol=0.0)
+    np.testing.assert_allclose(ivar, expected, rtol=1e-13, atol=0.0)
     assert ivar[1] == 0.0  # nan sigma_m -> 0 ivar
     assert ivar[2] == 0.0  # zero sigma_m -> 0 ivar
 
@@ -260,3 +260,44 @@ def test_inverse_variance_multidimensional_broadcasting() -> None:
 
     assert result.shape == (2, 3)
     np.testing.assert_allclose(result, expected)
+
+
+@pytest.mark.parametrize(
+    ("magnitude", "uncertainty"),
+    [
+        (800.0, 1e300),
+        (-800.0, 1e-300),
+        (1000.0, 1e300),
+        (-1000.0, 1e-300),
+    ],
+)
+def test_inverse_variance_avoids_intermediate_overflow(
+    magnitude, uncertainty
+):
+    """Tests that representable inverse variances survive intermediate overflow and underflow."""
+    from decimal import Decimal, localcontext
+
+    with localcontext() as context:
+        context.prec = 80
+
+        m = Decimal(str(magnitude))
+        sm = Decimal(str(uncertainty))
+        coefficient = Decimal("0.4") * Decimal(10).ln()
+
+        flux = Decimal(10) ** (-Decimal("0.4") * m)
+        sigma_f = coefficient * flux * sm
+
+        expected = float(Decimal(1) / sigma_f**2)
+
+    with np.errstate(all="raise"):
+        actual = magerr_to_ivar_maggies(magnitude, uncertainty)
+
+    assert np.isfinite(actual)
+    assert actual > 0.0
+
+    np.testing.assert_allclose(
+        actual,
+        expected,
+        rtol=1e-12,
+        atol=0.0,
+    )

@@ -171,7 +171,7 @@ def test_safe_power10_rejects_infinite_exponent() -> None:
 
 
 def test_numerics_exports_expected_public_names() -> None:
-    """Tests the public numerical API."""
+    """Tests that the implementation correctly handles the public numerical API."""
     from lfkit.utils import numerics
 
     assert numerics.__all__ == ["safe_divide", "safe_power10"]

@@ -27,65 +27,36 @@ from lfkit.utils.validators import validate_array
 __all__ = (
     "luminosity_from_magnitude",
     "luminosity_ratio",
-    "luminosity_ratio_from_magnitudes",
-    "luminosity_weight_from_magnitude",
     "magnitude_difference_from_luminosity_ratio",
     "magnitude_from_luminosity",
 )
 
-__api_aliases__ = {
-    "luminosity_ratio": "ratio",
-    "luminosity_ratio_from_magnitudes": "ratio_from_magnitudes",
-    "magnitude_difference_from_luminosity_ratio": "magnitude_difference_from_ratio",
-    "luminosity_weight_from_magnitude": "weight_from_magnitude",
-    "luminosity_from_magnitude": "from_magnitude",
-    "magnitude_from_luminosity": "to_magnitude",
-}
-
 
 def luminosity_ratio(
-    absolute_mag: FloatInput,
-    m_star: FloatInput,
-) -> FloatArray:
-    r"""Return the luminosity ratio relative to the characteristic luminosity.
-
-    For magnitudes,
-
-    .. math::
-
-        \frac{L}{L_\star} = 10^{-0.4 (M - M_\star)}.
-
-    Args:
-        absolute_mag: Absolute magnitude value(s).
-        m_star: Characteristic magnitude value(s).
-
-    Returns:
-        NumPy array of luminosity ratios ``L / L_star``.
-    """
-    return luminosity_ratio_from_magnitudes(absolute_mag, m_star)
-
-
-def luminosity_ratio_from_magnitudes(
     magnitude: FloatInput,
-    ref_magnitude: FloatInput,
+    reference_magnitude: FloatInput = 0.0,
 ) -> FloatArray:
     r"""Return luminosity relative to a reference magnitude.
 
-    This uses :math:`L / L_{\mathrm{ref}} = 10^{-0.4 (m - m_{\mathrm{ref}})}`.
+    This uses
+
+    .. math::
+
+        \frac{L}{L_{\mathrm{ref}}}
+        = 10^{-0.4(m-m_{\mathrm{ref}})}.
 
     Args:
         magnitude: Magnitude value(s).
-        ref_magnitude: Reference magnitude value(s).
+        reference_magnitude: Reference magnitude value(s) in the
+            same photometric system.
 
     Returns:
-        NumPy array of luminosity ratios :math:`L / L_{\mathrm{ref}}`.
+        NumPy array of dimensionless luminosity ratios.
     """
-    mag_1 = validate_array(magnitude, name="magnitude")
-    mag_2 = validate_array(ref_magnitude, name="ref_magnitude")
+    mag = validate_array(magnitude, name="magnitude")
+    ref = validate_array(reference_magnitude, name="reference_magnitude")
 
-    ratio = safe_power10(-0.4 * (mag_1 - mag_2))
-
-    return np.asarray(ratio, dtype=float)
+    return np.asarray(safe_power10(-0.4 * (mag - ref)), dtype=float)
 
 
 def magnitude_difference_from_luminosity_ratio(
@@ -114,29 +85,6 @@ def magnitude_difference_from_luminosity_ratio(
         raise ValueError("luminosity_ratio must be strictly positive.")
 
     return np.asarray(-2.5 * np.log10(ratio_arr), dtype=float)
-
-
-def luminosity_weight_from_magnitude(
-    magnitude: FloatInput,
-    reference_magnitude: FloatInput = 0.0,
-) -> FloatArray:
-    r"""Return an unnormalized luminosity weight from a magnitude.
-
-    This uses
-
-    .. math::
-
-        L \propto 10^{-0.4 M}.
-
-    Args:
-        magnitude: Magnitude value(s).
-        reference_magnitude: Reference zero-point magnitude for the
-            proportionality constant.
-
-    Returns:
-        NumPy array proportional to luminosity.
-    """
-    return luminosity_ratio_from_magnitudes(magnitude, reference_magnitude)
 
 
 def luminosity_from_magnitude(
@@ -168,7 +116,7 @@ def luminosity_from_magnitude(
     if not np.isfinite(reference_luminosity) or reference_luminosity <= 0:
         raise ValueError("reference_luminosity must be finite and strictly positive.")
 
-    ratio = luminosity_ratio_from_magnitudes(
+    ratio = luminosity_ratio(
         magnitude,
         reference_magnitude,
     )

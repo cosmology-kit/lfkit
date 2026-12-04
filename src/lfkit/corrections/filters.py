@@ -27,13 +27,6 @@ from __future__ import annotations
 
 from collections.abc import Iterable
 
-KNOWN_FILTERSETS: tuple[str, ...] = (
-    "sdss",
-    "hsc",
-    "decam",
-    "bessell",
-)
-
 DEFAULT_RESPONSE_MAP: dict[tuple[str, str], str] = {
     ("sdss", "u"): "sdss_u0",
     ("sdss", "g"): "sdss_g0",
@@ -46,10 +39,21 @@ DEFAULT_RESPONSE_MAP: dict[tuple[str, str], str] = {
     ("decam", "i"): "decam_i",
     ("decam", "z"): "decam_z",
     ("decam", "Y"): "decam_Y",
-    ("hsc", "g"): "subaru_suprimecam_g",
-    ("hsc", "r"): "subaru_suprimecam_r",
-    ("hsc", "i"): "subaru_suprimecam_i",
-    ("hsc", "z"): "subaru_suprimecam_z",
+    ("hsc", "g"): "subaru_hsc_g",
+    ("hsc", "r"): "subaru_hsc_r",
+    ("hsc", "r2"): "subaru_hsc_r2",
+    ("hsc", "i"): "subaru_hsc_i",
+    ("hsc", "i2"): "subaru_hsc_i2",
+    ("hsc", "z"): "subaru_hsc_z",
+    ("hsc", "y"): "subaru_hsc_y",
+    ("suprimecam", "B"): "subaru_suprimecam_B",
+    ("suprimecam", "V"): "subaru_suprimecam_V",
+    ("suprimecam", "Rc"): "subaru_suprimecam_Rc",
+    ("suprimecam", "Ic"): "subaru_suprimecam_Ic",
+    ("suprimecam", "g"): "subaru_suprimecam_g",
+    ("suprimecam", "r"): "subaru_suprimecam_r",
+    ("suprimecam", "i"): "subaru_suprimecam_i",
+    ("suprimecam", "z"): "subaru_suprimecam_z",
     ("bessell", "U"): "bessell_U",
     ("bessell", "B"): "bessell_B",
     ("bessell", "V"): "bessell_V",
@@ -59,6 +63,10 @@ DEFAULT_RESPONSE_MAP: dict[tuple[str, str], str] = {
     ("2mass", "H"): "twomass_H",
     ("2mass", "K"): "twomass_Ks",
 }
+
+KNOWN_FILTERSETS: tuple[str, ...] = tuple(
+    sorted({filterset for filterset, _ in DEFAULT_RESPONSE_MAP})
+)
 
 
 def normalize_filterset(filterset: str) -> str:

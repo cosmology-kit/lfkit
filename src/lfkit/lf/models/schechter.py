@@ -20,7 +20,8 @@ import warnings
 from collections.abc import Mapping
 
 import numpy as np
-from scipy.special import gamma, gammaincc
+from scipy.integrate import quad
+from scipy.special import exp1, gamma, gammainc, gammaincc
 
 from lfkit.parameters.evolution import evaluate_lf_parameters
 from lfkit.photometry.luminosities import luminosity_ratio
@@ -33,7 +34,6 @@ __all__ = [
     "double_schechter_from_m",
     "evolving_schechter",
     "evolving_schechter_from_m",
-    "modified_schechter",
     "multi_schechter",
     "schechter",
     "schechter_cumulative",
@@ -49,14 +49,15 @@ def schechter(
     phi_star: ParameterValue,
     m_star: ParameterValue,
     alpha: ParameterValue,
+    cutoff_power: ParameterValue = 1.0,
 ) -> FloatArray:
-    r"""Return the standard Schechter luminosity function in magnitude space.
+    r"""Return a Schechter luminosity function with a flexible bright-end cutoff.
 
     This computes
 
     .. math::
 
-        \phi(M) = 0.4 \ln(10) \, \phi_\star \, x^{\alpha + 1} \exp(-x),
+        \phi(M) = 0.4 \ln(10) \, \phi_\star \, x^{\alpha + 1} \exp(-x^p),
 
     where
 
@@ -69,6 +70,8 @@ def schechter(
         phi_star: Schechter normalization.
         m_star: Characteristic magnitude.
         alpha: Faint-end slope. Can be a scalar or array-like.
+        cutoff_power: Positive bright-end cutoff exponent p. The default
+            of one recovers the standard Schechter form.
 
     Returns:
         NumPy array of luminosity function values evaluated at
@@ -80,6 +83,10 @@ def schechter(
 
     phi_star_arr = validate_array(phi_star, name="phi_star")
     alpha_arr = validate_array(alpha, name="alpha")
+    cutoff_power_arr = validate_array(cutoff_power, name="cutoff_power")
+
+    if np.any(cutoff_power_arr <= 0.0):
+        raise ValueError("cutoff_power must be positive.")
 
     if np.any(phi_star_arr < 0):
         raise ValueError("phi_star must be non-negative.")
@@ -89,7 +96,10 @@ def schechter(
 
     prefactor = 0.4 * np.log(10.0) * phi_star_arr
 
-    phi = prefactor * x ** (alpha_arr + 1.0) * np.exp(-x)
+    with np.errstate(over="ignore"):
+        cutoff = np.exp(-(x**cutoff_power_arr))
+
+    phi = prefactor * x ** (alpha_arr + 1.0) * cutoff
 
     return np.asarray(phi, dtype=float)
 
@@ -172,7 +182,7 @@ def double_schechter(
 
     .. math::
 
-        \phi(L) = \phi_\star (L/L_\star)^\alpha \exp(-L/L_\star)
+        \phi(L) = \frac{\phi_\star}{L_\star} (L/L_\star)^\alpha \exp(-L/L_\star)
                  \times \left[1 + (L/L_t)^\beta\right]
 
     converted into a per-magnitude luminosity function.
@@ -181,7 +191,7 @@ def double_schechter(
 
     .. math::
 
-        \phi(M) \, dM = \phi(L) \, dL
+        \phi(M) = \phi(L)\left|\frac{dL}{dM}\right|
 
     and
 
@@ -263,7 +273,7 @@ def schechter_from_m(
 
     .. math::
 
-        M = m - \mu - K - E,
+        M = m - \mu - k - e,
 
     followed by
 
@@ -291,7 +301,7 @@ def schechter_from_m(
         h: Optional dimensionless Hubble parameter used in the
             distance-modulus convention.
         k_correction: Optional k-correction term(s).
-        e_correction: Optional evolution-correction term(s).
+        e_correction: Optional e-correction term(s).
 
     Returns:
         NumPy array of luminosity function values corresponding to the
@@ -342,7 +352,7 @@ def evolving_schechter_from_m(
 
     .. math::
 
-        M = m - \mu - K - E,
+        M = m - \mu - k - e,
 
     followed by
 
@@ -372,7 +382,7 @@ def evolving_schechter_from_m(
         h: Optional dimensionless Hubble parameter used in the
             distance-modulus convention.
         k_correction: Optional k-correction term(s).
-        e_correction: Optional evolution-correction term(s).
+        e_correction: Optional e-correction term(s).
 
     Returns:
         NumPy array of luminosity function values corresponding to the
@@ -441,7 +451,7 @@ def double_schechter_from_m(
 
     .. math::
 
-        M = m - \mu - K - E,
+        M = m - \mu - k - e,
 
     followed by
 
@@ -472,7 +482,7 @@ def double_schechter_from_m(
         h: Optional dimensionless Hubble parameter used in the
             distance-modulus convention.
         k_correction: Optional k-correction term(s).
-        e_correction: Optional evolution-correction term(s).
+        e_correction: Optional e-correction term(s).
 
     Returns:
         NumPy array of luminosity function values corresponding to the
@@ -504,6 +514,107 @@ def double_schechter_from_m(
     )
 
 
+def _cumulative_schechter_density(
+    x_lim: FloatInput,
+    phi_star: FloatInput,
+    alpha: FloatInput,
+    *,
+    brighter_than: bool,
+) -> FloatArray:
+    """Evaluate cumulative Schechter densities for convergent magnitude ranges.
+
+    Args:
+        x_lim: Positive luminosity threshold in units of L_star.
+        phi_star: Non-negative Schechter normalization.
+        alpha: Finite faint-end slope.
+        brighter_than: Whether to integrate above the luminosity threshold.
+
+    Returns:
+        Cumulative number densities with broadcast-compatible shapes.
+
+    Raises:
+        ValueError: If the normalization or slope is invalid, or the
+            requested faint-end integral diverges.
+    """
+    x, normalization, slope = np.broadcast_arrays(
+        validate_array(x_lim, name="x_lim"),
+        validate_array(phi_star, name="phi_star"),
+        validate_array(alpha, name="alpha"),
+    )
+
+    if np.any(x <= 0.0):
+        raise ValueError("x_lim must be positive.")
+
+    if np.any(normalization < 0.0):
+        raise ValueError("phi_star must be non-negative.")
+
+    shape = slope + 1.0
+
+    if not brighter_than:
+        if np.any(shape <= 0.0):
+            raise ValueError(
+                "Fainter-than cumulative Schechter density diverges for alpha <= -1."
+            )
+
+        return np.asarray(
+            normalization * gamma(shape) * gammainc(shape, x),
+            dtype=np.float64,
+        )
+
+    result = np.zeros_like(x, dtype=np.float64)
+
+    positive = (shape > 0.0) & (normalization > 0.0)
+    zero = (shape == 0.0) & (normalization > 0.0)
+    negative = (shape < 0.0) & (normalization > 0.0)
+
+    result[positive] = (
+        normalization[positive]
+        * gamma(shape[positive])
+        * gammaincc(shape[positive], x[positive])
+    )
+
+    result[zero] = normalization[zero] * exp1(x[zero])
+
+    def tail_integrand(u, s, tail_lower):
+        return np.exp((s - 1.0) * np.log1p(u / tail_lower) - u)
+
+    def log_integrand(log_t, s):
+        return np.exp(s * log_t - np.exp(log_t))
+
+    for index in np.flatnonzero(negative):
+        lower = float(x.flat[index])
+        s = float(shape.flat[index])
+
+        tail_lower = max(lower, 1.0)
+        tail_scale = np.exp((s - 1.0) * np.log(tail_lower) - tail_lower)
+
+        integral = (
+            tail_scale
+            * quad(
+                tail_integrand,
+                0.0,
+                np.inf,
+                args=(s, tail_lower),
+                epsabs=0.0,
+                epsrel=1e-10,
+            )[0]
+        )
+
+        if lower < 1.0:
+            integral += quad(
+                log_integrand,
+                np.log(lower),
+                0.0,
+                args=(s,),
+                epsabs=0.0,
+                epsrel=1e-10,
+            )[0]
+
+        result.flat[index] = normalization.flat[index] * integral
+
+    return result
+
+
 def schechter_cumulative(
     magnitude_limit: FloatInput,
     *,
@@ -532,12 +643,19 @@ def schechter_cumulative(
 
     .. math::
 
-        n(M > M_{\mathrm{lim}}) = \phi_\star \, \Gamma(\alpha + 1) - n(M < M_{\mathrm{lim}}).
+        n(M > M_{\mathrm{lim}}) = \phi_\star \, \gamma(\alpha + 1, x_{\mathrm{lim}}).
+
+    Here :math:`\Gamma(s, x)` and :math:`\gamma(s, x)` are the upper
+    and lower incomplete gamma functions, respectively.
+
+    The brighter-than integral converges for any finite faint-end
+    slope at a finite magnitude threshold. The fainter-than integral
+    converges only for :math:`\alpha > -1`.
 
     Note:
-        This analytic helper is provided only for the standard
-        Schechter form. The double-power law case is not included
-        here because it is usually cleaner to integrate numerically.
+        This helper applies to the standard Schechter form with
+        an exponential bright-end cutoff. For other luminosity
+        function forms, use numerical integration.
 
     Args:
         magnitude_limit: Magnitude threshold(s).
@@ -551,34 +669,21 @@ def schechter_cumulative(
     Returns:
         NumPy array of cumulative number densities for the supplied
         magnitude threshold(s).
+
+    Raises:
+        ValueError: If the parameters are invalid or the requested
+            fainter-than integral diverges.
     """
     m_lim = validate_array(magnitude_limit, name="m_lim")
     x_lim = luminosity_ratio(m_lim, m_star)
     x_lim = np.clip(x_lim, 1e-300, 1e300)
 
-    alpha = float(alpha)
-    s = alpha + 1.0
-
-    if s <= 0:
-        raise ValueError(
-            "Cumulative Schechter LF is undefined for alpha <= -1 "
-            "because the integral diverges."
-        )
-
-    if not np.isfinite(phi_star):
-        raise ValueError("phi_star must be finite.")
-
-    if phi_star < 0:
-        raise ValueError("phi_star must be non-negative.")
-
-    total_gamma = gamma(s)
-    n_brighter = phi_star * total_gamma * gammaincc(s, x_lim)
-
-    if brighter_than:
-        return np.asarray(n_brighter, dtype=float)
-
-    n_total = phi_star * total_gamma
-    return np.asarray(n_total - n_brighter, dtype=float)
+    return _cumulative_schechter_density(
+        x_lim,
+        phi_star,
+        alpha,
+        brighter_than=brighter_than,
+    )
 
 
 def schechter_cumulative_evolving(
@@ -613,7 +718,14 @@ def schechter_cumulative_evolving(
 
     .. math::
 
-        n(M > M_{\mathrm{lim}}, z) = \phi_\star(z) \, \Gamma(\alpha(z) + 1) - n(M < M_{\mathrm{lim}}, z).
+        n(M > M_{\mathrm{lim}}, z) = \phi_\star(z) \, \gamma(\alpha(z) + 1, x_{\mathrm{lim}}).
+
+    Here :math:`\Gamma(s, x)` and :math:`\gamma(s, x)` are the upper
+    and lower incomplete gamma functions, respectively.
+
+    The brighter-than integral converges for any finite evolved
+    faint-end slope at a finite magnitude threshold. The fainter-than
+    integral requires :math:`\alpha(z) > -1` at every supplied redshift.
 
     Args:
         magnitude_limit: Magnitude threshold(s).
@@ -636,7 +748,9 @@ def schechter_cumulative_evolving(
         supplied magnitude threshold(s) and redshift(s).
 
     Raises:
-        ValueError: If an unsupported evolution model is requested.
+        ValueError: If an unsupported evolution model is requested,
+            the evolved parameters are invalid, or the requested
+            fainter-than integral diverges.
     """
     m_lim = validate_array(magnitude_limit, name="m_lim")
 
@@ -650,64 +764,14 @@ def schechter_cumulative_evolving(
         alpha_kwargs=alpha_kwargs,
     )
 
-    if np.any(phi_star < 0):
-        raise ValueError("phi_star must be non-negative.")
-
     x_lim = luminosity_ratio(m_lim, m_star)
     x_lim = np.clip(x_lim, 1e-300, 1e300)
 
-    s = np.asarray(alpha + 1.0, dtype=float)
-
-    if np.any(s <= 0):
-        raise ValueError(
-            "Cumulative Schechter LF is undefined where alpha <= -1 "
-            "because the integral diverges."
-        )
-
-    total_gamma = gamma(s)
-    n_brighter = np.asarray(
-        phi_star * total_gamma * gammaincc(s, x_lim),
-        dtype=float,
-    )
-
-    if brighter_than:
-        return n_brighter
-
-    n_total = np.asarray(phi_star * total_gamma, dtype=float)
-    return np.asarray(n_total - n_brighter, dtype=float)
-
-
-def modified_schechter(
-    absolute_mag: FloatInput,
-    *,
-    phi_star: ParameterValue,
-    m_star: ParameterValue,
-    alpha: ParameterValue,
-    beta: ParameterValue,
-) -> FloatArray:
-    r"""Return a modified Schechter luminosity function in magnitude space."""
-    absolute_mag = validate_array(absolute_mag, name="absolute_mag")
-    phi_star_arr = validate_array(phi_star, name="phi_star")
-    alpha_arr = validate_array(alpha, name="alpha")
-    beta_arr = validate_array(beta, name="beta")
-
-    if np.any(phi_star_arr < 0):
-        raise ValueError("phi_star must be non-negative.")
-
-    if np.any(phi_star_arr == 0):
-        warnings.warn("phi_star is zero; LF will be identically zero.", stacklevel=2)
-
-    if np.any(beta_arr <= 0.0):
-        raise ValueError("beta must be positive.")
-
-    x = luminosity_ratio(absolute_mag, m_star)
-    x = np.clip(x, 1e-300, 1e300)
-
-    prefactor = 0.4 * np.log(10.0) * beta_arr * phi_star_arr
-
-    return np.asarray(
-        prefactor * x ** (alpha_arr + 1.0) * np.exp(-(x**beta_arr)),
-        dtype=float,
+    return _cumulative_schechter_density(
+        x_lim,
+        phi_star,
+        alpha,
+        brighter_than=brighter_than,
     )
 
 

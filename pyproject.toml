@@ -30,10 +30,11 @@ viz = [
 
 docs = [
   "sphinx<9",
-  "sphinx-design",
+  "sphinx-design>=0.8.0",
   "sphinx-copybutton",
   "furo",
   "sphinx-multiversion",
+  "sphinxcontrib-bibtex",
   #"sphinxawesome-theme",
   "matplotlib>=3.7",
   "tox",
@@ -69,9 +70,8 @@ exclude = ["src/lfkit/_version.py"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
-addopts = "-ra -m 'not slow and not benchmark'"
+addopts = "-ra -m 'not benchmark'"
 markers = [
-  "slow: marks tests as slow (deselect with '-m \"not slow\"')",
   "benchmark: reference benchmark tests that are not part of the core unit-test suite",
 ]
 

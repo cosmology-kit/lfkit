@@ -181,14 +181,14 @@ increases toward more negative absolute magnitudes.
    import matplotlib.pyplot as plt
    import cmasher as cmr
 
-   from lfkit.photometry import luminosity_ratio_from_magnitudes
+   from lfkit.photometry import luminosity_ratio
 
    LABEL_SIZE = 15
    TICK_SIZE = 13
    TITLE_SIZE = 17
 
    absolute_mag = np.linspace(-24.0, -16.0, 300)
-   luminosity_ratio = luminosity_ratio_from_magnitudes(
+   ratio = luminosity_ratio(
        absolute_mag,
        -20.5,
    )
@@ -196,7 +196,7 @@ increases toward more negative absolute magnitudes.
    fig, ax = plt.subplots(figsize=(7.0, 5.0))
    ax.plot(
        absolute_mag,
-       luminosity_ratio,
+       ratio,
        lw=3,
        color=cmr.take_cmap_colors("cmr.guppy", 3, cmap_range=(0.0, 0.2))[1],
    )
@@ -300,6 +300,83 @@ directions. Here, the negative evolution correction represents intrinsic
 brightening relative to the reference epoch.
 
 
+Cosmology-based magnitude conversions
+-------------------------------------
+
+When a cosmology and redshift are available, the luminosity distance
+can be computed internally by the magnitude conversion functions.
+
+The total magnitude correction combines the signed k-correction and
+evolution correction. Both corrections must use the same convention
+in the forward and inverse transformations.
+
+.. testcode::
+
+   import numpy as np
+   from astropy.cosmology import Planck18
+
+   from lfkit.cosmology import luminosity_distance_mpc
+   from lfkit.photometry import (
+       absolute_magnitude,
+       absolute_magnitude_from_luminosity_distance,
+       apparent_magnitude,
+       total_magnitude_correction,
+   )
+
+   z = np.array([0.1, 0.5, 1.0])
+   apparent_mag = np.array([20.0, 22.0, 24.0])
+
+   k_correction = np.array([0.1, 0.3, 0.5])
+   e_correction = np.array([-0.05, -0.1, -0.2])
+
+   correction = total_magnitude_correction(
+       k_correction=k_correction,
+       e_correction=e_correction,
+   )
+
+   absolute_mag = absolute_magnitude(
+       Planck18,
+       z,
+       apparent_mag,
+       k_correction=k_correction,
+       e_correction=e_correction,
+   )
+
+   recovered = apparent_magnitude(
+       Planck18,
+       z,
+       absolute_mag,
+       k_correction=k_correction,
+       e_correction=e_correction,
+   )
+
+   distance = luminosity_distance_mpc(Planck18, z)
+
+   absolute_mag_from_distance = (
+       absolute_magnitude_from_luminosity_distance(
+           apparent_mag,
+           distance,
+           k_correction=k_correction,
+           e_correction=e_correction,
+       )
+   )
+
+   np.testing.assert_allclose(
+       correction,
+       k_correction + e_correction,
+   )
+
+   np.testing.assert_allclose(recovered, apparent_mag)
+   np.testing.assert_allclose(
+       absolute_mag,
+       absolute_mag_from_distance,
+   )
+
+The default convention uses physical absolute magnitudes.
+Supply an explicit ``h`` value when working with Hubble-scaled
+luminosity function measurements.
+
+
 Photometric flux conversions
 -----------------------------
 
@@ -336,3 +413,26 @@ magnitude uncertainties into flux inverse variances.
 Missing magnitude uncertainties are masked through zero inverse
 variance, making these utilities suitable for preparing photometric
 inputs for correction workflows.
+
+The flux-to-magnitude conversion applies a configurable positive
+flux floor. Zero and negative fluxes therefore map to a finite
+limiting magnitude rather than a physical magnitude measurement.
+
+.. testcode::
+
+   measured_flux = np.array([1e-8, 0.0, -1e-9, np.nan])
+
+   magnitude = maggies_to_mag(
+       measured_flux,
+       floor=1e-12,
+   )
+
+   np.testing.assert_allclose(
+       magnitude[:3],
+       [20.0, 30.0, 30.0],
+   )
+
+   assert np.isnan(magnitude[3])
+
+The flux floor does not assign statistical weights or convert
+non-detections into valid magnitude measurements.

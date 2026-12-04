@@ -62,7 +62,9 @@ def test_resolve_response_name_normalizes_filterset_and_band_whitespace():
 def test_resolve_response_name_uses_custom_response_map():
     """Tests that resolve_response_name uses response_map override when provided."""
     m = {("sdss", "r"): "my_sdss_r"}
-    assert resolve_response_name(filterset="sdss", band="r", response_map=m) == "my_sdss_r"
+    assert (
+        resolve_response_name(filterset="sdss", band="r", response_map=m) == "my_sdss_r"
+    )
 
 
 def test_resolve_response_name_unknown_band_lists_known_bands_for_filterset():
@@ -106,7 +108,9 @@ def test_validate_coverage_accepts_all_present():
 
 def test_validate_coverage_rejects_missing_bands_with_supported_list():
     """Tests that validate_coverage raises ValueError listing missing bands and supported bands."""
-    with pytest.raises(ValueError, match=r"Missing response mappings for filterset='sdss'"):
+    with pytest.raises(
+        ValueError, match=r"Missing response mappings for filterset='sdss'"
+    ):
         validate_coverage(filterset="sdss", bands=["r", "q"])  # q missing
 
 
@@ -122,11 +126,17 @@ def test_validate_coverage_with_custom_mapping_can_fill_gaps():
     validate_coverage(filterset="hsc", bands=["i", "r"], response_map=m)
 
 
-def test_known_filtersets_contains_expected_canonicals():
-    """Tests that KNOWN_FILTERSETS contains canonical lowercase names."""
-    assert all(fs == fs.lower() for fs in KNOWN_FILTERSETS)
-    assert "sdss" in KNOWN_FILTERSETS
-    assert "bessell" in KNOWN_FILTERSETS
+def test_known_filtersets_matches_default_mapping():
+    """Tests that known filtersets match the default response mapping."""
+    assert KNOWN_FILTERSETS == (
+        "2mass",
+        "bessell",
+        "decam",
+        "hsc",
+        "sdss",
+        "suprimecam",
+    )
+    assert set(KNOWN_FILTERSETS) == {filterset for filterset, _ in DEFAULT_RESPONSE_MAP}
 
 
 def test_resolve_response_name_bessell_lowercase_v_rejected():
@@ -139,3 +149,43 @@ def test_validate_coverage_unknown_filterset_raises():
     """Tests that validate_coverage raises for an unknown filterset."""
     with pytest.raises(ValueError):
         validate_coverage(filterset="nope", bands=["r"])
+
+
+@pytest.mark.parametrize("band", ["g", "r", "r2", "i", "i2", "z", "y"])
+def test_hsc_response_mapping(band):
+    """Tests that HSC bands resolve to genuine HSC response identifiers."""
+    assert resolve_response_name(filterset="hsc", band=band) == f"subaru_hsc_{band}"
+
+
+@pytest.mark.parametrize("band", ["B", "V", "Rc", "Ic", "g", "r", "i", "z"])
+def test_suprimecam_response_mapping(band):
+    """Tests that Suprime-Cam bands resolve to native Suprime-Cam responses."""
+    assert (
+        resolve_response_name(filterset="suprimecam", band=band)
+        == f"subaru_suprimecam_{band}"
+    )
+
+
+@pytest.mark.parametrize("band", ["g", "r", "i", "z"])
+def test_hsc_and_suprimecam_are_distinct(band):
+    """Tests that HSC and Suprime-Cam use distinct response identifiers."""
+    assert resolve_response_name(filterset="hsc", band=band) != resolve_response_name(
+        filterset="suprimecam", band=band
+    )
+
+
+def test_supported_filtersets_and_bands():
+    """Tests that all supported filtersets expose the expected bands."""
+    assert list_supported() == {
+        "2mass": ["H", "J", "K"],
+        "bessell": ["B", "I", "R", "U", "V"],
+        "decam": ["Y", "g", "i", "r", "u", "z"],
+        "hsc": ["g", "i", "i2", "r", "r2", "y", "z"],
+        "sdss": ["g", "i", "r", "u", "z"],
+        "suprimecam": ["B", "Ic", "Rc", "V", "g", "i", "r", "z"],
+    }
+
+
+def test_twomass_k_response_mapping():
+    """Tests that the 2MASS K band retains its existing Ks response."""
+    assert resolve_response_name(filterset="2mass", band="K") == "twomass_Ks"

@@ -2,12 +2,10 @@
 
 from __future__ import annotations
 
-from collections.abc import Callable
-
 import numpy as np
 
 from lfkit.photometry.luminosities import luminosity_ratio
-from lfkit.utils.types import FloatArray, FloatInput, ParameterValue
+from lfkit.utils.types import FloatArray, FloatInput, LuminosityFunction, ParameterValue
 from lfkit.utils.validators import validate_array
 
 __all__ = [
@@ -18,7 +16,7 @@ __all__ = [
 def apply_luminosity_cutoff(
     absolute_mag: FloatInput,
     *,
-    base_lf: Callable[..., FloatArray],
+    base_lf: LuminosityFunction,
     m_star: ParameterValue,
     cutoff_power: ParameterValue = 2.0,
     cutoff_amplitude: ParameterValue = 1.0,

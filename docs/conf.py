@@ -46,6 +46,7 @@ extensions = [
     "sphinx_multiversion",
     "sphinx.ext.mathjax",
     "sphinx_copybutton",
+    "sphinxcontrib.bibtex",
 ]
 
 #templates_path = ["_templates"]  # if uncomment this removes the sidebar logo
@@ -59,6 +60,14 @@ autodoc_typehints = "description"
 
 napoleon_google_docstring = True
 napoleon_numpy_docstring = False
+
+
+# -----------------------------------------------------------------------------
+# Bibliography
+# -----------------------------------------------------------------------------
+bibtex_bibfiles = ["references.bib"]
+bibtex_default_style = "plain"
+bibtex_reference_style = "author_year"
 
 
 # -----------------------------------------------------------------------------

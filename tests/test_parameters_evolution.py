@@ -2,25 +2,37 @@
 
 from __future__ import annotations
 
+from unittest.mock import Mock
+
 import numpy as np
 import pytest
 
-from lfkit.parameters.evolution import (
-    ALPHA_MODELS,
-    M_STAR_MODELS,
-    PHI_STAR_MODELS,
+from lfkit.parameters import (
     alpha_constant,
     alpha_linear,
     available_lf_parameter_models,
+    double_power_law,
     evaluate_lf_parameters,
-    get_parameter_model,
+    evaluate_parameter_model,
+    exponential10,
+    exponential10_quadratic,
+    linear,
+    log_linear,
     m_star_constant,
     m_star_linear_q,
     phi_star_constant,
     phi_star_linear_p,
+    power_law,
+    quadratic,
     register_alpha_model,
     register_m_star_model,
     register_phi_star_model,
+)
+from lfkit.parameters.evolution import (
+    _ALPHA_MODELS,
+    _M_STAR_MODELS,
+    _PHI_STAR_MODELS,
+    _get_parameter_model,
 )
 
 
@@ -114,10 +126,10 @@ def test_alpha_linear_matches_expected_formula() -> None:
 
 
 def test_get_parameter_model_returns_registered_model() -> None:
-    """Tests that get_parameter_model returns the correct registered callable."""
-    model = get_parameter_model(
+    """Tests that _get_parameter_model returns the correct registered callable."""
+    model = _get_parameter_model(
         "constant",
-        PHI_STAR_MODELS,
+        _PHI_STAR_MODELS,
         model_kind="phi_model",
     )
 
@@ -125,21 +137,21 @@ def test_get_parameter_model_returns_registered_model() -> None:
 
 
 def test_get_parameter_model_raises_for_unknown_model() -> None:
-    """Tests that get_parameter_model raises a helpful error for unknown models."""
+    """Tests that _get_parameter_model raises a helpful error for unknown models."""
     with pytest.raises(ValueError, match="Unknown phi_model 'bad_model'"):
-        get_parameter_model(
+        _get_parameter_model(
             "bad_model",
-            PHI_STAR_MODELS,
+            _PHI_STAR_MODELS,
             model_kind="phi_model",
         )
 
 
 def test_get_parameter_model_lists_available_models_in_error() -> None:
-    """Tests that get_parameter_model includes available model names in the error."""
+    """Tests that _get_parameter_model includes available model names in the error."""
     with pytest.raises(ValueError) as exc_info:
-        get_parameter_model(
+        _get_parameter_model(
             "not_real",
-            M_STAR_MODELS,
+            _M_STAR_MODELS,
             model_kind="m_star_model",
         )
 
@@ -259,9 +271,9 @@ def test_evaluate_lf_parameters_raises_for_unknown_alpha_model() -> None:
 
 def test_model_registries_contain_expected_keys() -> None:
     """Tests that the model registries contain the expected built-in model names."""
-    assert set(PHI_STAR_MODELS) == {"constant", "linear_p"}
-    assert set(M_STAR_MODELS) == {"constant", "linear_q"}
-    assert set(ALPHA_MODELS) == {"constant", "linear"}
+    assert set(_PHI_STAR_MODELS) == {"constant", "linear_p"}
+    assert set(_M_STAR_MODELS) == {"constant", "linear_q"}
+    assert set(_ALPHA_MODELS) == {"constant", "linear"}
 
 
 def test_scalar_input_returns_numpy_array() -> None:
@@ -297,16 +309,16 @@ def test_register_phi_star_model_adds_custom_model() -> None:
 
     try:
         z = np.array([0.0, 0.5, 1.0])
-        model = get_parameter_model(
+        model = _get_parameter_model(
             "custom_phi_test",
-            PHI_STAR_MODELS,
+            _PHI_STAR_MODELS,
             model_kind="phi_model",
         )
         result = model(z, amplitude=3.0e-3)
 
         np.testing.assert_allclose(result, np.array([3.0e-3, 3.0e-3, 3.0e-3]))
     finally:
-        PHI_STAR_MODELS.pop("custom_phi_test", None)
+        _PHI_STAR_MODELS.pop("custom_phi_test", None)
 
 
 def test_register_m_star_model_adds_custom_model() -> None:
@@ -319,16 +331,16 @@ def test_register_m_star_model_adds_custom_model() -> None:
 
     try:
         z = np.array([0.0, 0.5, 1.0])
-        model = get_parameter_model(
+        model = _get_parameter_model(
             "custom_m_star_test",
-            M_STAR_MODELS,
+            _M_STAR_MODELS,
             model_kind="m_star_model",
         )
         result = model(z, base=-20.0, slope=-1.0)
 
         np.testing.assert_allclose(result, np.array([-20.0, -20.5, -21.0]))
     finally:
-        M_STAR_MODELS.pop("custom_m_star_test", None)
+        _M_STAR_MODELS.pop("custom_m_star_test", None)
 
 
 def test_register_alpha_model_adds_custom_model() -> None:
@@ -341,16 +353,16 @@ def test_register_alpha_model_adds_custom_model() -> None:
 
     try:
         z = np.array([0.0, 0.5, 1.0])
-        model = get_parameter_model(
+        model = _get_parameter_model(
             "custom_alpha_test",
-            ALPHA_MODELS,
+            _ALPHA_MODELS,
             model_kind="alpha_model",
         )
         result = model(z, alpha=-1.4)
 
         np.testing.assert_allclose(result, np.array([-1.4, -1.4, -1.4]))
     finally:
-        ALPHA_MODELS.pop("custom_alpha_test", None)
+        _ALPHA_MODELS.pop("custom_alpha_test", None)
 
 
 def test_evaluate_lf_parameters_uses_registered_custom_models() -> None:
@@ -386,9 +398,9 @@ def test_evaluate_lf_parameters_uses_registered_custom_models() -> None:
         np.testing.assert_allclose(m_star, np.array([-20.0, -20.5, -21.0]))
         np.testing.assert_allclose(alpha, np.array([-1.2, -1.2, -1.2]))
     finally:
-        PHI_STAR_MODELS.pop("eval_custom_phi_test", None)
-        M_STAR_MODELS.pop("eval_custom_m_star_test", None)
-        ALPHA_MODELS.pop("eval_custom_alpha_test", None)
+        _PHI_STAR_MODELS.pop("eval_custom_phi_test", None)
+        _M_STAR_MODELS.pop("eval_custom_m_star_test", None)
+        _ALPHA_MODELS.pop("eval_custom_alpha_test", None)
 
 
 def test_register_parameter_model_raises_for_empty_name() -> None:
@@ -419,7 +431,7 @@ def test_register_parameter_model_raises_for_duplicate_without_overwrite() -> No
         with pytest.raises(ValueError, match="already registered"):
             register_phi_star_model("duplicate_phi_test", custom_model)
     finally:
-        PHI_STAR_MODELS.pop("duplicate_phi_test", None)
+        _PHI_STAR_MODELS.pop("duplicate_phi_test", None)
 
 
 def test_register_parameter_model_allows_duplicate_with_overwrite() -> None:
@@ -437,11 +449,11 @@ def test_register_parameter_model_allows_duplicate_with_overwrite() -> None:
         register_phi_star_model("overwrite_phi_test", second_model, overwrite=True)
 
         z = np.array([0.0, 0.5])
-        result = PHI_STAR_MODELS["overwrite_phi_test"](z)
+        result = _PHI_STAR_MODELS["overwrite_phi_test"](z)
 
         np.testing.assert_allclose(result, np.array([2.0, 2.0]))
     finally:
-        PHI_STAR_MODELS.pop("overwrite_phi_test", None)
+        _PHI_STAR_MODELS.pop("overwrite_phi_test", None)
 
 
 def test_parameter_models_raise_for_non_finite_redshift() -> None:
@@ -514,7 +526,7 @@ def test_available_lf_parameter_models_includes_registered_custom_model() -> Non
         result = available_lf_parameter_models()
         assert "zzz_custom_phi_test" in result["phi_star"]
     finally:
-        PHI_STAR_MODELS.pop("zzz_custom_phi_test", None)
+        _PHI_STAR_MODELS.pop("zzz_custom_phi_test", None)
 
 
 @pytest.mark.parametrize(
@@ -666,9 +678,9 @@ def test_evolution_models_reject_nonfinite_results(model, kwargs):
 
 def test_evaluate_lf_parameters_broadcasts_custom_scalar_models(monkeypatch):
     """Tests that registered scalar outputs broadcast over redshift."""
-    monkeypatch.setitem(PHI_STAR_MODELS, "scalar", lambda z: 1e-3)
-    monkeypatch.setitem(M_STAR_MODELS, "scalar", lambda z: -20.0)
-    monkeypatch.setitem(ALPHA_MODELS, "scalar", lambda z: -1.2)
+    monkeypatch.setitem(_PHI_STAR_MODELS, "scalar", Mock(return_value=1e-3))
+    monkeypatch.setitem(_M_STAR_MODELS, "scalar", Mock(return_value=-20.0))
+    monkeypatch.setitem(_ALPHA_MODELS, "scalar", Mock(return_value=-1.2))
 
     z = np.zeros((2, 3))
 
@@ -692,20 +704,20 @@ def test_evaluate_lf_parameters_broadcasts_custom_scalar_models(monkeypatch):
 @pytest.mark.parametrize(
     "registry,model_kind,output,error",
     [
-        (PHI_STAR_MODELS, "phi_model", -1.0, "non-negative"),
-        (PHI_STAR_MODELS, "phi_model", np.nan, "NaN or infinite"),
-        (M_STAR_MODELS, "m_star_model", np.inf, "NaN or infinite"),
-        (ALPHA_MODELS, "alpha_model", np.nan, "NaN or infinite"),
-        (PHI_STAR_MODELS, "phi_model", np.ones(4), "broadcastable"),
-        (M_STAR_MODELS, "m_star_model", np.ones(4), "broadcastable"),
-        (ALPHA_MODELS, "alpha_model", np.ones(4), "broadcastable"),
+        (_PHI_STAR_MODELS, "phi_model", -1.0, "non-negative"),
+        (_PHI_STAR_MODELS, "phi_model", np.nan, "NaN or infinite"),
+        (_M_STAR_MODELS, "m_star_model", np.inf, "NaN or infinite"),
+        (_ALPHA_MODELS, "alpha_model", np.nan, "NaN or infinite"),
+        (_PHI_STAR_MODELS, "phi_model", np.ones(4), "broadcastable"),
+        (_M_STAR_MODELS, "m_star_model", np.ones(4), "broadcastable"),
+        (_ALPHA_MODELS, "alpha_model", np.ones(4), "broadcastable"),
     ],
 )
 def test_evaluate_lf_parameters_rejects_invalid_custom_outputs(
     monkeypatch, registry, model_kind, output, error
 ):
     """Tests that registered models must return valid parameter values."""
-    monkeypatch.setitem(registry, "invalid_output", lambda z, **kwargs: output)
+    monkeypatch.setitem(registry, "invalid_output", Mock(return_value=output))
 
     kwargs = {
         "phi_model": "constant",
@@ -719,3 +731,619 @@ def test_evaluate_lf_parameters_rejects_invalid_custom_outputs(
 
     with pytest.raises(ValueError, match=error):
         evaluate_lf_parameters(np.zeros(3), **kwargs)
+
+
+@pytest.mark.parametrize(
+    "model, kwargs, expected",
+    [
+        (
+            linear,
+            {"intercept": 2.0, "slope": 3.0},
+            [2.0, 5.0, 8.0],
+        ),
+        (
+            power_law,
+            {"amplitude": 2.0, "exponent": 2.0, "offset": 1.0},
+            [2.0, 8.0, 18.0],
+        ),
+        (
+            log_linear,
+            {"intercept": 2.0, "slope": 3.0},
+            [2.0, 5.0, 8.0],
+        ),
+        (
+            exponential10,
+            {"amplitude": 2.0, "exponent": 1.0},
+            [2.0, 20.0, 200.0],
+        ),
+    ],
+)
+def test_generic_evolution_values(model, kwargs, expected):
+    """Tests that the implementation correctly reproduces the mathematical values of generic evolution models."""
+    x = (
+        np.array([1.0, 10.0, 100.0])
+        if model is log_linear
+        else np.array([0.0, 1.0, 2.0])
+    )
+
+    np.testing.assert_allclose(model(x, **kwargs), expected)
+
+
+@pytest.mark.parametrize(
+    "model, kwargs",
+    [
+        (linear, {"intercept": 2.0, "slope": 0.5}),
+        (power_law, {"amplitude": 2.0, "exponent": 0.5}),
+        (log_linear, {"intercept": 2.0, "slope": 0.5}),
+        (exponential10, {"amplitude": 2.0, "exponent": 0.5}),
+    ],
+)
+@pytest.mark.parametrize("shape", [(), (4,), (2, 3), (2, 3, 4)])
+def test_generic_evolution_output_shape(model, kwargs, shape):
+    """Tests that evolution models preserve the coordinate shape."""
+    x = np.full(shape, 2.0)
+    result = model(x, **kwargs)
+
+    assert result.shape == shape
+    assert result.dtype == np.float64
+    assert np.all(np.isfinite(result))
+
+
+@pytest.mark.parametrize(
+    "model, kwargs, x",
+    [
+        (
+            linear,
+            {"intercept": 3.0, "slope": 2.0, "x_ref": 4.0},
+            4.0,
+        ),
+        (
+            power_law,
+            {
+                "amplitude": 3.0,
+                "exponent": 2.0,
+                "offset": 1.0,
+                "x_ref": 5.0,
+            },
+            4.0,
+        ),
+        (
+            log_linear,
+            {"intercept": 3.0, "slope": 2.0, "x_ref": 4.0},
+            4.0,
+        ),
+        (
+            exponential10,
+            {"amplitude": 3.0, "exponent": 2.0, "x_ref": 4.0},
+            4.0,
+        ),
+    ],
+)
+def test_generic_evolution_reference_value(model, kwargs, x):
+    """Tests that the implementation correctly reproduces the parameter value at the reference coordinate."""
+    np.testing.assert_allclose(model(x, **kwargs), 3.0)
+
+
+@pytest.mark.parametrize(
+    "model, kwargs, coefficient, expected",
+    [
+        (
+            linear,
+            {"slope": 1.0},
+            "intercept",
+            [[2.0, 3.0, 4.0], [3.0, 4.0, 5.0]],
+        ),
+        (
+            power_law,
+            {"exponent": 1.0},
+            "amplitude",
+            [[1.0, 2.0, 3.0], [2.0, 4.0, 6.0]],
+        ),
+        (
+            log_linear,
+            {"slope": 1.0},
+            "intercept",
+            [
+                [1.0, 1.0 + np.log10(2.0), 1.0 + np.log10(3.0)],
+                [2.0, 2.0 + np.log10(2.0), 2.0 + np.log10(3.0)],
+            ],
+        ),
+        (
+            exponential10,
+            {"exponent": 1.0},
+            "amplitude",
+            [[10.0, 100.0, 1000.0], [20.0, 200.0, 2000.0]],
+        ),
+    ],
+)
+def test_generic_evolution_broadcasting(model, kwargs, coefficient, expected):
+    """Tests that broadcasting works for array-valued evolution coefficients."""
+    x = np.broadcast_to(np.array([1.0, 2.0, 3.0]), (2, 3))
+    parameters = {
+        **kwargs,
+        coefficient: np.array([[1.0], [2.0]]),
+    }
+
+    np.testing.assert_allclose(model(x, **parameters), expected)
+
+
+@pytest.mark.parametrize(
+    "model, kwargs",
+    [
+        (linear, {"intercept": 2.0, "slope": 0.5}),
+        (power_law, {"amplitude": 2.0, "exponent": 0.5}),
+        (log_linear, {"intercept": 2.0, "slope": 0.5}),
+        (exponential10, {"amplitude": 2.0, "exponent": 0.5}),
+    ],
+)
+@pytest.mark.parametrize("invalid", [np.nan, np.inf, -np.inf])
+def test_generic_evolution_nonfinite_coordinate(model, kwargs, invalid):
+    """Tests that the implementation rejects non-finite independent variables."""
+    with pytest.raises(ValueError):
+        model(invalid, **kwargs)
+
+
+@pytest.mark.parametrize(
+    "model, kwargs",
+    [
+        (linear, {"intercept": np.nan, "slope": 1.0}),
+        (power_law, {"amplitude": 1.0, "exponent": np.inf}),
+        (log_linear, {"intercept": 1.0, "slope": np.nan}),
+        (exponential10, {"amplitude": np.inf, "exponent": 1.0}),
+    ],
+)
+def test_generic_evolution_nonfinite_coefficient(model, kwargs):
+    """Tests that the implementation rejects non-finite evolution coefficients."""
+    with pytest.raises(ValueError):
+        model(2.0, **kwargs)
+
+
+@pytest.mark.parametrize(
+    "model, kwargs",
+    [
+        (linear, {"intercept": [1.0, 2.0], "slope": 1.0}),
+        (power_law, {"amplitude": [1.0, 2.0], "exponent": 1.0}),
+        (log_linear, {"intercept": [1.0, 2.0], "slope": 1.0}),
+        (
+            exponential10,
+            {"amplitude": [1.0, 2.0], "exponent": 1.0},
+        ),
+    ],
+)
+def test_generic_evolution_incompatible_shape(model, kwargs):
+    """Tests that the implementation rejects coefficients incompatible with the coordinate shape."""
+    with pytest.raises(ValueError):
+        model(np.array([1.0, 2.0, 3.0]), **kwargs)
+
+
+@pytest.mark.parametrize("x_ref", [0.0, -1.0])
+@pytest.mark.parametrize(
+    "model, kwargs",
+    [
+        (power_law, {"amplitude": 1.0, "exponent": 2.0}),
+        (log_linear, {"intercept": 1.0, "slope": 2.0}),
+    ],
+)
+def test_generic_evolution_invalid_reference(model, kwargs, x_ref):
+    """Tests that the implementation rejects non-positive reference scales."""
+    with pytest.raises(ValueError):
+        model(2.0, x_ref=x_ref, **kwargs)
+
+
+@pytest.mark.parametrize("x", [0.0, -1.0])
+def test_log_linear_invalid_coordinate(x):
+    """Tests that the implementation rejects coordinates outside the logarithmic domain."""
+    with pytest.raises(ValueError):
+        log_linear(x, intercept=1.0, slope=2.0)
+
+
+@pytest.mark.parametrize(
+    "x, exponent",
+    [
+        (-1.0, 0.5),
+        (0.0, -1.0),
+    ],
+)
+def test_power_law_invalid_domain(x, exponent):
+    """Tests that the implementation rejects power laws without finite real-valued results."""
+    with pytest.raises(ValueError):
+        power_law(x, amplitude=1.0, exponent=exponent)
+
+
+@pytest.mark.parametrize(
+    "model, kwargs",
+    [
+        (linear, {"intercept": 1.0, "slope": 1e308}),
+        (power_law, {"amplitude": 1.0, "exponent": 1000.0}),
+        (log_linear, {"intercept": 1.0, "slope": 1e308}),
+        (exponential10, {"amplitude": 1.0, "exponent": 1000.0}),
+    ],
+)
+def test_generic_evolution_overflow(model, kwargs):
+    """Tests that the implementation rejects non-finite results caused by numerical overflow."""
+    with pytest.raises(ValueError):
+        model(100.0, **kwargs)
+
+
+def test_linear_magnitude_evolution_equivalence():
+    """Tests that the results agree with characteristic magnitude evolution."""
+    z = np.linspace(0.0, 3.0, 50)
+
+    np.testing.assert_allclose(
+        linear(z, intercept=-20.5, slope=-0.7, x_ref=0.1),
+        m_star_linear_q(z, m_0_star=-20.5, q=0.7, z_ref=0.1),
+    )
+
+
+def test_linear_alpha_evolution_equivalence():
+    """Tests that the results agree with faint-end slope evolution."""
+    z = np.linspace(0.0, 3.0, 50)
+
+    np.testing.assert_allclose(
+        linear(z, intercept=-1.1, slope=-0.2, x_ref=0.1),
+        alpha_linear(z, alpha_0=-1.1, alpha_1=-0.2, z_ref=0.1),
+    )
+
+
+def test_exponential_density_evolution_equivalence():
+    """Tests that the results agree with Schechter density evolution."""
+    z = np.linspace(0.0, 3.0, 50)
+    p = 0.8
+
+    np.testing.assert_allclose(
+        exponential10(z, amplitude=1e-3, exponent=0.4 * p),
+        phi_star_linear_p(z, phi_0_star=1e-3, p=p),
+    )
+
+
+@pytest.mark.parametrize(
+    "model, kwargs, function",
+    [
+        (
+            "linear",
+            {"intercept": 2.0, "slope": 0.5},
+            linear,
+        ),
+        (
+            "power_law",
+            {"amplitude": 2.0, "exponent": 0.5},
+            power_law,
+        ),
+        (
+            "log_linear",
+            {"intercept": 2.0, "slope": 0.5},
+            log_linear,
+        ),
+        (
+            "exponential10",
+            {"amplitude": 2.0, "exponent": 0.5},
+            exponential10,
+        ),
+    ],
+)
+def test_evaluate_parameter_model_values(model, kwargs, function):
+    """Tests that named models reproduce direct model evaluations."""
+    x = np.linspace(1.0, 3.0, 10)
+
+    np.testing.assert_allclose(
+        evaluate_parameter_model(x, model=model, **kwargs),
+        function(x, **kwargs),
+    )
+
+
+def test_evaluate_parameter_model_configuration():
+    """Tests that the implementation evaluates an evolution model from a parameter dictionary."""
+    x = np.array([0.0, 1.0, 2.0])
+    config = {
+        "model": "power_law",
+        "amplitude": 2.0,
+        "exponent": 2.0,
+        "offset": 1.0,
+    }
+
+    np.testing.assert_allclose(
+        evaluate_parameter_model(x, **config),
+        [2.0, 8.0, 18.0],
+    )
+
+
+def test_evaluate_parameter_model_unknown_model():
+    """Tests that the implementation rejects unsupported evolution model names."""
+    with pytest.raises(ValueError, match="Unknown parameter model"):
+        evaluate_parameter_model(1.0, model="unknown")
+
+
+def test_evaluate_parameter_model_missing_parameters():
+    """Tests that the implementation rejects incomplete evolution model parameters."""
+    with pytest.raises(TypeError):
+        evaluate_parameter_model(1.0, model="linear")
+
+
+def test_evaluate_parameter_model_unexpected_parameters():
+    """Tests that the implementation rejects unsupported evolution model parameters."""
+    with pytest.raises(TypeError):
+        evaluate_parameter_model(
+            1.0,
+            model="linear",
+            intercept=2.0,
+            slope=1.0,
+            unknown=3.0,
+        )
+
+
+def test_evaluate_parameter_model_invalid_values():
+    """Tests that the implementation rejects invalid numerical evolution parameters."""
+    with pytest.raises(ValueError):
+        evaluate_parameter_model(
+            1.0,
+            model="linear",
+            intercept=np.nan,
+            slope=1.0,
+        )
+
+
+def test_evaluate_parameter_model_preserves_configuration():
+    """Tests that the implementation preserves the supplied parameter configuration."""
+    config = {
+        "model": "linear",
+        "intercept": 2.0,
+        "slope": 1.0,
+    }
+    original = config.copy()
+
+    evaluate_parameter_model(1.0, **config)
+
+    assert config == original
+
+
+def test_quadratic_reference_formula():
+    """Tests that the implementation correctly reproduces quadratic evolution against its mathematical definition."""
+    x = np.linspace(-5.0, 5.0, 100)
+    dx = x - 1.5
+
+    actual = quadratic(
+        x,
+        intercept=2.0,
+        slope=0.5,
+        curvature=-0.2,
+        x_ref=1.5,
+    )
+
+    expected = 2.0 + 0.5 * dx - 0.2 * dx**2
+
+    np.testing.assert_allclose(actual, expected, rtol=1e-12)
+
+
+def test_quadratic_linear_limit():
+    """Tests that zero curvature recovers linear evolution."""
+    x = np.linspace(-5.0, 5.0, 100)
+
+    actual = quadratic(
+        x,
+        intercept=2.0,
+        slope=0.5,
+        curvature=0.0,
+        x_ref=1.5,
+    )
+
+    expected = linear(
+        x,
+        intercept=2.0,
+        slope=0.5,
+        x_ref=1.5,
+    )
+
+    np.testing.assert_allclose(actual, expected, rtol=1e-12)
+
+
+def test_exponential10_quadratic_reference_formula():
+    """Tests that the implementation correctly reproduces exponential quadratic evolution against its definition."""
+    x = np.linspace(-5.0, 5.0, 100)
+    dx = x - 1.5
+
+    actual = exponential10_quadratic(
+        x,
+        amplitude=0.01,
+        exponent=0.5,
+        curvature=-0.2,
+        x_ref=1.5,
+    )
+
+    expected = 0.01 * 10.0 ** (0.5 * dx - 0.2 * dx**2)
+
+    np.testing.assert_allclose(actual, expected, rtol=1e-12)
+
+
+def test_exponential10_quadratic_linear_limit():
+    """Tests that zero curvature recovers exponential evolution."""
+    x = np.linspace(-5.0, 5.0, 100)
+
+    actual = exponential10_quadratic(
+        x,
+        amplitude=0.01,
+        exponent=0.5,
+        curvature=0.0,
+        x_ref=1.5,
+    )
+
+    expected = exponential10(
+        x,
+        amplitude=0.01,
+        exponent=0.5,
+        x_ref=1.5,
+    )
+
+    np.testing.assert_allclose(actual, expected, rtol=1e-12)
+
+
+@pytest.mark.parametrize(
+    "low_slope, high_slope",
+    [
+        (3.0, 0.5),
+        (0.5, 3.0),
+        (-2.0, -0.5),
+        (2.0, -1.0),
+        (0.0, 0.0),
+    ],
+)
+def test_double_power_law_reference_formula(low_slope, high_slope):
+    """Tests that the implementation correctly reproduces double power laws for different slope combinations."""
+    x = np.geomspace(1e-4, 1e4, 200)
+    ratio = x / 2.0
+
+    actual = double_power_law(
+        x,
+        amplitude=3.0,
+        low_slope=low_slope,
+        high_slope=high_slope,
+        x_ref=2.0,
+    )
+
+    expected = 3.0 * ratio**low_slope / (1.0 + ratio) ** (low_slope - high_slope)
+
+    np.testing.assert_allclose(
+        actual,
+        expected,
+        rtol=1e-12,
+        atol=0.0,
+    )
+
+
+@pytest.mark.parametrize("slope", [-2.0, 0.0, 0.5, 2.0])
+def test_double_power_law_equal_slopes(slope):
+    """Tests that equal slopes recover a single power law."""
+    x = np.geomspace(1e-4, 1e4, 200)
+
+    actual = double_power_law(
+        x,
+        amplitude=3.0,
+        low_slope=slope,
+        high_slope=slope,
+        x_ref=2.0,
+    )
+
+    expected = power_law(
+        x,
+        amplitude=3.0,
+        exponent=slope,
+        x_ref=2.0,
+    )
+
+    np.testing.assert_allclose(actual, expected, rtol=1e-12)
+
+
+def test_double_power_law_asymptotic_slopes():
+    """Tests that the implementation correctly reproduces the low- and high-coordinate asymptotic slopes."""
+    x = np.array([1e-10, 1e-9, 1e9, 1e10])
+
+    values = double_power_law(
+        x,
+        amplitude=3.0,
+        low_slope=2.0,
+        high_slope=0.5,
+    )
+
+    slopes = np.diff(np.log10(values)) / np.diff(np.log10(x))
+
+    np.testing.assert_allclose(
+        slopes[[0, -1]],
+        [2.0, 0.5],
+        rtol=1e-8,
+    )
+
+
+def test_double_power_law_reference_normalization():
+    """Tests that the implementation correctly reproduces the normalization at the transition coordinate."""
+    actual = double_power_law(
+        2.0,
+        amplitude=3.0,
+        low_slope=2.0,
+        high_slope=0.5,
+        x_ref=2.0,
+    )
+
+    expected = 3.0 / 2.0**1.5
+
+    np.testing.assert_allclose(actual, expected, rtol=1e-12)
+
+
+@pytest.mark.parametrize("x", [0.0, -1.0])
+def test_double_power_law_invalid_coordinate(x):
+    """Tests that the implementation rejects non-positive independent variables."""
+    with pytest.raises(ValueError):
+        double_power_law(
+            x,
+            amplitude=1.0,
+            low_slope=2.0,
+            high_slope=0.5,
+        )
+
+
+def test_double_power_law_large_coordinate():
+    """Tests that the implementation correctly reproduces finite results when direct powers would overflow."""
+    x = np.array([1e100, 1e200, 1e300])
+
+    actual = double_power_law(
+        x,
+        amplitude=1.0,
+        low_slope=4.0,
+        high_slope=0.5,
+    )
+
+    np.testing.assert_allclose(
+        actual,
+        np.sqrt(x),
+        rtol=1e-12,
+    )
+
+
+def test_quadratic_broadcasting():
+    """Tests that broadcasting works for quadratic coefficients."""
+    x = np.broadcast_to(np.arange(3.0), (2, 3))
+    curvature = np.array([[0.1], [-0.2]])
+
+    actual = quadratic(
+        x,
+        intercept=2.0,
+        slope=0.5,
+        curvature=curvature,
+    )
+
+    expected = 2.0 + 0.5 * x + curvature * x**2
+
+    np.testing.assert_allclose(actual, expected)
+
+
+def test_exponential10_quadratic_broadcasting():
+    """Tests that broadcasting works for exponential quadratic coefficients."""
+    x = np.broadcast_to(np.arange(3.0), (2, 3))
+    curvature = np.array([[0.1], [-0.2]])
+
+    actual = exponential10_quadratic(
+        x,
+        amplitude=2.0,
+        exponent=0.5,
+        curvature=curvature,
+    )
+
+    expected = 2.0 * 10.0 ** (0.5 * x + curvature * x**2)
+
+    np.testing.assert_allclose(actual, expected)
+
+
+def test_double_power_law_broadcasting():
+    """Tests that broadcasting works for double power-law coefficients."""
+    x = np.broadcast_to(np.array([0.5, 1.0, 2.0]), (2, 3))
+    low_slope = np.array([[1.0], [2.0]])
+    high_slope = np.array([[0.5], [-0.5]])
+
+    actual = double_power_law(
+        x,
+        amplitude=2.0,
+        low_slope=low_slope,
+        high_slope=high_slope,
+    )
+
+    expected = 2.0 * x**low_slope / (1.0 + x) ** (low_slope - high_slope)
+
+    np.testing.assert_allclose(actual, expected)

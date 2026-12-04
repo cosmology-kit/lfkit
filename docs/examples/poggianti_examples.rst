@@ -1,8 +1,12 @@
-Poggianti (1997) examples
-=========================
+.. |lfkitlogo| image:: /_static/logos/lfkit_logo-icon.png
+   :alt: LFKit logo
+   :width: 50px
+
+|lfkitlogo| Poggianti (1997) examples
+=====================================
 
 This page provides basic, executable examples showing how to use
-:func:`~lfkit.corrections.evaluators.make_poggianti_corrections` to compute **k-corrections** :math:`k(z)`,
+``make_poggianti_corrections`` to compute **k-corrections** :math:`k(z)`,
 **e-corrections** :math:`e(z)`, and their sum :math:`k(z)+e(z)` using the
 **Poggianti (1997) backend**.
 
@@ -23,15 +27,20 @@ galaxy type.
    import matplotlib.pyplot as plt
    import cmasher as cmr
 
-   from lfkit.corrections import make_poggianti_corrections
+   from lfkit.corrections import (
+       evaluate_e_correction,
+       evaluate_k_correction,
+       evaluate_ke_correction,
+       make_poggianti_corrections,
+   )
 
    # Build Poggianti correction callables
    k_func, e_func = make_poggianti_corrections(band="V", gal_type="E")
 
    z = np.linspace(0.0, 1.5, 300)
-   k  = k_func(z)
-   e  = e_func(z)
-   ke = k + e
+   k = evaluate_k_correction(z, k_func)
+   e = evaluate_e_correction(z, e_func)
+   ke = evaluate_ke_correction(z, k_func, e_func)
 
    cmap = "cmr.guppy"
    c_red    = cmr.take_cmap_colors(cmap, 3, cmap_range=(0.0, 0.2))[1]
@@ -193,5 +202,198 @@ directly from the Poggianti backend.
 
    z_k, kcorr, z_e, ecorr = load_poggianti1997_tables(band="V", sed="E")
 
-   print("K table:", z_k[:5], kcorr[:5])
-   print("E table:", z_e[:5], ecorr[:5)
+   print("k table:", z_k[:5], kcorr[:5])
+   print("e table:", z_e[:5], ecorr[:5])
+
+
+Cosmology-dependent evolution corrections
+-----------------------------------------
+
+The original Poggianti evolution corrections were computed using
+a particular background cosmology.
+
+LFKit can remap the evolution corrections to a different cosmology
+by matching lookback times between the original and target cosmologies.
+
+This example compares the original evolution corrections with those
+remapped to the Planck18 and WMAP9 cosmologies.
+
+The galaxy population model and photometric band are held fixed.
+
+.. plot::
+   :include-source: True
+   :width: 620
+
+   import numpy as np
+   import matplotlib.pyplot as plt
+   import cmasher as cmr
+
+   from astropy.cosmology import Planck18, WMAP9
+
+   from lfkit.corrections import (
+       evaluate_e_correction,
+       make_poggianti_corrections,
+   )
+
+   LABEL_SIZE = 15
+   TICK_SIZE = 13
+   TITLE_SIZE = 17
+   LEGEND_SIZE = 13
+
+   redshift = np.linspace(0.0, 1.5, 300)
+
+   cosmologies = {
+       "Original Poggianti": None,
+       "Planck18": Planck18,
+       "WMAP9": WMAP9,
+   }
+
+   colors = cmr.take_cmap_colors(
+       "cmr.guppy", len(cosmologies), cmap_range=(0.0, 1.0)
+   )
+
+   fig, axes = plt.subplots(
+       2, 1,
+       figsize=(8.0, 7.0),
+       sharex=True,
+       gridspec_kw={"height_ratios": [2, 1]},
+   )
+
+   _, e_original = make_poggianti_corrections(
+       band="V",
+       gal_type="E",
+   )
+
+   reference = evaluate_e_correction(redshift, e_original)
+
+   for (label, cosmo), color in zip(cosmologies.items(), colors):
+       _, e_func = make_poggianti_corrections(
+           band="V",
+           gal_type="E",
+           cosmo=cosmo,
+           original_z_for_e=cosmo is None,
+       )
+
+       correction = evaluate_e_correction(redshift, e_func)
+
+       axes[0].plot(
+           redshift,
+           correction,
+           lw=3,
+           color=color,
+           label=label,
+       )
+
+       axes[1].plot(
+           redshift,
+           correction - reference,
+           lw=3,
+           color=color,
+       )
+
+   axes[0].set_ylabel(
+       r"$e(z)$ [mag]", fontsize=LABEL_SIZE
+   )
+   axes[0].set_title(
+       "Cosmology-dependent evolution corrections",
+       fontsize=TITLE_SIZE,
+   )
+   axes[0].legend(frameon=True, fontsize=LEGEND_SIZE)
+
+   axes[1].axhline(0.0, color="black", ls=":", alpha=0.5)
+   axes[1].set_xlabel("Redshift $z$", fontsize=LABEL_SIZE)
+   axes[1].set_ylabel(
+       r"$\Delta e(z)$ [mag]", fontsize=LABEL_SIZE
+   )
+
+   for ax in axes:
+       ax.tick_params(axis="both", labelsize=TICK_SIZE)
+
+   fig.tight_layout()
+
+
+Rest-frame spectral energy distributions
+-----------------------------------------
+
+The packaged Poggianti data also include rest-frame spectral energy
+distributions.
+
+The ``extract_sed_spectrum`` function converts the tabulated wavelengths
+to Angstroms and logarithmic fluxes to linear flux values.
+
+The following example compares the eight spectral columns available
+in the packaged SED table.
+
+Each spectrum is normalized by its maximum flux to emphasize differences
+in spectral shape rather than overall normalization.
+
+.. plot::
+   :include-source: True
+   :width: 620
+
+   import numpy as np
+   import matplotlib.pyplot as plt
+   import cmasher as cmr
+
+   from lfkit.corrections import (
+       POGGIANTI1997_PKG,
+       extract_sed_spectrum,
+   )
+   from lfkit.utils import load_packaged_csv
+
+   LABEL_SIZE = 15
+   TICK_SIZE = 13
+   TITLE_SIZE = 17
+   LEGEND_SIZE = 12
+
+   sed_table = load_packaged_csv(
+       "sed.csv",
+       pkg=POGGIANTI1997_PKG,
+   )
+
+   columns = [
+       "logF03",
+       "logF04",
+       "logF05",
+       "logF06",
+       "logF07",
+       "logF08",
+       "logF09",
+       "logF10",
+   ]
+
+   colors = cmr.take_cmap_colors(
+       "cmr.guppy", len(columns), cmap_range=(0.0, 1.0)
+   )
+
+   fig, ax = plt.subplots(figsize=(8.0, 5.5))
+
+   for column, color in zip(columns, colors):
+       wavelength, flux = extract_sed_spectrum(
+           sed_table,
+           column,
+       )
+
+       ax.plot(
+           wavelength,
+           flux / np.max(flux),
+           lw=2,
+           color=color,
+           label=column,
+       )
+
+   ax.set_xscale("log")
+   ax.set_yscale("log")
+   ax.set_xlabel(
+       r"Rest-frame wavelength [$\mathrm{\AA}$]",
+       fontsize=LABEL_SIZE,
+   )
+   ax.set_ylabel("Normalized flux", fontsize=LABEL_SIZE)
+   ax.set_title(
+       "Poggianti (1997) spectral energy distributions",
+       fontsize=TITLE_SIZE,
+   )
+   ax.tick_params(axis="both", labelsize=TICK_SIZE)
+   ax.legend(frameon=True, fontsize=LEGEND_SIZE, ncol=2)
+
+   fig.tight_layout()

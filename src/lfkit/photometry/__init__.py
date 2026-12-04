@@ -8,8 +8,6 @@ from lfkit.photometry.fluxes import (
 from lfkit.photometry.luminosities import (
     luminosity_from_magnitude,
     luminosity_ratio,
-    luminosity_ratio_from_magnitudes,
-    luminosity_weight_from_magnitude,
     magnitude_difference_from_luminosity_ratio,
     magnitude_from_luminosity,
 )
@@ -28,8 +26,6 @@ __all__ = [
     "apparent_magnitude_from_luminosity_distance",
     "luminosity_from_magnitude",
     "luminosity_ratio",
-    "luminosity_ratio_from_magnitudes",
-    "luminosity_weight_from_magnitude",
     "mag_to_maggies",
     "magerr_to_ivar_maggies",
     "maggies_to_mag",

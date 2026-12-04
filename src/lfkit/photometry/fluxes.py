@@ -91,31 +91,28 @@ def magerr_to_ivar_maggies(m_ab: FloatInput, sigma_m: FloatInput) -> FloatArray:
 
     Returns:
         Inverse variance of the fluxes in maggies (1 / sigma_f**2).
-        Entries are set to zero where the propagated uncertainty is
-        non-finite or non-positive, or the inverse variance is non-finite.
+        Entries are set to zero for non-finite magnitudes, non-finite
+        or non-positive magnitude uncertainties, or unrepresentable
+        inverse variances.
 
     Notes:
         Uses linear (first-order) error propagation and assumes small
         magnitude errors. No covariance between bands is included.
-        Non-finite or non-positive uncertainties yield zero inverse
-        variance. Unrepresentable inverse variances are also masked.
+        The inverse variance is evaluated in logarithmic space to
+        avoid intermediate overflow and underflow.
     """
-    f = mag_to_maggies(m_ab)
+    m = np.asarray(m_ab, dtype=float)
     sm = np.asarray(sigma_m, dtype=float)
 
+    valid = np.isfinite(m) & np.isfinite(sm) & (sm > 0.0)
+
     with np.errstate(over="ignore", under="ignore", invalid="ignore", divide="ignore"):
-        sigma_f = (0.4 * np.log(10.0)) * f * sm
-        ivar = np.zeros_like(sigma_f)
-        valid = np.isfinite(sigma_f) & (sigma_f > 0.0)
-
-        ivar[valid] = 1.0 / (sigma_f[valid] ** 2)
-
-        # Recover representable inverse variances when squaring the
-        # propagated uncertainty overflows.
-        recover = valid & (ivar == 0.0)
-        ivar[recover] = (1.0 / sigma_f[recover]) ** 2
+        log_ivar = (
+            0.8 * np.log(10.0) * m - 2.0 * np.log(0.4 * np.log(10.0)) - 2.0 * np.log(sm)
+        )
+        ivar = np.exp(log_ivar)
 
     return np.asarray(
-        np.where(np.isfinite(ivar), ivar, 0.0),
+        np.where(valid & np.isfinite(ivar), ivar, 0.0),
         dtype=float,
     )

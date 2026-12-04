@@ -249,7 +249,7 @@ def poggianti1997_time_since_bb_gyr(z: np.ndarray | float) -> np.ndarray:
     Notes:
         This uses the decelerating cosmology assumed by Poggianti (1997)
         (q0 = 0.225, H0 = 50 km/s/Mpc). It is intended for lookback-time
-        matching when remapping e-about to a different cosmology.
+        matching when remapping e-corrections to a different cosmology.
     """
     q0 = 0.225
     h0_km_s_mpc = 50.0
@@ -315,30 +315,46 @@ def make_kcorr_interpolator(
 
     Args:
         z_k: Redshift samples for the k-correction table.
-        kcorr: K-correction values at ``z_k``.
+        kcorr: k-correction values at ``z_k``.
         method: Interpolation method (``"pchip"``, ``"akima"``, or ``"linear"``).
         extrapolate: Whether to allow evaluation outside the tabulated range.
         z_end: Redshift endpoint for the optional high-z tail.
-        tail: Whether to append a linear high-z tail out to ``z_end``.
+        tail: Whether to extend the curve linearly to ``z_end`` without changing interpolation within the tabulated range.
 
     Returns:
-        An interpolator callable ``K(z)``.
+        An interpolator callable ``k(z)``.
     """
     z = np.r_[0.0, np.asarray(z_k, float)]
     y = np.r_[0.0, np.asarray(kcorr, float)]
     z, y = prep_strictly_increasing_xy(z, y)
 
-    if tail and z[-1] < z_end:
-        i0 = max(0, z.size - 3)
-        dz = z[-1] - z[i0]
-        if dz <= 0:
-            raise ValueError("Non-increasing z near the tail; cannot form slope.")
-        slope = (y[-1] - y[i0]) / dz
-        y_end = y[-1] + slope * (z_end - z[-1])
-        z = np.r_[z, z_end]
-        y = np.r_[y, y_end]
+    base = build_1d_interpolator(z, y, method=method, extrapolate=extrapolate)
 
-    return build_1d_interpolator(z, y, method=method, extrapolate=extrapolate)
+    if not tail or z[-1] >= z_end:
+        return base
+
+    i0 = max(0, z.size - 3)
+    dz = z[-1] - z[i0]
+    if dz <= 0:
+        raise ValueError("Non-increasing z near the tail; cannot form slope.")
+
+    slope = (y[-1] - y[i0]) / dz
+
+    def interpolator(x):
+        x = np.asarray(x, dtype=float)
+        values = base(np.minimum(x, z[-1]))
+        tail_values = y[-1] + slope * (x - z[-1])
+        values = np.where(x > z[-1], tail_values, values)
+
+        if not extrapolate:
+            outside = x > z_end
+            endpoint = y[-1] + slope * (z_end - z[-1])
+            fill = endpoint if method == "linear" else np.nan
+            values = np.where(outside, fill, values)
+
+        return np.asarray(values, dtype=float)
+
+    return interpolator
 
 
 def make_ecorr_interpolator(
@@ -356,7 +372,7 @@ def make_ecorr_interpolator(
 
     Args:
         z_e: Redshift samples for the e-correction table.
-        ecorr: E-correction values at ``z_e``.
+        ecorr: e-correction values at ``z_e``.
         original_z: If True, interpret ``z_e`` as Poggianti (1997) redshifts.
             If False, remap ``z_e`` to the target cosmology via lookback time.
         cosmo: Target cosmology used for the remapping when ``original_z=False``.
@@ -370,7 +386,7 @@ def make_ecorr_interpolator(
         extrapolate: Whether to extrapolate beyond the tabulated domain.
 
     Returns:
-        An interpolator callable ``E(z)``.
+        An interpolator callable ``e(z)``.
     """
     z_e = np.asarray(z_e, float)
     ecorr = np.asarray(ecorr, float)

@@ -1,15 +1,15 @@
-r"""Luminosity function parameter-evolution models.
+"""Generic and luminosity function parameter-evolution models.
 
-This module provides helper functions for evaluating redshift-dependent
-luminosity function parameters such as ``phi_star(z)``, ``M_star(z)``, and
-``alpha(z)``.
+This module provides mathematical models for describing parameter
+dependencies on redshift, halo mass, stellar mass, and other physical
+quantities.
 
-These helpers are used by luminosity function models that allow parameter
-evolution with redshift. They evaluate only the parameters, not the full
-luminosity function.
+Specialized redshift evolution models describe the normalization,
+characteristic magnitude, and faint-end slope of luminosity functions.
 
-Built-in options include constant evolution and simple linear forms commonly
-used in luminosity function analyses.
+Parameter evolution is independent of luminosity function evaluation.
+Models can be evaluated directly, selected by name, or supplied through
+declarative conditional luminosity function configurations.
 """
 
 from __future__ import annotations
@@ -23,22 +23,304 @@ from lfkit.utils.types import FloatArray, FloatInput, ParameterModel, ParameterV
 from lfkit.utils.validators import validate_array
 
 __all__ = [
-    "ALPHA_MODELS",
-    "M_STAR_MODELS",
-    "PHI_STAR_MODELS",
     "alpha_constant",
     "alpha_linear",
     "available_lf_parameter_models",
+    "double_power_law",
     "evaluate_lf_parameters",
-    "get_parameter_model",
+    "evaluate_parameter_model",
+    "exponential10",
+    "exponential10_quadratic",
+    "linear",
+    "log_linear",
     "m_star_constant",
     "m_star_linear_q",
     "phi_star_constant",
     "phi_star_linear_p",
+    "power_law",
+    "quadratic",
     "register_alpha_model",
     "register_m_star_model",
     "register_phi_star_model",
 ]
+
+
+def linear(
+    x: FloatInput,
+    *,
+    intercept: ParameterValue,
+    slope: ParameterValue,
+    x_ref: ParameterValue = 0.0,
+) -> FloatArray:
+    r"""Evaluate a linear parameter model.
+
+    .. math::
+
+       f(x) = a + b(x - x_0).
+
+    Args:
+        x: Independent variable.
+        intercept: Parameter value at the reference coordinate.
+        slope: Linear evolution coefficient.
+        x_ref: Reference coordinate.
+
+    Returns:
+        Linear parameter values evaluated at ``x``.
+
+    Raises:
+        ValueError: If the inputs or evaluated values are invalid.
+    """
+    x = validate_array(x, name="x")
+    intercept = evaluate_parameter(intercept, x, name="intercept")
+    slope = evaluate_parameter(slope, x, name="slope")
+    x_ref = evaluate_parameter(x_ref, x, name="x_ref")
+
+    with np.errstate(over="ignore", invalid="ignore"):
+        values = intercept + slope * (x - x_ref)
+
+    return evaluate_parameter(values, x)
+
+
+def power_law(
+    x: FloatInput,
+    *,
+    amplitude: ParameterValue,
+    exponent: ParameterValue,
+    offset: ParameterValue = 0.0,
+    x_ref: ParameterValue = 1.0,
+) -> FloatArray:
+    r"""Evaluate a power-law parameter model.
+
+    .. math::
+
+       f(x) = a \left(\frac{x+c}{x_0}\right)^b.
+
+    Args:
+        x: Independent variable.
+        amplitude: Parameter value where ``x + offset = x_ref``.
+        exponent: Power-law exponent.
+        offset: Additive shift of the independent variable.
+        x_ref: Positive reference scale.
+
+    Returns:
+        Power-law parameter values evaluated at ``x``.
+
+    Raises:
+        ValueError: If the inputs or evaluated values are invalid.
+    """
+    x = validate_array(x, name="x")
+    amplitude = evaluate_parameter(amplitude, x, name="amplitude")
+    exponent = evaluate_parameter(exponent, x, name="exponent")
+    offset = evaluate_parameter(offset, x, name="offset")
+    x_ref = evaluate_parameter(x_ref, x, name="x_ref", domain="positive")
+
+    with np.errstate(over="ignore", under="ignore", invalid="ignore", divide="ignore"):
+        values = amplitude * ((x + offset) / x_ref) ** exponent
+
+    return evaluate_parameter(values, x)
+
+
+def log_linear(
+    x: FloatInput,
+    *,
+    intercept: ParameterValue,
+    slope: ParameterValue,
+    x_ref: ParameterValue = 1.0,
+) -> FloatArray:
+    r"""Evaluate a parameter model linear in the base-10 logarithm.
+
+    .. math::
+
+       f(x) = a + b \log_{10}\left(\frac{x}{x_0}\right).
+
+    Args:
+        x: Positive independent variable.
+        intercept: Parameter value at the reference coordinate.
+        slope: Evolution coefficient per decade in ``x``.
+        x_ref: Positive reference coordinate.
+
+    Returns:
+        Log-linear parameter values evaluated at ``x``.
+
+    Raises:
+        ValueError: If the inputs or evaluated values are invalid.
+    """
+    x = evaluate_parameter(x, name="x", domain="positive")
+    intercept = evaluate_parameter(intercept, x, name="intercept")
+    slope = evaluate_parameter(slope, x, name="slope")
+    x_ref = evaluate_parameter(x_ref, x, name="x_ref", domain="positive")
+
+    with np.errstate(over="ignore", invalid="ignore", divide="ignore"):
+        values = intercept + slope * np.log10(x / x_ref)
+
+    return evaluate_parameter(values, x)
+
+
+def exponential10(
+    x: FloatInput,
+    *,
+    amplitude: ParameterValue,
+    exponent: ParameterValue,
+    x_ref: ParameterValue = 0.0,
+) -> FloatArray:
+    r"""Evaluate a base-10 exponential parameter model.
+
+    .. math::
+
+       f(x) = a 10^{b(x-x_0)}.
+
+    Args:
+        x: Independent variable.
+        amplitude: Parameter value at the reference coordinate.
+        exponent: Exponential evolution coefficient.
+        x_ref: Reference coordinate.
+
+    Returns:
+        Exponential parameter values evaluated at ``x``.
+
+    Raises:
+        ValueError: If the inputs or evaluated values are invalid.
+    """
+    x = validate_array(x, name="x")
+    amplitude = evaluate_parameter(amplitude, x, name="amplitude")
+    exponent = evaluate_parameter(exponent, x, name="exponent")
+    x_ref = evaluate_parameter(x_ref, x, name="x_ref")
+
+    with np.errstate(over="ignore", under="ignore", invalid="ignore"):
+        values = amplitude * 10.0 ** (exponent * (x - x_ref))
+
+    return evaluate_parameter(values, x)
+
+
+def quadratic(
+    x: FloatInput,
+    *,
+    intercept: ParameterValue,
+    slope: ParameterValue,
+    curvature: ParameterValue,
+    x_ref: ParameterValue = 0.0,
+) -> FloatArray:
+    r"""Evaluate a quadratic parameter model.
+
+    .. math::
+
+       f(x) = a + b(x-x_0) + c(x-x_0)^2.
+
+    Args:
+        x: Independent variable.
+        intercept: Parameter value at the reference coordinate.
+        slope: Linear evolution coefficient.
+        curvature: Quadratic evolution coefficient.
+        x_ref: Reference coordinate.
+
+    Returns:
+        Quadratic parameter values evaluated at ``x``.
+
+    Raises:
+        ValueError: If the inputs or evaluated values are invalid.
+    """
+    x = validate_array(x, name="x")
+    intercept = evaluate_parameter(intercept, x, name="intercept")
+    slope = evaluate_parameter(slope, x, name="slope")
+    curvature = evaluate_parameter(curvature, x, name="curvature")
+    x_ref = evaluate_parameter(x_ref, x, name="x_ref")
+
+    with np.errstate(over="ignore", invalid="ignore"):
+        dx = x - x_ref
+        values = intercept + slope * dx + curvature * dx**2
+
+    return evaluate_parameter(values, x)
+
+
+def exponential10_quadratic(
+    x: FloatInput,
+    *,
+    amplitude: ParameterValue,
+    exponent: ParameterValue,
+    curvature: ParameterValue,
+    x_ref: ParameterValue = 0.0,
+) -> FloatArray:
+    r"""Evaluate a base-10 exponential with quadratic evolution.
+
+    .. math::
+
+       f(x) = a 10^{b(x-x_0)+c(x-x_0)^2}.
+
+    Args:
+        x: Independent variable.
+        amplitude: Parameter value at the reference coordinate.
+        exponent: Linear coefficient in the exponent.
+        curvature: Quadratic coefficient in the exponent.
+        x_ref: Reference coordinate.
+
+    Returns:
+        Exponential parameter values evaluated at ``x``.
+
+    Raises:
+        ValueError: If the inputs or evaluated values are invalid.
+    """
+    x = validate_array(x, name="x")
+    amplitude = evaluate_parameter(amplitude, x, name="amplitude")
+
+    log_evolution = quadratic(
+        x,
+        intercept=0.0,
+        slope=exponent,
+        curvature=curvature,
+        x_ref=x_ref,
+    )
+
+    with np.errstate(over="ignore", under="ignore", invalid="ignore"):
+        values = amplitude * 10.0**log_evolution
+
+    return evaluate_parameter(values, x)
+
+
+def double_power_law(
+    x: FloatInput,
+    *,
+    amplitude: ParameterValue,
+    low_slope: ParameterValue,
+    high_slope: ParameterValue,
+    x_ref: ParameterValue = 1.0,
+) -> FloatArray:
+    r"""Evaluate a smoothly transitioning double power-law relation.
+
+    .. math::
+
+       f(x) = a
+       \frac{(x/x_0)^p}{(1+x/x_0)^{p-q}}.
+
+    The relation approaches power laws with slopes ``low_slope``
+    and ``high_slope`` below and above the reference scale.
+
+    Args:
+        x: Positive independent variable.
+        amplitude: Overall normalization of the relation.
+        low_slope: Power-law slope below the reference scale.
+        high_slope: Power-law slope above the reference scale.
+        x_ref: Positive transition scale.
+
+    Returns:
+        Double power-law parameter values evaluated at ``x``.
+
+    Raises:
+        ValueError: If the inputs or evaluated values are invalid.
+    """
+    x = evaluate_parameter(x, name="x", domain="positive")
+    amplitude = evaluate_parameter(amplitude, x, name="amplitude")
+    low_slope = evaluate_parameter(low_slope, x, name="low_slope")
+    high_slope = evaluate_parameter(high_slope, x, name="high_slope")
+    x_ref = evaluate_parameter(x_ref, x, name="x_ref", domain="positive")
+
+    with np.errstate(over="ignore", under="ignore", invalid="ignore"):
+        log_ratio = np.log(x) - np.log(x_ref)
+        log_shape = low_slope * log_ratio - (low_slope - high_slope) * np.logaddexp(
+            0.0, log_ratio
+        )
+        values = amplitude * np.exp(log_shape)
+
+    return evaluate_parameter(values, x)
 
 
 def phi_star_constant(
@@ -101,14 +383,10 @@ def phi_star_linear_p(
     )
     p = evaluate_parameter(p, z_arr, name="p")
 
-    with np.errstate(over="ignore", under="ignore", invalid="ignore"):
-        values = phi_0_star * 10.0 ** (0.4 * p * z_arr)
-
-    return evaluate_parameter(
-        values,
+    return exponential10(
         z_arr,
-        name="phi_star",
-        domain="non_negative",
+        amplitude=phi_0_star,
+        exponent=0.4 * p,
     )
 
 
@@ -165,10 +443,12 @@ def m_star_linear_q(
     q = evaluate_parameter(q, z_arr, name="q")
     z_ref = evaluate_parameter(z_ref, z_arr, name="z_ref")
 
-    with np.errstate(over="ignore", invalid="ignore"):
-        values = m_0_star - q * (z_arr - z_ref)
-
-    return evaluate_parameter(values, z_arr, name="m_star")
+    return linear(
+        z_arr,
+        intercept=m_0_star,
+        slope=-q,
+        x_ref=z_ref,
+    )
 
 
 def alpha_constant(
@@ -224,13 +504,15 @@ def alpha_linear(
     alpha_1 = evaluate_parameter(alpha_1, z_arr, name="alpha_1")
     z_ref = evaluate_parameter(z_ref, z_arr, name="z_ref")
 
-    with np.errstate(over="ignore", invalid="ignore"):
-        values = alpha_0 + alpha_1 * (z_arr - z_ref)
+    return linear(
+        z_arr,
+        intercept=alpha_0,
+        slope=alpha_1,
+        x_ref=z_ref,
+    )
 
-    return evaluate_parameter(values, z_arr, name="alpha")
 
-
-def get_parameter_model(
+def _get_parameter_model(
     model_name: str,
     registry: Mapping[str, ParameterModel],
     *,
@@ -264,9 +546,9 @@ def available_lf_parameter_models() -> dict[str, list[str]]:
         Dictionary mapping parameter names to sorted lists of registered model names.
     """
     return {
-        "phi_star": sorted(PHI_STAR_MODELS),
-        "m_star": sorted(M_STAR_MODELS),
-        "alpha": sorted(ALPHA_MODELS),
+        "phi_star": sorted(_PHI_STAR_MODELS),
+        "m_star": sorted(_M_STAR_MODELS),
+        "alpha": sorted(_ALPHA_MODELS),
     }
 
 
@@ -323,7 +605,7 @@ def register_phi_star_model(
     _register_parameter_model(
         name,
         model,
-        PHI_STAR_MODELS,
+        _PHI_STAR_MODELS,
         model_kind="phi_star",
         overwrite=overwrite,
     )
@@ -345,7 +627,7 @@ def register_m_star_model(
     _register_parameter_model(
         name,
         model,
-        M_STAR_MODELS,
+        _M_STAR_MODELS,
         model_kind="m_star",
         overwrite=overwrite,
     )
@@ -367,10 +649,43 @@ def register_alpha_model(
     _register_parameter_model(
         name,
         model,
-        ALPHA_MODELS,
+        _ALPHA_MODELS,
         model_kind="alpha",
         overwrite=overwrite,
     )
+
+
+def evaluate_parameter_model(
+    x: FloatInput,
+    *,
+    model: str,
+    **kwargs: ParameterValue,
+) -> FloatArray:
+    """Evaluate a named parameter-evolution model.
+
+    Args:
+        x: Independent variable.
+        model: Evolution model name. Supported models are
+            ``linear``, ``power_law``, ``log_linear``,
+            ``exponential10``, ``quadratic``,
+            ``exponential10_quadratic``, and ``double_power_law``.
+        **kwargs: Parameters of the selected evolution model.
+
+    Returns:
+        Parameter values evaluated at ``x``.
+
+    Raises:
+        ValueError: If the model is unknown or its numerical
+            inputs or outputs are invalid.
+        TypeError: If the supplied model parameters are invalid.
+    """
+    parameter_model = _get_parameter_model(
+        model,
+        _PARAMETER_MODELS,
+        model_kind="parameter model",
+    )
+
+    return parameter_model(x, **kwargs)
 
 
 def evaluate_lf_parameters(
@@ -402,63 +717,67 @@ def evaluate_lf_parameters(
     """
     z_arr = validate_array(z, name="z")
 
-    phi_kwargs_dict: dict[str, ParameterValue] = (
-        {} if phi_kwargs is None else dict(phi_kwargs)
-    )
-    m_star_kwargs_dict: dict[str, ParameterValue] = (
-        {} if m_star_kwargs is None else dict(m_star_kwargs)
-    )
-    alpha_kwargs_dict: dict[str, ParameterValue] = (
-        {} if alpha_kwargs is None else dict(alpha_kwargs)
-    )
-
-    phi_fn = get_parameter_model(
+    phi_fn = _get_parameter_model(
         phi_model,
-        PHI_STAR_MODELS,
+        _PHI_STAR_MODELS,
         model_kind="phi_model",
     )
-    m_star_fn = get_parameter_model(
+    m_star_fn = _get_parameter_model(
         m_star_model,
-        M_STAR_MODELS,
+        _M_STAR_MODELS,
         model_kind="m_star_model",
     )
-    alpha_fn = get_parameter_model(
+    alpha_fn = _get_parameter_model(
         alpha_model,
-        ALPHA_MODELS,
+        _ALPHA_MODELS,
         model_kind="alpha_model",
     )
 
     phi_star = evaluate_parameter(
-        phi_fn(z_arr, **phi_kwargs_dict),
+        phi_fn,
         z_arr,
         name="phi_star",
         domain="non_negative",
+        parameter_kwargs=phi_kwargs,
     )
     m_star = evaluate_parameter(
-        m_star_fn(z_arr, **m_star_kwargs_dict),
+        m_star_fn,
         z_arr,
         name="m_star",
+        parameter_kwargs=m_star_kwargs,
     )
     alpha = evaluate_parameter(
-        alpha_fn(z_arr, **alpha_kwargs_dict),
+        alpha_fn,
         z_arr,
         name="alpha",
+        parameter_kwargs=alpha_kwargs,
     )
 
     return phi_star, m_star, alpha
 
 
-PHI_STAR_MODELS: dict[str, ParameterModel] = {
+_PARAMETER_MODELS: dict[str, ParameterModel] = {
+    "linear": linear,
+    "power_law": power_law,
+    "log_linear": log_linear,
+    "exponential10": exponential10,
+    "quadratic": quadratic,
+    "exponential10_quadratic": exponential10_quadratic,
+    "double_power_law": double_power_law,
+}
+
+
+_PHI_STAR_MODELS: dict[str, ParameterModel] = {
     "constant": phi_star_constant,
     "linear_p": phi_star_linear_p,
 }
 
-M_STAR_MODELS: dict[str, ParameterModel] = {
+_M_STAR_MODELS: dict[str, ParameterModel] = {
     "constant": m_star_constant,
     "linear_q": m_star_linear_q,
 }
 
-ALPHA_MODELS: dict[str, ParameterModel] = {
+_ALPHA_MODELS: dict[str, ParameterModel] = {
     "constant": alpha_constant,
     "linear": alpha_linear,
 }
