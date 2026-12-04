@@ -5,18 +5,43 @@
 |lfkitlogo| Catalog completeness
 ================================
 
-This page demonstrates the functional LFKit completeness utilities for
-computing observed and missing galaxy number densities in magnitude-limited
-catalogs.
+This page demonstrates how to compute observed and missing galaxy number
+densities and population fractions in magnitude-limited catalogs.
 
 Catalog completeness connects an apparent magnitude limit to the part of the
 luminosity function that is actually observable. At fixed survey depth, nearby
 galaxies can be observed to fainter intrinsic magnitudes, while at higher
 redshift only brighter galaxies remain above the catalog limit.
 
+The limiting absolute magnitude is
+
+.. math::
+
+   M_{\mathrm{lim}}(z) =
+   m_{\mathrm{lim}} - \mu_h(z) - k(z) - e(z),
+
+where the distance modulus follows the LFKit magnitude convention,
+
+.. math::
+
+   \mu_h(z) =
+   5\log_{10}\left[
+       \frac{h D_L(z)}{\mathrm{Mpc}}
+   \right] + 25.
+
+By default, LFKit uses physical absolute magnitudes, corresponding to
+``h=None`` or ``h=1.0``. To use Hubble-scaled absolute magnitudes, supply
+the dimensionless Hubble parameter explicitly through the ``h`` argument.
+
+The examples below use ``h=0.7`` to demonstrate Hubble-scaled magnitude
+calculations. The luminosity function parameters and absolute magnitude
+bounds must use the same magnitude convention. The ``h`` argument changes
+the magnitude convention only; it does not rescale the luminosity function
+normalization or number density units.
+
 All examples below are executable via ``.. plot::``.
 
-The examples do not apply :math:`K`-corrections or evolution corrections. Users
+The examples do not apply k-corrections or evolution corrections. Users
 can pass correction values explicitly through the ``k_correction`` and
 ``e_correction`` keyword arguments of the magnitude-limit and completeness
 methods.
@@ -76,6 +101,7 @@ higher on the plot.
        cosmo,
        z,
        m_lim=24.5,
+       h=0.7,
    )
 
    fig, ax = plt.subplots(figsize=(7.0, 5.0))
@@ -94,6 +120,37 @@ Observed and missing number densities
 The observed number density is the part of the luminosity function brighter
 than the catalog limit. The missing number density is the part fainter than the
 catalog limit but still inside the requested absolute magnitude range.
+
+Define the effective catalog boundary as
+
+.. math::
+
+   M_{\mathrm{cut}}(z) =
+   \min\left[
+       M_{\mathrm{faint}},
+       \max\left(M_{\mathrm{bright}}, M_{\mathrm{lim}}(z)\right)
+   \right].
+
+The observed and missing number densities are then
+
+.. math::
+
+   n_{\mathrm{obs}}(z) =
+   \int_{M_{\mathrm{bright}}}^{M_{\mathrm{cut}}(z)}
+   \phi(M,z)\,\mathrm{d}M,
+
+.. math::
+
+   n_{\mathrm{miss}}(z) =
+   \int_{M_{\mathrm{cut}}(z)}^{M_{\mathrm{faint}}}
+   \phi(M,z)\,\mathrm{d}M.
+
+Their sum gives the total number density over the requested absolute
+magnitude range, up to numerical integration error.
+
+If the catalog limit is brighter than the entire population range, the
+observed density is zero. If it is fainter than the entire range, the
+missing density is zero.
 
 This plot separates the full luminosity function integral into the part that is
 included in the catalog and the part that falls below the magnitude limit. At
@@ -166,6 +223,7 @@ population described by the luminosity function, or only the bright tail of it.
        z,
        evolving_schechter,
        m_lim=24.5,
+       h=0.7,
        m_bright=m_bright,
        m_faint=m_faint,
        lf_kwargs=lf_kwargs,
@@ -176,6 +234,7 @@ population described by the luminosity function, or only the bright tail of it.
        z,
        evolving_schechter,
        m_lim=24.5,
+       h=0.7,
        m_bright=m_bright,
        m_faint=m_faint,
        lf_kwargs=lf_kwargs,
@@ -200,10 +259,31 @@ Completeness fraction
 The catalog completeness fraction is the observed fraction of the integrated
 luminosity function over the chosen intrinsic absolute magnitude range.
 
-This plot shows the same information as a fraction rather than as an absolute
-number density. The observed and missing fractions add up to one, so the figure
-directly shows how much of the requested luminosity function range is retained
-by the catalog limit.
+The observed and missing fractions are defined as
+
+.. math::
+
+   f_{\mathrm{obs}}(z) =
+   \frac{n_{\mathrm{obs}}(z)}
+        {n_{\mathrm{obs}}(z) + n_{\mathrm{miss}}(z)},
+
+.. math::
+
+   f_{\mathrm{miss}}(z) =
+   \frac{n_{\mathrm{miss}}(z)}
+        {n_{\mathrm{obs}}(z) + n_{\mathrm{miss}}(z)}.
+
+For a nonempty galaxy population,
+
+.. math::
+
+   f_{\mathrm{obs}}(z) + f_{\mathrm{miss}}(z) = 1.
+
+When the total number density is zero, both fractions are mathematically
+undefined. LFKit returns zero for both as a numerical convention.
+
+This plot shows the same information as a fraction rather than as an
+absolute number density.
 
 This is often the most useful summary diagnostic. It tells you where the sample
 is effectively complete, where it is partially incomplete, and where the
@@ -261,9 +341,10 @@ catalog contains only a small fraction of the intrinsic galaxy population.
        z,
        evolving_schechter,
        m_lim=24.5,
+       h=0.7,
        m_bright=m_bright,
        m_faint=m_faint,
-   lf_kwargs=lf_kwargs,
+       lf_kwargs=lf_kwargs,
    )
 
    f_miss = out_of_catalog_fraction(
@@ -271,9 +352,10 @@ catalog contains only a small fraction of the intrinsic galaxy population.
        z,
        evolving_schechter,
        m_lim=24.5,
+       h=0.7,
        m_bright=m_bright,
        m_faint=m_faint,
-   lf_kwargs=lf_kwargs,
+       lf_kwargs=lf_kwargs,
    )
 
    fig, ax = plt.subplots(figsize=(7.0, 5.0))
@@ -359,9 +441,10 @@ incomplete.
            z,
            evolving_schechter,
            m_lim=m_lim,
+           h=0.7,
            m_bright=-24.0,
            m_faint=-14.0,
-       lf_kwargs=lf_kwargs,
+           lf_kwargs=lf_kwargs,
        )
        ax.plot(z, f_obs, lw=3, color=color, label=rf"$m_{{\rm lim}}={m_lim}$")
 
@@ -432,6 +515,7 @@ boundary.
            cosmo,
            z,
            m_lim=m_lim,
+           h=0.7,
        )
        ax.plot(z, m_limit, lw=3, color=color, label=rf"$m_{{\rm lim}}={m_lim}$")
 
@@ -515,9 +599,10 @@ about a much fainter underlying population.
            z,
            evolving_schechter,
            m_lim=24.5,
+           h=0.7,
            m_bright=-24.0,
            m_faint=m_faint,
-       lf_kwargs=lf_kwargs,
+           lf_kwargs=lf_kwargs,
        )
        ax.plot(
            z,
@@ -612,9 +697,10 @@ redshift range is safe for a magnitude-limited sample.
            z,
            evolving_schechter,
            m_lim=m_lim,
+           h=0.7,
            m_bright=-24.0,
            m_faint=-14.0,
-       lf_kwargs=lf_kwargs,
+           lf_kwargs=lf_kwargs,
        )
        completeness.append(f_obs)
 
@@ -726,6 +812,7 @@ The lower panel shows the residual relative to the reference cosmology,
            cosmo,
            z,
            m_lim=24.5,
+           h=0.7,
        )
 
    reference_label = r"$\Omega_{\rm m}=0.30,\ h=0.70$"
@@ -853,9 +940,10 @@ The lower panel shows the residual relative to the reference cosmology,
            z,
            evolving_schechter,
            m_lim=24.5,
+           h=0.7,
            m_bright=-24.0,
            m_faint=-14.0,
-       lf_kwargs=lf_kwargs,
+           lf_kwargs=lf_kwargs,
        )
 
    reference_label = r"$\Omega_{\rm m}=0.30,\ h=0.70$"

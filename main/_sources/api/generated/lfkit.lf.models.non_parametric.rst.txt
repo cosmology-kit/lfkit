@@ -9,9 +9,7 @@ lfkit.lf.models.non\_parametric
    .. autosummary::
    
       binned_lf
-      distance_binned_lf
-      distance_tabulated_lf
-      redshift_binned_lf
-      redshift_tabulated_lf
+      conditional_binned_lf
+      conditional_tabulated_lf
       tabulated_lf
    

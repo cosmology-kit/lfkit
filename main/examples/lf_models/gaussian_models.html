@@ -3,7 +3,7 @@
   <head><meta charset="utf-8">
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <meta name="color-scheme" content="light dark"><meta name="viewport" content="width=device-width, initial-scale=1" />
-<link rel="index" title="Index" href="../../genindex.html"><link rel="search" title="Search" href="../../search.html"><link rel="next" title="Power-law models" href="power_law_models.html"><link rel="prev" title="Schechter family models" href="schechter_models.html">
+<link rel="index" title="Index" href="../../genindex.html"><link rel="search" title="Search" href="../../search.html"><link rel="next" title="Power-law models" href="power_law_models.html"><link rel="prev" title="Non-parametric luminosity functions" href="non_parametric_models.html">
         <link rel="canonical" href="https://cosmology-kit.github.io/lfkit/examples/lf_models/gaussian_models.html">
         <link rel="prefetch" href="../../_static/logos/lfkit_logo-icon.png" as="image">
         <link rel="prefetch" href="../../_static/logos/lfkit_logo-icon.png" as="image">
@@ -219,6 +219,9 @@
   <ul class="current">
 <li class="toctree-l1"><a class="reference internal" href="../../installation.html"> Installation</a></li>
 <li class="toctree-l1 has-children"><a class="reference internal" href="../../about/index.html"> About LFKit</a><input aria-label="Toggle navigation of  About LFKit" class="toctree-checkbox" id="toctree-checkbox-1" name="toctree-checkbox-1" role="switch" type="checkbox"/><label for="toctree-checkbox-1"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../about/luminosity_functions_overview.html"> Luminosity function theory</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../about/conditional_lf_overview.html"> Conditional luminosity functions</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../about/population_statistics_overview.html"> Population statistics and selection</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../about/corrections_overview.html"> Photometric Corrections</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../about/photometry_overview.html"> Photometry Overview</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../about/cosmology_overview.html"> Cosmology</a></li>
@@ -229,19 +232,24 @@
 <li class="toctree-l2 current has-children"><a class="reference internal" href="index.html"> Luminosity function models</a><input aria-label="Toggle navigation of  Luminosity function models" checked="" class="toctree-checkbox" id="toctree-checkbox-3" name="toctree-checkbox-3" role="switch" type="checkbox"/><label for="toctree-checkbox-3"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul class="current">
 <li class="toctree-l3"><a class="reference internal" href="model_registry.html"> Available luminosity function models</a></li>
 <li class="toctree-l3"><a class="reference internal" href="schechter_models.html"> Schechter family models</a></li>
+<li class="toctree-l3"><a class="reference internal" href="saunders_models.html"> Saunders family models</a></li>
+<li class="toctree-l3"><a class="reference internal" href="non_parametric_models.html"> Non-parametric luminosity functions</a></li>
 <li class="toctree-l3 current current-page"><a class="current reference internal" href="#"> Gaussian-like models</a></li>
 <li class="toctree-l3"><a class="reference internal" href="power_law_models.html"> Power-law models</a></li>
 <li class="toctree-l3"><a class="reference internal" href="composite_models.html"> Composite models</a></li>
 </ul>
 </li>
+<li class="toctree-l2"><a class="reference internal" href="../parameter_evolution.html"> Parameter evolution</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../conditional_luminosity_function.html"> Conditional luminosity functions</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../magnitude_integrals.html"> Magnitude integrals</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../magnitudes_and_luminosities.html"> Magnitudes and luminosities</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../cosmology.html"> Cosmology</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../redshift_density.html"> LF-weighted redshift density</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../fractions.html"> Luminosity function fractions</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../catalog_completeness.html"> Catalog completeness</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../kcorrect_examples.html">kcorrect examples</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../poggianti_examples.html">Poggianti (1997) examples</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../kcorrect_examples.html"> kcorrect examples</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../kcorrect_grids.html"> k-correction grids</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../poggianti_examples.html"> Poggianti (1997) examples</a></li>
 </ul>
 </li>
 <li class="toctree-l1 has-children"><a class="reference internal" href="../../api/index.html">API reference</a><input aria-label="Toggle navigation of API reference" class="toctree-checkbox" id="toctree-checkbox-4" name="toctree-checkbox-4" role="switch" type="checkbox"/><label for="toctree-checkbox-4"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
@@ -270,8 +278,8 @@
 <li class="toctree-l4"><a class="reference internal" href="../../api/generated/lfkit.lf.fractions.html">lfkit.lf.fractions</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../api/generated/lfkit.lf.integrals.html">lfkit.lf.integrals</a></li>
 <li class="toctree-l4 has-children"><a class="reference internal" href="../../api/generated/lfkit.lf.models.html">lfkit.lf.models</a><input aria-label="Toggle navigation of lfkit.lf.models" class="toctree-checkbox" id="toctree-checkbox-9" name="toctree-checkbox-9" role="switch" type="checkbox"/><label for="toctree-checkbox-9"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l5"><a class="reference internal" href="../../api/generated/lfkit.lf.models.cacciato.html">lfkit.lf.models.cacciato</a></li>
 <li class="toctree-l5"><a class="reference internal" href="../../api/generated/lfkit.lf.models.composite.html">lfkit.lf.models.composite</a></li>
-<li class="toctree-l5"><a class="reference internal" href="../../api/generated/lfkit.lf.models.gamma.html">lfkit.lf.models.gamma</a></li>
 <li class="toctree-l5"><a class="reference internal" href="../../api/generated/lfkit.lf.models.gaussian.html">lfkit.lf.models.gaussian</a></li>
 <li class="toctree-l5"><a class="reference internal" href="../../api/generated/lfkit.lf.models.modifiers.html">lfkit.lf.models.modifiers</a></li>
 <li class="toctree-l5"><a class="reference internal" href="../../api/generated/lfkit.lf.models.non_parametric.html">lfkit.lf.models.non_parametric</a></li>
@@ -310,6 +318,7 @@
 </li>
 </ul>
 </li>
+<li class="toctree-l1"><a class="reference internal" href="../../references.html"> References</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../citation.html"> Citation</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../contributing.html"> Contributing</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../license.html"> License</a></li>
@@ -409,7 +418,7 @@ controls the width, and <code class="docutils literal notranslate"><span class="
 <span class="n">plt</span><span class="o">.</span><span class="n">tight_layout</span><span class="p">()</span>
 </pre></div>
 </div>
-<p>(<a class="reference download internal" download="" href="../../_downloads/c96146dfb94fdc823f72f7ad4b85374f/gaussian_models-1.png"><code class="xref download docutils literal notranslate"><span class="pre">png</span></code></a>)</p>
+<p>(<a class="reference download internal" download="" href="../../_downloads/978ddd9ae34ecb53a5c6402fa1add361/gaussian_models-1.png"><code class="xref download docutils literal notranslate"><span class="pre">png</span></code></a>)</p>
 <figure class="align-default">
 <a class="plot-directive reference internal image-reference" href="../../_images/gaussian_models-1.png"><img alt="../../_images/gaussian_models-1.png" class="plot-directive" src="../../_images/gaussian_models-1.png" style="width: 520px;" />
 </a>
@@ -473,7 +482,7 @@ naturally described in <span class="math notranslate nohighlight">\(\log L\)</sp
 <span class="n">plt</span><span class="o">.</span><span class="n">tight_layout</span><span class="p">()</span>
 </pre></div>
 </div>
-<p>(<a class="reference download internal" download="" href="../../_downloads/70e0a20e0a05a96de3558b386bdc7c23/gaussian_models-2.png"><code class="xref download docutils literal notranslate"><span class="pre">png</span></code></a>)</p>
+<p>(<a class="reference download internal" download="" href="../../_downloads/a1549a2d1aa7ea4447c6f2fb17551793/gaussian_models-2.png"><code class="xref download docutils literal notranslate"><span class="pre">png</span></code></a>)</p>
 <figure class="align-default">
 <a class="plot-directive reference internal image-reference" href="../../_images/gaussian_models-2.png"><img alt="../../_images/gaussian_models-2.png" class="plot-directive" src="../../_images/gaussian_models-2.png" style="width: 520px;" />
 </a>
@@ -495,14 +504,14 @@ naturally described in <span class="math notranslate nohighlight">\(\log L\)</sp
               </div>
               <svg class="furo-related-icon"><use href="#svg-arrow-right"></use></svg>
             </a>
-          <a class="prev-page" href="schechter_models.html">
+          <a class="prev-page" href="non_parametric_models.html">
               <svg class="furo-related-icon"><use href="#svg-arrow-right"></use></svg>
               <div class="page-info">
                 <div class="context">
                   <span>Previous</span>
                 </div>
                 
-                <div class="title"> Schechter family models</div>
+                <div class="title"> Non-parametric luminosity functions</div>
                 
               </div>
             </a>

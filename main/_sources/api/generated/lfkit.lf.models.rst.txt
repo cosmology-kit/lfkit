@@ -10,8 +10,8 @@ lfkit.lf.models
    :toctree:
    :recursive:
 
+   cacciato
    composite
-   gamma
    gaussian
    modifiers
    non_parametric

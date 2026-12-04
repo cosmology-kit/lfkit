@@ -3,7 +3,7 @@
   <head><meta charset="utf-8">
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <meta name="color-scheme" content="light dark"><meta name="viewport" content="width=device-width, initial-scale=1" />
-<link rel="index" title="Index" href="../genindex.html"><link rel="search" title="Search" href="../search.html"><link rel="next" title="Poggianti (1997) examples" href="poggianti_examples.html"><link rel="prev" title="Catalog completeness" href="catalog_completeness.html">
+<link rel="index" title="Index" href="../genindex.html"><link rel="search" title="Search" href="../search.html"><link rel="next" title="k-correction grids" href="kcorrect_grids.html"><link rel="prev" title="Catalog completeness" href="catalog_completeness.html">
         <link rel="canonical" href="https://cosmology-kit.github.io/lfkit/examples/kcorrect_examples.html">
         <link rel="prefetch" href="../_static/logos/lfkit_logo-icon.png" as="image">
         <link rel="prefetch" href="../_static/logos/lfkit_logo-icon.png" as="image">
@@ -219,6 +219,9 @@
   <ul class="current">
 <li class="toctree-l1"><a class="reference internal" href="../installation.html"> Installation</a></li>
 <li class="toctree-l1 has-children"><a class="reference internal" href="../about/index.html"> About LFKit</a><input aria-label="Toggle navigation of  About LFKit" class="toctree-checkbox" id="toctree-checkbox-1" name="toctree-checkbox-1" role="switch" type="checkbox"/><label for="toctree-checkbox-1"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l2"><a class="reference internal" href="../about/luminosity_functions_overview.html"> Luminosity function theory</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../about/conditional_lf_overview.html"> Conditional luminosity functions</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../about/population_statistics_overview.html"> Population statistics and selection</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../about/corrections_overview.html"> Photometric Corrections</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../about/photometry_overview.html"> Photometry Overview</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../about/cosmology_overview.html"> Cosmology</a></li>
@@ -229,19 +232,24 @@
 <li class="toctree-l2 has-children"><a class="reference internal" href="lf_models/index.html"> Luminosity function models</a><input aria-label="Toggle navigation of  Luminosity function models" class="toctree-checkbox" id="toctree-checkbox-3" name="toctree-checkbox-3" role="switch" type="checkbox"/><label for="toctree-checkbox-3"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
 <li class="toctree-l3"><a class="reference internal" href="lf_models/model_registry.html"> Available luminosity function models</a></li>
 <li class="toctree-l3"><a class="reference internal" href="lf_models/schechter_models.html"> Schechter family models</a></li>
+<li class="toctree-l3"><a class="reference internal" href="lf_models/saunders_models.html"> Saunders family models</a></li>
+<li class="toctree-l3"><a class="reference internal" href="lf_models/non_parametric_models.html"> Non-parametric luminosity functions</a></li>
 <li class="toctree-l3"><a class="reference internal" href="lf_models/gaussian_models.html"> Gaussian-like models</a></li>
 <li class="toctree-l3"><a class="reference internal" href="lf_models/power_law_models.html"> Power-law models</a></li>
 <li class="toctree-l3"><a class="reference internal" href="lf_models/composite_models.html"> Composite models</a></li>
 </ul>
 </li>
+<li class="toctree-l2"><a class="reference internal" href="parameter_evolution.html"> Parameter evolution</a></li>
 <li class="toctree-l2"><a class="reference internal" href="conditional_luminosity_function.html"> Conditional luminosity functions</a></li>
 <li class="toctree-l2"><a class="reference internal" href="magnitude_integrals.html"> Magnitude integrals</a></li>
 <li class="toctree-l2"><a class="reference internal" href="magnitudes_and_luminosities.html"> Magnitudes and luminosities</a></li>
+<li class="toctree-l2"><a class="reference internal" href="cosmology.html"> Cosmology</a></li>
 <li class="toctree-l2"><a class="reference internal" href="redshift_density.html"> LF-weighted redshift density</a></li>
 <li class="toctree-l2"><a class="reference internal" href="fractions.html"> Luminosity function fractions</a></li>
 <li class="toctree-l2"><a class="reference internal" href="catalog_completeness.html"> Catalog completeness</a></li>
-<li class="toctree-l2 current current-page"><a class="current reference internal" href="#">kcorrect examples</a></li>
-<li class="toctree-l2"><a class="reference internal" href="poggianti_examples.html">Poggianti (1997) examples</a></li>
+<li class="toctree-l2 current current-page"><a class="current reference internal" href="#"> kcorrect examples</a></li>
+<li class="toctree-l2"><a class="reference internal" href="kcorrect_grids.html"> k-correction grids</a></li>
+<li class="toctree-l2"><a class="reference internal" href="poggianti_examples.html"> Poggianti (1997) examples</a></li>
 </ul>
 </li>
 <li class="toctree-l1 has-children"><a class="reference internal" href="../api/index.html">API reference</a><input aria-label="Toggle navigation of API reference" class="toctree-checkbox" id="toctree-checkbox-4" name="toctree-checkbox-4" role="switch" type="checkbox"/><label for="toctree-checkbox-4"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
@@ -270,8 +278,8 @@
 <li class="toctree-l4"><a class="reference internal" href="../api/generated/lfkit.lf.fractions.html">lfkit.lf.fractions</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../api/generated/lfkit.lf.integrals.html">lfkit.lf.integrals</a></li>
 <li class="toctree-l4 has-children"><a class="reference internal" href="../api/generated/lfkit.lf.models.html">lfkit.lf.models</a><input aria-label="Toggle navigation of lfkit.lf.models" class="toctree-checkbox" id="toctree-checkbox-9" name="toctree-checkbox-9" role="switch" type="checkbox"/><label for="toctree-checkbox-9"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l5"><a class="reference internal" href="../api/generated/lfkit.lf.models.cacciato.html">lfkit.lf.models.cacciato</a></li>
 <li class="toctree-l5"><a class="reference internal" href="../api/generated/lfkit.lf.models.composite.html">lfkit.lf.models.composite</a></li>
-<li class="toctree-l5"><a class="reference internal" href="../api/generated/lfkit.lf.models.gamma.html">lfkit.lf.models.gamma</a></li>
 <li class="toctree-l5"><a class="reference internal" href="../api/generated/lfkit.lf.models.gaussian.html">lfkit.lf.models.gaussian</a></li>
 <li class="toctree-l5"><a class="reference internal" href="../api/generated/lfkit.lf.models.modifiers.html">lfkit.lf.models.modifiers</a></li>
 <li class="toctree-l5"><a class="reference internal" href="../api/generated/lfkit.lf.models.non_parametric.html">lfkit.lf.models.non_parametric</a></li>
@@ -310,6 +318,7 @@
 </li>
 </ul>
 </li>
+<li class="toctree-l1"><a class="reference internal" href="../references.html"> References</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../citation.html"> Citation</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../contributing.html"> Contributing</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../license.html"> License</a></li>
@@ -355,8 +364,8 @@
           </label>
         </div>
         <article role="main" id="furo-main-content">
-          <section id="kcorrect-examples">
-<h1>kcorrect examples<a class="headerlink" href="#kcorrect-examples" title="Link to this heading"><span>#</span></a></h1>
+          <section id="lfkitlogo-kcorrect-examples">
+<h1><a class="reference internal" href="../_images/lfkit_logo-icon.png"><img alt="LFKit logo" src="../_images/lfkit_logo-icon.png" style="width: 50px;" /></a> kcorrect examples<a class="headerlink" href="#lfkitlogo-kcorrect-examples" title="Link to this heading"><span>#</span></a></h1>
 <p>This page provides basic, executable examples showing how to use
 <code class="xref py py-func docutils literal notranslate"><span class="pre">make_kcorrect_correction()</span></code> to compute <strong>k-corrections</strong> <span class="math notranslate nohighlight">\(k(z)\)</span> using the
 <strong>kcorrect backend</strong>.</p>
@@ -404,7 +413,7 @@ rest-frame color constraint and evaluate <span class="math notranslate nohighlig
 <span class="n">plt</span><span class="o">.</span><span class="n">tight_layout</span><span class="p">()</span>
 </pre></div>
 </div>
-<p>(<a class="reference download internal" download="" href="../_downloads/1f1b89baf92c48d05936579d6e60c147/kcorrect_examples-1.png"><code class="xref download docutils literal notranslate"><span class="pre">png</span></code></a>)</p>
+<p>(<a class="reference download internal" download="" href="../_downloads/c251685dff02ff9246033b89be960b41/kcorrect_examples-1.png"><code class="xref download docutils literal notranslate"><span class="pre">png</span></code></a>)</p>
 <figure class="align-default">
 <a class="plot-directive reference internal image-reference" href="../_images/kcorrect_examples-1.png"><img alt="../_images/kcorrect_examples-1.png" class="plot-directive" src="../_images/kcorrect_examples-1.png" style="width: 520px;" />
 </a>
@@ -464,7 +473,7 @@ color constraint (which changes the implied SED mixture).</p>
 <span class="n">plt</span><span class="o">.</span><span class="n">tight_layout</span><span class="p">()</span>
 </pre></div>
 </div>
-<p>(<a class="reference download internal" download="" href="../_downloads/d4c727c6a272e834ffa7b83cf80a1a02/kcorrect_examples-2.png"><code class="xref download docutils literal notranslate"><span class="pre">png</span></code></a>)</p>
+<p>(<a class="reference download internal" download="" href="../_downloads/ce37e52bd87f219470615081469b8609/kcorrect_examples-2.png"><code class="xref download docutils literal notranslate"><span class="pre">png</span></code></a>)</p>
 <figure class="align-default">
 <a class="plot-directive reference internal image-reference" href="../_images/kcorrect_examples-2.png"><img alt="../_images/kcorrect_examples-2.png" class="plot-directive" src="../_images/kcorrect_examples-2.png" style="width: 520px;" />
 </a>
@@ -522,7 +531,7 @@ color constraint (which changes the implied SED mixture).</p>
 <span class="n">plt</span><span class="o">.</span><span class="n">tight_layout</span><span class="p">()</span>
 </pre></div>
 </div>
-<p>(<a class="reference download internal" download="" href="../_downloads/5aaf862c575cddf1a4d3b1ac29155cb9/kcorrect_examples-3.png"><code class="xref download docutils literal notranslate"><span class="pre">png</span></code></a>)</p>
+<p>(<a class="reference download internal" download="" href="../_downloads/d8b27cfbc5d3b74bbbb892e87ebc2af6/kcorrect_examples-3.png"><code class="xref download docutils literal notranslate"><span class="pre">png</span></code></a>)</p>
 <figure class="align-default">
 <a class="plot-directive reference internal image-reference" href="../_images/kcorrect_examples-3.png"><img alt="../_images/kcorrect_examples-3.png" class="plot-directive" src="../_images/kcorrect_examples-3.png" style="width: 520px;" />
 </a>
@@ -590,18 +599,16 @@ therefore <span class="math notranslate nohighlight">\(k(z)\)</span>.</p>
 <span class="n">plt</span><span class="o">.</span><span class="n">tight_layout</span><span class="p">()</span>
 </pre></div>
 </div>
-<p>(<a class="reference download internal" download="" href="../_downloads/56c9e8a09d4c4c2319591c2a8767d046/kcorrect_examples-4.png"><code class="xref download docutils literal notranslate"><span class="pre">png</span></code></a>)</p>
+<p>(<a class="reference download internal" download="" href="../_downloads/d2cb24e4007817654bd02bbedba557d8/kcorrect_examples-4.png"><code class="xref download docutils literal notranslate"><span class="pre">png</span></code></a>)</p>
 <figure class="align-default">
 <a class="plot-directive reference internal image-reference" href="../_images/kcorrect_examples-4.png"><img alt="../_images/kcorrect_examples-4.png" class="plot-directive" src="../_images/kcorrect_examples-4.png" style="width: 520px;" />
 </a>
 </figure>
 </section>
-<section id="cross-survey-example-sdss-vs-decam-vs-hsc">
-<h2>Cross-survey example: SDSS vs DECam vs HSC<a class="headerlink" href="#cross-survey-example-sdss-vs-decam-vs-hsc" title="Link to this heading"><span>#</span></a></h2>
+<section id="cross-survey-example-sdss-vs-decam-vs-suprime-cam">
+<h2>Cross-survey example: SDSS vs DECam vs Suprime-Cam<a class="headerlink" href="#cross-survey-example-sdss-vs-decam-vs-suprime-cam" title="Link to this heading"><span>#</span></a></h2>
 <p>In this example we evaluate <span class="math notranslate nohighlight">\(k(z)\)</span> for multiple surveys (different output
 response curves) while keeping the same SDSS rest-frame color anchor.</p>
-<p>If a response curve is missing in your local kcorrect installation, the example
-skips that survey so docs builds do not fail.</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">matplotlib.pyplot</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">plt</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">cmasher</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">cmr</span>
@@ -621,31 +628,28 @@ skips that survey so docs builds do not fail.</p>
 <span class="n">surveys</span> <span class="o">=</span> <span class="p">[</span>
     <span class="p">(</span><span class="s2">"SDSS"</span><span class="p">,</span> <span class="s2">"sdss_r0"</span><span class="p">),</span>
     <span class="p">(</span><span class="s2">"DECam"</span><span class="p">,</span> <span class="s2">"decam_r"</span><span class="p">),</span>
-    <span class="p">(</span><span class="s2">"HSC"</span><span class="p">,</span> <span class="s2">"subaru_suprimecam_r"</span><span class="p">),</span>
+    <span class="p">(</span><span class="s2">"Suprime-Cam"</span><span class="p">,</span> <span class="s2">"subaru_suprimecam_r"</span><span class="p">),</span>
 <span class="p">]</span>
 
-<span class="n">markers</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"SDSS"</span><span class="p">:</span> <span class="s2">"o"</span><span class="p">,</span> <span class="s2">"DECam"</span><span class="p">:</span> <span class="s2">"s"</span><span class="p">,</span> <span class="s2">"HSC"</span><span class="p">:</span> <span class="s2">"^"</span><span class="p">}</span>
+<span class="n">markers</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"SDSS"</span><span class="p">:</span> <span class="s2">"o"</span><span class="p">,</span> <span class="s2">"DECam"</span><span class="p">:</span> <span class="s2">"s"</span><span class="p">,</span> <span class="s2">"Suprime-Cam"</span><span class="p">:</span> <span class="s2">"^"</span><span class="p">}</span>
 
-<span class="n">z</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">linspace</span><span class="p">(</span><span class="mf">0.0</span><span class="p">,</span> <span class="mf">2.5</span><span class="p">,</span> <span class="mi">700</span><span class="p">)</span>
+<span class="n">z</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">linspace</span><span class="p">(</span><span class="mf">0.0</span><span class="p">,</span> <span class="mf">2.0</span><span class="p">,</span> <span class="mi">700</span><span class="p">)</span>
 
 <span class="n">plt</span><span class="o">.</span><span class="n">figure</span><span class="p">(</span><span class="n">figsize</span><span class="o">=</span><span class="p">(</span><span class="mf">8.0</span><span class="p">,</span> <span class="mf">5.6</span><span class="p">))</span>
 
 <span class="k">for</span> <span class="n">survey</span><span class="p">,</span> <span class="n">response_out</span> <span class="ow">in</span> <span class="n">surveys</span><span class="p">:</span>
-    <span class="k">try</span><span class="p">:</span>
-        <span class="n">k_blue</span> <span class="o">=</span> <span class="n">make_kcorrect_correction</span><span class="p">(</span>
-            <span class="n">response_out</span><span class="o">=</span><span class="n">response_out</span><span class="p">,</span>
-            <span class="n">color</span><span class="o">=</span><span class="n">color</span><span class="p">,</span>
-            <span class="n">color_value</span><span class="o">=</span><span class="n">color_value_blue</span><span class="p">,</span>
-            <span class="n">anchor_z0</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
-        <span class="p">)</span>
-        <span class="n">k_red</span> <span class="o">=</span> <span class="n">make_kcorrect_correction</span><span class="p">(</span>
-            <span class="n">response_out</span><span class="o">=</span><span class="n">response_out</span><span class="p">,</span>
-            <span class="n">color</span><span class="o">=</span><span class="n">color</span><span class="p">,</span>
-            <span class="n">color_value</span><span class="o">=</span><span class="n">color_value_red</span><span class="p">,</span>
-            <span class="n">anchor_z0</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
-        <span class="p">)</span>
-    <span class="k">except</span> <span class="ne">Exception</span><span class="p">:</span>
-        <span class="k">continue</span>
+    <span class="n">k_blue</span> <span class="o">=</span> <span class="n">make_kcorrect_correction</span><span class="p">(</span>
+        <span class="n">response_out</span><span class="o">=</span><span class="n">response_out</span><span class="p">,</span>
+        <span class="n">color</span><span class="o">=</span><span class="n">color</span><span class="p">,</span>
+        <span class="n">color_value</span><span class="o">=</span><span class="n">color_value_blue</span><span class="p">,</span>
+        <span class="n">anchor_z0</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
+    <span class="p">)</span>
+    <span class="n">k_red</span> <span class="o">=</span> <span class="n">make_kcorrect_correction</span><span class="p">(</span>
+        <span class="n">response_out</span><span class="o">=</span><span class="n">response_out</span><span class="p">,</span>
+        <span class="n">color</span><span class="o">=</span><span class="n">color</span><span class="p">,</span>
+        <span class="n">color_value</span><span class="o">=</span><span class="n">color_value_red</span><span class="p">,</span>
+        <span class="n">anchor_z0</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
+    <span class="p">)</span>
 
     <span class="n">plt</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span>
         <span class="n">z</span><span class="p">,</span> <span class="n">k_blue</span><span class="p">(</span><span class="n">z</span><span class="p">),</span>
@@ -667,7 +671,7 @@ skips that survey so docs builds do not fail.</p>
 <span class="n">plt</span><span class="o">.</span><span class="n">tight_layout</span><span class="p">()</span>
 </pre></div>
 </div>
-<p>(<a class="reference download internal" download="" href="../_downloads/843aca9f0e7680bfa2ba69c5ea7e7e5a/kcorrect_examples-5.png"><code class="xref download docutils literal notranslate"><span class="pre">png</span></code></a>)</p>
+<p>(<a class="reference download internal" download="" href="../_downloads/fb559d468da9947f0225a200fdebbce1/kcorrect_examples-5.png"><code class="xref download docutils literal notranslate"><span class="pre">png</span></code></a>)</p>
 <figure class="align-default">
 <a class="plot-directive reference internal image-reference" href="../_images/kcorrect_examples-5.png"><img alt="../_images/kcorrect_examples-5.png" class="plot-directive" src="../_images/kcorrect_examples-5.png" style="width: 620px;" />
 </a>
@@ -738,7 +742,7 @@ metadata dictionary returned by the correction factory.</p>
         <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">k</span><span class="si">}</span><span class="s2">: </span><span class="si">{</span><span class="n">metadata</span><span class="p">[</span><span class="n">k</span><span class="p">]</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
 </pre></div>
 </div>
-<p>(<a class="reference download internal" download="" href="../_downloads/9edf7178527f7c050583331e4537589a/kcorrect_examples-6.png"><code class="xref download docutils literal notranslate"><span class="pre">png</span></code></a>)</p>
+<p>(<a class="reference download internal" download="" href="../_downloads/18ff2597d5f07110a01e32be9fb6d9e0/kcorrect_examples-6.png"><code class="xref download docutils literal notranslate"><span class="pre">png</span></code></a>)</p>
 <figure class="align-default">
 <a class="plot-directive reference internal image-reference" href="../_images/kcorrect_examples-6.png"><img alt="../_images/kcorrect_examples-6.png" class="plot-directive" src="../_images/kcorrect_examples-6.png" style="width: 520px;" />
 </a>
@@ -748,43 +752,244 @@ metadata dictionary returned by the correction factory.</p>
 <h2>Registering a custom response curve<a class="headerlink" href="#registering-a-custom-response-curve" title="Link to this heading"><span>#</span></a></h2>
 <p>You can write a kcorrect-format <code class="docutils literal notranslate"><span class="pre">.dat</span></code> response curve file to a directory of
 your choice, then point LFKit/kcorrect at that directory via <code class="docutils literal notranslate"><span class="pre">response_dir=...</span></code>.</p>
-<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">tempfile</span><span class="w"> </span><span class="kn">import</span> <span class="n">TemporaryDirectory</span>
+
+<span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">matplotlib.pyplot</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">plt</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">cmasher</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">cmr</span>
 
 <span class="kn">from</span><span class="w"> </span><span class="nn">lfkit.corrections</span><span class="w"> </span><span class="kn">import</span> <span class="p">(</span>
-    <span class="n">write_kcorrect_response</span><span class="p">,</span>
-    <span class="n">list_available_responses</span><span class="p">,</span>
+    <span class="n">make_kcorrect_correction</span><span class="p">,</span>
     <span class="n">require_responses</span><span class="p">,</span>
+    <span class="n">write_kcorrect_response</span><span class="p">,</span>
 <span class="p">)</span>
 
-<span class="c1"># Example toy response curve (replace with your real throughput data)</span>
-<span class="n">wave_A</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">linspace</span><span class="p">(</span><span class="mf">3500.0</span><span class="p">,</span> <span class="mf">9500.0</span><span class="p">,</span> <span class="mi">400</span><span class="p">)</span>  <span class="c1"># Angstrom</span>
-<span class="n">thr</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">exp</span><span class="p">(</span><span class="o">-</span><span class="mf">0.5</span> <span class="o">*</span> <span class="p">((</span><span class="n">wave_A</span> <span class="o">-</span> <span class="mf">6200.0</span><span class="p">)</span> <span class="o">/</span> <span class="mf">600.0</span><span class="p">)</span> <span class="o">**</span> <span class="mi">2</span><span class="p">)</span>
-
-<span class="n">out_dir</span> <span class="o">=</span> <span class="s2">"my_kcorrect_responses"</span>
-<span class="n">name</span> <span class="o">=</span> <span class="s2">"my_survey_r"</span>
-
-<span class="n">write_kcorrect_response</span><span class="p">(</span>
-    <span class="n">name</span><span class="o">=</span><span class="n">name</span><span class="p">,</span>
-    <span class="n">wave_angst</span><span class="o">=</span><span class="n">wave_A</span><span class="p">,</span>
-    <span class="n">throughput</span><span class="o">=</span><span class="n">thr</span><span class="p">,</span>
-    <span class="n">out_dir</span><span class="o">=</span><span class="n">out_dir</span><span class="p">,</span>
-    <span class="n">normalize</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
+<span class="n">wavelength</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">linspace</span><span class="p">(</span><span class="mf">3500.0</span><span class="p">,</span> <span class="mf">9500.0</span><span class="p">,</span> <span class="mi">400</span><span class="p">)</span>
+<span class="n">throughput</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">exp</span><span class="p">(</span>
+    <span class="o">-</span><span class="mf">0.5</span> <span class="o">*</span> <span class="p">((</span><span class="n">wavelength</span> <span class="o">-</span> <span class="mf">6200.0</span><span class="p">)</span> <span class="o">/</span> <span class="mf">600.0</span><span class="p">)</span> <span class="o">**</span> <span class="mi">2</span>
 <span class="p">)</span>
 
-<span class="c1"># Confirm it exists</span>
-<span class="nb">print</span><span class="p">(</span><span class="s2">"Now available (first 30):"</span><span class="p">,</span> <span class="n">list_available_responses</span><span class="p">(</span><span class="n">out_dir</span><span class="p">)[:</span><span class="mi">30</span><span class="p">])</span>
-<span class="n">require_responses</span><span class="p">([</span><span class="n">name</span><span class="p">],</span> <span class="n">response_dir</span><span class="o">=</span><span class="n">out_dir</span><span class="p">)</span>
+<span class="n">redshift</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">linspace</span><span class="p">(</span><span class="mf">0.0</span><span class="p">,</span> <span class="mf">2.0</span><span class="p">,</span> <span class="mi">400</span><span class="p">)</span>
 
-<span class="c1"># Use it as an output response in make_kcorrect_correction(...)</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">lfkit.corrections</span><span class="w"> </span><span class="kn">import</span> <span class="n">make_kcorrect_correction</span>
+<span class="k">with</span> <span class="n">TemporaryDirectory</span><span class="p">()</span> <span class="k">as</span> <span class="n">directory</span><span class="p">:</span>
+    <span class="n">write_kcorrect_response</span><span class="p">(</span>
+        <span class="n">name</span><span class="o">=</span><span class="s2">"my_survey_r"</span><span class="p">,</span>
+        <span class="n">wave_angst</span><span class="o">=</span><span class="n">wavelength</span><span class="p">,</span>
+        <span class="n">throughput</span><span class="o">=</span><span class="n">throughput</span><span class="p">,</span>
+        <span class="n">out_dir</span><span class="o">=</span><span class="n">directory</span><span class="p">,</span>
+        <span class="n">normalize</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
+    <span class="p">)</span>
 
-<span class="n">k_func</span> <span class="o">=</span> <span class="n">make_kcorrect_correction</span><span class="p">(</span>
-    <span class="n">response_out</span><span class="o">=</span><span class="n">name</span><span class="p">,</span>
+    <span class="n">require_responses</span><span class="p">(</span>
+        <span class="p">[</span><span class="s2">"my_survey_r"</span><span class="p">],</span>
+        <span class="n">response_dir</span><span class="o">=</span><span class="n">directory</span><span class="p">,</span>
+    <span class="p">)</span>
+
+    <span class="n">custom_correction</span> <span class="o">=</span> <span class="n">make_kcorrect_correction</span><span class="p">(</span>
+        <span class="n">z_grid</span><span class="o">=</span><span class="n">redshift</span><span class="p">,</span>
+        <span class="n">response_out</span><span class="o">=</span><span class="s2">"my_survey_r"</span><span class="p">,</span>
+        <span class="n">color</span><span class="o">=</span><span class="p">(</span><span class="s2">"sdss_g0"</span><span class="p">,</span> <span class="s2">"sdss_r0"</span><span class="p">),</span>
+        <span class="n">color_value</span><span class="o">=</span><span class="mf">0.8</span><span class="p">,</span>
+        <span class="n">response_dir</span><span class="o">=</span><span class="n">directory</span><span class="p">,</span>
+        <span class="n">anchor_z0</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
+    <span class="p">)</span>
+
+    <span class="n">custom_k</span> <span class="o">=</span> <span class="n">custom_correction</span><span class="p">(</span><span class="n">redshift</span><span class="p">)</span>
+
+<span class="n">sdss_correction</span> <span class="o">=</span> <span class="n">make_kcorrect_correction</span><span class="p">(</span>
+    <span class="n">z_grid</span><span class="o">=</span><span class="n">redshift</span><span class="p">,</span>
+    <span class="n">response_out</span><span class="o">=</span><span class="s2">"sdss_r0"</span><span class="p">,</span>
     <span class="n">color</span><span class="o">=</span><span class="p">(</span><span class="s2">"sdss_g0"</span><span class="p">,</span> <span class="s2">"sdss_r0"</span><span class="p">),</span>
     <span class="n">color_value</span><span class="o">=</span><span class="mf">0.8</span><span class="p">,</span>
-    <span class="n">response_dir</span><span class="o">=</span><span class="n">out_dir</span><span class="p">,</span>
     <span class="n">anchor_z0</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
 <span class="p">)</span>
+
+<span class="n">red</span> <span class="o">=</span> <span class="n">cmr</span><span class="o">.</span><span class="n">take_cmap_colors</span><span class="p">(</span>
+    <span class="s2">"cmr.guppy"</span><span class="p">,</span> <span class="mi">3</span><span class="p">,</span> <span class="n">cmap_range</span><span class="o">=</span><span class="p">(</span><span class="mf">0.0</span><span class="p">,</span> <span class="mf">0.2</span><span class="p">)</span>
+<span class="p">)[</span><span class="mi">1</span><span class="p">]</span>
+
+<span class="n">blue</span> <span class="o">=</span> <span class="n">cmr</span><span class="o">.</span><span class="n">take_cmap_colors</span><span class="p">(</span>
+    <span class="s2">"cmr.guppy"</span><span class="p">,</span> <span class="mi">3</span><span class="p">,</span> <span class="n">cmap_range</span><span class="o">=</span><span class="p">(</span><span class="mf">0.8</span><span class="p">,</span> <span class="mf">1.0</span><span class="p">)</span>
+<span class="p">)[</span><span class="mi">1</span><span class="p">]</span>
+
+<span class="n">fig</span><span class="p">,</span> <span class="n">axes</span> <span class="o">=</span> <span class="n">plt</span><span class="o">.</span><span class="n">subplots</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="n">figsize</span><span class="o">=</span><span class="p">(</span><span class="mf">12.0</span><span class="p">,</span> <span class="mf">5.0</span><span class="p">))</span>
+
+<span class="n">axes</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span><span class="n">wavelength</span><span class="p">,</span> <span class="n">throughput</span><span class="p">,</span> <span class="n">lw</span><span class="o">=</span><span class="mi">3</span><span class="p">,</span> <span class="n">color</span><span class="o">=</span><span class="n">red</span><span class="p">)</span>
+<span class="n">axes</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">set_xlabel</span><span class="p">(</span><span class="sa">r</span><span class="s2">"Wavelength [$\mathrm{\AA}$]"</span><span class="p">,</span> <span class="n">fontsize</span><span class="o">=</span><span class="mi">15</span><span class="p">)</span>
+<span class="n">axes</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">set_ylabel</span><span class="p">(</span><span class="s2">"Throughput"</span><span class="p">,</span> <span class="n">fontsize</span><span class="o">=</span><span class="mi">15</span><span class="p">)</span>
+<span class="n">axes</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">set_title</span><span class="p">(</span><span class="s2">"Custom response"</span><span class="p">,</span> <span class="n">fontsize</span><span class="o">=</span><span class="mi">17</span><span class="p">)</span>
+
+<span class="n">axes</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span>
+    <span class="n">redshift</span><span class="p">,</span> <span class="n">custom_k</span><span class="p">,</span>
+    <span class="n">lw</span><span class="o">=</span><span class="mi">3</span><span class="p">,</span> <span class="n">color</span><span class="o">=</span><span class="n">red</span><span class="p">,</span> <span class="n">label</span><span class="o">=</span><span class="s2">"Custom response"</span><span class="p">,</span>
+<span class="p">)</span>
+<span class="n">axes</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span>
+    <span class="n">redshift</span><span class="p">,</span> <span class="n">sdss_correction</span><span class="p">(</span><span class="n">redshift</span><span class="p">),</span>
+    <span class="n">lw</span><span class="o">=</span><span class="mi">3</span><span class="p">,</span> <span class="n">color</span><span class="o">=</span><span class="n">blue</span><span class="p">,</span> <span class="n">label</span><span class="o">=</span><span class="s2">"SDSS r"</span><span class="p">,</span>
+<span class="p">)</span>
+
+<span class="n">axes</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span><span class="o">.</span><span class="n">set_xlabel</span><span class="p">(</span><span class="s2">"Redshift $z$"</span><span class="p">,</span> <span class="n">fontsize</span><span class="o">=</span><span class="mi">15</span><span class="p">)</span>
+<span class="n">axes</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span><span class="o">.</span><span class="n">set_ylabel</span><span class="p">(</span><span class="s2">"k-correction [mag]"</span><span class="p">,</span> <span class="n">fontsize</span><span class="o">=</span><span class="mi">15</span><span class="p">)</span>
+<span class="n">axes</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span><span class="o">.</span><span class="n">set_title</span><span class="p">(</span><span class="s2">"Photometric corrections"</span><span class="p">,</span> <span class="n">fontsize</span><span class="o">=</span><span class="mi">17</span><span class="p">)</span>
+<span class="n">axes</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span><span class="o">.</span><span class="n">legend</span><span class="p">(</span><span class="n">frameon</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">fontsize</span><span class="o">=</span><span class="mi">13</span><span class="p">)</span>
+
+<span class="k">for</span> <span class="n">ax</span> <span class="ow">in</span> <span class="n">axes</span><span class="p">:</span>
+    <span class="n">ax</span><span class="o">.</span><span class="n">tick_params</span><span class="p">(</span><span class="n">axis</span><span class="o">=</span><span class="s2">"both"</span><span class="p">,</span> <span class="n">labelsize</span><span class="o">=</span><span class="mi">13</span><span class="p">)</span>
+
+<span class="n">fig</span><span class="o">.</span><span class="n">tight_layout</span><span class="p">()</span>
+</pre></div>
+</div>
+<p>(<a class="reference download internal" download="" href="../_downloads/614117a8648b3fa3f2ded0477ae67dbd/kcorrect_examples-7.png"><code class="xref download docutils literal notranslate"><span class="pre">png</span></code></a>)</p>
+<figure class="align-default">
+<a class="plot-directive reference internal image-reference" href="../_images/kcorrect_examples-7.png"><img alt="../_images/kcorrect_examples-7.png" class="plot-directive" src="../_images/kcorrect_examples-7.png" style="width: 620px;" />
+</a>
+</figure>
+</section>
+<section id="band-shifted-k-corrections">
+<h2>Band-shifted k-corrections<a class="headerlink" href="#band-shifted-k-corrections" title="Link to this heading"><span>#</span></a></h2>
+<p>The reference band used to define an absolute magnitude may be shifted
+relative to the observed photometric band.</p>
+<p>The <code class="docutils literal notranslate"><span class="pre">band_shift</span></code> argument controls this shift, while <code class="docutils literal notranslate"><span class="pre">anchor_z0</span></code>
+controls whether the correction is normalized to zero at zero redshift.</p>
+<p>For shifted bands, the raw correction does not generally vanish at
+zero redshift.</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">matplotlib.pyplot</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">plt</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">cmasher</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">cmr</span>
+
+<span class="kn">from</span><span class="w"> </span><span class="nn">lfkit.corrections</span><span class="w"> </span><span class="kn">import</span> <span class="n">make_kcorrect_correction</span>
+
+<span class="n">LABEL_SIZE</span> <span class="o">=</span> <span class="mi">15</span>
+<span class="n">TICK_SIZE</span> <span class="o">=</span> <span class="mi">13</span>
+<span class="n">TITLE_SIZE</span> <span class="o">=</span> <span class="mi">17</span>
+<span class="n">LEGEND_SIZE</span> <span class="o">=</span> <span class="mi">13</span>
+
+<span class="n">redshift</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">linspace</span><span class="p">(</span><span class="mf">0.0</span><span class="p">,</span> <span class="mf">2.0</span><span class="p">,</span> <span class="mi">400</span><span class="p">)</span>
+<span class="n">shifts</span> <span class="o">=</span> <span class="p">[</span><span class="mf">0.0</span><span class="p">,</span> <span class="mf">0.1</span><span class="p">,</span> <span class="mf">0.3</span><span class="p">]</span>
+
+<span class="n">colors</span> <span class="o">=</span> <span class="n">cmr</span><span class="o">.</span><span class="n">take_cmap_colors</span><span class="p">(</span>
+    <span class="s2">"cmr.guppy"</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="n">shifts</span><span class="p">),</span> <span class="n">cmap_range</span><span class="o">=</span><span class="p">(</span><span class="mf">0.0</span><span class="p">,</span> <span class="mf">1.0</span><span class="p">)</span>
+<span class="p">)</span>
+
+<span class="n">fig</span><span class="p">,</span> <span class="n">axes</span> <span class="o">=</span> <span class="n">plt</span><span class="o">.</span><span class="n">subplots</span><span class="p">(</span>
+    <span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span>
+    <span class="n">figsize</span><span class="o">=</span><span class="p">(</span><span class="mf">12.0</span><span class="p">,</span> <span class="mf">5.0</span><span class="p">),</span>
+    <span class="n">sharex</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
+    <span class="n">sharey</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
+<span class="p">)</span>
+
+<span class="k">for</span> <span class="n">ax</span><span class="p">,</span> <span class="n">anchor_z0</span><span class="p">,</span> <span class="n">title</span> <span class="ow">in</span> <span class="nb">zip</span><span class="p">(</span>
+    <span class="n">axes</span><span class="p">,</span>
+    <span class="p">[</span><span class="kc">False</span><span class="p">,</span> <span class="kc">True</span><span class="p">],</span>
+    <span class="p">[</span><span class="s2">"Raw corrections"</span><span class="p">,</span> <span class="s2">"Zero-redshift normalized"</span><span class="p">],</span>
+<span class="p">):</span>
+    <span class="k">for</span> <span class="n">shift</span><span class="p">,</span> <span class="n">color</span> <span class="ow">in</span> <span class="nb">zip</span><span class="p">(</span><span class="n">shifts</span><span class="p">,</span> <span class="n">colors</span><span class="p">):</span>
+        <span class="n">correction</span> <span class="o">=</span> <span class="n">make_kcorrect_correction</span><span class="p">(</span>
+            <span class="n">z_grid</span><span class="o">=</span><span class="n">redshift</span><span class="p">,</span>
+            <span class="n">response_out</span><span class="o">=</span><span class="s2">"sdss_r0"</span><span class="p">,</span>
+            <span class="n">color</span><span class="o">=</span><span class="p">(</span><span class="s2">"sdss_g0"</span><span class="p">,</span> <span class="s2">"sdss_r0"</span><span class="p">),</span>
+            <span class="n">color_value</span><span class="o">=</span><span class="mf">0.4</span><span class="p">,</span>
+            <span class="n">band_shift</span><span class="o">=</span><span class="n">shift</span><span class="p">,</span>
+            <span class="n">anchor_z0</span><span class="o">=</span><span class="n">anchor_z0</span><span class="p">,</span>
+        <span class="p">)</span>
+
+        <span class="n">ax</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span>
+            <span class="n">redshift</span><span class="p">,</span>
+            <span class="n">correction</span><span class="p">(</span><span class="n">redshift</span><span class="p">),</span>
+            <span class="n">lw</span><span class="o">=</span><span class="mi">3</span><span class="p">,</span>
+            <span class="n">color</span><span class="o">=</span><span class="n">color</span><span class="p">,</span>
+            <span class="n">label</span><span class="o">=</span><span class="sa">rf</span><span class="s2">"$z_</span><span class="se">{{</span><span class="s2">\rm shift</span><span class="se">}}</span><span class="s2">=</span><span class="si">{</span><span class="n">shift</span><span class="si">}</span><span class="s2">$"</span><span class="p">,</span>
+        <span class="p">)</span>
+
+    <span class="n">ax</span><span class="o">.</span><span class="n">axhline</span><span class="p">(</span><span class="mf">0.0</span><span class="p">,</span> <span class="n">color</span><span class="o">=</span><span class="s2">"black"</span><span class="p">,</span> <span class="n">ls</span><span class="o">=</span><span class="s2">":"</span><span class="p">,</span> <span class="n">alpha</span><span class="o">=</span><span class="mf">0.5</span><span class="p">)</span>
+    <span class="n">ax</span><span class="o">.</span><span class="n">set_xlabel</span><span class="p">(</span><span class="s2">"Redshift $z$"</span><span class="p">,</span> <span class="n">fontsize</span><span class="o">=</span><span class="n">LABEL_SIZE</span><span class="p">)</span>
+    <span class="n">ax</span><span class="o">.</span><span class="n">set_title</span><span class="p">(</span><span class="n">title</span><span class="p">,</span> <span class="n">fontsize</span><span class="o">=</span><span class="n">TITLE_SIZE</span><span class="p">)</span>
+    <span class="n">ax</span><span class="o">.</span><span class="n">tick_params</span><span class="p">(</span><span class="n">axis</span><span class="o">=</span><span class="s2">"both"</span><span class="p">,</span> <span class="n">labelsize</span><span class="o">=</span><span class="n">TICK_SIZE</span><span class="p">)</span>
+    <span class="n">ax</span><span class="o">.</span><span class="n">legend</span><span class="p">(</span><span class="n">frameon</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">fontsize</span><span class="o">=</span><span class="n">LEGEND_SIZE</span><span class="p">)</span>
+
+<span class="n">axes</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">set_ylabel</span><span class="p">(</span>
+    <span class="sa">r</span><span class="s2">"$k_r(z)$ [mag]"</span><span class="p">,</span> <span class="n">fontsize</span><span class="o">=</span><span class="n">LABEL_SIZE</span>
+<span class="p">)</span>
+
+<span class="n">fig</span><span class="o">.</span><span class="n">tight_layout</span><span class="p">()</span>
+</pre></div>
+</div>
+<p>(<a class="reference download internal" download="" href="../_downloads/604c78d1f3897f49984fa8dd65e74ed5/kcorrect_examples-8.png"><code class="xref download docutils literal notranslate"><span class="pre">png</span></code></a>)</p>
+<figure class="align-default">
+<a class="plot-directive reference internal image-reference" href="../_images/kcorrect_examples-8.png"><img alt="../_images/kcorrect_examples-8.png" class="plot-directive" src="../_images/kcorrect_examples-8.png" style="width: 720px;" />
+</a>
+</figure>
+</section>
+<section id="hyper-suprime-cam-photometric-corrections">
+<h2>Hyper Suprime-Cam photometric corrections<a class="headerlink" href="#hyper-suprime-cam-photometric-corrections" title="Link to this heading"><span>#</span></a></h2>
+<p>LFKit recognizes the seven Hyper Suprime-Cam (HSC) broadband
+responses: g, r, r2, i, i2, z, and y.</p>
+<p>The HSC responses are distinct from the Subaru Suprime-Cam responses.
+In particular, the r2 and i2 filters must not be treated as aliases
+for the original r and i filters.</p>
+<p>The official response curves are available from the
+<a class="reference external" href="https://hsc-release.mtk.nao.ac.jp/">HSC data release website</a>.</p>
+<p>The response curves must be supplied locally in the kcorrect response
+format. The <code class="docutils literal notranslate"><span class="pre">write_kcorrect_response</span></code> function can be used to convert
+wavelength and throughput arrays to this format.</p>
+<p>The example below assumes that the converted response files are stored
+in <code class="docutils literal notranslate"><span class="pre">~/.local/share/lfkit/responses</span></code> with names such as
+<code class="docutils literal notranslate"><span class="pre">subaru_hsc_g.dat</span></code> and <code class="docutils literal notranslate"><span class="pre">subaru_hsc_i2.dat</span></code>.</p>
+<p>This example is not executed during the documentation build because
+it requires externally supplied response files.</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">pathlib</span><span class="w"> </span><span class="kn">import</span> <span class="n">Path</span>
+
+<span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">matplotlib.pyplot</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">plt</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">cmasher</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">cmr</span>
+
+<span class="kn">from</span><span class="w"> </span><span class="nn">lfkit.corrections</span><span class="w"> </span><span class="kn">import</span> <span class="p">(</span>
+    <span class="n">make_kcorrect_correction</span><span class="p">,</span>
+    <span class="n">resolve_response_name</span><span class="p">,</span>
+<span class="p">)</span>
+
+<span class="n">response_dir</span> <span class="o">=</span> <span class="n">Path</span><span class="o">.</span><span class="n">home</span><span class="p">()</span> <span class="o">/</span> <span class="s2">".local/share/lfkit/responses"</span>
+
+<span class="n">redshift</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">linspace</span><span class="p">(</span><span class="mf">0.0</span><span class="p">,</span> <span class="mf">2.0</span><span class="p">,</span> <span class="mi">400</span><span class="p">)</span>
+<span class="n">bands</span> <span class="o">=</span> <span class="p">[</span><span class="s2">"g"</span><span class="p">,</span> <span class="s2">"r"</span><span class="p">,</span> <span class="s2">"r2"</span><span class="p">,</span> <span class="s2">"i"</span><span class="p">,</span> <span class="s2">"i2"</span><span class="p">,</span> <span class="s2">"z"</span><span class="p">,</span> <span class="s2">"y"</span><span class="p">]</span>
+
+<span class="n">colors</span> <span class="o">=</span> <span class="n">cmr</span><span class="o">.</span><span class="n">take_cmap_colors</span><span class="p">(</span>
+    <span class="s2">"cmr.guppy"</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="n">bands</span><span class="p">),</span> <span class="n">cmap_range</span><span class="o">=</span><span class="p">(</span><span class="mf">0.0</span><span class="p">,</span> <span class="mf">1.0</span><span class="p">)</span>
+<span class="p">)</span>
+
+<span class="n">fig</span><span class="p">,</span> <span class="n">ax</span> <span class="o">=</span> <span class="n">plt</span><span class="o">.</span><span class="n">subplots</span><span class="p">(</span><span class="n">figsize</span><span class="o">=</span><span class="p">(</span><span class="mf">8.0</span><span class="p">,</span> <span class="mf">5.5</span><span class="p">))</span>
+
+<span class="k">for</span> <span class="n">band</span><span class="p">,</span> <span class="n">color</span> <span class="ow">in</span> <span class="nb">zip</span><span class="p">(</span><span class="n">bands</span><span class="p">,</span> <span class="n">colors</span><span class="p">):</span>
+    <span class="n">response</span> <span class="o">=</span> <span class="n">resolve_response_name</span><span class="p">(</span>
+        <span class="n">filterset</span><span class="o">=</span><span class="s2">"hsc"</span><span class="p">,</span>
+        <span class="n">band</span><span class="o">=</span><span class="n">band</span><span class="p">,</span>
+    <span class="p">)</span>
+
+    <span class="n">correction</span> <span class="o">=</span> <span class="n">make_kcorrect_correction</span><span class="p">(</span>
+        <span class="n">z_grid</span><span class="o">=</span><span class="n">redshift</span><span class="p">,</span>
+        <span class="n">response_out</span><span class="o">=</span><span class="n">response</span><span class="p">,</span>
+        <span class="n">color</span><span class="o">=</span><span class="p">(</span><span class="s2">"subaru_hsc_g"</span><span class="p">,</span> <span class="s2">"subaru_hsc_r2"</span><span class="p">),</span>
+        <span class="n">color_value</span><span class="o">=</span><span class="mf">0.4</span><span class="p">,</span>
+        <span class="n">response_dir</span><span class="o">=</span><span class="n">response_dir</span><span class="p">,</span>
+        <span class="n">anchor_z0</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
+    <span class="p">)</span>
+
+    <span class="n">ax</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span>
+        <span class="n">redshift</span><span class="p">,</span>
+        <span class="n">correction</span><span class="p">(</span><span class="n">redshift</span><span class="p">),</span>
+        <span class="n">lw</span><span class="o">=</span><span class="mf">2.5</span><span class="p">,</span>
+        <span class="n">color</span><span class="o">=</span><span class="n">color</span><span class="p">,</span>
+        <span class="n">label</span><span class="o">=</span><span class="n">band</span><span class="p">,</span>
+    <span class="p">)</span>
+
+<span class="n">ax</span><span class="o">.</span><span class="n">set_xlabel</span><span class="p">(</span><span class="s2">"Redshift $z$"</span><span class="p">,</span> <span class="n">fontsize</span><span class="o">=</span><span class="mi">15</span><span class="p">)</span>
+<span class="n">ax</span><span class="o">.</span><span class="n">set_ylabel</span><span class="p">(</span><span class="s2">"k-correction [mag]"</span><span class="p">,</span> <span class="n">fontsize</span><span class="o">=</span><span class="mi">15</span><span class="p">)</span>
+<span class="n">ax</span><span class="o">.</span><span class="n">set_title</span><span class="p">(</span><span class="s2">"HSC photometric corrections"</span><span class="p">,</span> <span class="n">fontsize</span><span class="o">=</span><span class="mi">17</span><span class="p">)</span>
+<span class="n">ax</span><span class="o">.</span><span class="n">tick_params</span><span class="p">(</span><span class="n">axis</span><span class="o">=</span><span class="s2">"both"</span><span class="p">,</span> <span class="n">labelsize</span><span class="o">=</span><span class="mi">13</span><span class="p">)</span>
+<span class="n">ax</span><span class="o">.</span><span class="n">legend</span><span class="p">(</span><span class="n">frameon</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">fontsize</span><span class="o">=</span><span class="mi">13</span><span class="p">,</span> <span class="n">ncol</span><span class="o">=</span><span class="mi">2</span><span class="p">)</span>
+
+<span class="n">fig</span><span class="o">.</span><span class="n">tight_layout</span><span class="p">()</span>
+<span class="n">plt</span><span class="o">.</span><span class="n">show</span><span class="p">()</span>
 </pre></div>
 </div>
 </section>
@@ -795,12 +1000,12 @@ your choice, then point LFKit/kcorrect at that directory via <code class="docuti
       <footer>
         
         <div class="related-pages">
-          <a class="next-page" href="poggianti_examples.html">
+          <a class="next-page" href="kcorrect_grids.html">
               <div class="page-info">
                 <div class="context">
                   <span>Next</span>
                 </div>
-                <div class="title">Poggianti (1997) examples</div>
+                <div class="title"> k-correction grids</div>
               </div>
               <svg class="furo-related-icon"><use href="#svg-arrow-right"></use></svg>
             </a>
@@ -870,15 +1075,17 @@ your choice, then point LFKit/kcorrect at that directory via <code class="docuti
         <div class="toc-tree-container">
           <div class="toc-tree">
             <ul>
-<li><a class="reference internal" href="#">kcorrect examples</a><ul>
+<li><a class="reference internal" href="#"> kcorrect examples</a><ul>
 <li><a class="reference internal" href="#basic-kcorrect-k-z-from-a-rest-frame-color">Basic kcorrect k(z) from a rest-frame color</a></li>
 <li><a class="reference internal" href="#red-vs-blue-vary-the-anchor-color-constraint">Red vs blue: vary the anchor color constraint</a></li>
 <li><a class="reference internal" href="#output-band-choice-compute-k-z-in-different-bands">Output band choice: compute k(z) in different bands</a></li>
 <li><a class="reference internal" href="#different-color-definitions-g-r-vs-r-i">Different color definitions: (g-r) vs (r-i)</a></li>
-<li><a class="reference internal" href="#cross-survey-example-sdss-vs-decam-vs-hsc">Cross-survey example: SDSS vs DECam vs HSC</a></li>
+<li><a class="reference internal" href="#cross-survey-example-sdss-vs-decam-vs-suprime-cam">Cross-survey example: SDSS vs DECam vs Suprime-Cam</a></li>
 <li><a class="reference internal" href="#listing-available-kcorrect-responses">Listing available kcorrect responses</a></li>
 <li><a class="reference internal" href="#inspecting-metadata">Inspecting metadata</a></li>
 <li><a class="reference internal" href="#registering-a-custom-response-curve">Registering a custom response curve</a></li>
+<li><a class="reference internal" href="#band-shifted-k-corrections">Band-shifted k-corrections</a></li>
+<li><a class="reference internal" href="#hyper-suprime-cam-photometric-corrections">Hyper Suprime-Cam photometric corrections</a></li>
 </ul>
 </li>
 </ul>

@@ -3,7 +3,7 @@
   <head><meta charset="utf-8">
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <meta name="color-scheme" content="light dark"><meta name="viewport" content="width=device-width, initial-scale=1" />
-<link rel="index" title="Index" href="../genindex.html"><link rel="search" title="Search" href="../search.html"><link rel="next" title="API reference" href="../api/index.html"><link rel="prev" title="kcorrect examples" href="kcorrect_examples.html">
+<link rel="index" title="Index" href="../genindex.html"><link rel="search" title="Search" href="../search.html"><link rel="next" title="API reference" href="../api/index.html"><link rel="prev" title="k-correction grids" href="kcorrect_grids.html">
         <link rel="canonical" href="https://cosmology-kit.github.io/lfkit/examples/poggianti_examples.html">
         <link rel="prefetch" href="../_static/logos/lfkit_logo-icon.png" as="image">
         <link rel="prefetch" href="../_static/logos/lfkit_logo-icon.png" as="image">
@@ -219,6 +219,9 @@
   <ul class="current">
 <li class="toctree-l1"><a class="reference internal" href="../installation.html"> Installation</a></li>
 <li class="toctree-l1 has-children"><a class="reference internal" href="../about/index.html"> About LFKit</a><input aria-label="Toggle navigation of  About LFKit" class="toctree-checkbox" id="toctree-checkbox-1" name="toctree-checkbox-1" role="switch" type="checkbox"/><label for="toctree-checkbox-1"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l2"><a class="reference internal" href="../about/luminosity_functions_overview.html"> Luminosity function theory</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../about/conditional_lf_overview.html"> Conditional luminosity functions</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../about/population_statistics_overview.html"> Population statistics and selection</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../about/corrections_overview.html"> Photometric Corrections</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../about/photometry_overview.html"> Photometry Overview</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../about/cosmology_overview.html"> Cosmology</a></li>
@@ -229,19 +232,24 @@
 <li class="toctree-l2 has-children"><a class="reference internal" href="lf_models/index.html"> Luminosity function models</a><input aria-label="Toggle navigation of  Luminosity function models" class="toctree-checkbox" id="toctree-checkbox-3" name="toctree-checkbox-3" role="switch" type="checkbox"/><label for="toctree-checkbox-3"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
 <li class="toctree-l3"><a class="reference internal" href="lf_models/model_registry.html"> Available luminosity function models</a></li>
 <li class="toctree-l3"><a class="reference internal" href="lf_models/schechter_models.html"> Schechter family models</a></li>
+<li class="toctree-l3"><a class="reference internal" href="lf_models/saunders_models.html"> Saunders family models</a></li>
+<li class="toctree-l3"><a class="reference internal" href="lf_models/non_parametric_models.html"> Non-parametric luminosity functions</a></li>
 <li class="toctree-l3"><a class="reference internal" href="lf_models/gaussian_models.html"> Gaussian-like models</a></li>
 <li class="toctree-l3"><a class="reference internal" href="lf_models/power_law_models.html"> Power-law models</a></li>
 <li class="toctree-l3"><a class="reference internal" href="lf_models/composite_models.html"> Composite models</a></li>
 </ul>
 </li>
+<li class="toctree-l2"><a class="reference internal" href="parameter_evolution.html"> Parameter evolution</a></li>
 <li class="toctree-l2"><a class="reference internal" href="conditional_luminosity_function.html"> Conditional luminosity functions</a></li>
 <li class="toctree-l2"><a class="reference internal" href="magnitude_integrals.html"> Magnitude integrals</a></li>
 <li class="toctree-l2"><a class="reference internal" href="magnitudes_and_luminosities.html"> Magnitudes and luminosities</a></li>
+<li class="toctree-l2"><a class="reference internal" href="cosmology.html"> Cosmology</a></li>
 <li class="toctree-l2"><a class="reference internal" href="redshift_density.html"> LF-weighted redshift density</a></li>
 <li class="toctree-l2"><a class="reference internal" href="fractions.html"> Luminosity function fractions</a></li>
 <li class="toctree-l2"><a class="reference internal" href="catalog_completeness.html"> Catalog completeness</a></li>
-<li class="toctree-l2"><a class="reference internal" href="kcorrect_examples.html">kcorrect examples</a></li>
-<li class="toctree-l2 current current-page"><a class="current reference internal" href="#">Poggianti (1997) examples</a></li>
+<li class="toctree-l2"><a class="reference internal" href="kcorrect_examples.html"> kcorrect examples</a></li>
+<li class="toctree-l2"><a class="reference internal" href="kcorrect_grids.html"> k-correction grids</a></li>
+<li class="toctree-l2 current current-page"><a class="current reference internal" href="#"> Poggianti (1997) examples</a></li>
 </ul>
 </li>
 <li class="toctree-l1 has-children"><a class="reference internal" href="../api/index.html">API reference</a><input aria-label="Toggle navigation of API reference" class="toctree-checkbox" id="toctree-checkbox-4" name="toctree-checkbox-4" role="switch" type="checkbox"/><label for="toctree-checkbox-4"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
@@ -270,8 +278,8 @@
 <li class="toctree-l4"><a class="reference internal" href="../api/generated/lfkit.lf.fractions.html">lfkit.lf.fractions</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../api/generated/lfkit.lf.integrals.html">lfkit.lf.integrals</a></li>
 <li class="toctree-l4 has-children"><a class="reference internal" href="../api/generated/lfkit.lf.models.html">lfkit.lf.models</a><input aria-label="Toggle navigation of lfkit.lf.models" class="toctree-checkbox" id="toctree-checkbox-9" name="toctree-checkbox-9" role="switch" type="checkbox"/><label for="toctree-checkbox-9"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l5"><a class="reference internal" href="../api/generated/lfkit.lf.models.cacciato.html">lfkit.lf.models.cacciato</a></li>
 <li class="toctree-l5"><a class="reference internal" href="../api/generated/lfkit.lf.models.composite.html">lfkit.lf.models.composite</a></li>
-<li class="toctree-l5"><a class="reference internal" href="../api/generated/lfkit.lf.models.gamma.html">lfkit.lf.models.gamma</a></li>
 <li class="toctree-l5"><a class="reference internal" href="../api/generated/lfkit.lf.models.gaussian.html">lfkit.lf.models.gaussian</a></li>
 <li class="toctree-l5"><a class="reference internal" href="../api/generated/lfkit.lf.models.modifiers.html">lfkit.lf.models.modifiers</a></li>
 <li class="toctree-l5"><a class="reference internal" href="../api/generated/lfkit.lf.models.non_parametric.html">lfkit.lf.models.non_parametric</a></li>
@@ -310,6 +318,7 @@
 </li>
 </ul>
 </li>
+<li class="toctree-l1"><a class="reference internal" href="../references.html"> References</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../citation.html"> Citation</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../contributing.html"> Contributing</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../license.html"> License</a></li>
@@ -355,10 +364,10 @@
           </label>
         </div>
         <article role="main" id="furo-main-content">
-          <section id="poggianti-1997-examples">
-<h1>Poggianti (1997) examples<a class="headerlink" href="#poggianti-1997-examples" title="Link to this heading"><span>#</span></a></h1>
+          <section id="lfkitlogo-poggianti-1997-examples">
+<h1><a class="reference internal" href="../_images/lfkit_logo-icon.png"><img alt="LFKit logo" src="../_images/lfkit_logo-icon.png" style="width: 50px;" /></a> Poggianti (1997) examples<a class="headerlink" href="#lfkitlogo-poggianti-1997-examples" title="Link to this heading"><span>#</span></a></h1>
 <p>This page provides basic, executable examples showing how to use
-<code class="xref py py-func docutils literal notranslate"><span class="pre">make_poggianti_corrections()</span></code> to compute <strong>k-corrections</strong> <span class="math notranslate nohighlight">\(k(z)\)</span>,
+<code class="docutils literal notranslate"><span class="pre">make_poggianti_corrections</span></code> to compute <strong>k-corrections</strong> <span class="math notranslate nohighlight">\(k(z)\)</span>,
 <strong>e-corrections</strong> <span class="math notranslate nohighlight">\(e(z)\)</span>, and their sum <span class="math notranslate nohighlight">\(k(z)+e(z)\)</span> using the
 <strong>Poggianti (1997) backend</strong>.</p>
 <p>Plotting examples below are executable via <code class="docutils literal notranslate"><span class="pre">..</span> <span class="pre">plot::</span></code>.</p>
@@ -370,15 +379,20 @@ galaxy type.</p>
 <span class="kn">import</span><span class="w"> </span><span class="nn">matplotlib.pyplot</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">plt</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">cmasher</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">cmr</span>
 
-<span class="kn">from</span><span class="w"> </span><span class="nn">lfkit.corrections</span><span class="w"> </span><span class="kn">import</span> <span class="n">make_poggianti_corrections</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">lfkit.corrections</span><span class="w"> </span><span class="kn">import</span> <span class="p">(</span>
+    <span class="n">evaluate_e_correction</span><span class="p">,</span>
+    <span class="n">evaluate_k_correction</span><span class="p">,</span>
+    <span class="n">evaluate_ke_correction</span><span class="p">,</span>
+    <span class="n">make_poggianti_corrections</span><span class="p">,</span>
+<span class="p">)</span>
 
 <span class="c1"># Build Poggianti correction callables</span>
 <span class="n">k_func</span><span class="p">,</span> <span class="n">e_func</span> <span class="o">=</span> <span class="n">make_poggianti_corrections</span><span class="p">(</span><span class="n">band</span><span class="o">=</span><span class="s2">"V"</span><span class="p">,</span> <span class="n">gal_type</span><span class="o">=</span><span class="s2">"E"</span><span class="p">)</span>
 
 <span class="n">z</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">linspace</span><span class="p">(</span><span class="mf">0.0</span><span class="p">,</span> <span class="mf">1.5</span><span class="p">,</span> <span class="mi">300</span><span class="p">)</span>
-<span class="n">k</span>  <span class="o">=</span> <span class="n">k_func</span><span class="p">(</span><span class="n">z</span><span class="p">)</span>
-<span class="n">e</span>  <span class="o">=</span> <span class="n">e_func</span><span class="p">(</span><span class="n">z</span><span class="p">)</span>
-<span class="n">ke</span> <span class="o">=</span> <span class="n">k</span> <span class="o">+</span> <span class="n">e</span>
+<span class="n">k</span> <span class="o">=</span> <span class="n">evaluate_k_correction</span><span class="p">(</span><span class="n">z</span><span class="p">,</span> <span class="n">k_func</span><span class="p">)</span>
+<span class="n">e</span> <span class="o">=</span> <span class="n">evaluate_e_correction</span><span class="p">(</span><span class="n">z</span><span class="p">,</span> <span class="n">e_func</span><span class="p">)</span>
+<span class="n">ke</span> <span class="o">=</span> <span class="n">evaluate_ke_correction</span><span class="p">(</span><span class="n">z</span><span class="p">,</span> <span class="n">k_func</span><span class="p">,</span> <span class="n">e_func</span><span class="p">)</span>
 
 <span class="n">cmap</span> <span class="o">=</span> <span class="s2">"cmr.guppy"</span>
 <span class="n">c_red</span>    <span class="o">=</span> <span class="n">cmr</span><span class="o">.</span><span class="n">take_cmap_colors</span><span class="p">(</span><span class="n">cmap</span><span class="p">,</span> <span class="mi">3</span><span class="p">,</span> <span class="n">cmap_range</span><span class="o">=</span><span class="p">(</span><span class="mf">0.0</span><span class="p">,</span> <span class="mf">0.2</span><span class="p">))[</span><span class="mi">1</span><span class="p">]</span>
@@ -398,7 +412,7 @@ galaxy type.</p>
 <span class="n">plt</span><span class="o">.</span><span class="n">tight_layout</span><span class="p">()</span>
 </pre></div>
 </div>
-<p>(<a class="reference download internal" download="" href="../_downloads/661b6be555599aa6469e79ffd582284e/poggianti_examples-1.png"><code class="xref download docutils literal notranslate"><span class="pre">png</span></code></a>)</p>
+<p>(<a class="reference download internal" download="" href="../_downloads/a4128a911f8bc7fa70cf4bb7b4da9e90/poggianti_examples-1.png"><code class="xref download docutils literal notranslate"><span class="pre">png</span></code></a>)</p>
 <figure class="align-default">
 <a class="plot-directive reference internal image-reference" href="../_images/poggianti_examples-1.png"><img alt="../_images/poggianti_examples-1.png" class="plot-directive" src="../_images/poggianti_examples-1.png" style="width: 520px;" />
 </a>
@@ -436,7 +450,7 @@ galaxy type.</p>
 <span class="n">plt</span><span class="o">.</span><span class="n">tight_layout</span><span class="p">()</span>
 </pre></div>
 </div>
-<p>(<a class="reference download internal" download="" href="../_downloads/bc95c3feadf646c8433441c04e5d357c/poggianti_examples-2.png"><code class="xref download docutils literal notranslate"><span class="pre">png</span></code></a>)</p>
+<p>(<a class="reference download internal" download="" href="../_downloads/12a8878a678d3c262141b9244455392c/poggianti_examples-2.png"><code class="xref download docutils literal notranslate"><span class="pre">png</span></code></a>)</p>
 <figure class="align-default">
 <a class="plot-directive reference internal image-reference" href="../_images/poggianti_examples-2.png"><img alt="../_images/poggianti_examples-2.png" class="plot-directive" src="../_images/poggianti_examples-2.png" style="width: 520px;" />
 </a>
@@ -472,7 +486,7 @@ galaxy type.</p>
 <span class="n">plt</span><span class="o">.</span><span class="n">tight_layout</span><span class="p">()</span>
 </pre></div>
 </div>
-<p>(<a class="reference download internal" download="" href="../_downloads/40aca481db72298eee210bd3de7be956/poggianti_examples-3.png"><code class="xref download docutils literal notranslate"><span class="pre">png</span></code></a>)</p>
+<p>(<a class="reference download internal" download="" href="../_downloads/5cae257c7f581a948d77ace68dd322d1/poggianti_examples-3.png"><code class="xref download docutils literal notranslate"><span class="pre">png</span></code></a>)</p>
 <figure class="align-default">
 <a class="plot-directive reference internal image-reference" href="../_images/poggianti_examples-3.png"><img alt="../_images/poggianti_examples-3.png" class="plot-directive" src="../_images/poggianti_examples-3.png" style="width: 620px;" />
 </a>
@@ -528,7 +542,7 @@ for the same nominal output band.</p>
 <span class="n">plt</span><span class="o">.</span><span class="n">tight_layout</span><span class="p">()</span>
 </pre></div>
 </div>
-<p>(<a class="reference download internal" download="" href="../_downloads/797b5292a0654e4d95dd4aaac2bd7608/poggianti_examples-4.png"><code class="xref download docutils literal notranslate"><span class="pre">png</span></code></a>)</p>
+<p>(<a class="reference download internal" download="" href="../_downloads/9fc137acb22f35ecd17f4e95ffc711b9/poggianti_examples-4.png"><code class="xref download docutils literal notranslate"><span class="pre">png</span></code></a>)</p>
 <figure class="align-default">
 <a class="plot-directive reference internal image-reference" href="../_images/poggianti_examples-4.png"><img alt="../_images/poggianti_examples-4.png" class="plot-directive" src="../_images/poggianti_examples-4.png" style="width: 620px;" />
 </a>
@@ -542,10 +556,197 @@ directly from the Poggianti backend.</p>
 
 <span class="n">z_k</span><span class="p">,</span> <span class="n">kcorr</span><span class="p">,</span> <span class="n">z_e</span><span class="p">,</span> <span class="n">ecorr</span> <span class="o">=</span> <span class="n">load_poggianti1997_tables</span><span class="p">(</span><span class="n">band</span><span class="o">=</span><span class="s2">"V"</span><span class="p">,</span> <span class="n">sed</span><span class="o">=</span><span class="s2">"E"</span><span class="p">)</span>
 
-<span class="nb">print</span><span class="p">(</span><span class="s2">"K table:"</span><span class="p">,</span> <span class="n">z_k</span><span class="p">[:</span><span class="mi">5</span><span class="p">],</span> <span class="n">kcorr</span><span class="p">[:</span><span class="mi">5</span><span class="p">])</span>
-<span class="nb">print</span><span class="p">(</span><span class="s2">"E table:"</span><span class="p">,</span> <span class="n">z_e</span><span class="p">[:</span><span class="mi">5</span><span class="p">],</span> <span class="n">ecorr</span><span class="p">[:</span><span class="mi">5</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"k table:"</span><span class="p">,</span> <span class="n">z_k</span><span class="p">[:</span><span class="mi">5</span><span class="p">],</span> <span class="n">kcorr</span><span class="p">[:</span><span class="mi">5</span><span class="p">])</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"e table:"</span><span class="p">,</span> <span class="n">z_e</span><span class="p">[:</span><span class="mi">5</span><span class="p">],</span> <span class="n">ecorr</span><span class="p">[:</span><span class="mi">5</span><span class="p">])</span>
 </pre></div>
 </div>
+</section>
+<section id="cosmology-dependent-evolution-corrections">
+<h2>Cosmology-dependent evolution corrections<a class="headerlink" href="#cosmology-dependent-evolution-corrections" title="Link to this heading"><span>#</span></a></h2>
+<p>The original Poggianti evolution corrections were computed using
+a particular background cosmology.</p>
+<p>LFKit can remap the evolution corrections to a different cosmology
+by matching lookback times between the original and target cosmologies.</p>
+<p>This example compares the original evolution corrections with those
+remapped to the Planck18 and WMAP9 cosmologies.</p>
+<p>The galaxy population model and photometric band are held fixed.</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">matplotlib.pyplot</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">plt</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">cmasher</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">cmr</span>
+
+<span class="kn">from</span><span class="w"> </span><span class="nn">astropy.cosmology</span><span class="w"> </span><span class="kn">import</span> <span class="n">Planck18</span><span class="p">,</span> <span class="n">WMAP9</span>
+
+<span class="kn">from</span><span class="w"> </span><span class="nn">lfkit.corrections</span><span class="w"> </span><span class="kn">import</span> <span class="p">(</span>
+    <span class="n">evaluate_e_correction</span><span class="p">,</span>
+    <span class="n">make_poggianti_corrections</span><span class="p">,</span>
+<span class="p">)</span>
+
+<span class="n">LABEL_SIZE</span> <span class="o">=</span> <span class="mi">15</span>
+<span class="n">TICK_SIZE</span> <span class="o">=</span> <span class="mi">13</span>
+<span class="n">TITLE_SIZE</span> <span class="o">=</span> <span class="mi">17</span>
+<span class="n">LEGEND_SIZE</span> <span class="o">=</span> <span class="mi">13</span>
+
+<span class="n">redshift</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">linspace</span><span class="p">(</span><span class="mf">0.0</span><span class="p">,</span> <span class="mf">1.5</span><span class="p">,</span> <span class="mi">300</span><span class="p">)</span>
+
+<span class="n">cosmologies</span> <span class="o">=</span> <span class="p">{</span>
+    <span class="s2">"Original Poggianti"</span><span class="p">:</span> <span class="kc">None</span><span class="p">,</span>
+    <span class="s2">"Planck18"</span><span class="p">:</span> <span class="n">Planck18</span><span class="p">,</span>
+    <span class="s2">"WMAP9"</span><span class="p">:</span> <span class="n">WMAP9</span><span class="p">,</span>
+<span class="p">}</span>
+
+<span class="n">colors</span> <span class="o">=</span> <span class="n">cmr</span><span class="o">.</span><span class="n">take_cmap_colors</span><span class="p">(</span>
+    <span class="s2">"cmr.guppy"</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="n">cosmologies</span><span class="p">),</span> <span class="n">cmap_range</span><span class="o">=</span><span class="p">(</span><span class="mf">0.0</span><span class="p">,</span> <span class="mf">1.0</span><span class="p">)</span>
+<span class="p">)</span>
+
+<span class="n">fig</span><span class="p">,</span> <span class="n">axes</span> <span class="o">=</span> <span class="n">plt</span><span class="o">.</span><span class="n">subplots</span><span class="p">(</span>
+    <span class="mi">2</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span>
+    <span class="n">figsize</span><span class="o">=</span><span class="p">(</span><span class="mf">8.0</span><span class="p">,</span> <span class="mf">7.0</span><span class="p">),</span>
+    <span class="n">sharex</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
+    <span class="n">gridspec_kw</span><span class="o">=</span><span class="p">{</span><span class="s2">"height_ratios"</span><span class="p">:</span> <span class="p">[</span><span class="mi">2</span><span class="p">,</span> <span class="mi">1</span><span class="p">]},</span>
+<span class="p">)</span>
+
+<span class="n">_</span><span class="p">,</span> <span class="n">e_original</span> <span class="o">=</span> <span class="n">make_poggianti_corrections</span><span class="p">(</span>
+    <span class="n">band</span><span class="o">=</span><span class="s2">"V"</span><span class="p">,</span>
+    <span class="n">gal_type</span><span class="o">=</span><span class="s2">"E"</span><span class="p">,</span>
+<span class="p">)</span>
+
+<span class="n">reference</span> <span class="o">=</span> <span class="n">evaluate_e_correction</span><span class="p">(</span><span class="n">redshift</span><span class="p">,</span> <span class="n">e_original</span><span class="p">)</span>
+
+<span class="k">for</span> <span class="p">(</span><span class="n">label</span><span class="p">,</span> <span class="n">cosmo</span><span class="p">),</span> <span class="n">color</span> <span class="ow">in</span> <span class="nb">zip</span><span class="p">(</span><span class="n">cosmologies</span><span class="o">.</span><span class="n">items</span><span class="p">(),</span> <span class="n">colors</span><span class="p">):</span>
+    <span class="n">_</span><span class="p">,</span> <span class="n">e_func</span> <span class="o">=</span> <span class="n">make_poggianti_corrections</span><span class="p">(</span>
+        <span class="n">band</span><span class="o">=</span><span class="s2">"V"</span><span class="p">,</span>
+        <span class="n">gal_type</span><span class="o">=</span><span class="s2">"E"</span><span class="p">,</span>
+        <span class="n">cosmo</span><span class="o">=</span><span class="n">cosmo</span><span class="p">,</span>
+        <span class="n">original_z_for_e</span><span class="o">=</span><span class="n">cosmo</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">,</span>
+    <span class="p">)</span>
+
+    <span class="n">correction</span> <span class="o">=</span> <span class="n">evaluate_e_correction</span><span class="p">(</span><span class="n">redshift</span><span class="p">,</span> <span class="n">e_func</span><span class="p">)</span>
+
+    <span class="n">axes</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span>
+        <span class="n">redshift</span><span class="p">,</span>
+        <span class="n">correction</span><span class="p">,</span>
+        <span class="n">lw</span><span class="o">=</span><span class="mi">3</span><span class="p">,</span>
+        <span class="n">color</span><span class="o">=</span><span class="n">color</span><span class="p">,</span>
+        <span class="n">label</span><span class="o">=</span><span class="n">label</span><span class="p">,</span>
+    <span class="p">)</span>
+
+    <span class="n">axes</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span>
+        <span class="n">redshift</span><span class="p">,</span>
+        <span class="n">correction</span> <span class="o">-</span> <span class="n">reference</span><span class="p">,</span>
+        <span class="n">lw</span><span class="o">=</span><span class="mi">3</span><span class="p">,</span>
+        <span class="n">color</span><span class="o">=</span><span class="n">color</span><span class="p">,</span>
+    <span class="p">)</span>
+
+<span class="n">axes</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">set_ylabel</span><span class="p">(</span>
+    <span class="sa">r</span><span class="s2">"$e(z)$ [mag]"</span><span class="p">,</span> <span class="n">fontsize</span><span class="o">=</span><span class="n">LABEL_SIZE</span>
+<span class="p">)</span>
+<span class="n">axes</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">set_title</span><span class="p">(</span>
+    <span class="s2">"Cosmology-dependent evolution corrections"</span><span class="p">,</span>
+    <span class="n">fontsize</span><span class="o">=</span><span class="n">TITLE_SIZE</span><span class="p">,</span>
+<span class="p">)</span>
+<span class="n">axes</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">legend</span><span class="p">(</span><span class="n">frameon</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">fontsize</span><span class="o">=</span><span class="n">LEGEND_SIZE</span><span class="p">)</span>
+
+<span class="n">axes</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span><span class="o">.</span><span class="n">axhline</span><span class="p">(</span><span class="mf">0.0</span><span class="p">,</span> <span class="n">color</span><span class="o">=</span><span class="s2">"black"</span><span class="p">,</span> <span class="n">ls</span><span class="o">=</span><span class="s2">":"</span><span class="p">,</span> <span class="n">alpha</span><span class="o">=</span><span class="mf">0.5</span><span class="p">)</span>
+<span class="n">axes</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span><span class="o">.</span><span class="n">set_xlabel</span><span class="p">(</span><span class="s2">"Redshift $z$"</span><span class="p">,</span> <span class="n">fontsize</span><span class="o">=</span><span class="n">LABEL_SIZE</span><span class="p">)</span>
+<span class="n">axes</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span><span class="o">.</span><span class="n">set_ylabel</span><span class="p">(</span>
+    <span class="sa">r</span><span class="s2">"$\Delta e(z)$ [mag]"</span><span class="p">,</span> <span class="n">fontsize</span><span class="o">=</span><span class="n">LABEL_SIZE</span>
+<span class="p">)</span>
+
+<span class="k">for</span> <span class="n">ax</span> <span class="ow">in</span> <span class="n">axes</span><span class="p">:</span>
+    <span class="n">ax</span><span class="o">.</span><span class="n">tick_params</span><span class="p">(</span><span class="n">axis</span><span class="o">=</span><span class="s2">"both"</span><span class="p">,</span> <span class="n">labelsize</span><span class="o">=</span><span class="n">TICK_SIZE</span><span class="p">)</span>
+
+<span class="n">fig</span><span class="o">.</span><span class="n">tight_layout</span><span class="p">()</span>
+</pre></div>
+</div>
+<p>(<a class="reference download internal" download="" href="../_downloads/4aaad079408bb3f41ca8212c957bea3d/poggianti_examples-5.png"><code class="xref download docutils literal notranslate"><span class="pre">png</span></code></a>)</p>
+<figure class="align-default">
+<a class="plot-directive reference internal image-reference" href="../_images/poggianti_examples-5.png"><img alt="../_images/poggianti_examples-5.png" class="plot-directive" src="../_images/poggianti_examples-5.png" style="width: 620px;" />
+</a>
+</figure>
+</section>
+<section id="rest-frame-spectral-energy-distributions">
+<h2>Rest-frame spectral energy distributions<a class="headerlink" href="#rest-frame-spectral-energy-distributions" title="Link to this heading"><span>#</span></a></h2>
+<p>The packaged Poggianti data also include rest-frame spectral energy
+distributions.</p>
+<p>The <code class="docutils literal notranslate"><span class="pre">extract_sed_spectrum</span></code> function converts the tabulated wavelengths
+to Angstroms and logarithmic fluxes to linear flux values.</p>
+<p>The following example compares the eight spectral columns available
+in the packaged SED table.</p>
+<p>Each spectrum is normalized by its maximum flux to emphasize differences
+in spectral shape rather than overall normalization.</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">matplotlib.pyplot</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">plt</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">cmasher</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">cmr</span>
+
+<span class="kn">from</span><span class="w"> </span><span class="nn">lfkit.corrections</span><span class="w"> </span><span class="kn">import</span> <span class="p">(</span>
+    <span class="n">POGGIANTI1997_PKG</span><span class="p">,</span>
+    <span class="n">extract_sed_spectrum</span><span class="p">,</span>
+<span class="p">)</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">lfkit.utils</span><span class="w"> </span><span class="kn">import</span> <span class="n">load_packaged_csv</span>
+
+<span class="n">LABEL_SIZE</span> <span class="o">=</span> <span class="mi">15</span>
+<span class="n">TICK_SIZE</span> <span class="o">=</span> <span class="mi">13</span>
+<span class="n">TITLE_SIZE</span> <span class="o">=</span> <span class="mi">17</span>
+<span class="n">LEGEND_SIZE</span> <span class="o">=</span> <span class="mi">12</span>
+
+<span class="n">sed_table</span> <span class="o">=</span> <span class="n">load_packaged_csv</span><span class="p">(</span>
+    <span class="s2">"sed.csv"</span><span class="p">,</span>
+    <span class="n">pkg</span><span class="o">=</span><span class="n">POGGIANTI1997_PKG</span><span class="p">,</span>
+<span class="p">)</span>
+
+<span class="n">columns</span> <span class="o">=</span> <span class="p">[</span>
+    <span class="s2">"logF03"</span><span class="p">,</span>
+    <span class="s2">"logF04"</span><span class="p">,</span>
+    <span class="s2">"logF05"</span><span class="p">,</span>
+    <span class="s2">"logF06"</span><span class="p">,</span>
+    <span class="s2">"logF07"</span><span class="p">,</span>
+    <span class="s2">"logF08"</span><span class="p">,</span>
+    <span class="s2">"logF09"</span><span class="p">,</span>
+    <span class="s2">"logF10"</span><span class="p">,</span>
+<span class="p">]</span>
+
+<span class="n">colors</span> <span class="o">=</span> <span class="n">cmr</span><span class="o">.</span><span class="n">take_cmap_colors</span><span class="p">(</span>
+    <span class="s2">"cmr.guppy"</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="n">columns</span><span class="p">),</span> <span class="n">cmap_range</span><span class="o">=</span><span class="p">(</span><span class="mf">0.0</span><span class="p">,</span> <span class="mf">1.0</span><span class="p">)</span>
+<span class="p">)</span>
+
+<span class="n">fig</span><span class="p">,</span> <span class="n">ax</span> <span class="o">=</span> <span class="n">plt</span><span class="o">.</span><span class="n">subplots</span><span class="p">(</span><span class="n">figsize</span><span class="o">=</span><span class="p">(</span><span class="mf">8.0</span><span class="p">,</span> <span class="mf">5.5</span><span class="p">))</span>
+
+<span class="k">for</span> <span class="n">column</span><span class="p">,</span> <span class="n">color</span> <span class="ow">in</span> <span class="nb">zip</span><span class="p">(</span><span class="n">columns</span><span class="p">,</span> <span class="n">colors</span><span class="p">):</span>
+    <span class="n">wavelength</span><span class="p">,</span> <span class="n">flux</span> <span class="o">=</span> <span class="n">extract_sed_spectrum</span><span class="p">(</span>
+        <span class="n">sed_table</span><span class="p">,</span>
+        <span class="n">column</span><span class="p">,</span>
+    <span class="p">)</span>
+
+    <span class="n">ax</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span>
+        <span class="n">wavelength</span><span class="p">,</span>
+        <span class="n">flux</span> <span class="o">/</span> <span class="n">np</span><span class="o">.</span><span class="n">max</span><span class="p">(</span><span class="n">flux</span><span class="p">),</span>
+        <span class="n">lw</span><span class="o">=</span><span class="mi">2</span><span class="p">,</span>
+        <span class="n">color</span><span class="o">=</span><span class="n">color</span><span class="p">,</span>
+        <span class="n">label</span><span class="o">=</span><span class="n">column</span><span class="p">,</span>
+    <span class="p">)</span>
+
+<span class="n">ax</span><span class="o">.</span><span class="n">set_xscale</span><span class="p">(</span><span class="s2">"log"</span><span class="p">)</span>
+<span class="n">ax</span><span class="o">.</span><span class="n">set_yscale</span><span class="p">(</span><span class="s2">"log"</span><span class="p">)</span>
+<span class="n">ax</span><span class="o">.</span><span class="n">set_xlabel</span><span class="p">(</span>
+    <span class="sa">r</span><span class="s2">"Rest-frame wavelength [$\mathrm{\AA}$]"</span><span class="p">,</span>
+    <span class="n">fontsize</span><span class="o">=</span><span class="n">LABEL_SIZE</span><span class="p">,</span>
+<span class="p">)</span>
+<span class="n">ax</span><span class="o">.</span><span class="n">set_ylabel</span><span class="p">(</span><span class="s2">"Normalized flux"</span><span class="p">,</span> <span class="n">fontsize</span><span class="o">=</span><span class="n">LABEL_SIZE</span><span class="p">)</span>
+<span class="n">ax</span><span class="o">.</span><span class="n">set_title</span><span class="p">(</span>
+    <span class="s2">"Poggianti (1997) spectral energy distributions"</span><span class="p">,</span>
+    <span class="n">fontsize</span><span class="o">=</span><span class="n">TITLE_SIZE</span><span class="p">,</span>
+<span class="p">)</span>
+<span class="n">ax</span><span class="o">.</span><span class="n">tick_params</span><span class="p">(</span><span class="n">axis</span><span class="o">=</span><span class="s2">"both"</span><span class="p">,</span> <span class="n">labelsize</span><span class="o">=</span><span class="n">TICK_SIZE</span><span class="p">)</span>
+<span class="n">ax</span><span class="o">.</span><span class="n">legend</span><span class="p">(</span><span class="n">frameon</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">fontsize</span><span class="o">=</span><span class="n">LEGEND_SIZE</span><span class="p">,</span> <span class="n">ncol</span><span class="o">=</span><span class="mi">2</span><span class="p">)</span>
+
+<span class="n">fig</span><span class="o">.</span><span class="n">tight_layout</span><span class="p">()</span>
+</pre></div>
+</div>
+<p>(<a class="reference download internal" download="" href="../_downloads/214229c953d684a21a0dec80f1f62020/poggianti_examples-6.png"><code class="xref download docutils literal notranslate"><span class="pre">png</span></code></a>)</p>
+<figure class="align-default">
+<a class="plot-directive reference internal image-reference" href="../_images/poggianti_examples-6.png"><img alt="../_images/poggianti_examples-6.png" class="plot-directive" src="../_images/poggianti_examples-6.png" style="width: 620px;" />
+</a>
+</figure>
 </section>
 </section>
 
@@ -563,14 +764,14 @@ directly from the Poggianti backend.</p>
               </div>
               <svg class="furo-related-icon"><use href="#svg-arrow-right"></use></svg>
             </a>
-          <a class="prev-page" href="kcorrect_examples.html">
+          <a class="prev-page" href="kcorrect_grids.html">
               <svg class="furo-related-icon"><use href="#svg-arrow-right"></use></svg>
               <div class="page-info">
                 <div class="context">
                   <span>Previous</span>
                 </div>
                 
-                <div class="title">kcorrect examples</div>
+                <div class="title"> k-correction grids</div>
                 
               </div>
             </a>
@@ -629,12 +830,14 @@ directly from the Poggianti backend.</p>
         <div class="toc-tree-container">
           <div class="toc-tree">
             <ul>
-<li><a class="reference internal" href="#">Poggianti (1997) examples</a><ul>
+<li><a class="reference internal" href="#"> Poggianti (1997) examples</a><ul>
 <li><a class="reference internal" href="#basic-poggianti-k-z-e-z-and-k-z-e-z">Basic Poggianti k(z), e(z), and k(z)+e(z)</a></li>
 <li><a class="reference internal" href="#galaxy-type-dependence-e-vs-sc">Galaxy type dependence: E vs Sc</a></li>
 <li><a class="reference internal" href="#band-dependence-b-v-r-i">Band dependence: B, V, R, I</a></li>
 <li><a class="reference internal" href="#compare-poggianti-vs-kcorrect-in-a-shared-band">Compare Poggianti vs kcorrect in a shared band</a></li>
 <li><a class="reference internal" href="#loading-the-raw-poggianti-tables-advanced">Loading the raw Poggianti tables (advanced)</a></li>
+<li><a class="reference internal" href="#cosmology-dependent-evolution-corrections">Cosmology-dependent evolution corrections</a></li>
+<li><a class="reference internal" href="#rest-frame-spectral-energy-distributions">Rest-frame spectral energy distributions</a></li>
 </ul>
 </li>
 </ul>

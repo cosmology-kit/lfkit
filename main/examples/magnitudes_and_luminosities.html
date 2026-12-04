@@ -3,7 +3,7 @@
   <head><meta charset="utf-8">
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <meta name="color-scheme" content="light dark"><meta name="viewport" content="width=device-width, initial-scale=1" />
-<link rel="index" title="Index" href="../genindex.html"><link rel="search" title="Search" href="../search.html"><link rel="next" title="LF-weighted redshift density" href="redshift_density.html"><link rel="prev" title="Magnitude integrals" href="magnitude_integrals.html">
+<link rel="index" title="Index" href="../genindex.html"><link rel="search" title="Search" href="../search.html"><link rel="next" title="Cosmology" href="cosmology.html"><link rel="prev" title="Magnitude integrals" href="magnitude_integrals.html">
         <link rel="canonical" href="https://cosmology-kit.github.io/lfkit/examples/magnitudes_and_luminosities.html">
         <link rel="prefetch" href="../_static/logos/lfkit_logo-icon.png" as="image">
         <link rel="prefetch" href="../_static/logos/lfkit_logo-icon.png" as="image">
@@ -219,6 +219,9 @@
   <ul class="current">
 <li class="toctree-l1"><a class="reference internal" href="../installation.html"> Installation</a></li>
 <li class="toctree-l1 has-children"><a class="reference internal" href="../about/index.html"> About LFKit</a><input aria-label="Toggle navigation of  About LFKit" class="toctree-checkbox" id="toctree-checkbox-1" name="toctree-checkbox-1" role="switch" type="checkbox"/><label for="toctree-checkbox-1"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l2"><a class="reference internal" href="../about/luminosity_functions_overview.html"> Luminosity function theory</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../about/conditional_lf_overview.html"> Conditional luminosity functions</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../about/population_statistics_overview.html"> Population statistics and selection</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../about/corrections_overview.html"> Photometric Corrections</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../about/photometry_overview.html"> Photometry Overview</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../about/cosmology_overview.html"> Cosmology</a></li>
@@ -229,19 +232,24 @@
 <li class="toctree-l2 has-children"><a class="reference internal" href="lf_models/index.html"> Luminosity function models</a><input aria-label="Toggle navigation of  Luminosity function models" class="toctree-checkbox" id="toctree-checkbox-3" name="toctree-checkbox-3" role="switch" type="checkbox"/><label for="toctree-checkbox-3"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
 <li class="toctree-l3"><a class="reference internal" href="lf_models/model_registry.html"> Available luminosity function models</a></li>
 <li class="toctree-l3"><a class="reference internal" href="lf_models/schechter_models.html"> Schechter family models</a></li>
+<li class="toctree-l3"><a class="reference internal" href="lf_models/saunders_models.html"> Saunders family models</a></li>
+<li class="toctree-l3"><a class="reference internal" href="lf_models/non_parametric_models.html"> Non-parametric luminosity functions</a></li>
 <li class="toctree-l3"><a class="reference internal" href="lf_models/gaussian_models.html"> Gaussian-like models</a></li>
 <li class="toctree-l3"><a class="reference internal" href="lf_models/power_law_models.html"> Power-law models</a></li>
 <li class="toctree-l3"><a class="reference internal" href="lf_models/composite_models.html"> Composite models</a></li>
 </ul>
 </li>
+<li class="toctree-l2"><a class="reference internal" href="parameter_evolution.html"> Parameter evolution</a></li>
 <li class="toctree-l2"><a class="reference internal" href="conditional_luminosity_function.html"> Conditional luminosity functions</a></li>
 <li class="toctree-l2"><a class="reference internal" href="magnitude_integrals.html"> Magnitude integrals</a></li>
 <li class="toctree-l2 current current-page"><a class="current reference internal" href="#"> Magnitudes and luminosities</a></li>
+<li class="toctree-l2"><a class="reference internal" href="cosmology.html"> Cosmology</a></li>
 <li class="toctree-l2"><a class="reference internal" href="redshift_density.html"> LF-weighted redshift density</a></li>
 <li class="toctree-l2"><a class="reference internal" href="fractions.html"> Luminosity function fractions</a></li>
 <li class="toctree-l2"><a class="reference internal" href="catalog_completeness.html"> Catalog completeness</a></li>
-<li class="toctree-l2"><a class="reference internal" href="kcorrect_examples.html">kcorrect examples</a></li>
-<li class="toctree-l2"><a class="reference internal" href="poggianti_examples.html">Poggianti (1997) examples</a></li>
+<li class="toctree-l2"><a class="reference internal" href="kcorrect_examples.html"> kcorrect examples</a></li>
+<li class="toctree-l2"><a class="reference internal" href="kcorrect_grids.html"> k-correction grids</a></li>
+<li class="toctree-l2"><a class="reference internal" href="poggianti_examples.html"> Poggianti (1997) examples</a></li>
 </ul>
 </li>
 <li class="toctree-l1 has-children"><a class="reference internal" href="../api/index.html">API reference</a><input aria-label="Toggle navigation of API reference" class="toctree-checkbox" id="toctree-checkbox-4" name="toctree-checkbox-4" role="switch" type="checkbox"/><label for="toctree-checkbox-4"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
@@ -270,8 +278,8 @@
 <li class="toctree-l4"><a class="reference internal" href="../api/generated/lfkit.lf.fractions.html">lfkit.lf.fractions</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../api/generated/lfkit.lf.integrals.html">lfkit.lf.integrals</a></li>
 <li class="toctree-l4 has-children"><a class="reference internal" href="../api/generated/lfkit.lf.models.html">lfkit.lf.models</a><input aria-label="Toggle navigation of lfkit.lf.models" class="toctree-checkbox" id="toctree-checkbox-9" name="toctree-checkbox-9" role="switch" type="checkbox"/><label for="toctree-checkbox-9"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l5"><a class="reference internal" href="../api/generated/lfkit.lf.models.cacciato.html">lfkit.lf.models.cacciato</a></li>
 <li class="toctree-l5"><a class="reference internal" href="../api/generated/lfkit.lf.models.composite.html">lfkit.lf.models.composite</a></li>
-<li class="toctree-l5"><a class="reference internal" href="../api/generated/lfkit.lf.models.gamma.html">lfkit.lf.models.gamma</a></li>
 <li class="toctree-l5"><a class="reference internal" href="../api/generated/lfkit.lf.models.gaussian.html">lfkit.lf.models.gaussian</a></li>
 <li class="toctree-l5"><a class="reference internal" href="../api/generated/lfkit.lf.models.modifiers.html">lfkit.lf.models.modifiers</a></li>
 <li class="toctree-l5"><a class="reference internal" href="../api/generated/lfkit.lf.models.non_parametric.html">lfkit.lf.models.non_parametric</a></li>
@@ -310,6 +318,7 @@
 </li>
 </ul>
 </li>
+<li class="toctree-l1"><a class="reference internal" href="../references.html"> References</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../citation.html"> Citation</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../contributing.html"> Contributing</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../license.html"> License</a></li>
@@ -430,7 +439,7 @@ than an intrinsic absolute magnitude.</p>
 <span class="n">plt</span><span class="o">.</span><span class="n">tight_layout</span><span class="p">()</span>
 </pre></div>
 </div>
-<p>(<a class="reference download internal" download="" href="../_downloads/0d31281ed7404f35c8c93f97dc6766d4/magnitudes_and_luminosities-1.png"><code class="xref download docutils literal notranslate"><span class="pre">png</span></code></a>)</p>
+<p>(<a class="reference download internal" download="" href="../_downloads/1bbd57867f856a393890f85a8312e1e0/magnitudes_and_luminosities-1.png"><code class="xref download docutils literal notranslate"><span class="pre">png</span></code></a>)</p>
 <figure class="align-default">
 <a class="plot-directive reference internal image-reference" href="../_images/magnitudes_and_luminosities-1.png"><img alt="../_images/magnitudes_and_luminosities-1.png" class="plot-directive" src="../_images/magnitudes_and_luminosities-1.png" style="width: 520px;" />
 </a>
@@ -501,7 +510,7 @@ for finite input magnitudes and corrections.</p>
 <span class="n">plt</span><span class="o">.</span><span class="n">tight_layout</span><span class="p">()</span>
 </pre></div>
 </div>
-<p>(<a class="reference download internal" download="" href="../_downloads/f9d40091e6995292f1f7b35339572b7e/magnitudes_and_luminosities-2.png"><code class="xref download docutils literal notranslate"><span class="pre">png</span></code></a>)</p>
+<p>(<a class="reference download internal" download="" href="../_downloads/592afb98b7b887edda3d927b4544f1c7/magnitudes_and_luminosities-2.png"><code class="xref download docutils literal notranslate"><span class="pre">png</span></code></a>)</p>
 <figure class="align-default">
 <a class="plot-directive reference internal image-reference" href="../_images/magnitudes_and_luminosities-2.png"><img alt="../_images/magnitudes_and_luminosities-2.png" class="plot-directive" src="../_images/magnitudes_and_luminosities-2.png" style="width: 520px;" />
 </a>
@@ -518,14 +527,14 @@ increases toward more negative absolute magnitudes.</p>
 <span class="kn">import</span><span class="w"> </span><span class="nn">matplotlib.pyplot</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">plt</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">cmasher</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">cmr</span>
 
-<span class="kn">from</span><span class="w"> </span><span class="nn">lfkit.photometry</span><span class="w"> </span><span class="kn">import</span> <span class="n">luminosity_ratio_from_magnitudes</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">lfkit.photometry</span><span class="w"> </span><span class="kn">import</span> <span class="n">luminosity_ratio</span>
 
 <span class="n">LABEL_SIZE</span> <span class="o">=</span> <span class="mi">15</span>
 <span class="n">TICK_SIZE</span> <span class="o">=</span> <span class="mi">13</span>
 <span class="n">TITLE_SIZE</span> <span class="o">=</span> <span class="mi">17</span>
 
 <span class="n">absolute_mag</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">linspace</span><span class="p">(</span><span class="o">-</span><span class="mf">24.0</span><span class="p">,</span> <span class="o">-</span><span class="mf">16.0</span><span class="p">,</span> <span class="mi">300</span><span class="p">)</span>
-<span class="n">luminosity_ratio</span> <span class="o">=</span> <span class="n">luminosity_ratio_from_magnitudes</span><span class="p">(</span>
+<span class="n">ratio</span> <span class="o">=</span> <span class="n">luminosity_ratio</span><span class="p">(</span>
     <span class="n">absolute_mag</span><span class="p">,</span>
     <span class="o">-</span><span class="mf">20.5</span><span class="p">,</span>
 <span class="p">)</span>
@@ -533,7 +542,7 @@ increases toward more negative absolute magnitudes.</p>
 <span class="n">fig</span><span class="p">,</span> <span class="n">ax</span> <span class="o">=</span> <span class="n">plt</span><span class="o">.</span><span class="n">subplots</span><span class="p">(</span><span class="n">figsize</span><span class="o">=</span><span class="p">(</span><span class="mf">7.0</span><span class="p">,</span> <span class="mf">5.0</span><span class="p">))</span>
 <span class="n">ax</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span>
     <span class="n">absolute_mag</span><span class="p">,</span>
-    <span class="n">luminosity_ratio</span><span class="p">,</span>
+    <span class="n">ratio</span><span class="p">,</span>
     <span class="n">lw</span><span class="o">=</span><span class="mi">3</span><span class="p">,</span>
     <span class="n">color</span><span class="o">=</span><span class="n">cmr</span><span class="o">.</span><span class="n">take_cmap_colors</span><span class="p">(</span><span class="s2">"cmr.guppy"</span><span class="p">,</span> <span class="mi">3</span><span class="p">,</span> <span class="n">cmap_range</span><span class="o">=</span><span class="p">(</span><span class="mf">0.0</span><span class="p">,</span> <span class="mf">0.2</span><span class="p">))[</span><span class="mi">1</span><span class="p">],</span>
 <span class="p">)</span>
@@ -547,7 +556,7 @@ increases toward more negative absolute magnitudes.</p>
 <span class="n">plt</span><span class="o">.</span><span class="n">tight_layout</span><span class="p">()</span>
 </pre></div>
 </div>
-<p>(<a class="reference download internal" download="" href="../_downloads/85a6aca1795b242a8e91c11b66609cf1/magnitudes_and_luminosities-3.png"><code class="xref download docutils literal notranslate"><span class="pre">png</span></code></a>)</p>
+<p>(<a class="reference download internal" download="" href="../_downloads/8d22d6e54c6decd6369e62bc75c3f7ce/magnitudes_and_luminosities-3.png"><code class="xref download docutils literal notranslate"><span class="pre">png</span></code></a>)</p>
 <figure class="align-default">
 <a class="plot-directive reference internal image-reference" href="../_images/magnitudes_and_luminosities-3.png"><img alt="../_images/magnitudes_and_luminosities-3.png" class="plot-directive" src="../_images/magnitudes_and_luminosities-3.png" style="width: 520px;" />
 </a>
@@ -632,6 +641,78 @@ a cosmology object.</p>
 directions. Here, the negative evolution correction represents intrinsic
 brightening relative to the reference epoch.</p>
 </section>
+<section id="cosmology-based-magnitude-conversions">
+<h2>Cosmology-based magnitude conversions<a class="headerlink" href="#cosmology-based-magnitude-conversions" title="Link to this heading"><span>#</span></a></h2>
+<p>When a cosmology and redshift are available, the luminosity distance
+can be computed internally by the magnitude conversion functions.</p>
+<p>The total magnitude correction combines the signed k-correction and
+evolution correction. Both corrections must use the same convention
+in the forward and inverse transformations.</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">astropy.cosmology</span><span class="w"> </span><span class="kn">import</span> <span class="n">Planck18</span>
+
+<span class="kn">from</span><span class="w"> </span><span class="nn">lfkit.cosmology</span><span class="w"> </span><span class="kn">import</span> <span class="n">luminosity_distance_mpc</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">lfkit.photometry</span><span class="w"> </span><span class="kn">import</span> <span class="p">(</span>
+    <span class="n">absolute_magnitude</span><span class="p">,</span>
+    <span class="n">absolute_magnitude_from_luminosity_distance</span><span class="p">,</span>
+    <span class="n">apparent_magnitude</span><span class="p">,</span>
+    <span class="n">total_magnitude_correction</span><span class="p">,</span>
+<span class="p">)</span>
+
+<span class="n">z</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([</span><span class="mf">0.1</span><span class="p">,</span> <span class="mf">0.5</span><span class="p">,</span> <span class="mf">1.0</span><span class="p">])</span>
+<span class="n">apparent_mag</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([</span><span class="mf">20.0</span><span class="p">,</span> <span class="mf">22.0</span><span class="p">,</span> <span class="mf">24.0</span><span class="p">])</span>
+
+<span class="n">k_correction</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([</span><span class="mf">0.1</span><span class="p">,</span> <span class="mf">0.3</span><span class="p">,</span> <span class="mf">0.5</span><span class="p">])</span>
+<span class="n">e_correction</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([</span><span class="o">-</span><span class="mf">0.05</span><span class="p">,</span> <span class="o">-</span><span class="mf">0.1</span><span class="p">,</span> <span class="o">-</span><span class="mf">0.2</span><span class="p">])</span>
+
+<span class="n">correction</span> <span class="o">=</span> <span class="n">total_magnitude_correction</span><span class="p">(</span>
+    <span class="n">k_correction</span><span class="o">=</span><span class="n">k_correction</span><span class="p">,</span>
+    <span class="n">e_correction</span><span class="o">=</span><span class="n">e_correction</span><span class="p">,</span>
+<span class="p">)</span>
+
+<span class="n">absolute_mag</span> <span class="o">=</span> <span class="n">absolute_magnitude</span><span class="p">(</span>
+    <span class="n">Planck18</span><span class="p">,</span>
+    <span class="n">z</span><span class="p">,</span>
+    <span class="n">apparent_mag</span><span class="p">,</span>
+    <span class="n">k_correction</span><span class="o">=</span><span class="n">k_correction</span><span class="p">,</span>
+    <span class="n">e_correction</span><span class="o">=</span><span class="n">e_correction</span><span class="p">,</span>
+<span class="p">)</span>
+
+<span class="n">recovered</span> <span class="o">=</span> <span class="n">apparent_magnitude</span><span class="p">(</span>
+    <span class="n">Planck18</span><span class="p">,</span>
+    <span class="n">z</span><span class="p">,</span>
+    <span class="n">absolute_mag</span><span class="p">,</span>
+    <span class="n">k_correction</span><span class="o">=</span><span class="n">k_correction</span><span class="p">,</span>
+    <span class="n">e_correction</span><span class="o">=</span><span class="n">e_correction</span><span class="p">,</span>
+<span class="p">)</span>
+
+<span class="n">distance</span> <span class="o">=</span> <span class="n">luminosity_distance_mpc</span><span class="p">(</span><span class="n">Planck18</span><span class="p">,</span> <span class="n">z</span><span class="p">)</span>
+
+<span class="n">absolute_mag_from_distance</span> <span class="o">=</span> <span class="p">(</span>
+    <span class="n">absolute_magnitude_from_luminosity_distance</span><span class="p">(</span>
+        <span class="n">apparent_mag</span><span class="p">,</span>
+        <span class="n">distance</span><span class="p">,</span>
+        <span class="n">k_correction</span><span class="o">=</span><span class="n">k_correction</span><span class="p">,</span>
+        <span class="n">e_correction</span><span class="o">=</span><span class="n">e_correction</span><span class="p">,</span>
+    <span class="p">)</span>
+<span class="p">)</span>
+
+<span class="n">np</span><span class="o">.</span><span class="n">testing</span><span class="o">.</span><span class="n">assert_allclose</span><span class="p">(</span>
+    <span class="n">correction</span><span class="p">,</span>
+    <span class="n">k_correction</span> <span class="o">+</span> <span class="n">e_correction</span><span class="p">,</span>
+<span class="p">)</span>
+
+<span class="n">np</span><span class="o">.</span><span class="n">testing</span><span class="o">.</span><span class="n">assert_allclose</span><span class="p">(</span><span class="n">recovered</span><span class="p">,</span> <span class="n">apparent_mag</span><span class="p">)</span>
+<span class="n">np</span><span class="o">.</span><span class="n">testing</span><span class="o">.</span><span class="n">assert_allclose</span><span class="p">(</span>
+    <span class="n">absolute_mag</span><span class="p">,</span>
+    <span class="n">absolute_mag_from_distance</span><span class="p">,</span>
+<span class="p">)</span>
+</pre></div>
+</div>
+<p>The default convention uses physical absolute magnitudes.
+Supply an explicit <code class="docutils literal notranslate"><span class="pre">h</span></code> value when working with Hubble-scaled
+luminosity function measurements.</p>
+</section>
 <section id="photometric-flux-conversions">
 <h2>Photometric flux conversions<a class="headerlink" href="#photometric-flux-conversions" title="Link to this heading"><span>#</span></a></h2>
 <p>The flux utilities convert AB magnitudes to maggies and propagate
@@ -665,6 +746,26 @@ magnitude uncertainties into flux inverse variances.</p>
 <p>Missing magnitude uncertainties are masked through zero inverse
 variance, making these utilities suitable for preparing photometric
 inputs for correction workflows.</p>
+<p>The flux-to-magnitude conversion applies a configurable positive
+flux floor. Zero and negative fluxes therefore map to a finite
+limiting magnitude rather than a physical magnitude measurement.</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">measured_flux</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([</span><span class="mf">1e-8</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">,</span> <span class="o">-</span><span class="mf">1e-9</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">nan</span><span class="p">])</span>
+
+<span class="n">magnitude</span> <span class="o">=</span> <span class="n">maggies_to_mag</span><span class="p">(</span>
+    <span class="n">measured_flux</span><span class="p">,</span>
+    <span class="n">floor</span><span class="o">=</span><span class="mf">1e-12</span><span class="p">,</span>
+<span class="p">)</span>
+
+<span class="n">np</span><span class="o">.</span><span class="n">testing</span><span class="o">.</span><span class="n">assert_allclose</span><span class="p">(</span>
+    <span class="n">magnitude</span><span class="p">[:</span><span class="mi">3</span><span class="p">],</span>
+    <span class="p">[</span><span class="mf">20.0</span><span class="p">,</span> <span class="mf">30.0</span><span class="p">,</span> <span class="mf">30.0</span><span class="p">],</span>
+<span class="p">)</span>
+
+<span class="k">assert</span> <span class="n">np</span><span class="o">.</span><span class="n">isnan</span><span class="p">(</span><span class="n">magnitude</span><span class="p">[</span><span class="mi">3</span><span class="p">])</span>
+</pre></div>
+</div>
+<p>The flux floor does not assign statistical weights or convert
+non-detections into valid magnitude measurements.</p>
 </section>
 </section>
 
@@ -673,12 +774,12 @@ inputs for correction workflows.</p>
       <footer>
         
         <div class="related-pages">
-          <a class="next-page" href="redshift_density.html">
+          <a class="next-page" href="cosmology.html">
               <div class="page-info">
                 <div class="context">
                   <span>Next</span>
                 </div>
-                <div class="title"> LF-weighted redshift density</div>
+                <div class="title"> Cosmology</div>
               </div>
               <svg class="furo-related-icon"><use href="#svg-arrow-right"></use></svg>
             </a>
@@ -754,6 +855,7 @@ inputs for correction workflows.</p>
 <li><a class="reference internal" href="#luminosity-ratio-from-magnitudes">Luminosity ratio from magnitudes</a></li>
 <li><a class="reference internal" href="#luminosity-and-magnitude-round-trip">Luminosity and magnitude round-trip</a></li>
 <li><a class="reference internal" href="#magnitude-conventions-with-little-h">Magnitude conventions with little h</a></li>
+<li><a class="reference internal" href="#cosmology-based-magnitude-conversions">Cosmology-based magnitude conversions</a></li>
 <li><a class="reference internal" href="#photometric-flux-conversions">Photometric flux conversions</a></li>
 </ul>
 </li>
