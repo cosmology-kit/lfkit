@@ -3,7 +3,7 @@ lfkit.corrections
 
 .. automodule:: lfkit.corrections
 
-   
+
 .. rubric:: Modules
 
 .. autosummary::

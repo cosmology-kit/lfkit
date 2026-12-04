@@ -75,15 +75,11 @@ magnitude selection.
 
    import numpy as np
    import matplotlib.pyplot as plt
-   import cmasher as cmr
+   from lfkit.style import apply_style, get_colors
 
    from lfkit.models import evolving_schechter
    from lfkit.lf import fraction
 
-   LABEL_SIZE = 15
-   TICK_SIZE = 13
-   TITLE_SIZE = 17
-   LEGEND_SIZE = 15
 
    red_lf_kwargs = {
        "phi_model": "linear_p",
@@ -118,23 +114,23 @@ magnitude selection.
        n_m=600,
    )
 
-   red = cmr.take_cmap_colors("cmr.guppy", 3, cmap_range=(0.0, 0.2))[1]
+   red = get_colors(3)[1]
 
-   fig, ax = plt.subplots(figsize=(7.0, 5.0))
+   apply_style()
+
+   fig, ax = plt.subplots()
    ax.plot(
        redshift,
        f_red,
-       lw=3,
        color=red,
        label="Red fraction",
    )
 
-   ax.set_xlabel("Redshift $z$", fontsize=LABEL_SIZE)
-   ax.set_ylabel("Galaxy population fraction", fontsize=LABEL_SIZE)
-   ax.set_title("Fraction from red and total luminosity functions", fontsize=TITLE_SIZE)
-   ax.tick_params(axis="both", labelsize=TICK_SIZE)
+   ax.set_xlabel("Redshift $z$")
+   ax.set_ylabel("Galaxy population fraction")
+   ax.set_title("Fraction from red and total luminosity functions")
    ax.set_ylim(0.0, 1.0)
-   ax.legend(frameon=True, fontsize=LEGEND_SIZE, loc="best")
+   ax.legend()
    plt.tight_layout()
 
 
@@ -172,7 +168,7 @@ provides a useful consistency diagnostic.
 
    import numpy as np
    import matplotlib.pyplot as plt
-   import cmasher as cmr
+   from lfkit.style import apply_style, get_colors
 
    from lfkit.models import evolving_schechter
    from lfkit.lf import (
@@ -180,10 +176,6 @@ provides a useful consistency diagnostic.
        red_fraction,
    )
 
-   LABEL_SIZE = 15
-   TICK_SIZE = 13
-   TITLE_SIZE = 17
-   LEGEND_SIZE = 15
 
    red_lf_kwargs = {
        "phi_model": "linear_p",
@@ -239,21 +231,21 @@ provides a useful consistency diagnostic.
        n_m=600,
    )
 
-   red = cmr.take_cmap_colors("cmr.guppy", 3, cmap_range=(0.0, 0.2))[1]
-   blue = cmr.take_cmap_colors("cmr.guppy", 3, cmap_range=(0.8, 1.0))[1]
+   red = get_colors(3)[1]
+   blue = get_colors(3, scheme="blue")[1]
 
-   fig, ax = plt.subplots(figsize=(7.0, 5.0))
+   apply_style()
+
+   fig, ax = plt.subplots()
    ax.plot(
        redshift,
        f_blue,
-       lw=3,
        color=blue,
        label="Blue fraction",
    )
    ax.plot(
        redshift,
        f_red,
-       lw=3,
        color=red,
        label="Red fraction",
    )
@@ -273,12 +265,11 @@ provides a useful consistency diagnostic.
        label="Total galaxy fraction",
    )
 
-   ax.set_xlabel("Redshift $z$", fontsize=LABEL_SIZE)
-   ax.set_ylabel("Galaxy population fraction", fontsize=LABEL_SIZE)
-   ax.set_title("Red and blue galaxy fractions", fontsize=TITLE_SIZE)
-   ax.tick_params(axis="both", labelsize=TICK_SIZE)
+   ax.set_xlabel("Redshift $z$")
+   ax.set_ylabel("Galaxy population fraction")
+   ax.set_title("Red and blue galaxy fractions")
    ax.set_ylim(bottom=0.0)
-   ax.legend(frameon=True, fontsize=LEGEND_SIZE, loc="best")
+   ax.legend()
    plt.tight_layout()
 
 
@@ -307,7 +298,7 @@ a complete and mutually exclusive classification.
 
    import numpy as np
    import matplotlib.pyplot as plt
-   import cmasher as cmr
+   from lfkit.style import apply_style, get_colors
 
    from lfkit.models import evolving_schechter
    from lfkit.lf import (
@@ -315,10 +306,6 @@ a complete and mutually exclusive classification.
        red_fraction,
    )
 
-   LABEL_SIZE = 15
-   TICK_SIZE = 13
-   TITLE_SIZE = 17
-   LEGEND_SIZE = 15
 
    red_lf_kwargs = {
        "phi_model": "linear_p",
@@ -364,31 +351,30 @@ a complete and mutually exclusive classification.
        n_m=600,
    )
 
-   red = cmr.take_cmap_colors("cmr.guppy", 3, cmap_range=(0.0, 0.2))[1]
-   blue = cmr.take_cmap_colors("cmr.guppy", 3, cmap_range=(0.8, 1.0))[1]
+   red = get_colors(3)[1]
+   blue = get_colors(3, scheme="blue")[1]
 
-   fig, ax = plt.subplots(figsize=(7.0, 5.0))
+   apply_style()
+
+   fig, ax = plt.subplots()
    ax.plot(
        redshift,
        f_red,
-       lw=3,
        color=red,
        label="Red fraction",
    )
    ax.plot(
        redshift,
        f_complement,
-       lw=3,
        color=blue,
        label="Remaining galaxy fraction",
    )
 
-   ax.set_xlabel("Redshift $z$", fontsize=LABEL_SIZE)
-   ax.set_ylabel("Galaxy population fraction", fontsize=LABEL_SIZE)
-   ax.set_title("Selected and remaining galaxy fractions", fontsize=TITLE_SIZE)
-   ax.tick_params(axis="both", labelsize=TICK_SIZE)
+   ax.set_xlabel("Redshift $z$")
+   ax.set_ylabel("Galaxy population fraction")
+   ax.set_title("Selected and remaining galaxy fractions")
    ax.set_ylim(0.0, 1.0)
-   ax.legend(frameon=True, fontsize=LEGEND_SIZE, loc="best")
+   ax.legend()
    plt.tight_layout()
 
 
@@ -412,15 +398,11 @@ bright, intermediate, and faint magnitude intervals.
 
    import numpy as np
    import matplotlib.pyplot as plt
-   import cmasher as cmr
+   from lfkit.style import apply_style, get_colors
 
    from lfkit.models import evolving_schechter
    from lfkit.lf import fraction
 
-   LABEL_SIZE = 15
-   TICK_SIZE = 13
-   TITLE_SIZE = 17
-   LEGEND_SIZE = 15
 
    red_lf_kwargs = {
        "phi_model": "linear_p",
@@ -450,9 +432,11 @@ bright, intermediate, and faint magnitude intervals.
        (-19.0, -17.0, "Faint"),
    ]
 
-   colors = cmr.take_cmap_colors("cmr.guppy", 3, cmap_range=(0.0, 0.2))
+   colors = get_colors(3)
 
-   fig, ax = plt.subplots(figsize=(7.0, 5.0))
+   apply_style()
+
+   fig, ax = plt.subplots()
 
    for (m_bright, m_faint, label), color in zip(
        magnitude_windows,
@@ -473,16 +457,14 @@ bright, intermediate, and faint magnitude intervals.
        ax.plot(
            redshift,
            f_population,
-           lw=3,
            color=color,
            label=label,
        )
 
-   ax.set_xlabel("Redshift $z$", fontsize=LABEL_SIZE)
-   ax.set_ylabel("Galaxy population fraction", fontsize=LABEL_SIZE)
-   ax.set_title("Population fractions in magnitude bins", fontsize=TITLE_SIZE)
-   ax.tick_params(axis="both", labelsize=TICK_SIZE)
-   ax.legend(frameon=True, fontsize=LEGEND_SIZE, loc="best")
+   ax.set_xlabel("Redshift $z$")
+   ax.set_ylabel("Galaxy population fraction")
+   ax.set_title("Population fractions in magnitude bins")
+   ax.legend()
    plt.tight_layout()
 
 
@@ -507,15 +489,10 @@ to the magnitude selection over the range considered.
 
    import numpy as np
    import matplotlib.pyplot as plt
-   import cmasher as cmr
+   from lfkit.style import apply_style
 
    from lfkit.models import evolving_schechter
    from lfkit.lf import red_fraction
-
-   LABEL_SIZE = 15
-   TICK_SIZE = 13
-   TITLE_SIZE = 17
-   LEGEND_SIZE = 15
 
    red_lf_kwargs = {
        "phi_model": "linear_p",
@@ -540,11 +517,11 @@ to the magnitude selection over the range considered.
    faint_limits = np.linspace(-22.5, -17.0, 120)
    redshifts = [0.2, 0.6, 1.0]
 
-   colors = cmr.take_cmap_colors("cmr.guppy", 3, cmap_range=(0.0, 0.2))
+   apply_style(n_colors=3)
 
-   fig, ax = plt.subplots(figsize=(7.0, 5.0))
+   fig, ax = plt.subplots()
 
-   for z, color in zip(redshifts, colors, strict=True):
+   for z in redshifts:
        f_population = red_fraction(
            z,
            red_lf,
@@ -559,18 +536,14 @@ to the magnitude selection over the range considered.
        ax.plot(
            faint_limits,
            f_population,
-           lw=3,
-           color=color,
            label=rf"$z={z}$",
        )
 
-   ax.set_xlabel(r"Faint absolute magnitude limit $M_{\rm faint}$", fontsize=LABEL_SIZE)
-   ax.set_ylabel("Red fraction", fontsize=LABEL_SIZE)
-   ax.set_title("Red fraction dependence on sample depth", fontsize=TITLE_SIZE)
-   ax.tick_params(axis="both", labelsize=TICK_SIZE)
-   ax.legend(frameon=True, fontsize=LEGEND_SIZE, loc="best")
+   ax.set_xlabel(r"Faint absolute magnitude limit $M_{\rm faint}$")
+   ax.set_ylabel("Red fraction")
+   ax.set_title("Red fraction dependence on sample depth")
+   ax.legend()
    plt.tight_layout()
-
 
 Galaxy population densities and fractions
 -----------------------------------------
@@ -624,7 +597,7 @@ the corresponding population fractions.
 
    import numpy as np
    import matplotlib.pyplot as plt
-   import cmasher as cmr
+   from lfkit.style import apply_style, get_colors
 
    from lfkit.models import evolving_schechter
    from lfkit.lf import (
@@ -632,10 +605,6 @@ the corresponding population fractions.
        red_blue,
    )
 
-   LABEL_SIZE = 15
-   TICK_SIZE = 13
-   TITLE_SIZE = 17
-   LEGEND_SIZE = 15
 
    red_lf_kwargs = {
        "phi_model": "linear_p",
@@ -681,9 +650,11 @@ the corresponding population fractions.
        n_m=600,
    )
 
-   red = cmr.take_cmap_colors("cmr.guppy", 3, cmap_range=(0.0, 0.2))[1]
-   blue = cmr.take_cmap_colors("cmr.guppy", 3, cmap_range=(0.8, 1.0))[1]
-   total = cmr.take_cmap_colors("cmr.guppy", 3, cmap_range=(0.2, 0.8))[1]
+   red = get_colors(3)[1]
+   blue = get_colors(3, scheme="blue")[1]
+   total = get_colors(3, cmap_range=(0.2, 0.8))[1]
+
+   apply_style()
 
    fig, (ax, ax_fraction) = plt.subplots(
        2, 1,
@@ -693,40 +664,34 @@ the corresponding population fractions.
    ax.plot(
        redshift,
        total_density,
-       lw=3,
        color=total,
        label="Combined number density",
    )
    ax.plot(
        redshift,
        blue_density,
-       lw=3,
        color=blue,
        label="Blue galaxy number density",
    )
    ax.plot(
        redshift,
        red_density,
-       lw=3,
        color=red,
        label="Red galaxy number density",
    )
 
-   ax.set_ylabel(r"Integrated number density", fontsize=LABEL_SIZE)
-   ax.set_title("Population densities from luminosity functions", fontsize=TITLE_SIZE)
-   ax.tick_params(axis="both", labelsize=TICK_SIZE)
-   ax.legend(frameon=True, fontsize=LEGEND_SIZE, loc="best")
+   ax.set_ylabel(r"Integrated number density")
+   ax.set_title("Population densities from luminosity functions")
+   ax.legend()
    ax_fraction.plot(
        redshift,
        f_red,
-       lw=3,
        color=red,
        label="Red galaxy fraction",
    )
    ax_fraction.plot(
        redshift,
        f_blue,
-       lw=3,
        color=blue,
        label="Blue galaxy fraction",
    )
@@ -736,11 +701,10 @@ the corresponding population fractions.
        ls="--",
        label="Combined fraction",
    )
-   ax_fraction.set_xlabel("Redshift $z$", fontsize=LABEL_SIZE)
-   ax_fraction.set_ylabel("Galaxy population fraction", fontsize=LABEL_SIZE)
+   ax_fraction.set_xlabel("Redshift $z$")
+   ax_fraction.set_ylabel("Galaxy population fraction")
    ax_fraction.set_ylim(0.0, 1.08)
-   ax_fraction.tick_params(axis="both", labelsize=TICK_SIZE)
-   ax_fraction.legend(frameon=True, fontsize=LEGEND_SIZE)
+   ax_fraction.legend()
    plt.tight_layout()
 
 
@@ -768,15 +732,11 @@ should not be interpreted directly as integrated number densities.
 
    import numpy as np
    import matplotlib.pyplot as plt
-   import cmasher as cmr
+   from lfkit.style import apply_style, get_colors
 
    from lfkit.models import evolving_schechter
    from lfkit.lf import red_fraction
 
-   LABEL_SIZE = 15
-   TICK_SIZE = 13
-   TITLE_SIZE = 17
-   LEGEND_SIZE = 15
 
    red_lf_kwargs = {
        "phi_model": "linear_p",
@@ -808,21 +768,21 @@ should not be interpreted directly as integrated number densities.
 
    mask = (absolute_mag >= m_bright) & (absolute_mag <= m_faint)
 
-   red = cmr.take_cmap_colors("cmr.guppy", 3, cmap_range=(0.0, 0.2))[1]
+   red = get_colors(3)[1]
    total_color = "0.35"
 
-   fig, ax = plt.subplots(figsize=(7.0, 5.0))
+   apply_style()
+
+   fig, ax = plt.subplots()
    ax.plot(
        absolute_mag,
        total_phi,
-       lw=3,
        color=total_color,
        label="Total galaxy LF",
    )
    ax.plot(
        absolute_mag,
        red_phi,
-       lw=3,
        color=red,
        label="Red galaxy LF",
    )
@@ -855,13 +815,12 @@ should not be interpreted directly as integrated number densities.
        n_m=800,
    )
 
-   ax.set_xlabel(r"Absolute magnitude $M$", fontsize=LABEL_SIZE)
-   ax.set_ylabel(r"$\phi(M, z)$", fontsize=LABEL_SIZE)
-   ax.set_title(rf"Fraction as a ratio of LF integrals, $f={f_population:.2f}$", fontsize=TITLE_SIZE)
-   ax.tick_params(axis="both", labelsize=TICK_SIZE)
+   ax.set_xlabel(r"Absolute magnitude $M$")
+   ax.set_ylabel(r"$\phi(M, z)$")
+   ax.set_title(rf"Fraction as a ratio of LF integrals, $f={f_population:.2f}$")
    ax.set_yscale("log")
    ax.invert_xaxis()
-   ax.legend(frameon=True, fontsize=LEGEND_SIZE, loc="best")
+   ax.legend()
    plt.tight_layout()
 
 
@@ -886,15 +845,11 @@ independent of redshift and magnitude selection.
 
    import numpy as np
    import matplotlib.pyplot as plt
-   import cmasher as cmr
+   from lfkit.style import apply_style, get_colors
 
    from lfkit.models import saunders_lf
    from lfkit.lf import fraction
 
-   LABEL_SIZE = 15
-   TICK_SIZE = 13
-   TITLE_SIZE = 17
-   LEGEND_SIZE = 15
 
    red_lf_kwargs = {
        "phi_star": 6.0e-4,
@@ -923,23 +878,23 @@ independent of redshift and magnitude selection.
        n_m=600,
    )
 
-   red = cmr.take_cmap_colors("cmr.guppy", 3, cmap_range=(0.0, 0.2))[1]
+   red = get_colors(3)[1]
 
-   fig, ax = plt.subplots(figsize=(7.0, 5.0))
+   apply_style()
+
+   fig, ax = plt.subplots()
    ax.plot(
        redshift,
        f_red,
-       lw=3,
        color=red,
        label="Selected galaxy fraction",
    )
 
-   ax.set_xlabel("Redshift $z$", fontsize=LABEL_SIZE)
-   ax.set_ylabel("Galaxy population fraction", fontsize=LABEL_SIZE)
-   ax.set_title("Independently configured galaxy populations", fontsize=TITLE_SIZE)
-   ax.tick_params(axis="both", labelsize=TICK_SIZE)
+   ax.set_xlabel("Redshift $z$")
+   ax.set_ylabel("Galaxy population fraction")
+   ax.set_title("Independently configured galaxy populations")
    ax.set_ylim(0.0, 1.0)
-   ax.legend(frameon=True, fontsize=LEGEND_SIZE, loc="best")
+   ax.legend()
    plt.tight_layout()
 
 

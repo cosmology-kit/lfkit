@@ -63,17 +63,13 @@ and the generalized cutoff exponent.
 
    import numpy as np
    import matplotlib.pyplot as plt
-   import cmasher as cmr
+   from lfkit.style import apply_style, get_colors
 
    from lfkit.models import (
        generalized_saunders_lf,
        saunders_lf,
    )
 
-   LABEL_SIZE = 15
-   TICK_SIZE = 13
-   TITLE_SIZE = 17
-   LEGEND_SIZE = 13
 
    absolute_mag = np.linspace(-26.0, -14.0, 500)
 
@@ -83,9 +79,9 @@ and the generalized cutoff exponent.
        "alpha": -0.2,
    }
 
-   colors = cmr.take_cmap_colors(
-       "cmr.guppy", 3, cmap_range=(0.0, 0.3)
-   )
+   colors = get_colors(3)
+
+   apply_style()
 
    fig, axes = plt.subplots(1, 2, figsize=(12.0, 5.0))
 
@@ -102,7 +98,6 @@ and the generalized cutoff exponent.
            absolute_mag,
            phi,
            color=color,
-           lw=3,
            label=rf"$\sigma={sigma}$",
        )
 
@@ -120,7 +115,6 @@ and the generalized cutoff exponent.
            absolute_mag,
            phi,
            color=color,
-           lw=3,
            label=rf"$\beta={beta}$",
        )
 
@@ -133,14 +127,12 @@ and the generalized cutoff exponent.
        ax.set_yscale("log")
        ax.set_ylim(1e-8, 1e-1)
        ax.invert_xaxis()
-       ax.set_xlabel("Absolute magnitude $M$", fontsize=LABEL_SIZE)
+       ax.set_xlabel("Absolute magnitude $M$")
        ax.set_ylabel(
            r"$\Phi(M)$ [$\mathrm{Mpc}^{-3}\,\mathrm{mag}^{-1}$]",
-           fontsize=LABEL_SIZE,
        )
-       ax.set_title(title, fontsize=TITLE_SIZE)
-       ax.tick_params(axis="both", labelsize=TICK_SIZE)
-       ax.legend(frameon=True, fontsize=LEGEND_SIZE)
+       ax.set_title(title)
+       ax.legend()
 
    plt.tight_layout()
 
@@ -173,14 +165,9 @@ scalar values are supplied for these parameters.
 
    import numpy as np
    import matplotlib.pyplot as plt
-   import cmasher as cmr
+   from lfkit.style import apply_style
 
    from lfkit.models import evolving_saunders_lf
-
-   LABEL_SIZE = 15
-   TICK_SIZE = 13
-   TITLE_SIZE = 17
-   LEGEND_SIZE = 15
 
    absolute_mag = np.linspace(-26.0, -14.0, 500)
 
@@ -195,13 +182,11 @@ scalar values are supplied for these parameters.
 
    redshifts = [0.0, 0.5, 1.0, 1.5]
 
-   colors = cmr.take_cmap_colors(
-       "cmr.guppy", len(redshifts), cmap_range=(0.0, 0.3)
-   )
+   apply_style(n_colors=len(redshifts))
 
    fig, ax = plt.subplots(figsize=(7.2, 5.0))
 
-   for z, color in zip(redshifts, colors, strict=True):
+   for z in redshifts:
        phi = evolving_saunders_lf(
            absolute_mag,
            z,
@@ -211,24 +196,19 @@ scalar values are supplied for these parameters.
        ax.plot(
            absolute_mag,
            phi,
-           color=color,
-           lw=3,
            label=rf"$z={z}$",
        )
 
    ax.set_yscale("log")
    ax.set_ylim(1e-8, 1e-1)
    ax.invert_xaxis()
-   ax.set_xlabel("Absolute magnitude $M$", fontsize=LABEL_SIZE)
+   ax.set_xlabel("Absolute magnitude $M$")
    ax.set_ylabel(
        r"$\Phi(M,z)$ [$\mathrm{Mpc}^{-3}\,\mathrm{mag}^{-1}$]",
-       fontsize=LABEL_SIZE,
    )
-   ax.set_title("Evolving Saunders model", fontsize=TITLE_SIZE)
-   ax.tick_params(axis="both", labelsize=TICK_SIZE)
-   ax.legend(frameon=True, fontsize=LEGEND_SIZE)
+   ax.set_title("Evolving Saunders model")
+   ax.legend()
    plt.tight_layout()
-
 
 Double Saunders luminosity functions
 ------------------------------------
@@ -254,14 +234,10 @@ use :func:`lfkit.models.composite_lf`.
 
    import numpy as np
    import matplotlib.pyplot as plt
-   import cmasher as cmr
+   from lfkit.style import apply_style, get_colors
 
    from lfkit.models import double_saunders_lf, saunders_lf
 
-   LABEL_SIZE = 15
-   TICK_SIZE = 13
-   TITLE_SIZE = 17
-   LEGEND_SIZE = 15
 
    absolute_mag = np.linspace(-26.0, -14.0, 500)
 
@@ -294,9 +270,9 @@ use :func:`lfkit.models.composite_lf`.
        sigma_2=population_2["sigma"],
    )
 
-   colors = cmr.take_cmap_colors(
-       "cmr.guppy", 2, cmap_range=(0.0, 0.3)
-   )
+   colors = get_colors(2)
+
+   apply_style()
 
    fig, ax = plt.subplots(figsize=(7.2, 5.0))
 
@@ -322,19 +298,16 @@ use :func:`lfkit.models.composite_lf`.
        absolute_mag,
        phi_total,
        color="black",
-       lw=3,
        label="Total",
    )
 
    ax.set_yscale("log")
    ax.set_ylim(1e-8, 1e-1)
    ax.invert_xaxis()
-   ax.set_xlabel("Absolute magnitude $M$", fontsize=LABEL_SIZE)
+   ax.set_xlabel("Absolute magnitude $M$")
    ax.set_ylabel(
        r"$\Phi(M)$ [$\mathrm{Mpc}^{-3}\,\mathrm{mag}^{-1}$]",
-       fontsize=LABEL_SIZE,
    )
-   ax.set_title("Double Saunders model", fontsize=TITLE_SIZE)
-   ax.tick_params(axis="both", labelsize=TICK_SIZE)
-   ax.legend(frameon=True, fontsize=LEGEND_SIZE)
+   ax.set_title("Double Saunders model")
+   ax.legend()
    plt.tight_layout()

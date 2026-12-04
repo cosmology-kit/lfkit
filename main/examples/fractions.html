@@ -250,6 +250,7 @@
 <li class="toctree-l2"><a class="reference internal" href="kcorrect_examples.html"> kcorrect examples</a></li>
 <li class="toctree-l2"><a class="reference internal" href="kcorrect_grids.html"> k-correction grids</a></li>
 <li class="toctree-l2"><a class="reference internal" href="poggianti_examples.html"> Poggianti (1997) examples</a></li>
+<li class="toctree-l2"><a class="reference internal" href="colors.html">Plotting style and colors</a></li>
 </ul>
 </li>
 <li class="toctree-l1 has-children"><a class="reference internal" href="../api/index.html">API reference</a><input aria-label="Toggle navigation of API reference" class="toctree-checkbox" id="toctree-checkbox-4" name="toctree-checkbox-4" role="switch" type="checkbox"/><label for="toctree-checkbox-4"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
@@ -303,7 +304,12 @@
 <li class="toctree-l4"><a class="reference internal" href="../api/generated/lfkit.photometry.magnitudes.html">lfkit.photometry.magnitudes</a></li>
 </ul>
 </li>
-<li class="toctree-l3 has-children"><a class="reference internal" href="../api/generated/lfkit.utils.html">lfkit.utils</a><input aria-label="Toggle navigation of lfkit.utils" class="toctree-checkbox" id="toctree-checkbox-12" name="toctree-checkbox-12" role="switch" type="checkbox"/><label for="toctree-checkbox-12"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l3 has-children"><a class="reference internal" href="../api/generated/lfkit.style.html">lfkit.style</a><input aria-label="Toggle navigation of lfkit.style" class="toctree-checkbox" id="toctree-checkbox-12" name="toctree-checkbox-12" role="switch" type="checkbox"/><label for="toctree-checkbox-12"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l4"><a class="reference internal" href="../api/generated/lfkit.style.colors.html">lfkit.style.colors</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../api/generated/lfkit.style.plotting.html">lfkit.style.plotting</a></li>
+</ul>
+</li>
+<li class="toctree-l3 has-children"><a class="reference internal" href="../api/generated/lfkit.utils.html">lfkit.utils</a><input aria-label="Toggle navigation of lfkit.utils" class="toctree-checkbox" id="toctree-checkbox-13" name="toctree-checkbox-13" role="switch" type="checkbox"/><label for="toctree-checkbox-13"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
 <li class="toctree-l4"><a class="reference internal" href="../api/generated/lfkit.utils.evaluators.html">lfkit.utils.evaluators</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../api/generated/lfkit.utils.integrators.html">lfkit.utils.integrators</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../api/generated/lfkit.utils.interpolation.html">lfkit.utils.interpolation</a></li>
@@ -417,15 +423,11 @@ with redshift for a fixed absolute magnitude range.</p>
 magnitude selection.</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">matplotlib.pyplot</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">plt</span>
-<span class="kn">import</span><span class="w"> </span><span class="nn">cmasher</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">cmr</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">lfkit.style</span><span class="w"> </span><span class="kn">import</span> <span class="n">apply_style</span><span class="p">,</span> <span class="n">get_colors</span>
 
 <span class="kn">from</span><span class="w"> </span><span class="nn">lfkit.models</span><span class="w"> </span><span class="kn">import</span> <span class="n">evolving_schechter</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">lfkit.lf</span><span class="w"> </span><span class="kn">import</span> <span class="n">fraction</span>
 
-<span class="n">LABEL_SIZE</span> <span class="o">=</span> <span class="mi">15</span>
-<span class="n">TICK_SIZE</span> <span class="o">=</span> <span class="mi">13</span>
-<span class="n">TITLE_SIZE</span> <span class="o">=</span> <span class="mi">17</span>
-<span class="n">LEGEND_SIZE</span> <span class="o">=</span> <span class="mi">15</span>
 
 <span class="n">red_lf_kwargs</span> <span class="o">=</span> <span class="p">{</span>
     <span class="s2">"phi_model"</span><span class="p">:</span> <span class="s2">"linear_p"</span><span class="p">,</span>
@@ -460,27 +462,27 @@ magnitude selection.</p>
     <span class="n">n_m</span><span class="o">=</span><span class="mi">600</span><span class="p">,</span>
 <span class="p">)</span>
 
-<span class="n">red</span> <span class="o">=</span> <span class="n">cmr</span><span class="o">.</span><span class="n">take_cmap_colors</span><span class="p">(</span><span class="s2">"cmr.guppy"</span><span class="p">,</span> <span class="mi">3</span><span class="p">,</span> <span class="n">cmap_range</span><span class="o">=</span><span class="p">(</span><span class="mf">0.0</span><span class="p">,</span> <span class="mf">0.2</span><span class="p">))[</span><span class="mi">1</span><span class="p">]</span>
+<span class="n">red</span> <span class="o">=</span> <span class="n">get_colors</span><span class="p">(</span><span class="mi">3</span><span class="p">)[</span><span class="mi">1</span><span class="p">]</span>
 
-<span class="n">fig</span><span class="p">,</span> <span class="n">ax</span> <span class="o">=</span> <span class="n">plt</span><span class="o">.</span><span class="n">subplots</span><span class="p">(</span><span class="n">figsize</span><span class="o">=</span><span class="p">(</span><span class="mf">7.0</span><span class="p">,</span> <span class="mf">5.0</span><span class="p">))</span>
+<span class="n">apply_style</span><span class="p">()</span>
+
+<span class="n">fig</span><span class="p">,</span> <span class="n">ax</span> <span class="o">=</span> <span class="n">plt</span><span class="o">.</span><span class="n">subplots</span><span class="p">()</span>
 <span class="n">ax</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span>
     <span class="n">redshift</span><span class="p">,</span>
     <span class="n">f_red</span><span class="p">,</span>
-    <span class="n">lw</span><span class="o">=</span><span class="mi">3</span><span class="p">,</span>
     <span class="n">color</span><span class="o">=</span><span class="n">red</span><span class="p">,</span>
     <span class="n">label</span><span class="o">=</span><span class="s2">"Red fraction"</span><span class="p">,</span>
 <span class="p">)</span>
 
-<span class="n">ax</span><span class="o">.</span><span class="n">set_xlabel</span><span class="p">(</span><span class="s2">"Redshift $z$"</span><span class="p">,</span> <span class="n">fontsize</span><span class="o">=</span><span class="n">LABEL_SIZE</span><span class="p">)</span>
-<span class="n">ax</span><span class="o">.</span><span class="n">set_ylabel</span><span class="p">(</span><span class="s2">"Galaxy population fraction"</span><span class="p">,</span> <span class="n">fontsize</span><span class="o">=</span><span class="n">LABEL_SIZE</span><span class="p">)</span>
-<span class="n">ax</span><span class="o">.</span><span class="n">set_title</span><span class="p">(</span><span class="s2">"Fraction from red and total luminosity functions"</span><span class="p">,</span> <span class="n">fontsize</span><span class="o">=</span><span class="n">TITLE_SIZE</span><span class="p">)</span>
-<span class="n">ax</span><span class="o">.</span><span class="n">tick_params</span><span class="p">(</span><span class="n">axis</span><span class="o">=</span><span class="s2">"both"</span><span class="p">,</span> <span class="n">labelsize</span><span class="o">=</span><span class="n">TICK_SIZE</span><span class="p">)</span>
+<span class="n">ax</span><span class="o">.</span><span class="n">set_xlabel</span><span class="p">(</span><span class="s2">"Redshift $z$"</span><span class="p">)</span>
+<span class="n">ax</span><span class="o">.</span><span class="n">set_ylabel</span><span class="p">(</span><span class="s2">"Galaxy population fraction"</span><span class="p">)</span>
+<span class="n">ax</span><span class="o">.</span><span class="n">set_title</span><span class="p">(</span><span class="s2">"Fraction from red and total luminosity functions"</span><span class="p">)</span>
 <span class="n">ax</span><span class="o">.</span><span class="n">set_ylim</span><span class="p">(</span><span class="mf">0.0</span><span class="p">,</span> <span class="mf">1.0</span><span class="p">)</span>
-<span class="n">ax</span><span class="o">.</span><span class="n">legend</span><span class="p">(</span><span class="n">frameon</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">fontsize</span><span class="o">=</span><span class="n">LEGEND_SIZE</span><span class="p">,</span> <span class="n">loc</span><span class="o">=</span><span class="s2">"best"</span><span class="p">)</span>
+<span class="n">ax</span><span class="o">.</span><span class="n">legend</span><span class="p">()</span>
 <span class="n">plt</span><span class="o">.</span><span class="n">tight_layout</span><span class="p">()</span>
 </pre></div>
 </div>
-<p>(<a class="reference download internal" download="" href="../_downloads/5e0c4ea39b407252dece5b27d728524c/fractions-1.png"><code class="xref download docutils literal notranslate"><span class="pre">png</span></code></a>)</p>
+<p>(<a class="reference download internal" download="" href="../_downloads/bfc0a33c3ca89d6bcc0f642891dddc39/fractions-1.png"><code class="xref download docutils literal notranslate"><span class="pre">png</span></code></a>)</p>
 <figure class="align-default">
 <a class="plot-directive reference internal image-reference" href="../_images/fractions-1.png"><img alt="../_images/fractions-1.png" class="plot-directive" src="../_images/fractions-1.png" style="width: 520px;" />
 </a>
@@ -511,7 +513,7 @@ this condition exactly. Comparing their combined fraction with unity
 provides a useful consistency diagnostic.</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">matplotlib.pyplot</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">plt</span>
-<span class="kn">import</span><span class="w"> </span><span class="nn">cmasher</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">cmr</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">lfkit.style</span><span class="w"> </span><span class="kn">import</span> <span class="n">apply_style</span><span class="p">,</span> <span class="n">get_colors</span>
 
 <span class="kn">from</span><span class="w"> </span><span class="nn">lfkit.models</span><span class="w"> </span><span class="kn">import</span> <span class="n">evolving_schechter</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">lfkit.lf</span><span class="w"> </span><span class="kn">import</span> <span class="p">(</span>
@@ -519,10 +521,6 @@ provides a useful consistency diagnostic.</p>
     <span class="n">red_fraction</span><span class="p">,</span>
 <span class="p">)</span>
 
-<span class="n">LABEL_SIZE</span> <span class="o">=</span> <span class="mi">15</span>
-<span class="n">TICK_SIZE</span> <span class="o">=</span> <span class="mi">13</span>
-<span class="n">TITLE_SIZE</span> <span class="o">=</span> <span class="mi">17</span>
-<span class="n">LEGEND_SIZE</span> <span class="o">=</span> <span class="mi">15</span>
 
 <span class="n">red_lf_kwargs</span> <span class="o">=</span> <span class="p">{</span>
     <span class="s2">"phi_model"</span><span class="p">:</span> <span class="s2">"linear_p"</span><span class="p">,</span>
@@ -578,21 +576,21 @@ provides a useful consistency diagnostic.</p>
     <span class="n">n_m</span><span class="o">=</span><span class="mi">600</span><span class="p">,</span>
 <span class="p">)</span>
 
-<span class="n">red</span> <span class="o">=</span> <span class="n">cmr</span><span class="o">.</span><span class="n">take_cmap_colors</span><span class="p">(</span><span class="s2">"cmr.guppy"</span><span class="p">,</span> <span class="mi">3</span><span class="p">,</span> <span class="n">cmap_range</span><span class="o">=</span><span class="p">(</span><span class="mf">0.0</span><span class="p">,</span> <span class="mf">0.2</span><span class="p">))[</span><span class="mi">1</span><span class="p">]</span>
-<span class="n">blue</span> <span class="o">=</span> <span class="n">cmr</span><span class="o">.</span><span class="n">take_cmap_colors</span><span class="p">(</span><span class="s2">"cmr.guppy"</span><span class="p">,</span> <span class="mi">3</span><span class="p">,</span> <span class="n">cmap_range</span><span class="o">=</span><span class="p">(</span><span class="mf">0.8</span><span class="p">,</span> <span class="mf">1.0</span><span class="p">))[</span><span class="mi">1</span><span class="p">]</span>
+<span class="n">red</span> <span class="o">=</span> <span class="n">get_colors</span><span class="p">(</span><span class="mi">3</span><span class="p">)[</span><span class="mi">1</span><span class="p">]</span>
+<span class="n">blue</span> <span class="o">=</span> <span class="n">get_colors</span><span class="p">(</span><span class="mi">3</span><span class="p">,</span> <span class="n">scheme</span><span class="o">=</span><span class="s2">"blue"</span><span class="p">)[</span><span class="mi">1</span><span class="p">]</span>
 
-<span class="n">fig</span><span class="p">,</span> <span class="n">ax</span> <span class="o">=</span> <span class="n">plt</span><span class="o">.</span><span class="n">subplots</span><span class="p">(</span><span class="n">figsize</span><span class="o">=</span><span class="p">(</span><span class="mf">7.0</span><span class="p">,</span> <span class="mf">5.0</span><span class="p">))</span>
+<span class="n">apply_style</span><span class="p">()</span>
+
+<span class="n">fig</span><span class="p">,</span> <span class="n">ax</span> <span class="o">=</span> <span class="n">plt</span><span class="o">.</span><span class="n">subplots</span><span class="p">()</span>
 <span class="n">ax</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span>
     <span class="n">redshift</span><span class="p">,</span>
     <span class="n">f_blue</span><span class="p">,</span>
-    <span class="n">lw</span><span class="o">=</span><span class="mi">3</span><span class="p">,</span>
     <span class="n">color</span><span class="o">=</span><span class="n">blue</span><span class="p">,</span>
     <span class="n">label</span><span class="o">=</span><span class="s2">"Blue fraction"</span><span class="p">,</span>
 <span class="p">)</span>
 <span class="n">ax</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span>
     <span class="n">redshift</span><span class="p">,</span>
     <span class="n">f_red</span><span class="p">,</span>
-    <span class="n">lw</span><span class="o">=</span><span class="mi">3</span><span class="p">,</span>
     <span class="n">color</span><span class="o">=</span><span class="n">red</span><span class="p">,</span>
     <span class="n">label</span><span class="o">=</span><span class="s2">"Red fraction"</span><span class="p">,</span>
 <span class="p">)</span>
@@ -612,16 +610,15 @@ provides a useful consistency diagnostic.</p>
     <span class="n">label</span><span class="o">=</span><span class="s2">"Total galaxy fraction"</span><span class="p">,</span>
 <span class="p">)</span>
 
-<span class="n">ax</span><span class="o">.</span><span class="n">set_xlabel</span><span class="p">(</span><span class="s2">"Redshift $z$"</span><span class="p">,</span> <span class="n">fontsize</span><span class="o">=</span><span class="n">LABEL_SIZE</span><span class="p">)</span>
-<span class="n">ax</span><span class="o">.</span><span class="n">set_ylabel</span><span class="p">(</span><span class="s2">"Galaxy population fraction"</span><span class="p">,</span> <span class="n">fontsize</span><span class="o">=</span><span class="n">LABEL_SIZE</span><span class="p">)</span>
-<span class="n">ax</span><span class="o">.</span><span class="n">set_title</span><span class="p">(</span><span class="s2">"Red and blue galaxy fractions"</span><span class="p">,</span> <span class="n">fontsize</span><span class="o">=</span><span class="n">TITLE_SIZE</span><span class="p">)</span>
-<span class="n">ax</span><span class="o">.</span><span class="n">tick_params</span><span class="p">(</span><span class="n">axis</span><span class="o">=</span><span class="s2">"both"</span><span class="p">,</span> <span class="n">labelsize</span><span class="o">=</span><span class="n">TICK_SIZE</span><span class="p">)</span>
+<span class="n">ax</span><span class="o">.</span><span class="n">set_xlabel</span><span class="p">(</span><span class="s2">"Redshift $z$"</span><span class="p">)</span>
+<span class="n">ax</span><span class="o">.</span><span class="n">set_ylabel</span><span class="p">(</span><span class="s2">"Galaxy population fraction"</span><span class="p">)</span>
+<span class="n">ax</span><span class="o">.</span><span class="n">set_title</span><span class="p">(</span><span class="s2">"Red and blue galaxy fractions"</span><span class="p">)</span>
 <span class="n">ax</span><span class="o">.</span><span class="n">set_ylim</span><span class="p">(</span><span class="n">bottom</span><span class="o">=</span><span class="mf">0.0</span><span class="p">)</span>
-<span class="n">ax</span><span class="o">.</span><span class="n">legend</span><span class="p">(</span><span class="n">frameon</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">fontsize</span><span class="o">=</span><span class="n">LEGEND_SIZE</span><span class="p">,</span> <span class="n">loc</span><span class="o">=</span><span class="s2">"best"</span><span class="p">)</span>
+<span class="n">ax</span><span class="o">.</span><span class="n">legend</span><span class="p">()</span>
 <span class="n">plt</span><span class="o">.</span><span class="n">tight_layout</span><span class="p">()</span>
 </pre></div>
 </div>
-<p>(<a class="reference download internal" download="" href="../_downloads/2c39ed6c19167c5b0b3fc4622b81f94e/fractions-2.png"><code class="xref download docutils literal notranslate"><span class="pre">png</span></code></a>)</p>
+<p>(<a class="reference download internal" download="" href="../_downloads/3e0d555c1289a3fdcfaf803c5a3f8a07/fractions-2.png"><code class="xref download docutils literal notranslate"><span class="pre">png</span></code></a>)</p>
 <figure class="align-default">
 <a class="plot-directive reference internal image-reference" href="../_images/fractions-2.png"><img alt="../_images/fractions-2.png" class="plot-directive" src="../_images/fractions-2.png" style="width: 520px;" />
 </a>
@@ -644,7 +641,7 @@ to the blue galaxy fraction only when red and blue galaxies form
 a complete and mutually exclusive classification.</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">matplotlib.pyplot</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">plt</span>
-<span class="kn">import</span><span class="w"> </span><span class="nn">cmasher</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">cmr</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">lfkit.style</span><span class="w"> </span><span class="kn">import</span> <span class="n">apply_style</span><span class="p">,</span> <span class="n">get_colors</span>
 
 <span class="kn">from</span><span class="w"> </span><span class="nn">lfkit.models</span><span class="w"> </span><span class="kn">import</span> <span class="n">evolving_schechter</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">lfkit.lf</span><span class="w"> </span><span class="kn">import</span> <span class="p">(</span>
@@ -652,10 +649,6 @@ a complete and mutually exclusive classification.</p>
     <span class="n">red_fraction</span><span class="p">,</span>
 <span class="p">)</span>
 
-<span class="n">LABEL_SIZE</span> <span class="o">=</span> <span class="mi">15</span>
-<span class="n">TICK_SIZE</span> <span class="o">=</span> <span class="mi">13</span>
-<span class="n">TITLE_SIZE</span> <span class="o">=</span> <span class="mi">17</span>
-<span class="n">LEGEND_SIZE</span> <span class="o">=</span> <span class="mi">15</span>
 
 <span class="n">red_lf_kwargs</span> <span class="o">=</span> <span class="p">{</span>
     <span class="s2">"phi_model"</span><span class="p">:</span> <span class="s2">"linear_p"</span><span class="p">,</span>
@@ -701,35 +694,34 @@ a complete and mutually exclusive classification.</p>
     <span class="n">n_m</span><span class="o">=</span><span class="mi">600</span><span class="p">,</span>
 <span class="p">)</span>
 
-<span class="n">red</span> <span class="o">=</span> <span class="n">cmr</span><span class="o">.</span><span class="n">take_cmap_colors</span><span class="p">(</span><span class="s2">"cmr.guppy"</span><span class="p">,</span> <span class="mi">3</span><span class="p">,</span> <span class="n">cmap_range</span><span class="o">=</span><span class="p">(</span><span class="mf">0.0</span><span class="p">,</span> <span class="mf">0.2</span><span class="p">))[</span><span class="mi">1</span><span class="p">]</span>
-<span class="n">blue</span> <span class="o">=</span> <span class="n">cmr</span><span class="o">.</span><span class="n">take_cmap_colors</span><span class="p">(</span><span class="s2">"cmr.guppy"</span><span class="p">,</span> <span class="mi">3</span><span class="p">,</span> <span class="n">cmap_range</span><span class="o">=</span><span class="p">(</span><span class="mf">0.8</span><span class="p">,</span> <span class="mf">1.0</span><span class="p">))[</span><span class="mi">1</span><span class="p">]</span>
+<span class="n">red</span> <span class="o">=</span> <span class="n">get_colors</span><span class="p">(</span><span class="mi">3</span><span class="p">)[</span><span class="mi">1</span><span class="p">]</span>
+<span class="n">blue</span> <span class="o">=</span> <span class="n">get_colors</span><span class="p">(</span><span class="mi">3</span><span class="p">,</span> <span class="n">scheme</span><span class="o">=</span><span class="s2">"blue"</span><span class="p">)[</span><span class="mi">1</span><span class="p">]</span>
 
-<span class="n">fig</span><span class="p">,</span> <span class="n">ax</span> <span class="o">=</span> <span class="n">plt</span><span class="o">.</span><span class="n">subplots</span><span class="p">(</span><span class="n">figsize</span><span class="o">=</span><span class="p">(</span><span class="mf">7.0</span><span class="p">,</span> <span class="mf">5.0</span><span class="p">))</span>
+<span class="n">apply_style</span><span class="p">()</span>
+
+<span class="n">fig</span><span class="p">,</span> <span class="n">ax</span> <span class="o">=</span> <span class="n">plt</span><span class="o">.</span><span class="n">subplots</span><span class="p">()</span>
 <span class="n">ax</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span>
     <span class="n">redshift</span><span class="p">,</span>
     <span class="n">f_red</span><span class="p">,</span>
-    <span class="n">lw</span><span class="o">=</span><span class="mi">3</span><span class="p">,</span>
     <span class="n">color</span><span class="o">=</span><span class="n">red</span><span class="p">,</span>
     <span class="n">label</span><span class="o">=</span><span class="s2">"Red fraction"</span><span class="p">,</span>
 <span class="p">)</span>
 <span class="n">ax</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span>
     <span class="n">redshift</span><span class="p">,</span>
     <span class="n">f_complement</span><span class="p">,</span>
-    <span class="n">lw</span><span class="o">=</span><span class="mi">3</span><span class="p">,</span>
     <span class="n">color</span><span class="o">=</span><span class="n">blue</span><span class="p">,</span>
     <span class="n">label</span><span class="o">=</span><span class="s2">"Remaining galaxy fraction"</span><span class="p">,</span>
 <span class="p">)</span>
 
-<span class="n">ax</span><span class="o">.</span><span class="n">set_xlabel</span><span class="p">(</span><span class="s2">"Redshift $z$"</span><span class="p">,</span> <span class="n">fontsize</span><span class="o">=</span><span class="n">LABEL_SIZE</span><span class="p">)</span>
-<span class="n">ax</span><span class="o">.</span><span class="n">set_ylabel</span><span class="p">(</span><span class="s2">"Galaxy population fraction"</span><span class="p">,</span> <span class="n">fontsize</span><span class="o">=</span><span class="n">LABEL_SIZE</span><span class="p">)</span>
-<span class="n">ax</span><span class="o">.</span><span class="n">set_title</span><span class="p">(</span><span class="s2">"Selected and remaining galaxy fractions"</span><span class="p">,</span> <span class="n">fontsize</span><span class="o">=</span><span class="n">TITLE_SIZE</span><span class="p">)</span>
-<span class="n">ax</span><span class="o">.</span><span class="n">tick_params</span><span class="p">(</span><span class="n">axis</span><span class="o">=</span><span class="s2">"both"</span><span class="p">,</span> <span class="n">labelsize</span><span class="o">=</span><span class="n">TICK_SIZE</span><span class="p">)</span>
+<span class="n">ax</span><span class="o">.</span><span class="n">set_xlabel</span><span class="p">(</span><span class="s2">"Redshift $z$"</span><span class="p">)</span>
+<span class="n">ax</span><span class="o">.</span><span class="n">set_ylabel</span><span class="p">(</span><span class="s2">"Galaxy population fraction"</span><span class="p">)</span>
+<span class="n">ax</span><span class="o">.</span><span class="n">set_title</span><span class="p">(</span><span class="s2">"Selected and remaining galaxy fractions"</span><span class="p">)</span>
 <span class="n">ax</span><span class="o">.</span><span class="n">set_ylim</span><span class="p">(</span><span class="mf">0.0</span><span class="p">,</span> <span class="mf">1.0</span><span class="p">)</span>
-<span class="n">ax</span><span class="o">.</span><span class="n">legend</span><span class="p">(</span><span class="n">frameon</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">fontsize</span><span class="o">=</span><span class="n">LEGEND_SIZE</span><span class="p">,</span> <span class="n">loc</span><span class="o">=</span><span class="s2">"best"</span><span class="p">)</span>
+<span class="n">ax</span><span class="o">.</span><span class="n">legend</span><span class="p">()</span>
 <span class="n">plt</span><span class="o">.</span><span class="n">tight_layout</span><span class="p">()</span>
 </pre></div>
 </div>
-<p>(<a class="reference download internal" download="" href="../_downloads/14af10cf1ac241e8b7ba8833684c6a50/fractions-3.png"><code class="xref download docutils literal notranslate"><span class="pre">png</span></code></a>)</p>
+<p>(<a class="reference download internal" download="" href="../_downloads/6e83041a18d761e84facea67e5ed2496/fractions-3.png"><code class="xref download docutils literal notranslate"><span class="pre">png</span></code></a>)</p>
 <figure class="align-default">
 <a class="plot-directive reference internal image-reference" href="../_images/fractions-3.png"><img alt="../_images/fractions-3.png" class="plot-directive" src="../_images/fractions-3.png" style="width: 520px;" />
 </a>
@@ -747,15 +739,11 @@ with redshift. The resulting red galaxy fractions are compared across
 bright, intermediate, and faint magnitude intervals.</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">matplotlib.pyplot</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">plt</span>
-<span class="kn">import</span><span class="w"> </span><span class="nn">cmasher</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">cmr</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">lfkit.style</span><span class="w"> </span><span class="kn">import</span> <span class="n">apply_style</span><span class="p">,</span> <span class="n">get_colors</span>
 
 <span class="kn">from</span><span class="w"> </span><span class="nn">lfkit.models</span><span class="w"> </span><span class="kn">import</span> <span class="n">evolving_schechter</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">lfkit.lf</span><span class="w"> </span><span class="kn">import</span> <span class="n">fraction</span>
 
-<span class="n">LABEL_SIZE</span> <span class="o">=</span> <span class="mi">15</span>
-<span class="n">TICK_SIZE</span> <span class="o">=</span> <span class="mi">13</span>
-<span class="n">TITLE_SIZE</span> <span class="o">=</span> <span class="mi">17</span>
-<span class="n">LEGEND_SIZE</span> <span class="o">=</span> <span class="mi">15</span>
 
 <span class="n">red_lf_kwargs</span> <span class="o">=</span> <span class="p">{</span>
     <span class="s2">"phi_model"</span><span class="p">:</span> <span class="s2">"linear_p"</span><span class="p">,</span>
@@ -785,9 +773,11 @@ bright, intermediate, and faint magnitude intervals.</p>
     <span class="p">(</span><span class="o">-</span><span class="mf">19.0</span><span class="p">,</span> <span class="o">-</span><span class="mf">17.0</span><span class="p">,</span> <span class="s2">"Faint"</span><span class="p">),</span>
 <span class="p">]</span>
 
-<span class="n">colors</span> <span class="o">=</span> <span class="n">cmr</span><span class="o">.</span><span class="n">take_cmap_colors</span><span class="p">(</span><span class="s2">"cmr.guppy"</span><span class="p">,</span> <span class="mi">3</span><span class="p">,</span> <span class="n">cmap_range</span><span class="o">=</span><span class="p">(</span><span class="mf">0.0</span><span class="p">,</span> <span class="mf">0.2</span><span class="p">))</span>
+<span class="n">colors</span> <span class="o">=</span> <span class="n">get_colors</span><span class="p">(</span><span class="mi">3</span><span class="p">)</span>
 
-<span class="n">fig</span><span class="p">,</span> <span class="n">ax</span> <span class="o">=</span> <span class="n">plt</span><span class="o">.</span><span class="n">subplots</span><span class="p">(</span><span class="n">figsize</span><span class="o">=</span><span class="p">(</span><span class="mf">7.0</span><span class="p">,</span> <span class="mf">5.0</span><span class="p">))</span>
+<span class="n">apply_style</span><span class="p">()</span>
+
+<span class="n">fig</span><span class="p">,</span> <span class="n">ax</span> <span class="o">=</span> <span class="n">plt</span><span class="o">.</span><span class="n">subplots</span><span class="p">()</span>
 
 <span class="k">for</span> <span class="p">(</span><span class="n">m_bright</span><span class="p">,</span> <span class="n">m_faint</span><span class="p">,</span> <span class="n">label</span><span class="p">),</span> <span class="n">color</span> <span class="ow">in</span> <span class="nb">zip</span><span class="p">(</span>
     <span class="n">magnitude_windows</span><span class="p">,</span>
@@ -808,20 +798,18 @@ bright, intermediate, and faint magnitude intervals.</p>
     <span class="n">ax</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span>
         <span class="n">redshift</span><span class="p">,</span>
         <span class="n">f_population</span><span class="p">,</span>
-        <span class="n">lw</span><span class="o">=</span><span class="mi">3</span><span class="p">,</span>
         <span class="n">color</span><span class="o">=</span><span class="n">color</span><span class="p">,</span>
         <span class="n">label</span><span class="o">=</span><span class="n">label</span><span class="p">,</span>
     <span class="p">)</span>
 
-<span class="n">ax</span><span class="o">.</span><span class="n">set_xlabel</span><span class="p">(</span><span class="s2">"Redshift $z$"</span><span class="p">,</span> <span class="n">fontsize</span><span class="o">=</span><span class="n">LABEL_SIZE</span><span class="p">)</span>
-<span class="n">ax</span><span class="o">.</span><span class="n">set_ylabel</span><span class="p">(</span><span class="s2">"Galaxy population fraction"</span><span class="p">,</span> <span class="n">fontsize</span><span class="o">=</span><span class="n">LABEL_SIZE</span><span class="p">)</span>
-<span class="n">ax</span><span class="o">.</span><span class="n">set_title</span><span class="p">(</span><span class="s2">"Population fractions in magnitude bins"</span><span class="p">,</span> <span class="n">fontsize</span><span class="o">=</span><span class="n">TITLE_SIZE</span><span class="p">)</span>
-<span class="n">ax</span><span class="o">.</span><span class="n">tick_params</span><span class="p">(</span><span class="n">axis</span><span class="o">=</span><span class="s2">"both"</span><span class="p">,</span> <span class="n">labelsize</span><span class="o">=</span><span class="n">TICK_SIZE</span><span class="p">)</span>
-<span class="n">ax</span><span class="o">.</span><span class="n">legend</span><span class="p">(</span><span class="n">frameon</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">fontsize</span><span class="o">=</span><span class="n">LEGEND_SIZE</span><span class="p">,</span> <span class="n">loc</span><span class="o">=</span><span class="s2">"best"</span><span class="p">)</span>
+<span class="n">ax</span><span class="o">.</span><span class="n">set_xlabel</span><span class="p">(</span><span class="s2">"Redshift $z$"</span><span class="p">)</span>
+<span class="n">ax</span><span class="o">.</span><span class="n">set_ylabel</span><span class="p">(</span><span class="s2">"Galaxy population fraction"</span><span class="p">)</span>
+<span class="n">ax</span><span class="o">.</span><span class="n">set_title</span><span class="p">(</span><span class="s2">"Population fractions in magnitude bins"</span><span class="p">)</span>
+<span class="n">ax</span><span class="o">.</span><span class="n">legend</span><span class="p">()</span>
 <span class="n">plt</span><span class="o">.</span><span class="n">tight_layout</span><span class="p">()</span>
 </pre></div>
 </div>
-<p>(<a class="reference download internal" download="" href="../_downloads/c13954929918b85ab725166d83cda255/fractions-4.png"><code class="xref download docutils literal notranslate"><span class="pre">png</span></code></a>)</p>
+<p>(<a class="reference download internal" download="" href="../_downloads/a08673d34a0d80ce2ab1d3b1d56578b7/fractions-4.png"><code class="xref download docutils literal notranslate"><span class="pre">png</span></code></a>)</p>
 <figure class="align-default">
 <a class="plot-directive reference internal image-reference" href="../_images/fractions-4.png"><img alt="../_images/fractions-4.png" class="plot-directive" src="../_images/fractions-4.png" style="width: 520px;" />
 </a>
@@ -840,15 +828,10 @@ indicates that the relative abundance is approximately insensitive
 to the magnitude selection over the range considered.</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">matplotlib.pyplot</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">plt</span>
-<span class="kn">import</span><span class="w"> </span><span class="nn">cmasher</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">cmr</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">lfkit.style</span><span class="w"> </span><span class="kn">import</span> <span class="n">apply_style</span>
 
 <span class="kn">from</span><span class="w"> </span><span class="nn">lfkit.models</span><span class="w"> </span><span class="kn">import</span> <span class="n">evolving_schechter</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">lfkit.lf</span><span class="w"> </span><span class="kn">import</span> <span class="n">red_fraction</span>
-
-<span class="n">LABEL_SIZE</span> <span class="o">=</span> <span class="mi">15</span>
-<span class="n">TICK_SIZE</span> <span class="o">=</span> <span class="mi">13</span>
-<span class="n">TITLE_SIZE</span> <span class="o">=</span> <span class="mi">17</span>
-<span class="n">LEGEND_SIZE</span> <span class="o">=</span> <span class="mi">15</span>
 
 <span class="n">red_lf_kwargs</span> <span class="o">=</span> <span class="p">{</span>
     <span class="s2">"phi_model"</span><span class="p">:</span> <span class="s2">"linear_p"</span><span class="p">,</span>
@@ -873,11 +856,11 @@ to the magnitude selection over the range considered.</p>
 <span class="n">faint_limits</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">linspace</span><span class="p">(</span><span class="o">-</span><span class="mf">22.5</span><span class="p">,</span> <span class="o">-</span><span class="mf">17.0</span><span class="p">,</span> <span class="mi">120</span><span class="p">)</span>
 <span class="n">redshifts</span> <span class="o">=</span> <span class="p">[</span><span class="mf">0.2</span><span class="p">,</span> <span class="mf">0.6</span><span class="p">,</span> <span class="mf">1.0</span><span class="p">]</span>
 
-<span class="n">colors</span> <span class="o">=</span> <span class="n">cmr</span><span class="o">.</span><span class="n">take_cmap_colors</span><span class="p">(</span><span class="s2">"cmr.guppy"</span><span class="p">,</span> <span class="mi">3</span><span class="p">,</span> <span class="n">cmap_range</span><span class="o">=</span><span class="p">(</span><span class="mf">0.0</span><span class="p">,</span> <span class="mf">0.2</span><span class="p">))</span>
+<span class="n">apply_style</span><span class="p">(</span><span class="n">n_colors</span><span class="o">=</span><span class="mi">3</span><span class="p">)</span>
 
-<span class="n">fig</span><span class="p">,</span> <span class="n">ax</span> <span class="o">=</span> <span class="n">plt</span><span class="o">.</span><span class="n">subplots</span><span class="p">(</span><span class="n">figsize</span><span class="o">=</span><span class="p">(</span><span class="mf">7.0</span><span class="p">,</span> <span class="mf">5.0</span><span class="p">))</span>
+<span class="n">fig</span><span class="p">,</span> <span class="n">ax</span> <span class="o">=</span> <span class="n">plt</span><span class="o">.</span><span class="n">subplots</span><span class="p">()</span>
 
-<span class="k">for</span> <span class="n">z</span><span class="p">,</span> <span class="n">color</span> <span class="ow">in</span> <span class="nb">zip</span><span class="p">(</span><span class="n">redshifts</span><span class="p">,</span> <span class="n">colors</span><span class="p">,</span> <span class="n">strict</span><span class="o">=</span><span class="kc">True</span><span class="p">):</span>
+<span class="k">for</span> <span class="n">z</span> <span class="ow">in</span> <span class="n">redshifts</span><span class="p">:</span>
     <span class="n">f_population</span> <span class="o">=</span> <span class="n">red_fraction</span><span class="p">(</span>
         <span class="n">z</span><span class="p">,</span>
         <span class="n">red_lf</span><span class="p">,</span>
@@ -892,20 +875,17 @@ to the magnitude selection over the range considered.</p>
     <span class="n">ax</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span>
         <span class="n">faint_limits</span><span class="p">,</span>
         <span class="n">f_population</span><span class="p">,</span>
-        <span class="n">lw</span><span class="o">=</span><span class="mi">3</span><span class="p">,</span>
-        <span class="n">color</span><span class="o">=</span><span class="n">color</span><span class="p">,</span>
         <span class="n">label</span><span class="o">=</span><span class="sa">rf</span><span class="s2">"$z=</span><span class="si">{</span><span class="n">z</span><span class="si">}</span><span class="s2">$"</span><span class="p">,</span>
     <span class="p">)</span>
 
-<span class="n">ax</span><span class="o">.</span><span class="n">set_xlabel</span><span class="p">(</span><span class="sa">r</span><span class="s2">"Faint absolute magnitude limit $M_{\rm faint}$"</span><span class="p">,</span> <span class="n">fontsize</span><span class="o">=</span><span class="n">LABEL_SIZE</span><span class="p">)</span>
-<span class="n">ax</span><span class="o">.</span><span class="n">set_ylabel</span><span class="p">(</span><span class="s2">"Red fraction"</span><span class="p">,</span> <span class="n">fontsize</span><span class="o">=</span><span class="n">LABEL_SIZE</span><span class="p">)</span>
-<span class="n">ax</span><span class="o">.</span><span class="n">set_title</span><span class="p">(</span><span class="s2">"Red fraction dependence on sample depth"</span><span class="p">,</span> <span class="n">fontsize</span><span class="o">=</span><span class="n">TITLE_SIZE</span><span class="p">)</span>
-<span class="n">ax</span><span class="o">.</span><span class="n">tick_params</span><span class="p">(</span><span class="n">axis</span><span class="o">=</span><span class="s2">"both"</span><span class="p">,</span> <span class="n">labelsize</span><span class="o">=</span><span class="n">TICK_SIZE</span><span class="p">)</span>
-<span class="n">ax</span><span class="o">.</span><span class="n">legend</span><span class="p">(</span><span class="n">frameon</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">fontsize</span><span class="o">=</span><span class="n">LEGEND_SIZE</span><span class="p">,</span> <span class="n">loc</span><span class="o">=</span><span class="s2">"best"</span><span class="p">)</span>
+<span class="n">ax</span><span class="o">.</span><span class="n">set_xlabel</span><span class="p">(</span><span class="sa">r</span><span class="s2">"Faint absolute magnitude limit $M_{\rm faint}$"</span><span class="p">)</span>
+<span class="n">ax</span><span class="o">.</span><span class="n">set_ylabel</span><span class="p">(</span><span class="s2">"Red fraction"</span><span class="p">)</span>
+<span class="n">ax</span><span class="o">.</span><span class="n">set_title</span><span class="p">(</span><span class="s2">"Red fraction dependence on sample depth"</span><span class="p">)</span>
+<span class="n">ax</span><span class="o">.</span><span class="n">legend</span><span class="p">()</span>
 <span class="n">plt</span><span class="o">.</span><span class="n">tight_layout</span><span class="p">()</span>
 </pre></div>
 </div>
-<p>(<a class="reference download internal" download="" href="../_downloads/0d9a99e88f2fca4277111a9d3b542712/fractions-5.png"><code class="xref download docutils literal notranslate"><span class="pre">png</span></code></a>)</p>
+<p>(<a class="reference download internal" download="" href="../_downloads/f18524d434b59c0bc1829acc1d58f15e/fractions-5.png"><code class="xref download docutils literal notranslate"><span class="pre">png</span></code></a>)</p>
 <figure class="align-default">
 <a class="plot-directive reference internal image-reference" href="../_images/fractions-5.png"><img alt="../_images/fractions-5.png" class="plot-directive" src="../_images/fractions-5.png" style="width: 520px;" />
 </a>
@@ -950,7 +930,7 @@ the combined number density is positive.</p>
 the corresponding population fractions.</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">matplotlib.pyplot</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">plt</span>
-<span class="kn">import</span><span class="w"> </span><span class="nn">cmasher</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">cmr</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">lfkit.style</span><span class="w"> </span><span class="kn">import</span> <span class="n">apply_style</span><span class="p">,</span> <span class="n">get_colors</span>
 
 <span class="kn">from</span><span class="w"> </span><span class="nn">lfkit.models</span><span class="w"> </span><span class="kn">import</span> <span class="n">evolving_schechter</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">lfkit.lf</span><span class="w"> </span><span class="kn">import</span> <span class="p">(</span>
@@ -958,10 +938,6 @@ the corresponding population fractions.</p>
     <span class="n">red_blue</span><span class="p">,</span>
 <span class="p">)</span>
 
-<span class="n">LABEL_SIZE</span> <span class="o">=</span> <span class="mi">15</span>
-<span class="n">TICK_SIZE</span> <span class="o">=</span> <span class="mi">13</span>
-<span class="n">TITLE_SIZE</span> <span class="o">=</span> <span class="mi">17</span>
-<span class="n">LEGEND_SIZE</span> <span class="o">=</span> <span class="mi">15</span>
 
 <span class="n">red_lf_kwargs</span> <span class="o">=</span> <span class="p">{</span>
     <span class="s2">"phi_model"</span><span class="p">:</span> <span class="s2">"linear_p"</span><span class="p">,</span>
@@ -1007,9 +983,11 @@ the corresponding population fractions.</p>
     <span class="n">n_m</span><span class="o">=</span><span class="mi">600</span><span class="p">,</span>
 <span class="p">)</span>
 
-<span class="n">red</span> <span class="o">=</span> <span class="n">cmr</span><span class="o">.</span><span class="n">take_cmap_colors</span><span class="p">(</span><span class="s2">"cmr.guppy"</span><span class="p">,</span> <span class="mi">3</span><span class="p">,</span> <span class="n">cmap_range</span><span class="o">=</span><span class="p">(</span><span class="mf">0.0</span><span class="p">,</span> <span class="mf">0.2</span><span class="p">))[</span><span class="mi">1</span><span class="p">]</span>
-<span class="n">blue</span> <span class="o">=</span> <span class="n">cmr</span><span class="o">.</span><span class="n">take_cmap_colors</span><span class="p">(</span><span class="s2">"cmr.guppy"</span><span class="p">,</span> <span class="mi">3</span><span class="p">,</span> <span class="n">cmap_range</span><span class="o">=</span><span class="p">(</span><span class="mf">0.8</span><span class="p">,</span> <span class="mf">1.0</span><span class="p">))[</span><span class="mi">1</span><span class="p">]</span>
-<span class="n">total</span> <span class="o">=</span> <span class="n">cmr</span><span class="o">.</span><span class="n">take_cmap_colors</span><span class="p">(</span><span class="s2">"cmr.guppy"</span><span class="p">,</span> <span class="mi">3</span><span class="p">,</span> <span class="n">cmap_range</span><span class="o">=</span><span class="p">(</span><span class="mf">0.2</span><span class="p">,</span> <span class="mf">0.8</span><span class="p">))[</span><span class="mi">1</span><span class="p">]</span>
+<span class="n">red</span> <span class="o">=</span> <span class="n">get_colors</span><span class="p">(</span><span class="mi">3</span><span class="p">)[</span><span class="mi">1</span><span class="p">]</span>
+<span class="n">blue</span> <span class="o">=</span> <span class="n">get_colors</span><span class="p">(</span><span class="mi">3</span><span class="p">,</span> <span class="n">scheme</span><span class="o">=</span><span class="s2">"blue"</span><span class="p">)[</span><span class="mi">1</span><span class="p">]</span>
+<span class="n">total</span> <span class="o">=</span> <span class="n">get_colors</span><span class="p">(</span><span class="mi">3</span><span class="p">,</span> <span class="n">cmap_range</span><span class="o">=</span><span class="p">(</span><span class="mf">0.2</span><span class="p">,</span> <span class="mf">0.8</span><span class="p">))[</span><span class="mi">1</span><span class="p">]</span>
+
+<span class="n">apply_style</span><span class="p">()</span>
 
 <span class="n">fig</span><span class="p">,</span> <span class="p">(</span><span class="n">ax</span><span class="p">,</span> <span class="n">ax_fraction</span><span class="p">)</span> <span class="o">=</span> <span class="n">plt</span><span class="o">.</span><span class="n">subplots</span><span class="p">(</span>
     <span class="mi">2</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span>
@@ -1019,40 +997,34 @@ the corresponding population fractions.</p>
 <span class="n">ax</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span>
     <span class="n">redshift</span><span class="p">,</span>
     <span class="n">total_density</span><span class="p">,</span>
-    <span class="n">lw</span><span class="o">=</span><span class="mi">3</span><span class="p">,</span>
     <span class="n">color</span><span class="o">=</span><span class="n">total</span><span class="p">,</span>
     <span class="n">label</span><span class="o">=</span><span class="s2">"Combined number density"</span><span class="p">,</span>
 <span class="p">)</span>
 <span class="n">ax</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span>
     <span class="n">redshift</span><span class="p">,</span>
     <span class="n">blue_density</span><span class="p">,</span>
-    <span class="n">lw</span><span class="o">=</span><span class="mi">3</span><span class="p">,</span>
     <span class="n">color</span><span class="o">=</span><span class="n">blue</span><span class="p">,</span>
     <span class="n">label</span><span class="o">=</span><span class="s2">"Blue galaxy number density"</span><span class="p">,</span>
 <span class="p">)</span>
 <span class="n">ax</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span>
     <span class="n">redshift</span><span class="p">,</span>
     <span class="n">red_density</span><span class="p">,</span>
-    <span class="n">lw</span><span class="o">=</span><span class="mi">3</span><span class="p">,</span>
     <span class="n">color</span><span class="o">=</span><span class="n">red</span><span class="p">,</span>
     <span class="n">label</span><span class="o">=</span><span class="s2">"Red galaxy number density"</span><span class="p">,</span>
 <span class="p">)</span>
 
-<span class="n">ax</span><span class="o">.</span><span class="n">set_ylabel</span><span class="p">(</span><span class="sa">r</span><span class="s2">"Integrated number density"</span><span class="p">,</span> <span class="n">fontsize</span><span class="o">=</span><span class="n">LABEL_SIZE</span><span class="p">)</span>
-<span class="n">ax</span><span class="o">.</span><span class="n">set_title</span><span class="p">(</span><span class="s2">"Population densities from luminosity functions"</span><span class="p">,</span> <span class="n">fontsize</span><span class="o">=</span><span class="n">TITLE_SIZE</span><span class="p">)</span>
-<span class="n">ax</span><span class="o">.</span><span class="n">tick_params</span><span class="p">(</span><span class="n">axis</span><span class="o">=</span><span class="s2">"both"</span><span class="p">,</span> <span class="n">labelsize</span><span class="o">=</span><span class="n">TICK_SIZE</span><span class="p">)</span>
-<span class="n">ax</span><span class="o">.</span><span class="n">legend</span><span class="p">(</span><span class="n">frameon</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">fontsize</span><span class="o">=</span><span class="n">LEGEND_SIZE</span><span class="p">,</span> <span class="n">loc</span><span class="o">=</span><span class="s2">"best"</span><span class="p">)</span>
+<span class="n">ax</span><span class="o">.</span><span class="n">set_ylabel</span><span class="p">(</span><span class="sa">r</span><span class="s2">"Integrated number density"</span><span class="p">)</span>
+<span class="n">ax</span><span class="o">.</span><span class="n">set_title</span><span class="p">(</span><span class="s2">"Population densities from luminosity functions"</span><span class="p">)</span>
+<span class="n">ax</span><span class="o">.</span><span class="n">legend</span><span class="p">()</span>
 <span class="n">ax_fraction</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span>
     <span class="n">redshift</span><span class="p">,</span>
     <span class="n">f_red</span><span class="p">,</span>
-    <span class="n">lw</span><span class="o">=</span><span class="mi">3</span><span class="p">,</span>
     <span class="n">color</span><span class="o">=</span><span class="n">red</span><span class="p">,</span>
     <span class="n">label</span><span class="o">=</span><span class="s2">"Red galaxy fraction"</span><span class="p">,</span>
 <span class="p">)</span>
 <span class="n">ax_fraction</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span>
     <span class="n">redshift</span><span class="p">,</span>
     <span class="n">f_blue</span><span class="p">,</span>
-    <span class="n">lw</span><span class="o">=</span><span class="mi">3</span><span class="p">,</span>
     <span class="n">color</span><span class="o">=</span><span class="n">blue</span><span class="p">,</span>
     <span class="n">label</span><span class="o">=</span><span class="s2">"Blue galaxy fraction"</span><span class="p">,</span>
 <span class="p">)</span>
@@ -1062,15 +1034,14 @@ the corresponding population fractions.</p>
     <span class="n">ls</span><span class="o">=</span><span class="s2">"--"</span><span class="p">,</span>
     <span class="n">label</span><span class="o">=</span><span class="s2">"Combined fraction"</span><span class="p">,</span>
 <span class="p">)</span>
-<span class="n">ax_fraction</span><span class="o">.</span><span class="n">set_xlabel</span><span class="p">(</span><span class="s2">"Redshift $z$"</span><span class="p">,</span> <span class="n">fontsize</span><span class="o">=</span><span class="n">LABEL_SIZE</span><span class="p">)</span>
-<span class="n">ax_fraction</span><span class="o">.</span><span class="n">set_ylabel</span><span class="p">(</span><span class="s2">"Galaxy population fraction"</span><span class="p">,</span> <span class="n">fontsize</span><span class="o">=</span><span class="n">LABEL_SIZE</span><span class="p">)</span>
+<span class="n">ax_fraction</span><span class="o">.</span><span class="n">set_xlabel</span><span class="p">(</span><span class="s2">"Redshift $z$"</span><span class="p">)</span>
+<span class="n">ax_fraction</span><span class="o">.</span><span class="n">set_ylabel</span><span class="p">(</span><span class="s2">"Galaxy population fraction"</span><span class="p">)</span>
 <span class="n">ax_fraction</span><span class="o">.</span><span class="n">set_ylim</span><span class="p">(</span><span class="mf">0.0</span><span class="p">,</span> <span class="mf">1.08</span><span class="p">)</span>
-<span class="n">ax_fraction</span><span class="o">.</span><span class="n">tick_params</span><span class="p">(</span><span class="n">axis</span><span class="o">=</span><span class="s2">"both"</span><span class="p">,</span> <span class="n">labelsize</span><span class="o">=</span><span class="n">TICK_SIZE</span><span class="p">)</span>
-<span class="n">ax_fraction</span><span class="o">.</span><span class="n">legend</span><span class="p">(</span><span class="n">frameon</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">fontsize</span><span class="o">=</span><span class="n">LEGEND_SIZE</span><span class="p">)</span>
+<span class="n">ax_fraction</span><span class="o">.</span><span class="n">legend</span><span class="p">()</span>
 <span class="n">plt</span><span class="o">.</span><span class="n">tight_layout</span><span class="p">()</span>
 </pre></div>
 </div>
-<p>(<a class="reference download internal" download="" href="../_downloads/93d56c13f88b00bc4229c54f6a1d020a/fractions-6.png"><code class="xref download docutils literal notranslate"><span class="pre">png</span></code></a>)</p>
+<p>(<a class="reference download internal" download="" href="../_downloads/1bc5dc6ea2be71f29edc5aa6d9558299/fractions-6.png"><code class="xref download docutils literal notranslate"><span class="pre">png</span></code></a>)</p>
 <figure class="align-default">
 <a class="plot-directive reference internal image-reference" href="../_images/fractions-6.png"><img alt="../_images/fractions-6.png" class="plot-directive" src="../_images/fractions-6.png" style="width: 520px;" />
 </a>
@@ -1091,15 +1062,11 @@ faint-end slopes influence the resulting fraction.</p>
 should not be interpreted directly as integrated number densities.</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">matplotlib.pyplot</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">plt</span>
-<span class="kn">import</span><span class="w"> </span><span class="nn">cmasher</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">cmr</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">lfkit.style</span><span class="w"> </span><span class="kn">import</span> <span class="n">apply_style</span><span class="p">,</span> <span class="n">get_colors</span>
 
 <span class="kn">from</span><span class="w"> </span><span class="nn">lfkit.models</span><span class="w"> </span><span class="kn">import</span> <span class="n">evolving_schechter</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">lfkit.lf</span><span class="w"> </span><span class="kn">import</span> <span class="n">red_fraction</span>
 
-<span class="n">LABEL_SIZE</span> <span class="o">=</span> <span class="mi">15</span>
-<span class="n">TICK_SIZE</span> <span class="o">=</span> <span class="mi">13</span>
-<span class="n">TITLE_SIZE</span> <span class="o">=</span> <span class="mi">17</span>
-<span class="n">LEGEND_SIZE</span> <span class="o">=</span> <span class="mi">15</span>
 
 <span class="n">red_lf_kwargs</span> <span class="o">=</span> <span class="p">{</span>
     <span class="s2">"phi_model"</span><span class="p">:</span> <span class="s2">"linear_p"</span><span class="p">,</span>
@@ -1131,21 +1098,21 @@ should not be interpreted directly as integrated number densities.</p>
 
 <span class="n">mask</span> <span class="o">=</span> <span class="p">(</span><span class="n">absolute_mag</span> <span class="o">&gt;=</span> <span class="n">m_bright</span><span class="p">)</span> <span class="o">&amp;</span> <span class="p">(</span><span class="n">absolute_mag</span> <span class="o">&lt;=</span> <span class="n">m_faint</span><span class="p">)</span>
 
-<span class="n">red</span> <span class="o">=</span> <span class="n">cmr</span><span class="o">.</span><span class="n">take_cmap_colors</span><span class="p">(</span><span class="s2">"cmr.guppy"</span><span class="p">,</span> <span class="mi">3</span><span class="p">,</span> <span class="n">cmap_range</span><span class="o">=</span><span class="p">(</span><span class="mf">0.0</span><span class="p">,</span> <span class="mf">0.2</span><span class="p">))[</span><span class="mi">1</span><span class="p">]</span>
+<span class="n">red</span> <span class="o">=</span> <span class="n">get_colors</span><span class="p">(</span><span class="mi">3</span><span class="p">)[</span><span class="mi">1</span><span class="p">]</span>
 <span class="n">total_color</span> <span class="o">=</span> <span class="s2">"0.35"</span>
 
-<span class="n">fig</span><span class="p">,</span> <span class="n">ax</span> <span class="o">=</span> <span class="n">plt</span><span class="o">.</span><span class="n">subplots</span><span class="p">(</span><span class="n">figsize</span><span class="o">=</span><span class="p">(</span><span class="mf">7.0</span><span class="p">,</span> <span class="mf">5.0</span><span class="p">))</span>
+<span class="n">apply_style</span><span class="p">()</span>
+
+<span class="n">fig</span><span class="p">,</span> <span class="n">ax</span> <span class="o">=</span> <span class="n">plt</span><span class="o">.</span><span class="n">subplots</span><span class="p">()</span>
 <span class="n">ax</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span>
     <span class="n">absolute_mag</span><span class="p">,</span>
     <span class="n">total_phi</span><span class="p">,</span>
-    <span class="n">lw</span><span class="o">=</span><span class="mi">3</span><span class="p">,</span>
     <span class="n">color</span><span class="o">=</span><span class="n">total_color</span><span class="p">,</span>
     <span class="n">label</span><span class="o">=</span><span class="s2">"Total galaxy LF"</span><span class="p">,</span>
 <span class="p">)</span>
 <span class="n">ax</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span>
     <span class="n">absolute_mag</span><span class="p">,</span>
     <span class="n">red_phi</span><span class="p">,</span>
-    <span class="n">lw</span><span class="o">=</span><span class="mi">3</span><span class="p">,</span>
     <span class="n">color</span><span class="o">=</span><span class="n">red</span><span class="p">,</span>
     <span class="n">label</span><span class="o">=</span><span class="s2">"Red galaxy LF"</span><span class="p">,</span>
 <span class="p">)</span>
@@ -1178,17 +1145,16 @@ should not be interpreted directly as integrated number densities.</p>
     <span class="n">n_m</span><span class="o">=</span><span class="mi">800</span><span class="p">,</span>
 <span class="p">)</span>
 
-<span class="n">ax</span><span class="o">.</span><span class="n">set_xlabel</span><span class="p">(</span><span class="sa">r</span><span class="s2">"Absolute magnitude $M$"</span><span class="p">,</span> <span class="n">fontsize</span><span class="o">=</span><span class="n">LABEL_SIZE</span><span class="p">)</span>
-<span class="n">ax</span><span class="o">.</span><span class="n">set_ylabel</span><span class="p">(</span><span class="sa">r</span><span class="s2">"$\phi(M, z)$"</span><span class="p">,</span> <span class="n">fontsize</span><span class="o">=</span><span class="n">LABEL_SIZE</span><span class="p">)</span>
-<span class="n">ax</span><span class="o">.</span><span class="n">set_title</span><span class="p">(</span><span class="sa">rf</span><span class="s2">"Fraction as a ratio of LF integrals, $f=</span><span class="si">{</span><span class="n">f_population</span><span class="si">:</span><span class="s2">.2f</span><span class="si">}</span><span class="s2">$"</span><span class="p">,</span> <span class="n">fontsize</span><span class="o">=</span><span class="n">TITLE_SIZE</span><span class="p">)</span>
-<span class="n">ax</span><span class="o">.</span><span class="n">tick_params</span><span class="p">(</span><span class="n">axis</span><span class="o">=</span><span class="s2">"both"</span><span class="p">,</span> <span class="n">labelsize</span><span class="o">=</span><span class="n">TICK_SIZE</span><span class="p">)</span>
+<span class="n">ax</span><span class="o">.</span><span class="n">set_xlabel</span><span class="p">(</span><span class="sa">r</span><span class="s2">"Absolute magnitude $M$"</span><span class="p">)</span>
+<span class="n">ax</span><span class="o">.</span><span class="n">set_ylabel</span><span class="p">(</span><span class="sa">r</span><span class="s2">"$\phi(M, z)$"</span><span class="p">)</span>
+<span class="n">ax</span><span class="o">.</span><span class="n">set_title</span><span class="p">(</span><span class="sa">rf</span><span class="s2">"Fraction as a ratio of LF integrals, $f=</span><span class="si">{</span><span class="n">f_population</span><span class="si">:</span><span class="s2">.2f</span><span class="si">}</span><span class="s2">$"</span><span class="p">)</span>
 <span class="n">ax</span><span class="o">.</span><span class="n">set_yscale</span><span class="p">(</span><span class="s2">"log"</span><span class="p">)</span>
 <span class="n">ax</span><span class="o">.</span><span class="n">invert_xaxis</span><span class="p">()</span>
-<span class="n">ax</span><span class="o">.</span><span class="n">legend</span><span class="p">(</span><span class="n">frameon</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">fontsize</span><span class="o">=</span><span class="n">LEGEND_SIZE</span><span class="p">,</span> <span class="n">loc</span><span class="o">=</span><span class="s2">"best"</span><span class="p">)</span>
+<span class="n">ax</span><span class="o">.</span><span class="n">legend</span><span class="p">()</span>
 <span class="n">plt</span><span class="o">.</span><span class="n">tight_layout</span><span class="p">()</span>
 </pre></div>
 </div>
-<p>(<a class="reference download internal" download="" href="../_downloads/4cfbaacace7fa036e63b0555e1e56a9f/fractions-7.png"><code class="xref download docutils literal notranslate"><span class="pre">png</span></code></a>)</p>
+<p>(<a class="reference download internal" download="" href="../_downloads/a52f53a85ead435b3acc5a5d0dd85977/fractions-7.png"><code class="xref download docutils literal notranslate"><span class="pre">png</span></code></a>)</p>
 <figure class="align-default">
 <a class="plot-directive reference internal image-reference" href="../_images/fractions-7.png"><img alt="../_images/fractions-7.png" class="plot-directive" src="../_images/fractions-7.png" style="width: 520px;" />
 </a>
@@ -1207,15 +1173,11 @@ population at every magnitude. Its integrated fraction is 0.5,
 independent of redshift and magnitude selection.</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">matplotlib.pyplot</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">plt</span>
-<span class="kn">import</span><span class="w"> </span><span class="nn">cmasher</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">cmr</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">lfkit.style</span><span class="w"> </span><span class="kn">import</span> <span class="n">apply_style</span><span class="p">,</span> <span class="n">get_colors</span>
 
 <span class="kn">from</span><span class="w"> </span><span class="nn">lfkit.models</span><span class="w"> </span><span class="kn">import</span> <span class="n">saunders_lf</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">lfkit.lf</span><span class="w"> </span><span class="kn">import</span> <span class="n">fraction</span>
 
-<span class="n">LABEL_SIZE</span> <span class="o">=</span> <span class="mi">15</span>
-<span class="n">TICK_SIZE</span> <span class="o">=</span> <span class="mi">13</span>
-<span class="n">TITLE_SIZE</span> <span class="o">=</span> <span class="mi">17</span>
-<span class="n">LEGEND_SIZE</span> <span class="o">=</span> <span class="mi">15</span>
 
 <span class="n">red_lf_kwargs</span> <span class="o">=</span> <span class="p">{</span>
     <span class="s2">"phi_star"</span><span class="p">:</span> <span class="mf">6.0e-4</span><span class="p">,</span>
@@ -1244,27 +1206,27 @@ independent of redshift and magnitude selection.</p>
     <span class="n">n_m</span><span class="o">=</span><span class="mi">600</span><span class="p">,</span>
 <span class="p">)</span>
 
-<span class="n">red</span> <span class="o">=</span> <span class="n">cmr</span><span class="o">.</span><span class="n">take_cmap_colors</span><span class="p">(</span><span class="s2">"cmr.guppy"</span><span class="p">,</span> <span class="mi">3</span><span class="p">,</span> <span class="n">cmap_range</span><span class="o">=</span><span class="p">(</span><span class="mf">0.0</span><span class="p">,</span> <span class="mf">0.2</span><span class="p">))[</span><span class="mi">1</span><span class="p">]</span>
+<span class="n">red</span> <span class="o">=</span> <span class="n">get_colors</span><span class="p">(</span><span class="mi">3</span><span class="p">)[</span><span class="mi">1</span><span class="p">]</span>
 
-<span class="n">fig</span><span class="p">,</span> <span class="n">ax</span> <span class="o">=</span> <span class="n">plt</span><span class="o">.</span><span class="n">subplots</span><span class="p">(</span><span class="n">figsize</span><span class="o">=</span><span class="p">(</span><span class="mf">7.0</span><span class="p">,</span> <span class="mf">5.0</span><span class="p">))</span>
+<span class="n">apply_style</span><span class="p">()</span>
+
+<span class="n">fig</span><span class="p">,</span> <span class="n">ax</span> <span class="o">=</span> <span class="n">plt</span><span class="o">.</span><span class="n">subplots</span><span class="p">()</span>
 <span class="n">ax</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span>
     <span class="n">redshift</span><span class="p">,</span>
     <span class="n">f_red</span><span class="p">,</span>
-    <span class="n">lw</span><span class="o">=</span><span class="mi">3</span><span class="p">,</span>
     <span class="n">color</span><span class="o">=</span><span class="n">red</span><span class="p">,</span>
     <span class="n">label</span><span class="o">=</span><span class="s2">"Selected galaxy fraction"</span><span class="p">,</span>
 <span class="p">)</span>
 
-<span class="n">ax</span><span class="o">.</span><span class="n">set_xlabel</span><span class="p">(</span><span class="s2">"Redshift $z$"</span><span class="p">,</span> <span class="n">fontsize</span><span class="o">=</span><span class="n">LABEL_SIZE</span><span class="p">)</span>
-<span class="n">ax</span><span class="o">.</span><span class="n">set_ylabel</span><span class="p">(</span><span class="s2">"Galaxy population fraction"</span><span class="p">,</span> <span class="n">fontsize</span><span class="o">=</span><span class="n">LABEL_SIZE</span><span class="p">)</span>
-<span class="n">ax</span><span class="o">.</span><span class="n">set_title</span><span class="p">(</span><span class="s2">"Independently configured galaxy populations"</span><span class="p">,</span> <span class="n">fontsize</span><span class="o">=</span><span class="n">TITLE_SIZE</span><span class="p">)</span>
-<span class="n">ax</span><span class="o">.</span><span class="n">tick_params</span><span class="p">(</span><span class="n">axis</span><span class="o">=</span><span class="s2">"both"</span><span class="p">,</span> <span class="n">labelsize</span><span class="o">=</span><span class="n">TICK_SIZE</span><span class="p">)</span>
+<span class="n">ax</span><span class="o">.</span><span class="n">set_xlabel</span><span class="p">(</span><span class="s2">"Redshift $z$"</span><span class="p">)</span>
+<span class="n">ax</span><span class="o">.</span><span class="n">set_ylabel</span><span class="p">(</span><span class="s2">"Galaxy population fraction"</span><span class="p">)</span>
+<span class="n">ax</span><span class="o">.</span><span class="n">set_title</span><span class="p">(</span><span class="s2">"Independently configured galaxy populations"</span><span class="p">)</span>
 <span class="n">ax</span><span class="o">.</span><span class="n">set_ylim</span><span class="p">(</span><span class="mf">0.0</span><span class="p">,</span> <span class="mf">1.0</span><span class="p">)</span>
-<span class="n">ax</span><span class="o">.</span><span class="n">legend</span><span class="p">(</span><span class="n">frameon</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">fontsize</span><span class="o">=</span><span class="n">LEGEND_SIZE</span><span class="p">,</span> <span class="n">loc</span><span class="o">=</span><span class="s2">"best"</span><span class="p">)</span>
+<span class="n">ax</span><span class="o">.</span><span class="n">legend</span><span class="p">()</span>
 <span class="n">plt</span><span class="o">.</span><span class="n">tight_layout</span><span class="p">()</span>
 </pre></div>
 </div>
-<p>(<a class="reference download internal" download="" href="../_downloads/ba0f10a34bdefde5eb010f81098d6efc/fractions-8.png"><code class="xref download docutils literal notranslate"><span class="pre">png</span></code></a>)</p>
+<p>(<a class="reference download internal" download="" href="../_downloads/7f2dc0bfc271bbd9034384f5258d9d40/fractions-8.png"><code class="xref download docutils literal notranslate"><span class="pre">png</span></code></a>)</p>
 <figure class="align-default">
 <a class="plot-directive reference internal image-reference" href="../_images/fractions-8.png"><img alt="../_images/fractions-8.png" class="plot-directive" src="../_images/fractions-8.png" style="width: 520px;" />
 </a>

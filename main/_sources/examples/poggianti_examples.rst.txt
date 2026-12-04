@@ -25,7 +25,7 @@ galaxy type.
 
    import numpy as np
    import matplotlib.pyplot as plt
-   import cmasher as cmr
+   from lfkit.style import apply_style, get_colors
 
    from lfkit.corrections import (
        evaluate_e_correction,
@@ -42,21 +42,20 @@ galaxy type.
    e = evaluate_e_correction(z, e_func)
    ke = evaluate_ke_correction(z, k_func, e_func)
 
-   cmap = "cmr.guppy"
-   c_red    = cmr.take_cmap_colors(cmap, 3, cmap_range=(0.0, 0.2))[1]
-   c_blue   = cmr.take_cmap_colors(cmap, 3, cmap_range=(0.8, 1.0))[1]
-   c_purple = cmr.take_cmap_colors(cmap, 3, cmap_range=(0.35, 0.65))[1]
+   c_red    = get_colors(3)[1]
+   c_blue   = get_colors(3, scheme="blue")[1]
+   c_purple = get_colors(3, cmap_range=(0.35, 0.65))[1]
+
+   apply_style()
 
    plt.figure(figsize=(7.0, 5.0))
-   lw = 3
-   fs = 15
-   plt.plot(z, k,  lw=lw, color=c_red,    label=r"$k(z)$")
-   plt.plot(z, e,  lw=lw, color=c_blue,   label=r"$e(z)$")
-   plt.plot(z, ke, lw=lw, color=c_purple, label=r"$k(z)+e(z)$")
-   plt.xlabel("Redshift $z$", fontsize=fs)
-   plt.ylabel("Correction [mag]", fontsize=fs)
-   plt.title("Poggianti (1997): $k(z)$ and $e(z)$", fontsize=fs)
-   plt.legend(frameon=True, fontsize=fs)
+   plt.plot(z, k, color=c_red,    label=r"$k(z)$")
+   plt.plot(z, e, color=c_blue,   label=r"$e(z)$")
+   plt.plot(z, ke, color=c_purple, label=r"$k(z)+e(z)$")
+   plt.xlabel("Redshift $z$")
+   plt.ylabel("Correction [mag]")
+   plt.title("Poggianti (1997): $k(z)$ and $e(z)$")
+   plt.legend()
    plt.tight_layout()
 
 
@@ -71,7 +70,7 @@ Compare two Poggianti galaxy types at fixed band.
 
    import numpy as np
    import matplotlib.pyplot as plt
-   import cmasher as cmr
+   from lfkit.style import apply_style, get_colors
 
    from lfkit.corrections import make_poggianti_corrections
 
@@ -80,21 +79,20 @@ Compare two Poggianti galaxy types at fixed band.
    k_E, _ = make_poggianti_corrections(band="V", gal_type="E")
    k_Sc, _ = make_poggianti_corrections(band="V", gal_type="Sc")
 
-   cmap = "cmr.guppy"
-   c_red  = cmr.take_cmap_colors(cmap, 3, cmap_range=(0.0, 0.25))[1]
-   c_blue = cmr.take_cmap_colors(cmap, 3, cmap_range=(0.75, 1.0))[1]
+   c_red  = get_colors(3)[1]
+   c_blue = get_colors(3, scheme="blue")[1]
+
+   apply_style()
 
    plt.figure(figsize=(7.0, 5.0))
-   lw = 3
-   fs = 15
 
-   plt.plot(z, k_E(z),  lw=lw, color=c_red,  label=r"$k(z): E$")
-   plt.plot(z, k_Sc(z), lw=lw, color=c_blue, label=r"$k(z): Sc$")
+   plt.plot(z, k_E(z), color=c_red,  label=r"$k(z): E$")
+   plt.plot(z, k_Sc(z), color=c_blue, label=r"$k(z): Sc$")
 
-   plt.xlabel("Redshift $z$", fontsize=fs)
-   plt.ylabel("$k$-correction [mag]", fontsize=fs)
-   plt.title("Poggianti (1997): galaxy-type dependence", fontsize=fs)
-   plt.legend(frameon=True, fontsize=fs)
+   plt.xlabel("Redshift $z$")
+   plt.ylabel("$k$-correction [mag]")
+   plt.title("Poggianti (1997): galaxy-type dependence")
+   plt.legend()
    plt.tight_layout()
 
 
@@ -109,28 +107,27 @@ Compare multiple Poggianti bands for a fixed galaxy type.
 
    import numpy as np
    import matplotlib.pyplot as plt
-   import cmasher as cmr
+   from lfkit.style import apply_style, get_colors
 
    from lfkit.corrections import make_poggianti_corrections
 
    z = np.linspace(0.0, 1.5, 300)
    bands = ["B", "V", "R", "I"]
 
-   cmap = "cmr.guppy"
-   cols = cmr.take_cmap_colors(cmap, len(bands), cmap_range=(0.15, 0.95))
+   cols = get_colors(len(bands), scheme="both")
+
+   apply_style()
 
    plt.figure(figsize=(8.0, 5.4))
-   lw = 3
-   fs = 15
 
    for band, c in zip(bands, cols):
        k_func, _ = make_poggianti_corrections(band=band, gal_type="E")
-       plt.plot(z, k_func(z), lw=lw, color=c, label=f"${band}$")
+       plt.plot(z, k_func(z), color=c, label=f"${band}$")
 
-   plt.xlabel("Redshift $z$", fontsize=fs)
-   plt.ylabel("$k$-correction [mag]", fontsize=fs)
-   plt.title("Poggianti (1997): band dependence (E)", fontsize=fs)
-   plt.legend(frameon=True, fontsize=12, loc="upper left")
+   plt.xlabel("Redshift $z$")
+   plt.ylabel("$k$-correction [mag]")
+   plt.title("Poggianti (1997): band dependence (E)")
+   plt.legend( loc="upper left")
    plt.tight_layout()
 
 
@@ -146,7 +143,7 @@ for the same nominal output band.
 
    import numpy as np
    import matplotlib.pyplot as plt
-   import cmasher as cmr
+   from lfkit.style import apply_style, get_colors
 
    from lfkit.corrections import (
        make_poggianti_corrections,
@@ -173,20 +170,19 @@ for the same nominal output band.
    )
    k_kc = k_kc_func(z)
 
-   cmap = "cmr.guppy"
-   c_red  = cmr.take_cmap_colors(cmap, 3, cmap_range=(0.0, 0.25))[1]
+   c_red  = get_colors(3)[1]
+
+   apply_style()
 
    plt.figure(figsize=(8.0, 5.4))
-   lw = 3
-   fs = 15
 
-   plt.plot(z, k_pog, lw=lw, ls="--", color=c_red,  label="Poggianti (1997)")
-   plt.plot(z, k_kc,  lw=lw, ls="-",  color=c_red, label="kcorrect (anchored)")
+   plt.plot(z, k_pog, ls="--", color=c_red,  label="Poggianti (1997)")
+   plt.plot(z, k_kc, ls="-",  color=c_red, label="kcorrect (anchored)")
 
-   plt.xlabel("Redshift $z$", fontsize=fs)
-   plt.ylabel("$k$-correction [mag]", fontsize=fs)
-   plt.title("Poggianti vs kcorrect (example)", fontsize=fs)
-   plt.legend(frameon=True, fontsize=12, loc="upper left")
+   plt.xlabel("Redshift $z$")
+   plt.ylabel("$k$-correction [mag]")
+   plt.title("Poggianti vs kcorrect (example)")
+   plt.legend( loc="upper left")
    plt.tight_layout()
 
 
@@ -226,7 +222,7 @@ The galaxy population model and photometric band are held fixed.
 
    import numpy as np
    import matplotlib.pyplot as plt
-   import cmasher as cmr
+   from lfkit.style import apply_style, get_colors
 
    from astropy.cosmology import Planck18, WMAP9
 
@@ -235,10 +231,6 @@ The galaxy population model and photometric band are held fixed.
        make_poggianti_corrections,
    )
 
-   LABEL_SIZE = 15
-   TICK_SIZE = 13
-   TITLE_SIZE = 17
-   LEGEND_SIZE = 13
 
    redshift = np.linspace(0.0, 1.5, 300)
 
@@ -248,9 +240,9 @@ The galaxy population model and photometric band are held fixed.
        "WMAP9": WMAP9,
    }
 
-   colors = cmr.take_cmap_colors(
-       "cmr.guppy", len(cosmologies), cmap_range=(0.0, 1.0)
-   )
+   colors = get_colors(len(cosmologies), scheme="both")
+
+   apply_style()
 
    fig, axes = plt.subplots(
        2, 1,
@@ -279,7 +271,6 @@ The galaxy population model and photometric band are held fixed.
        axes[0].plot(
            redshift,
            correction,
-           lw=3,
            color=color,
            label=label,
        )
@@ -287,27 +278,23 @@ The galaxy population model and photometric band are held fixed.
        axes[1].plot(
            redshift,
            correction - reference,
-           lw=3,
            color=color,
        )
 
    axes[0].set_ylabel(
-       r"$e(z)$ [mag]", fontsize=LABEL_SIZE
+       r"$e(z)$ [mag]"
    )
    axes[0].set_title(
        "Cosmology-dependent evolution corrections",
-       fontsize=TITLE_SIZE,
    )
-   axes[0].legend(frameon=True, fontsize=LEGEND_SIZE)
+   axes[0].legend()
 
    axes[1].axhline(0.0, color="black", ls=":", alpha=0.5)
-   axes[1].set_xlabel("Redshift $z$", fontsize=LABEL_SIZE)
+   axes[1].set_xlabel("Redshift $z$")
    axes[1].set_ylabel(
-       r"$\Delta e(z)$ [mag]", fontsize=LABEL_SIZE
+       r"$\Delta e(z)$ [mag]"
    )
 
-   for ax in axes:
-       ax.tick_params(axis="both", labelsize=TICK_SIZE)
 
    fig.tight_layout()
 
@@ -333,18 +320,13 @@ in spectral shape rather than overall normalization.
 
    import numpy as np
    import matplotlib.pyplot as plt
-   import cmasher as cmr
+   from lfkit.style import apply_style
 
    from lfkit.corrections import (
        POGGIANTI1997_PKG,
        extract_sed_spectrum,
    )
    from lfkit.utils import load_packaged_csv
-
-   LABEL_SIZE = 15
-   TICK_SIZE = 13
-   TITLE_SIZE = 17
-   LEGEND_SIZE = 12
 
    sed_table = load_packaged_csv(
        "sed.csv",
@@ -362,13 +344,11 @@ in spectral shape rather than overall normalization.
        "logF10",
    ]
 
-   colors = cmr.take_cmap_colors(
-       "cmr.guppy", len(columns), cmap_range=(0.0, 1.0)
-   )
+   apply_style(scheme="both", n_colors=len(columns))
 
    fig, ax = plt.subplots(figsize=(8.0, 5.5))
 
-   for column, color in zip(columns, colors):
+   for column in columns:
        wavelength, flux = extract_sed_spectrum(
            sed_table,
            column,
@@ -378,7 +358,6 @@ in spectral shape rather than overall normalization.
            wavelength,
            flux / np.max(flux),
            lw=2,
-           color=color,
            label=column,
        )
 
@@ -386,14 +365,11 @@ in spectral shape rather than overall normalization.
    ax.set_yscale("log")
    ax.set_xlabel(
        r"Rest-frame wavelength [$\mathrm{\AA}$]",
-       fontsize=LABEL_SIZE,
    )
-   ax.set_ylabel("Normalized flux", fontsize=LABEL_SIZE)
+   ax.set_ylabel("Normalized flux")
    ax.set_title(
        "Poggianti (1997) spectral energy distributions",
-       fontsize=TITLE_SIZE,
    )
-   ax.tick_params(axis="both", labelsize=TICK_SIZE)
-   ax.legend(frameon=True, fontsize=LEGEND_SIZE, ncol=2)
+   ax.legend(ncol=2)
 
    fig.tight_layout()

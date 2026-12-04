@@ -3,7 +3,7 @@ lfkit.lf
 
 .. automodule:: lfkit.lf
 
-   
+
 .. rubric:: Modules
 
 .. autosummary::

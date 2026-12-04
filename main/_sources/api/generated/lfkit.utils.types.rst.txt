@@ -1,6 +1,5 @@
-lfkit.utils.types
+﻿lfkit.utils.types
 =================
 
 .. automodule:: lfkit.utils.types
 
-   

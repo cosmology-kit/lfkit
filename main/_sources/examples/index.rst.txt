@@ -30,6 +30,7 @@ All examples use the public LFKit namespaces.
    kcorrect_examples
    kcorrect_grids
    poggianti_examples
+   colors
 
 
 Basic workflow
@@ -150,6 +151,9 @@ Which tool do I need?
    * - Discover available luminosity function models
      - ``available_lf_models``
      - :doc:`lf_models/model_registry`
+   * - Customize scientific visualizations
+     - ``get_colors``, ``palette``, ``cmap``
+     - :doc:`colors`
 
 
 Example pages
@@ -364,3 +368,19 @@ Example pages
       .. card-footer::
 
          *API:* ``lfkit.corrections``
+
+   .. grid-item-card::
+      :link: colors
+      :link-type: doc
+      :shadow: md
+
+      .. card-header::
+
+         **Color palettes and colormaps**
+
+      Sample colors, customize pastel shades and opacity, and use
+      continuous or discrete colormaps in scientific visualizations.
+
+      .. card-footer::
+
+         *API:* ``lfkit.style``

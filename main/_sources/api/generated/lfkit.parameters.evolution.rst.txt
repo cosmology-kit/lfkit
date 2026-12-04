@@ -3,11 +3,11 @@ lfkit.parameters.evolution
 
 .. automodule:: lfkit.parameters.evolution
 
-   
+
    .. rubric:: Functions
 
    .. autosummary::
-   
+
       alpha_constant
       alpha_linear
       available_lf_parameter_models
@@ -27,4 +27,3 @@ lfkit.parameters.evolution
       register_alpha_model
       register_m_star_model
       register_phi_star_model
-   

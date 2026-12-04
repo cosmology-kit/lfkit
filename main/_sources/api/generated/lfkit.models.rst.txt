@@ -1,6 +1,5 @@
-lfkit.models
+﻿lfkit.models
 ============
 
 .. automodule:: lfkit.models
 
-   

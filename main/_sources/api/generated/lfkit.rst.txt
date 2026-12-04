@@ -3,7 +3,7 @@
 
 .. automodule:: lfkit
 
-   
+
 .. rubric:: Modules
 
 .. autosummary::
@@ -16,4 +16,5 @@
    models
    parameters
    photometry
+   style
    utils
