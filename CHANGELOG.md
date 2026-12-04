@@ -2,6 +2,33 @@
 
 All notable changes to LFKit will be documented in this file.
 
+## [1.1.0] - 2026-12-04
+
+Introduces a public visualization API with LFKit color palettes,
+colormaps, and a unified Matplotlib plotting style.
+
+### Added
+
+- Public `lfkit.style` namespace for visualization utilities.
+- Red, blue, and combined color palettes with configurable sampling,
+  pastel blending, and opacity.
+- Continuous and discrete colormaps and discrete color normalization.
+- Configurable Matplotlib plotting style through `apply_style()`.
+- Visualization examples and public API documentation.
+- Comprehensive unit tests for color palettes and plotting styles.
+
+### Changed
+
+- Standardized plotting styles across all documentation examples.
+- Simplified plotting examples by removing redundant color sampling
+  and Matplotlib configuration.
+- Migrated standalone plotting scripts and logo generation to the
+  public visualization API.
+- Centralized CMasher usage within the visualization package.
+- Updated CI and tox configurations to include visualization
+  dependencies.
+- Improved documentation plot configuration and autosummary templates.
+
 ## [1.0.0] - 2026-12-03
 
 First stable major release of LFKit, introducing a redesigned functional
