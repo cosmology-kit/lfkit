@@ -22,22 +22,18 @@ controls the width, and ``amplitude`` controls the total normalization.
 
    import numpy as np
    import matplotlib.pyplot as plt
-   import cmasher as cmr
+   from lfkit.style import apply_style
 
    from lfkit.models import gaussian_lf, lognormal_lf
 
-   LABEL_SIZE = 15
-   TICK_SIZE = 13
-   TITLE_SIZE = 17
-   LEGEND_SIZE = 15
-
    absolute_mag = np.linspace(-24.0, -14.0, 500)
    sigmas = [0.4, 0.8, 1.2]
-   colors = cmr.take_cmap_colors("cmr.guppy", len(sigmas), cmap_range=(0.0, 0.2))
 
-   fig, ax = plt.subplots(figsize=(7.0, 5.0))
+   apply_style(n_colors=len(sigmas))
 
-   for sigma, color in zip(sigmas, colors):
+   fig, ax = plt.subplots()
+
+   for sigma in sigmas:
        ax.plot(
            absolute_mag,
            gaussian_lf(
@@ -46,23 +42,18 @@ controls the width, and ``amplitude`` controls the total normalization.
                sigma_absolute_mag=sigma,
                amplitude=1.0e-3,
            ),
-           lw=3,
-           color=color,
            label=rf"$\sigma_M={sigma}$",
        )
 
    ax.set_yscale("log")
    ax.invert_xaxis()
-   ax.set_xlabel("Absolute magnitude $M$", fontsize=LABEL_SIZE)
+   ax.set_xlabel("Absolute magnitude $M$")
    ax.set_ylabel(
        r"$\Phi(M)$ [$\mathrm{Mpc}^{-3}\,\mathrm{mag}^{-1}$]",
-       fontsize=LABEL_SIZE,
    )
-   ax.set_title("Gaussian luminosity functions", fontsize=TITLE_SIZE)
-   ax.tick_params(axis="both", labelsize=TICK_SIZE)
-   ax.legend(frameon=True, fontsize=LEGEND_SIZE, loc="best")
+   ax.set_title("Gaussian luminosity functions")
+   ax.legend()
    plt.tight_layout()
-
 
 Lognormal luminosity function
 -----------------------------
@@ -77,19 +68,17 @@ naturally described in :math:`\log L`.
 
    import numpy as np
    import matplotlib.pyplot as plt
-   import cmasher as cmr
+   from lfkit.style import apply_style, get_colors
 
    from lfkit.models import gaussian_lf, lognormal_lf
 
-   LABEL_SIZE = 15
-   TICK_SIZE = 13
-   TITLE_SIZE = 17
-   LEGEND_SIZE = 15
 
    absolute_mag = np.linspace(-24.0, -14.0, 500)
-   colors = cmr.take_cmap_colors("cmr.guppy", 2, cmap_range=(0.0, 0.2))
+   colors = get_colors(2)
 
-   fig, ax = plt.subplots(figsize=(7.0, 5.0))
+   apply_style()
+
+   fig, ax = plt.subplots()
    ax.plot(
        absolute_mag,
        gaussian_lf(
@@ -98,7 +87,6 @@ naturally described in :math:`\log L`.
            sigma_absolute_mag=0.8,
            amplitude=1.0e-3,
        ),
-       lw=3,
        color=colors[0],
        label="Gaussian in magnitude",
    )
@@ -110,19 +98,16 @@ naturally described in :math:`\log L`.
            sigma_log_luminosity=0.35,
            amplitude=1.0e-3,
        ),
-       lw=3,
        color=colors[1],
        label="Lognormal in luminosity",
    )
 
    ax.set_yscale("log")
    ax.invert_xaxis()
-   ax.set_xlabel("Absolute magnitude $M$", fontsize=LABEL_SIZE)
+   ax.set_xlabel("Absolute magnitude $M$")
    ax.set_ylabel(
        r"$\Phi(M)$ [$\mathrm{Mpc}^{-3}\,\mathrm{mag}^{-1}$]",
-       fontsize=LABEL_SIZE,
    )
-   ax.set_title("Gaussian-like luminosity functions", fontsize=TITLE_SIZE)
-   ax.tick_params(axis="both", labelsize=TICK_SIZE)
-   ax.legend(frameon=True, fontsize=LEGEND_SIZE, loc="best")
+   ax.set_title("Gaussian-like luminosity functions")
+   ax.legend()
    plt.tight_layout()

@@ -16,4 +16,5 @@
    models
    parameters
    photometry
+   style
    utils

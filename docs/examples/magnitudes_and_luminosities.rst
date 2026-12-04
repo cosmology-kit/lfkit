@@ -33,15 +33,10 @@ than an intrinsic absolute magnitude.
 
    import numpy as np
    import matplotlib.pyplot as plt
-   import cmasher as cmr
+   from lfkit.style import apply_style
    import pyccl as ccl
 
    from lfkit.models import schechter_from_m
-
-   LABEL_SIZE = 15
-   TICK_SIZE = 13
-   TITLE_SIZE = 17
-   LEGEND_SIZE = 15
 
    cosmo = ccl.Cosmology(
        Omega_c=0.25,
@@ -53,19 +48,14 @@ than an intrinsic absolute magnitude.
        matter_power_spectrum="linear",
    )
 
-
-
    apparent_mag = np.linspace(18.0, 26.0, 500)
    redshifts = [0.3, 0.6, 1.0]
-   colors = cmr.take_cmap_colors(
-           "cmr.guppy",
-           len(redshifts),
-           cmap_range=(0.0, 0.2),
-       )
 
-   fig, ax = plt.subplots(figsize=(7.0, 5.0))
+   apply_style(n_colors=len(redshifts))
 
-   for z_value, color in zip(redshifts, colors):
+   fig, ax = plt.subplots()
+
+   for z_value in redshifts:
        phi = schechter_from_m(
            cosmo,
            z_value,
@@ -75,19 +65,16 @@ than an intrinsic absolute magnitude.
            alpha=-1.1,
            h=0.7,
        )
-       ax.plot(apparent_mag, phi, lw=3, color=color, label=rf"$z={z_value}$")
+       ax.plot(apparent_mag, phi, label=rf"$z={z_value}$")
 
    ax.set_yscale("log")
-   ax.set_xlabel("Apparent magnitude $m$", fontsize=LABEL_SIZE)
+   ax.set_xlabel("Apparent magnitude $m$")
    ax.set_ylabel(
        r"$\Phi[m \rightarrow M(m,z)]$ [$\mathrm{Mpc}^{-3}\,\mathrm{mag}^{-1}$]",
-       fontsize=LABEL_SIZE,
    )
-   ax.set_title("LF evaluated from apparent magnitude", fontsize=TITLE_SIZE)
-   ax.tick_params(axis="both", labelsize=TICK_SIZE)
-   ax.legend(frameon=True, fontsize=LEGEND_SIZE, loc="best")
+   ax.set_title("LF evaluated from apparent magnitude")
+   ax.legend()
    plt.tight_layout()
-
 
 Magnitude conversions
 ---------------------
@@ -111,17 +98,13 @@ for finite input magnitudes and corrections.
 
    import numpy as np
    import matplotlib.pyplot as plt
-   import cmasher as cmr
+   from lfkit.style import apply_style, get_colors
 
    from lfkit.photometry import (
        absolute_magnitude_from_luminosity_distance,
        apparent_magnitude_from_luminosity_distance,
    )
 
-   LABEL_SIZE = 15
-   TICK_SIZE = 13
-   TITLE_SIZE = 17
-   LEGEND_SIZE = 15
 
    luminosity_distance_mpc = np.linspace(100.0, 5000.0, 300)
 
@@ -135,31 +118,30 @@ for finite input magnitudes and corrections.
        luminosity_distance_mpc,
    )
 
-   red = cmr.take_cmap_colors("cmr.guppy", 3, cmap_range=(0.0, 0.2))[1]
-   blue = cmr.take_cmap_colors("cmr.guppy", 3, cmap_range=(0.8, 1.0))[1]
+   red = get_colors(3)[1]
+   blue = get_colors(3, scheme="blue")[1]
 
-   fig, ax = plt.subplots(figsize=(7.0, 5.0))
+   apply_style()
+
+   fig, ax = plt.subplots()
    ax.plot(
        luminosity_distance_mpc,
        absolute_mag,
-       lw=3,
        color=red,
        label=r"$M(m=24, d_L)$",
    )
    ax.plot(
        luminosity_distance_mpc,
        apparent_mag,
-       lw=3,
        color=blue,
        label=r"$m(M=-20.5, d_L)$",
    )
 
    ax.invert_yaxis()
-   ax.set_xlabel(r"Luminosity distance $d_L$ [Mpc]", fontsize=LABEL_SIZE)
-   ax.set_ylabel("Magnitude", fontsize=LABEL_SIZE)
-   ax.set_title("Magnitude conversions", fontsize=TITLE_SIZE)
-   ax.tick_params(axis="both", labelsize=TICK_SIZE)
-   ax.legend(frameon=True, fontsize=LEGEND_SIZE, loc="best")
+   ax.set_xlabel(r"Luminosity distance $d_L$ [Mpc]")
+   ax.set_ylabel("Magnitude")
+   ax.set_title("Magnitude conversions")
+   ax.legend()
    plt.tight_layout()
 
 
@@ -179,13 +161,10 @@ increases toward more negative absolute magnitudes.
 
    import numpy as np
    import matplotlib.pyplot as plt
-   import cmasher as cmr
+   from lfkit.style import apply_style, get_colors
 
    from lfkit.photometry import luminosity_ratio
 
-   LABEL_SIZE = 15
-   TICK_SIZE = 13
-   TITLE_SIZE = 17
 
    absolute_mag = np.linspace(-24.0, -16.0, 300)
    ratio = luminosity_ratio(
@@ -193,20 +172,19 @@ increases toward more negative absolute magnitudes.
        -20.5,
    )
 
-   fig, ax = plt.subplots(figsize=(7.0, 5.0))
+   apply_style()
+
+   fig, ax = plt.subplots()
    ax.plot(
        absolute_mag,
        ratio,
-       lw=3,
-       color=cmr.take_cmap_colors("cmr.guppy", 3, cmap_range=(0.0, 0.2))[1],
-   )
+       color=get_colors(3)[1],)
 
    ax.set_yscale("log")
    ax.invert_xaxis()
-   ax.set_xlabel("Absolute magnitude $M$", fontsize=LABEL_SIZE)
-   ax.set_ylabel(r"Luminosity ratio $L/L_*$", fontsize=LABEL_SIZE)
-   ax.set_title("Luminosity ratio from magnitudes", fontsize=TITLE_SIZE)
-   ax.tick_params(axis="both", labelsize=TICK_SIZE)
+   ax.set_xlabel("Absolute magnitude $M$")
+   ax.set_ylabel(r"Luminosity ratio $L/L_*$")
+   ax.set_title("Luminosity ratio from magnitudes")
    plt.tight_layout()
 
 

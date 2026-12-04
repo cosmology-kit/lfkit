@@ -21,7 +21,7 @@ from __future__ import annotations
 from pathlib import Path
 from typing import Any
 
-import cmasher as cmr
+from lfkit.style import apply_style, get_colors
 import numpy as np
 
 
@@ -258,6 +258,11 @@ def main() -> None:
     # Plot one figure per (system, band)
     import matplotlib.pyplot as plt
 
+    apply_style()
+
+    c_red = get_colors(3, scheme="red")[1]
+    c_blue = get_colors(3, scheme="blue")[1]
+
     for system, bandmap in SYSTEMS.items():
         for pog_band, response in bandmap.items():
             fig, ax = plt.subplots(figsize=(7.5, 5.0))
@@ -289,17 +294,9 @@ def main() -> None:
                     # fallback: interpolate Poggianti onto z_ok
                     K_pog_ok = np.interp(z_ok, z_full, K_pog)
 
-                cmap = "cmr.guppy"
-
-                c_red = cmr.take_cmap_colors(cmap, 3,
-                                             cmap_range=(0.0, 0.25))[1]
-                c_blue = cmr.take_cmap_colors(cmap, 3,
-                                              cmap_range=(0.75, 1.0))[1]
-
                 color = c_red if gt == "E" else c_blue
                 ms = 7
                 lw = 2.
-                fs = 15
                 ax.plot(
                     z_ok, K_kc,
                     color=color,
@@ -320,10 +317,10 @@ def main() -> None:
                     label=f"${gt}$ Poggianti97"
                 )
 
-            ax.set_xlabel("Redshift $z$", fontsize=fs)
-            ax.set_ylabel("$k$-correction [mag]", fontsize=fs)
-            ax.set_title(f"{system}: ${pog_band}$ band", fontsize=fs)
-            ax.legend(frameon=True, fontsize=fs)
+            ax.set_xlabel("Redshift $z$")
+            ax.set_ylabel("$k$-correction [mag]")
+            ax.set_title(f"{system}: ${pog_band}$ band")
+            ax.legend()
 
             fig.tight_layout()
 

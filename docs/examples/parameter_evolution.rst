@@ -25,15 +25,18 @@ Log-linear models describe evolution with the logarithm of a positive
 physical quantity, such as halo mass.
 
 .. plot::
+   :include-source: True
 
    import numpy as np
    import matplotlib.pyplot as plt
-   import cmasher as cmr
+   from lfkit.style import apply_style, get_colors
 
    from lfkit.parameters import linear, quadratic, log_linear
 
    x = np.linspace(0.1, 3.0, 300)
-   colors = cmr.take_cmap_colors("cmr.guppy", 3, cmap_range=(0.15, 0.85))
+   colors = get_colors(3)
+
+   apply_style()
 
    fig, ax = plt.subplots(figsize=(7, 4.5))
 
@@ -85,10 +88,11 @@ The double power law provides a continuous transition between
 different asymptotic slopes.
 
 .. plot::
+   :include-source: True
 
    import numpy as np
    import matplotlib.pyplot as plt
-   import cmasher as cmr
+   from lfkit.style import apply_style, get_colors
 
    from lfkit.parameters import (
        power_law,
@@ -100,7 +104,9 @@ different asymptotic slopes.
    x = np.linspace(0.0, 3.0, 300)
    halo_mass = np.geomspace(1e10, 1e15, 300)
 
-   colors = cmr.take_cmap_colors("cmr.guppy", 3, cmap_range=(0.15, 0.85))
+   colors = get_colors(3)
+
+   apply_style()
 
    fig, axes = plt.subplots(1, 2, figsize=(11, 4.5))
 
@@ -168,10 +174,11 @@ of a Schechter luminosity function can remain constant or evolve
 with redshift.
 
 .. plot::
+   :include-source: True
 
    import numpy as np
    import matplotlib.pyplot as plt
-   import cmasher as cmr
+   from lfkit.style import apply_style, get_colors
 
    from lfkit.parameters import (
        phi_star_constant,
@@ -183,7 +190,9 @@ with redshift.
    )
 
    redshift = np.linspace(0.0, 2.0, 300)
-   colors = cmr.take_cmap_colors("cmr.guppy", 3, cmap_range=(0.15, 0.85))
+   colors = get_colors(3)
+
+   apply_style()
 
    fig, axes = plt.subplots(1, 3, figsize=(13, 4))
 
@@ -267,10 +276,11 @@ Their evaluated values can then be supplied directly to a
 luminosity function model.
 
 .. plot::
+   :include-source: True
 
    import numpy as np
    import matplotlib.pyplot as plt
-   import cmasher as cmr
+   from lfkit.style import apply_style, get_colors
 
    from lfkit.parameters import evaluate_lf_parameters
    from lfkit.models import schechter
@@ -295,9 +305,9 @@ luminosity function model.
        alpha=alpha[:, None],
    )
 
-   colors = cmr.take_cmap_colors(
-       "cmr.guppy", len(redshift), cmap_range=(0.1, 0.9)
-   )
+   colors = get_colors(len(redshift), scheme="both")
+
+   apply_style()
 
    fig, ax = plt.subplots(figsize=(7, 4.5))
 

@@ -75,16 +75,12 @@ science sample definition, or a test range used for model comparisons.
 
    import numpy as np
    import matplotlib.pyplot as plt
-   import cmasher as cmr
+   from lfkit.style import apply_style, get_colors
    from matplotlib.ticker import LogLocator, LogFormatterMathtext
 
    from lfkit.models import evolving_schechter
    from lfkit.lf import integrated_number_density
 
-   LABEL_SIZE = 15
-   TICK_SIZE = 13
-   TITLE_SIZE = 17
-   LEGEND_SIZE = 15
 
    lf_model = evolving_schechter
    lf_kwargs = {
@@ -116,21 +112,21 @@ science sample definition, or a test range used for model comparisons.
        lf_kwargs=lf_kwargs,
    )
 
-   red = cmr.take_cmap_colors("cmr.guppy", 3, cmap_range=(0.0, 0.2))[1]
-   blue = cmr.take_cmap_colors("cmr.guppy", 3, cmap_range=(0.8, 1.0))[1]
+   red = get_colors(3)[1]
+   blue = get_colors(3, scheme="blue")[1]
 
-   fig, ax = plt.subplots(figsize=(7.0, 5.0))
+   apply_style()
+
+   fig, ax = plt.subplots()
    ax.plot(
        redshift,
        n_bright,
-       lw=3,
        color=red,
        label=r"$-24 \leq M \leq -20$",
    )
    ax.plot(
        redshift,
        n_total,
-       lw=3,
        color=blue,
        label=r"$-24 \leq M \leq -16$",
    )
@@ -142,11 +138,10 @@ science sample definition, or a test range used for model comparisons.
        LogLocator(base=10.0, subs=np.arange(2, 10) * 0.1, numticks=12)
    )
 
-   ax.set_xlabel("Redshift $z$", fontsize=LABEL_SIZE)
-   ax.set_ylabel(r"Number density [$\mathrm{Mpc}^{-3}$]", fontsize=LABEL_SIZE)
-   ax.set_title("Integrated LF number density", fontsize=TITLE_SIZE)
-   ax.tick_params(axis="both", labelsize=TICK_SIZE)
-   ax.legend(frameon=True, fontsize=LEGEND_SIZE, loc="best")
+   ax.set_xlabel("Redshift $z$")
+   ax.set_ylabel(r"Number density [$\mathrm{Mpc}^{-3}$]")
+   ax.set_title("Integrated LF number density")
+   ax.legend()
    plt.tight_layout()
 
 
@@ -168,14 +163,11 @@ this curve shows where most of the abundance is coming from in magnitude space.
 
    import numpy as np
    import matplotlib.pyplot as plt
-   import cmasher as cmr
+   from lfkit.style import apply_style, get_colors
 
    from lfkit.models import schechter
    from lfkit.lf import cumulative_number_density
 
-   LABEL_SIZE = 15
-   TICK_SIZE = 13
-   TITLE_SIZE = 17
 
    lf_model = schechter
    lf_kwargs = {
@@ -197,26 +189,23 @@ this curve shows where most of the abundance is coming from in magnitude space.
        lf_kwargs=lf_kwargs,
    )
 
-   fig, ax = plt.subplots(figsize=(7.0, 5.0))
+   apply_style()
+
+   fig, ax = plt.subplots()
    ax.plot(
        magnitude_limits,
        number_density,
-       lw=3,
-       color=cmr.take_cmap_colors("cmr.guppy", 3, cmap_range=(0.0, 0.2))[1],
-   )
+       color=get_colors(3)[1],)
 
    ax.set_yscale("log")
    ax.invert_xaxis()
    ax.set_xlabel(
        r"Faint absolute magnitude limit $M_{\rm faint}$",
-       fontsize=LABEL_SIZE,
    )
    ax.set_ylabel(
        r"$n(M < M_{\rm faint})$ [$\mathrm{Mpc}^{-3}$]",
-       fontsize=LABEL_SIZE,
    )
-   ax.set_title("Cumulative LF number density", fontsize=TITLE_SIZE)
-   ax.tick_params(axis="both", labelsize=TICK_SIZE)
+   ax.set_title("Cumulative LF number density")
    plt.tight_layout()
 
 
@@ -239,7 +228,7 @@ redshift for the same underlying luminosity function model.
 
    import numpy as np
    import matplotlib.pyplot as plt
-   import cmasher as cmr
+   from lfkit.style import apply_style, get_colors
 
    from lfkit.models import evolving_schechter
    from lfkit.lf import (
@@ -247,10 +236,6 @@ redshift for the same underlying luminosity function model.
        mean_luminosity,
    )
 
-   LABEL_SIZE = 15
-   TICK_SIZE = 13
-   TITLE_SIZE = 17
-   LEGEND_SIZE = 15
 
    lf_model = evolving_schechter
    lf_kwargs = {
@@ -282,30 +267,29 @@ redshift for the same underlying luminosity function model.
        lf_kwargs=lf_kwargs,
    )
 
-   red = cmr.take_cmap_colors("cmr.guppy", 3, cmap_range=(0.0, 0.2))[1]
-   blue = cmr.take_cmap_colors("cmr.guppy", 3, cmap_range=(0.8, 1.0))[1]
+   red = get_colors(3)[1]
+   blue = get_colors(3, scheme="blue")[1]
 
-   fig, ax = plt.subplots(figsize=(7.0, 5.0))
+   apply_style()
+
+   fig, ax = plt.subplots()
    ax.plot(
        redshift,
        luminosity_density / luminosity_density[0],
-       lw=3,
        color=red,
        label="Luminosity density",
    )
    ax.plot(
        redshift,
        mean_luminosity_arr / mean_luminosity_arr[0],
-       lw=3,
        color=blue,
        label="Mean luminosity",
    )
 
-   ax.set_xlabel("Redshift $z$", fontsize=LABEL_SIZE)
-   ax.set_ylabel("Value relative to first redshift bin", fontsize=LABEL_SIZE)
-   ax.set_title("Luminosity-weighted LF summaries", fontsize=TITLE_SIZE)
-   ax.tick_params(axis="both", labelsize=TICK_SIZE)
-   ax.legend(frameon=True, fontsize=LEGEND_SIZE, loc="best")
+   ax.set_xlabel("Redshift $z$")
+   ax.set_ylabel("Value relative to first redshift bin")
+   ax.set_title("Luminosity-weighted LF summaries")
+   ax.legend()
    plt.tight_layout()
 
 
@@ -355,7 +339,7 @@ instead of retaining every galaxy equally.
 
    import numpy as np
    import matplotlib.pyplot as plt
-   import cmasher as cmr
+   from lfkit.style import apply_style, get_colors
    from matplotlib.ticker import LogLocator, LogFormatterMathtext
 
    from lfkit.models import evolving_schechter
@@ -365,10 +349,6 @@ instead of retaining every galaxy equally.
        smooth_magnitude_selection,
    )
 
-   LABEL_SIZE = 15
-   TICK_SIZE = 13
-   TITLE_SIZE = 17
-   LEGEND_SIZE = 15
 
    lf_model = evolving_schechter
    lf_kwargs = {
@@ -409,15 +389,16 @@ instead of retaining every galaxy equally.
        lf_kwargs=lf_kwargs,
    )
 
-   red = cmr.take_cmap_colors("cmr.guppy", 3, cmap_range=(0.0, 0.2))[1]
-   blue = cmr.take_cmap_colors("cmr.guppy", 3, cmap_range=(0.8, 1.0))[1]
+   red = get_colors(3)[1]
+   blue = get_colors(3, scheme="blue")[1]
 
-   fig, ax = plt.subplots(figsize=(7.0, 5.0))
-   ax.plot(redshift, n_total, lw=3, color=red, label="Total")
+   apply_style()
+
+   fig, ax = plt.subplots()
+   ax.plot(redshift, n_total, color=red, label="Total")
    ax.plot(
        redshift,
        n_selected,
-       lw=3,
        color=blue,
        label="Selection weighted",
    )
@@ -429,11 +410,10 @@ instead of retaining every galaxy equally.
        LogLocator(base=10.0, subs=np.arange(2, 10) * 0.1, numticks=12)
    )
 
-   ax.set_xlabel("Redshift $z$", fontsize=LABEL_SIZE)
-   ax.set_ylabel(r"Number density [$\mathrm{Mpc}^{-3}$]", fontsize=LABEL_SIZE)
-   ax.set_title("Selection-weighted LF number density", fontsize=TITLE_SIZE)
-   ax.tick_params(axis="both", labelsize=TICK_SIZE)
-   ax.legend(frameon=True, fontsize=LEGEND_SIZE, loc="best")
+   ax.set_xlabel("Redshift $z$")
+   ax.set_ylabel(r"Number density [$\mathrm{Mpc}^{-3}$]")
+   ax.set_title("Selection-weighted LF number density")
+   ax.legend()
    plt.tight_layout()
 
 
@@ -471,7 +451,7 @@ of the soft transition to represent a different survey selection.
 
    import numpy as np
    import matplotlib.pyplot as plt
-   import cmasher as cmr
+   from lfkit.style import apply_style, cmap
 
    from lfkit.models import evolving_schechter
    from lfkit.lf import (
@@ -480,9 +460,7 @@ of the soft transition to represent a different survey selection.
        smooth_magnitude_selection,
    )
 
-   LABEL_SIZE = 15
    TICK_SIZE = 13
-   TITLE_SIZE = 17
 
    lf_model = evolving_schechter
    lf_kwargs = {
@@ -531,6 +509,8 @@ of the soft transition to represent a different survey selection.
 
    selected_fraction = np.asarray(selected_fraction)
 
+   apply_style()
+
    fig, ax = plt.subplots(figsize=(7.2, 5.0))
 
    mesh = ax.pcolormesh(
@@ -538,7 +518,7 @@ of the soft transition to represent a different survey selection.
        selection_thresholds,
        selected_fraction,
        shading="auto",
-       cmap=cmr.get_sub_cmap("cmr.guppy_r", 0.0, 1.0),
+       cmap=cmap.reversed(),
        vmin=0.0,
        vmax=1.0,
    )
@@ -563,18 +543,15 @@ of the soft transition to represent a different survey selection.
    )
 
    ax.invert_yaxis()
-   ax.set_xlabel("Redshift $z$", fontsize=LABEL_SIZE)
-   ax.set_ylabel(r"Selection threshold $M_0$", fontsize=LABEL_SIZE)
+   ax.set_xlabel("Redshift $z$")
+   ax.set_ylabel(r"Selection threshold $M_0$")
    ax.set_title(
        "Fraction retained by the soft selection",
-       fontsize=TITLE_SIZE,
        pad=0.5,
    )
-   ax.tick_params(axis="both", labelsize=TICK_SIZE)
 
    cbar = fig.colorbar(mesh, ax=ax)
-   cbar.set_label("Selected fraction", fontsize=LABEL_SIZE)
-   cbar.ax.tick_params(labelsize=TICK_SIZE)
+   cbar.set_label("Selected fraction")
 
    plt.tight_layout()
 
@@ -602,7 +579,7 @@ the same reference magnitude and integration bounds.
 
    import numpy as np
    import matplotlib.pyplot as plt
-   import cmasher as cmr
+   from lfkit.style import apply_style, get_colors
 
    from lfkit.models import evolving_schechter
    from lfkit.lf import (
@@ -650,22 +627,23 @@ the same reference magnitude and integration bounds.
        lf_kwargs=lf_kwargs,
    )
 
-   colors = cmr.take_cmap_colors("cmr.guppy", 3)
+   colors = get_colors(3)
+
+   apply_style()
 
    fig, axes = plt.subplots(1, 2, figsize=(12.0, 4.8))
 
-   axes[0].plot(magnitude, weights, color=colors[0], lw=3)
+   axes[0].plot(magnitude, weights, color=colors[0])
    axes[0].axvline(m_reference, color="gray", ls="--")
    axes[0].set_yscale("log")
-   axes[0].set_xlabel("Absolute magnitude $M$", fontsize=15)
-   axes[0].set_ylabel(r"$L/L_{\rm ref}$", fontsize=15)
-   axes[0].set_title("Luminosity weights", fontsize=17)
+   axes[0].set_xlabel("Absolute magnitude $M$")
+   axes[0].set_ylabel(r"$L/L_{\rm ref}$")
+   axes[0].set_title("Luminosity weights")
 
    axes[1].plot(
        redshift,
        weighted_density,
        color=colors[0],
-       lw=3,
        label="General weighted integral",
    )
    axes[1].plot(
@@ -676,16 +654,13 @@ the same reference magnitude and integration bounds.
        ls="--",
        label="Luminosity density",
    )
-   axes[1].set_xlabel("Redshift $z$", fontsize=15)
+   axes[1].set_xlabel("Redshift $z$")
    axes[1].set_ylabel(
        r"Luminosity density [$L_{\rm ref}\,\mathrm{Mpc}^{-3}$]",
-       fontsize=15,
    )
-   axes[1].set_title("Equivalent weighted integrals", fontsize=17)
-   axes[1].legend(fontsize=12)
+   axes[1].set_title("Equivalent weighted integrals")
+   axes[1].legend()
 
-   for ax in axes:
-       ax.tick_params(labelsize=13)
 
    plt.tight_layout()
 
@@ -727,7 +702,7 @@ is positive.
 
    import numpy as np
    import matplotlib.pyplot as plt
-   import cmasher as cmr
+   from lfkit.style import apply_style, get_colors
 
    from lfkit.models import evolving_schechter
    from lfkit.lf import (
@@ -746,7 +721,9 @@ is positive.
 
    redshift = np.linspace(0.05, 1.5, 180)
    thresholds = np.linspace(-24.0, -16.0, 250)
-   colors = cmr.take_cmap_colors("cmr.guppy", 3)
+   colors = get_colors(3)
+
+   apply_style()
 
    fig, axes = plt.subplots(1, 2, figsize=(12.0, 4.8))
 
@@ -769,7 +746,6 @@ is positive.
            redshift,
            selected,
            color=color,
-           lw=3,
            label=fr"$M_{{\rm faint}}={faint_limit:.0f}$",
        )
 
@@ -793,21 +769,19 @@ is positive.
            thresholds,
            cumulative,
            color=color,
-           lw=3,
            label=label,
        )
 
-   axes[0].set_xlabel("Redshift $z$", fontsize=15)
-   axes[0].set_title("Finite-window fractions", fontsize=17)
+   axes[0].set_xlabel("Redshift $z$")
+   axes[0].set_title("Finite-window fractions")
 
-   axes[1].set_xlabel("Magnitude threshold", fontsize=15)
-   axes[1].set_title("Cumulative fractions at $z=0.5$", fontsize=17)
+   axes[1].set_xlabel("Magnitude threshold")
+   axes[1].set_title("Cumulative fractions at $z=0.5$")
 
    for ax in axes:
-       ax.set_ylabel("Selected fraction", fontsize=15)
+       ax.set_ylabel("Selected fraction")
        ax.set_ylim(-0.02, 1.02)
-       ax.tick_params(labelsize=13)
-       ax.legend(fontsize=12)
+       ax.legend()
 
    plt.tight_layout()
 
@@ -841,12 +815,14 @@ variable through a named parameter evolution model.
 
    import numpy as np
    import matplotlib.pyplot as plt
-   import cmasher as cmr
+   from lfkit.style import apply_style, get_colors
 
    from lfkit.lf import smooth_magnitude_selection
 
    magnitude = np.linspace(-24.0, -14.0, 400)
-   colors = cmr.take_cmap_colors("cmr.guppy", 3)
+   colors = get_colors(3)
+
+   apply_style()
 
    fig, axes = plt.subplots(1, 2, figsize=(12.0, 4.8))
 
@@ -861,7 +837,6 @@ variable through a named parameter evolution model.
            magnitude,
            selection,
            color=color,
-           lw=3,
            label=f"Width = {width}",
        )
 
@@ -881,20 +856,18 @@ variable through a named parameter evolution model.
            magnitude,
            selection,
            color=color,
-           lw=3,
            label=fr"$z={redshift}$",
        )
 
-   axes[0].set_title("Transition width", fontsize=17)
-   axes[1].set_title("Redshift-dependent selection", fontsize=17)
+   axes[0].set_title("Transition width")
+   axes[1].set_title("Redshift-dependent selection")
 
    for ax in axes:
        ax.axhline(0.5, color="gray", ls="--", alpha=0.5)
-       ax.set_xlabel("Absolute magnitude $M$", fontsize=15)
-       ax.set_ylabel("Selection probability", fontsize=15)
+       ax.set_xlabel("Absolute magnitude $M$")
+       ax.set_ylabel("Selection probability")
        ax.set_ylim(-0.02, 1.02)
-       ax.tick_params(labelsize=13)
-       ax.legend(fontsize=12)
+       ax.legend()
 
    plt.tight_layout()
 
@@ -937,7 +910,7 @@ of the magnitude selection.
 
    import numpy as np
    import matplotlib.pyplot as plt
-   import cmasher as cmr
+   from lfkit.style import apply_style, get_colors
 
    from astropy.cosmology import Planck18
 
@@ -986,40 +959,37 @@ of the magnitude selection.
        lf_kwargs=lf_kwargs,
    )
 
-   colors = cmr.take_cmap_colors("cmr.guppy", 3)
+   colors = get_colors(3)
 
-   fig, ax = plt.subplots(figsize=(7.0, 5.0))
+   apply_style()
+
+   fig, ax = plt.subplots()
 
    ax.plot(
        redshift,
        n_absolute,
        color=colors[0],
-       lw=3,
        label="Absolute magnitude window",
    )
    ax.plot(
        redshift,
        n_apparent,
        color=colors[1],
-       lw=3,
        label="Apparent magnitude window",
    )
    ax.plot(
        redshift,
        n_mixed,
        color=colors[2],
-       lw=3,
        label="Mixed magnitude window",
    )
 
    ax.set_yscale("log")
-   ax.set_xlabel("Redshift $z$", fontsize=15)
+   ax.set_xlabel("Redshift $z$")
    ax.set_ylabel(
        r"Number density [$\mathrm{Mpc}^{-3}$]",
-       fontsize=15,
    )
-   ax.set_title("Magnitude-selected galaxy populations", fontsize=17)
-   ax.tick_params(labelsize=13)
-   ax.legend(fontsize=12)
+   ax.set_title("Magnitude-selected galaxy populations")
+   ax.legend()
 
    plt.tight_layout()

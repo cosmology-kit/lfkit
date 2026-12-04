@@ -3,7 +3,7 @@ import matplotlib.pyplot as plt
 from pathlib import Path
 
 import pyccl as ccl
-import cmasher as cmr
+from lfkit.style import apply_style, get_colors
 
 from lfkit.corrections import make_poggianti_corrections
 from lfkit.corrections import (
@@ -15,12 +15,9 @@ from lfkit.utils import load_packaged_csv
 output_dir = Path("output") / "plots" / "poggianti1997"
 output_dir.mkdir(parents=True, exist_ok=True)
 
-colors = cmr.take_cmap_colors(
-    "cmr.infinity_s",
-    3,
-    cmap_range=(0.5, 1),
-    return_fmt="hex",
-)
+apply_style()
+
+colors = get_colors(3, scheme="both")
 
 z = np.linspace(0.0, 3.5, 400)
 
@@ -42,7 +39,7 @@ extrapolate = True
 
 for band, gal_types in pairs.items():
     for gal_type in gal_types:
-        fig, ax = plt.subplots(figsize=(7, 5))
+        fig, ax = plt.subplots()
 
         k_func, e_func_original = make_poggianti_corrections(
             band=band,
@@ -71,18 +68,16 @@ for band, gal_types in pairs.items():
         KE_mapped = K + E_mapped
 
         # Plot
-        lw = 3
-        fs = 15
-        ax.plot(z, K, label=r"$K(z)$", lw=lw, color=colors[1])
-        ax.plot(z, E_original, label=r"$E(z)$ original", lw=lw, ls="--", color=colors[2])
-        ax.plot(z, E_mapped, label=r"$E(z)$ mapped", lw=lw, ls="-", color=colors[2])
-        ax.plot(z, KE_original, label=r"$K+E$ original", lw=lw, color=colors[0], ls="--")
-        ax.plot(z, KE_mapped, label=r"$K+E$ mapped", lw=lw, color=colors[0], ls="-")
+        ax.plot(z, K, label=r"$K(z)$", color=colors[1])
+        ax.plot(z, E_original, label=r"$E(z)$ original", ls="--", color=colors[2])
+        ax.plot(z, E_mapped, label=r"$E(z)$ mapped", ls="-", color=colors[2])
+        ax.plot(z, KE_original, label=r"$K+E$ original", color=colors[0], ls="--")
+        ax.plot(z, KE_mapped, label=r"$K+E$ mapped", color=colors[0], ls="-")
 
-        ax.set_xlabel(r"Redshift $z$", fontsize=fs)
-        ax.set_ylabel("Correction [mag]", fontsize=fs)
-        ax.set_title(f"Poggianti 1997 — band: {band}, type: {gal_type}", fontsize=fs + 2)
-        ax.legend(frameon=True, fontsize=fs - 2)
+        ax.set_xlabel(r"Redshift $z$")
+        ax.set_ylabel("Correction [mag]")
+        ax.set_title(f"Poggianti 1997 — band: {band}, type: {gal_type}")
+        ax.legend()
 
         plt.tight_layout()
         plt.savefig(

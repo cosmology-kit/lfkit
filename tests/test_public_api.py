@@ -18,6 +18,7 @@ PILLARS = (
     "corrections",
     "cosmology",
     "utils",
+    "style",
 )
 
 

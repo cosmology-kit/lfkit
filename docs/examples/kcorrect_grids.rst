@@ -35,6 +35,8 @@ galaxy spectral types.
    from importlib.resources import as_file, files
 
    import matplotlib.pyplot as plt
+
+   from lfkit.style import apply_style
    import numpy as np
 
    from lfkit.corrections import (
@@ -52,6 +54,8 @@ galaxy spectral types.
 
    interpolators = kcorr_interpolators(package)
    redshift = np.linspace(0.0, 4.0, 500)
+
+   apply_style()
 
    fig, ax = plt.subplots(figsize=(8, 5))
 
@@ -89,6 +93,8 @@ bands on a common redshift grid.
    :include-source: True
 
    import matplotlib.pyplot as plt
+
+   from lfkit.style import apply_style
    import numpy as np
 
    from lfkit.corrections import (
@@ -130,6 +136,8 @@ bands on a common redshift grid.
    )
 
    interpolators = kcorr_interpolators(package)
+
+   apply_style()
 
    fig, axes = plt.subplots(
        1, 3,
@@ -175,6 +183,8 @@ definition of absolute magnitude used in the analysis.
    :include-source: True
 
    import matplotlib.pyplot as plt
+
+   from lfkit.style import apply_style
    import numpy as np
 
    from lfkit.corrections import (
@@ -191,6 +201,8 @@ definition of absolute magnitude used in the analysis.
    )
 
    redshift = np.linspace(0.0, 2.0, 401)
+
+   apply_style()
 
    fig, ax = plt.subplots(figsize=(8, 5))
 

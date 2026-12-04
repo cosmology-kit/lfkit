@@ -25,20 +25,14 @@ population with a generalized bright-end cutoff.
 
    import numpy as np
    import matplotlib.pyplot as plt
-   import cmasher as cmr
+   from lfkit.style import apply_style, get_colors
 
    from lfkit.models import composite_lf, lognormal_lf, schechter
    from lfkit.photometry import magnitude_difference_from_luminosity_ratio
 
-   LABEL_SIZE = 15
-   TICK_SIZE = 13
-   TITLE_SIZE = 17
-   LEGEND_SIZE = 15
 
    absolute_mag = np.linspace(-24.0, -14.0, 500)
-   colors = cmr.take_cmap_colors(
-       "cmr.guppy", 3, cmap_range=(0.0, 0.3)
-   )
+   colors = get_colors(3)
 
    lognormal_kwargs = {
        "mean_absolute_mag": -21.0,
@@ -61,7 +55,9 @@ population with a generalized bright-end cutoff.
        (schechter, schechter_kwargs),
    ]
 
-   fig, ax = plt.subplots(figsize=(7.0, 5.0))
+   apply_style()
+
+   fig, ax = plt.subplots()
 
    ax.plot(
        absolute_mag,
@@ -82,7 +78,6 @@ population with a generalized bright-end cutoff.
    ax.plot(
        absolute_mag,
        composite_lf(absolute_mag, components=components),
-       lw=3,
        color=colors[2],
        label="Total luminosity function",
    )
@@ -90,14 +85,12 @@ population with a generalized bright-end cutoff.
    ax.set_yscale("log")
    ax.set_ylim(1e-8, 1e-1)
    ax.invert_xaxis()
-   ax.set_xlabel("Absolute magnitude $M$", fontsize=LABEL_SIZE)
+   ax.set_xlabel("Absolute magnitude $M$")
    ax.set_ylabel(
        r"$\Phi(M)$ [$\mathrm{Mpc}^{-3}\,\mathrm{mag}^{-1}$]",
-       fontsize=LABEL_SIZE,
    )
-   ax.set_title("Composite luminosity function", fontsize=TITLE_SIZE)
-   ax.tick_params(axis="both", labelsize=TICK_SIZE)
-   ax.legend(frameon=True, fontsize=LEGEND_SIZE, loc="best")
+   ax.set_title("Composite luminosity function")
+   ax.legend()
    plt.tight_layout()
 
 
@@ -117,7 +110,7 @@ so no parameter-binding functions are needed.
 
    import numpy as np
    import matplotlib.pyplot as plt
-   import cmasher as cmr
+   from lfkit.style import apply_style, get_colors
 
    from lfkit.models import (
        apply_luminosity_cutoff,
@@ -126,10 +119,6 @@ so no parameter-binding functions are needed.
        schechter,
    )
 
-   LABEL_SIZE = 15
-   TICK_SIZE = 13
-   TITLE_SIZE = 17
-   LEGEND_SIZE = 14
 
    absolute_mag = np.linspace(-24.0, -14.0, 500)
 
@@ -163,13 +152,11 @@ so no parameter-binding functions are needed.
        ),
    }
 
-   colors = cmr.take_cmap_colors(
-       "cmr.guppy",
-       len(models),
-       cmap_range=(0.0, 0.35),
-   )
+   colors = get_colors(len(models))
 
-   fig, ax = plt.subplots(figsize=(7.0, 5.0))
+   apply_style()
+
+   fig, ax = plt.subplots()
 
    for (label, (model, model_kwargs)), color in zip(
        models.items(),
@@ -197,7 +184,6 @@ so no parameter-binding functions are needed.
        ax.plot(
            absolute_mag,
            cutoff_phi,
-           lw=3,
            color=color,
            label=f"{label} + cutoff",
        )
@@ -205,12 +191,10 @@ so no parameter-binding functions are needed.
    ax.set_yscale("log")
    ax.set_ylim(1e-8, 1e-1)
    ax.invert_xaxis()
-   ax.set_xlabel("Absolute magnitude $M$", fontsize=LABEL_SIZE)
+   ax.set_xlabel("Absolute magnitude $M$")
    ax.set_ylabel(
        r"$\Phi(M)$ [$\mathrm{Mpc}^{-3}\,\mathrm{mag}^{-1}$]",
-       fontsize=LABEL_SIZE,
    )
-   ax.set_title("Applying one luminosity cutoff to multiple LF models", fontsize=TITLE_SIZE)
-   ax.tick_params(axis="both", labelsize=TICK_SIZE)
-   ax.legend(frameon=True, fontsize=LEGEND_SIZE, loc="best")
+   ax.set_title("Applying one luminosity cutoff to multiple LF models")
+   ax.legend()
    plt.tight_layout()
