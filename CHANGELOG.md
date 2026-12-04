@@ -2,97 +2,137 @@
 
 All notable changes to LFKit will be documented in this file.
 
-## [Unreleased]
+## [1.0.0] - 2026-12-03
+
+First stable major release of LFKit, introducing a redesigned functional
+public API, declarative luminosity function modelling, extended scientific
+functionality, and improved numerical robustness.
 
 ### Added
 
-- Dedicated parameters package for luminosity function parameter evolution.
-- Parameter evolution overview with scientific definitions and executable
-  examples.
-- Regression tests for array-valued evolution coefficients, custom model
-  outputs, normalization constraints, and numerical overflow.
-- Inverse luminosity-to-magnitude conversion with configurable reference
-  magnitude and luminosity.
-- Optional little-h scaling in distance-based magnitude conversions.
-- Photometry regression tests for round-trip conversions, broadcasting,
-  invalid inputs, and floating-point limits.
-- Executable examples for luminosity, magnitude, and flux conversions.
-- Backend-independent cosmology utilities supporting Astropy and PyCCL.
-- Dedicated modules for cosmological distances, expansion history,
-  differential comoving volumes, and lookback times.
-- Numerical inversion of the lookback-time relation.
-- Cosmology overview and backend usage documentation.
-- Regression tests covering flat, curved, and evolving dark energy
-  cosmologies with both supported backends.
-- CI configurations with and without the optional PyCCL dependency.
+- Declarative conditional luminosity function construction.
+- Cacciato-style conditional luminosity functions for central and satellite
+  galaxy populations.
+- Extended composite, tabulated, and binned luminosity function models,
+  including conditional models.
+- Conditional luminosity function evaluation and integration over multiple
+  conditioning coordinates.
+- Conditional number density and weighted density calculations.
+- Extended luminosity weighting, population fractions, and magnitude
+  selection utilities, including smooth selection functions.
+- Dedicated parameter evolution package with generic and named evolution
+  models.
+- Inverse luminosity-to-magnitude conversion and optional little-h scaling
+  in distance-based magnitude conversions.
+- Backend-independent cosmology utilities supporting Astropy and PyCCL,
+  including distances, expansion history, comoving volumes, lookback
+  times, and numerical redshift inversion.
+- Public photometric correction constructors and evaluators.
+- Extended filter response and photometric correction grid utilities.
+- Scientific regression benchmarks and public API consistency tests.
+- CI configurations with and without PyCCL.
+- Comprehensive scientific theory documentation, executable examples,
+  and a centralized scientific bibliography.
 
 ### Changed
 
-- Separated parameter evolution models from luminosity function models.
-- Consolidated parameter evolution through the shared parameter evaluator.
-- Standardized parameter evolution outputs as float64 NumPy arrays
-  broadcast to the redshift input shape.
-- Consolidated luminosity ratios and luminosity weights through a shared
-  magnitude-based conversion.
-- Unified cosmology-based and distance-based magnitude conversions.
-- Standardized photometric conversion return types as float64 NumPy arrays.
-- Used shared cosmology utilities for luminosity distance validation.
-- Made Astropy an explicit required dependency.
-- Made PyCCL an optional dependency through the `ccl` installation extra.
-- Migrated photometric magnitude conversions and catalog completeness
-  calculations to the shared cosmology utilities.
-- Consolidated lookback-time calculations and redshift inversion.
-- Changed the default cosmology backend for Poggianti evolution
-  correction remapping from PyCCL to Astropy.
-- Reused shared cosmology fixtures throughout the test suite.
+- Reorganized the package into functional public namespaces.
+- Replaced the class-based API with direct scientific functions and
+  declarative model constructors.
+- Simplified model discovery, parameter evolution, and conditional
+  and composite model evaluation.
+- Consolidated luminosity function integration, weighting, selection,
+  population fractions, completeness, and redshift density calculations.
+- Standardized parameter broadcasting and photometric conversion
+  return types.
+- Consolidated magnitude and luminosity conversions through shared
+  photometric and cosmological utilities.
+- Made Astropy a required dependency and PyCCL an optional dependency
+  through the `ccl` installation extra.
+- Changed the default Poggianti cosmology backend from PyCCL to Astropy.
+- Improved photometric correction interpolation, filter response handling,
+  and correction grid validation.
+- Standardized scientific notation, mathematical conventions, and
+  normalization definitions.
+- Refactored documentation examples to use the public API directly,
+  without user-defined numerical helpers or lambda expressions.
 
 ### Fixed
 
-- Missing validation of non-finite parameter evolution coefficients
-  and evaluated parameter values.
-- Inconsistent scalar and array-valued parameter broadcasting.
-- Missing validation of registered custom parameter model outputs.
-- Acceptance of negative luminosity function normalization in
-  parameter evolution models.
-- Inconsistent validation of reference magnitudes and luminosities.
-- Inconsistent zero-distance behavior between magnitude conversion interfaces.
-- Missing validation of the configurable photometric flux floor.
-- Numerical overflow and underflow in photometric inverse variance calculations.
-- Comoving volume calculations for cosmologies with nonzero curvature.
-- Distance calculations that depended on the supplied redshift grid.
-- Background calculations that previously assumed a restricted
-  cosmological expansion history.
+- Evolution correction sign convention in magnitude conversions.
+- Parameter broadcasting, normalization constraints, and validation
+  of non-finite coefficients and model outputs.
+- Numerical robustness of luminosity function evaluation and integration.
+- Reference magnitude, luminosity, distance, and flux floor validation.
+- Numerical overflow and underflow in photometric inverse variance
+  calculations.
+- Cosmological distance and comoving volume calculations, including
+  nonzero curvature and evolving dark energy.
 - Scalar and multidimensional cosmology input handling.
+- Photometric correction interpolation and zero-redshift anchoring.
+- Inconsistent scientific notation, documentation equations, and examples.
 
 ### Removed
 
-- Redundant photometry-specific luminosity distance validator.
-- Redundant cosmology constructors and background integration routines.
-- Duplicate lookback-time inversion helpers.
+- Legacy class-based API and namespace infrastructure.
+- Legacy `lfkit.api`, `lfkit.luminosity_functions`, and `lfkit.cosmo`
+  packages.
+- Legacy gamma luminosity function module.
+- Redundant public aliases, model discovery infrastructure, cosmology
+  constructors, and numerical helpers.
+- Unused slow test marker.
 
 ### Breaking changes
 
-- Moved `lfkit.luminosity_functions.parameter_models` to
-  `lfkit.parameters.evolution`.
-- Parameter evolution models now reject negative normalization,
-  non-finite coefficients, non-finite outputs, and incompatible shapes.
-- Parameter model outputs evaluated through the shared evaluator must
-  be broadcastable to the redshift input shape.
-- Broadcast parameter arrays may be read-only.
+- The `LuminosityFunction`, `ConditionalLuminosityFunction`, and
+  `Corrections` classes have been removed.
+- Model construction, discovery, evaluation, and integration interfaces
+  have changed. Use the new functional public namespaces described below.
+- Parameter evolution models now enforce finite coefficients and outputs,
+  non-negative normalization, and compatible broadcasting shapes.
+  Broadcast parameter arrays may be read-only.
 - Removed `lfkit.utils.validators.validate_luminosity_distance`.
-- Distance-based magnitude conversions now accept zero distance and
-  return the corresponding infinite magnitude limit.
-- Non-finite photometric inverse variances are now masked to zero.
-- Invalid flux floors and non-finite reference luminosities now raise
+- Zero luminosity distances now produce the corresponding infinite
+  magnitude limit.
+- Non-finite photometric inverse variances are masked to zero.
+- Invalid flux floors and non-finite reference luminosities raise
   `ValueError`.
-- Removed the legacy `lfkit.cosmo` package and its cosmology constructor.
-  Use Astropy or PyCCL cosmology objects with `lfkit.cosmology` instead.
-- Replaced legacy background cosmology functions with the new
-  backend-independent interface.
-- Users requiring PyCCL must explicitly install the optional
-  `py-lfkit[ccl]` dependency.
+- The evolution correction convention now follows
+  `M = m - mu - k - e`. Users supplying custom evolution corrections
+  should verify their sign convention.
+- Cosmological calculations now accept Astropy or PyCCL cosmology objects
+  through the backend-independent interface.
+- PyCCL users must explicitly install `py-lfkit[ccl]`.
 - Poggianti evolution correction remapping may exhibit small numerical
   differences due to the change in default cosmology backend.
+
+### Migration guide
+
+The new public API is organized into the following namespaces:
+
+| Namespace | Functionality |
+| --- | --- |
+| `lfkit.models` | Luminosity function models, construction, and discovery |
+| `lfkit.lf` | Integration, population statistics, selection, completeness, and redshift densities |
+| `lfkit.parameters` | Parameter evolution models and evaluation |
+| `lfkit.corrections` | Photometric corrections, filter responses, and correction grids |
+| `lfkit.photometry` | Magnitude, luminosity, and flux conversions |
+| `lfkit.cosmology` | Backend-independent cosmological calculations |
+| `lfkit.utils` | Shared numerical and validation utilities |
+
+Import functions directly from these public namespaces:
+
+```python
+from lfkit.models import schechter, make_conditional_lf
+from lfkit.lf import integrated_number_density, conditional_number_density
+from lfkit.parameters import m_star_linear_q, phi_star_linear_p
+from lfkit.corrections import make_poggianti_corrections
+from lfkit.photometry import absolute_magnitude
+from lfkit.cosmology import luminosity_distance_mpc
+```
+
+Users upgrading from v0.7.0 should consult the updated API reference
+and scientific examples when migrating existing workflows.
 
 ## [0.7.0] - 2026-11-19
 
