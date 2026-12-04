@@ -2,14 +2,14 @@
 
 from pathlib import Path
 
-import cmasher as cmr
-import matplotlib.pyplot as plt
 import matplotlib.patches as patches
+import matplotlib.pyplot as plt
+
+from lfkit.style import get_colors
 
 # Colors
-cmap = "cmr.guppy"
-blue = cmr.take_cmap_colors(cmap, 3, cmap_range=(0.8, 1.0), return_fmt="hex")[1]
-red = cmr.take_cmap_colors(cmap, 3, cmap_range=(0.0, 0.2), return_fmt="hex")[1]
+blue = get_colors(3, scheme="blue")[1]
+red = get_colors(3, scheme="red")[1]
 
 # Figure setup
 fig, ax = plt.subplots(figsize=(6, 6), dpi=150)

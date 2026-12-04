@@ -18,7 +18,7 @@ from typing import Dict, Optional, Set, Tuple
 
 import numpy as np
 import matplotlib.pyplot as plt
-import cmasher as cmr
+from lfkit.style import apply_style, get_colors
 
 from lfkit.corrections import make_kcorrect_correction
 from lfkit.corrections import fit_coeffs_from_bandcolor
@@ -182,8 +182,6 @@ def main() -> None:
         "nz": 700,
         "method": "pchip",
         "extrapolate": True,
-        "fs": 15,
-        "lw": 3,
         # Color-split definition (your knobs)
         "M_r_ref": -21.5,
         "a": 0.65,
@@ -249,10 +247,10 @@ def main() -> None:
     z = np.linspace(0.0, float(cfg["zmax"]), int(cfg["nz"]))
 
     # Colors: one color per (pop, survey)
-    cmap = "cmr.guppy"
+    apply_style()
 
-    reds = cmr.take_cmap_colors(cmap, 3, cmap_range=(0.0, 0.25))
-    blues = cmr.take_cmap_colors(cmap, 3, cmap_range=(0.75, 1.0))
+    reds = get_colors(len(cfg["surveys"]), scheme="red")
+    blues = get_colors(len(cfg["surveys"]), scheme="blue")
 
     surveys = list(cfg["surveys"])
     color_by_combo: Dict[Tuple[str, str], str] = {}
@@ -312,7 +310,6 @@ def main() -> None:
                 ax.plot(
                     z[ok],
                     k[ok],
-                    lw=cfg["lw"],
                     color=color_by_combo[(pop, survey)],
                     ls=linestyle_by_survey.get(survey, "-"),
                     label=f"{survey} {pop}",
@@ -323,14 +320,12 @@ def main() -> None:
             plt.close(fig)
             continue
 
-        ax.set_xlabel("Redshift $z$", fontsize=cfg["fs"])
-        ax.set_ylabel("$k$-correction [mag]", fontsize=cfg["fs"])
+        ax.set_xlabel("Redshift $z$")
+        ax.set_ylabel("$k$-correction [mag]")
         ax.set_title(
             f"${band}$ band (survey-native $g-r$ anchor)",
-            fontsize=cfg["fs"] + 2,
         )
-        ax.tick_params(labelsize=cfg["fs"] - 2)
-        ax.legend(frameon=True, fontsize=cfg["fs"] - 3, loc="upper left")
+        ax.legend(loc="upper left")
         fig.tight_layout()
 
         out_base = f"kcorr__band-{_safe_tag(band)}__blue-red__surveys-native-gr.png"
