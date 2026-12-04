@@ -10,8 +10,8 @@ authors:
     email: "nikolina.sarcevic@gmail.com"
     orcid: "https://orcid.org/0000-0001-7301-6415"
 
-version: "0.7.0"
-date-released: 2026-11-19
+version: "1.0.0"
+date-released: 2026-12-03
 
 repository-code: "https://github.com/cosmology-kit/lfkit"
 url: "https://github.com/cosmology-kit/lfkit"

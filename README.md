@@ -155,7 +155,7 @@ If you use **LFKit** in your research, please cite it.
   title   = {LFKit: Luminosity functions and photometric corrections toolkit},
   author  = {Šarčević, Nikolina},
   year    = {2026},
-  version = {0.7.0},
+  version = {1.0.0},
   url     = {https://github.com/cosmology-kit/lfkit}
 }
 ```
