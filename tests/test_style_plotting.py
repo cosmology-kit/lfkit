@@ -42,7 +42,7 @@ def test_axes_settings():
 
 @pytest.mark.parametrize("axis", ["x", "y"])
 def test_tick_direction(axis):
-    """Tests that major and minor ticks point inward."""
+    """Tests that ticks point inward."""
     with mpl.rc_context():
         apply_style()
 
@@ -62,23 +62,21 @@ def test_tick_positions():
 
 @pytest.mark.parametrize("axis", ["x", "y"])
 def test_minor_ticks(axis):
-    """Tests that minor ticks are enabled on both axes."""
+    """Tests that minor ticks are disabled on both axes."""
     with mpl.rc_context():
         apply_style()
 
-        assert mpl.rcParams[f"{axis}tick.minor.visible"]
+        assert not mpl.rcParams[f"{axis}tick.minor.visible"]
 
 
 @pytest.mark.parametrize("axis", ["x", "y"])
 def test_tick_dimensions(axis):
-    """Tests that major and minor tick dimensions are configured."""
+    """Tests that major tick dimensions are configured."""
     with mpl.rc_context():
         apply_style()
 
         assert mpl.rcParams[f"{axis}tick.major.size"] == 6
         assert mpl.rcParams[f"{axis}tick.major.width"] == 1.2
-        assert mpl.rcParams[f"{axis}tick.minor.size"] == 3
-        assert mpl.rcParams[f"{axis}tick.minor.width"] == 1.0
 
 
 def test_line_settings():

@@ -33,18 +33,13 @@ _RCPARAMS = {
     "ytick.left": True,
     "ytick.right": True,
     # Minor ticks
-    "xtick.minor.visible": True,
-    "ytick.minor.visible": True,
+    "xtick.minor.visible": False,
+    "ytick.minor.visible": False,
     # Major tick dimensions
     "xtick.major.size": 6,
     "ytick.major.size": 6,
     "xtick.major.width": 1.2,
     "ytick.major.width": 1.2,
-    # Minor tick dimensions
-    "xtick.minor.size": 3,
-    "ytick.minor.size": 3,
-    "xtick.minor.width": 1.0,
-    "ytick.minor.width": 1.0,
     # Lines
     "lines.linewidth": 3.0,
     "lines.markersize": 6.0,
