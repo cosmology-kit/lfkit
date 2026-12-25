@@ -2,7 +2,7 @@
 
 All notable changes to LFKit will be documented in this file.
 
-## [Unreleased]
+## [1.2.0] - 2026-12-25
 
 ### Added
 
@@ -12,6 +12,10 @@ All notable changes to LFKit will be documented in this file.
 ### Changed
 
 - Simplified `mean_luminosity` to reuse `lf_weighted_average`.
+- Dropped Python 3.10 support; Python 3.11 or later is now required.
+- Added Python 3.14 support and CI coverage.
+- Updated Python compatibility requirements in the documentation
+  and linting configuration.
 
 ## [1.1.0] - 2026-12-04
 
