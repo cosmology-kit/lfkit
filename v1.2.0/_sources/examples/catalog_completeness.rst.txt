@@ -1,0 +1,916 @@
+.. |lfkitlogo| image:: /_static/logos/lfkit_logo-icon.png
+   :alt: LFKit logo
+   :width: 50px
+
+|lfkitlogo| Catalog completeness
+================================
+
+This page demonstrates how to compute observed and missing galaxy number
+densities and population fractions in magnitude-limited catalogs.
+
+Catalog completeness connects an apparent magnitude limit to the part of the
+luminosity function that is actually observable. At fixed survey depth, nearby
+galaxies can be observed to fainter intrinsic magnitudes, while at higher
+redshift only brighter galaxies remain above the catalog limit.
+
+The limiting absolute magnitude is
+
+.. math::
+
+   M_{\mathrm{lim}}(z) =
+   m_{\mathrm{lim}} - \mu_h(z) - k(z) - e(z),
+
+where the distance modulus follows the LFKit magnitude convention,
+
+.. math::
+
+   \mu_h(z) =
+   5\log_{10}\left[
+       \frac{h D_L(z)}{\mathrm{Mpc}}
+   \right] + 25.
+
+By default, LFKit uses physical absolute magnitudes, corresponding to
+``h=None`` or ``h=1.0``. To use Hubble-scaled absolute magnitudes, supply
+the dimensionless Hubble parameter explicitly through the ``h`` argument.
+
+The examples below use ``h=0.7`` to demonstrate Hubble-scaled magnitude
+calculations. The luminosity function parameters and absolute magnitude
+bounds must use the same magnitude convention. The ``h`` argument changes
+the magnitude convention only; it does not rescale the luminosity function
+normalization or number density units.
+
+All examples below are executable via ``.. plot::``.
+
+The examples do not apply k-corrections or evolution corrections. Users
+can pass correction values explicitly through the ``k_correction`` and
+``e_correction`` keyword arguments of the magnitude-limit and completeness
+methods.
+
+The number density units follow the normalization of the luminosity function.
+For example, if :math:`\phi_*` is given in comoving :math:`{\rm Mpc}^{-3}`, then
+the integrated number densities are also in :math:`{\rm Mpc}^{-3}`. Fractions
+are dimensionless and are always defined relative to the chosen intrinsic
+absolute magnitude range.
+
+
+Setup
+-----
+
+First define a cosmology and a luminosity function.
+
+This setup plot shows the absolute magnitude limit implied by a fixed apparent
+magnitude cut. The curve answers a simple question: at each redshift, how bright
+does a galaxy need to be in absolute magnitude in order to enter the catalog?
+
+The limit becomes brighter at higher redshift because distant galaxies must be
+intrinsically more luminous to remain above the same apparent magnitude
+threshold. The y-axis is inverted so that brighter absolute magnitudes appear
+higher on the plot.
+
+.. plot::
+   :include-source: True
+   :width: 520
+
+   import numpy as np
+   import matplotlib.pyplot as plt
+   from lfkit.style import apply_style, get_colors
+   import pyccl as ccl
+
+   from lfkit.lf import absolute_magnitude_limit
+
+
+   red = get_colors(3)[1]
+
+   cosmo = ccl.Cosmology(
+       Omega_c=0.25,
+       Omega_b=0.05,
+       h=0.7,
+       sigma8=0.8,
+       n_s=0.96,
+       transfer_function="bbks",
+       matter_power_spectrum="linear",
+   )
+
+   z = np.linspace(0.05, 1.2, 250)
+
+   m_limit = absolute_magnitude_limit(
+       cosmo,
+       z,
+       m_lim=24.5,
+       h=0.7,
+   )
+
+   apply_style()
+
+   fig, ax = plt.subplots()
+   ax.plot(z, m_limit, color=red)
+   ax.invert_yaxis()
+   ax.set_xlabel("Redshift $z$")
+   ax.set_ylabel(r"Absolute magnitude limit $M_{\rm lim}(z)$")
+   ax.set_title(r"Catalog limit for $m_{\rm lim}=24.5$")
+   plt.tight_layout()
+
+
+Observed and missing number densities
+-------------------------------------
+
+The observed number density is the part of the luminosity function brighter
+than the catalog limit. The missing number density is the part fainter than the
+catalog limit but still inside the requested absolute magnitude range.
+
+Define the effective catalog boundary as
+
+.. math::
+
+   M_{\mathrm{cut}}(z) =
+   \min\left[
+       M_{\mathrm{faint}},
+       \max\left(M_{\mathrm{bright}}, M_{\mathrm{lim}}(z)\right)
+   \right].
+
+The observed and missing number densities are then
+
+.. math::
+
+   n_{\mathrm{obs}}(z) =
+   \int_{M_{\mathrm{bright}}}^{M_{\mathrm{cut}}(z)}
+   \phi(M,z)\,\mathrm{d}M,
+
+.. math::
+
+   n_{\mathrm{miss}}(z) =
+   \int_{M_{\mathrm{cut}}(z)}^{M_{\mathrm{faint}}}
+   \phi(M,z)\,\mathrm{d}M.
+
+Their sum gives the total number density over the requested absolute
+magnitude range, up to numerical integration error.
+
+If the catalog limit is brighter than the entire population range, the
+observed density is zero. If it is fainter than the entire range, the
+missing density is zero.
+
+This plot separates the full luminosity function integral into the part that is
+included in the catalog and the part that falls below the magnitude limit. At
+low redshift, the catalog limit is faint enough that most of the requested
+magnitude range can be observed. At higher redshift, the observed contribution
+shrinks and the missing contribution becomes more important.
+
+This is useful when diagnosing whether a catalog is tracing most of the galaxy
+population described by the luminosity function, or only the bright tail of it.
+
+.. plot::
+   :include-source: True
+   :width: 520
+
+   import numpy as np
+   import matplotlib.pyplot as plt
+   from lfkit.style import apply_style, get_colors
+   import pyccl as ccl
+
+   from lfkit.models import evolving_schechter
+   from lfkit.lf import integrated_number_density
+   from lfkit.lf import (
+       observed_number_density,
+       missing_number_density,
+   )
+
+
+   c_red = get_colors(3)[1]
+   c_blue = get_colors(3, scheme="blue")[1]
+   c_mid = get_colors(3, cmap_range=(0.0, 1.0))[1]
+
+   cosmo = ccl.Cosmology(
+       Omega_c=0.25,
+       Omega_b=0.05,
+       h=0.7,
+       sigma8=0.8,
+       n_s=0.96,
+       transfer_function="bbks",
+       matter_power_spectrum="linear",
+   )
+
+   z = np.linspace(0.05, 1.2, 250)
+
+   lf_kwargs = {
+       "phi_model": "linear_p",
+       "phi_kwargs": {"phi_0_star": 1.0e-3, "p": 0.8},
+       "m_star_model": "linear_q",
+       "m_star_kwargs": {"m_0_star": -20.5, "q": 1.0, "z_ref": 0.1},
+       "alpha_model": "constant",
+       "alpha_kwargs": {"alpha": -1.1},
+   }
+
+   m_bright = -24.0
+   m_faint = -14.0
+
+   n_total = integrated_number_density(
+       z,
+       evolving_schechter,
+       m_bright=m_bright,
+       m_faint=m_faint,
+       lf_kwargs=lf_kwargs,
+   )
+
+   n_obs = observed_number_density(
+       cosmo,
+       z,
+       evolving_schechter,
+       m_lim=24.5,
+       h=0.7,
+       m_bright=m_bright,
+       m_faint=m_faint,
+       lf_kwargs=lf_kwargs,
+   )
+
+   n_miss = missing_number_density(
+       cosmo,
+       z,
+       evolving_schechter,
+       m_lim=24.5,
+       h=0.7,
+       m_bright=m_bright,
+       m_faint=m_faint,
+       lf_kwargs=lf_kwargs,
+   )
+
+   apply_style()
+
+   fig, ax = plt.subplots()
+   ax.plot(z, n_total, color=c_mid, label="Total LF integral")
+   ax.plot(z, n_obs, color=c_blue, label=r"Observed: $M < M_{\rm lim}(z)$")
+   ax.plot(z, n_miss, color=c_red, label=r"Missing: $M_{\rm lim}(z) < M < M_{\rm faint}$")
+   ax.set_yscale("log")
+   ax.set_xlabel("Redshift $z$")
+   ax.set_ylabel(r"Comoving number density $n(z)$ [$\mathrm{Mpc}^{-3}$]")
+   ax.set_title(r"LF number densities for $-24 \leq M \leq -14$")
+   ax.legend()
+   plt.tight_layout()
+
+
+Completeness fraction
+---------------------
+
+The catalog completeness fraction is the observed fraction of the integrated
+luminosity function over the chosen intrinsic absolute magnitude range.
+
+The observed and missing fractions are defined as
+
+.. math::
+
+   f_{\mathrm{obs}}(z) =
+   \frac{n_{\mathrm{obs}}(z)}
+        {n_{\mathrm{obs}}(z) + n_{\mathrm{miss}}(z)},
+
+.. math::
+
+   f_{\mathrm{miss}}(z) =
+   \frac{n_{\mathrm{miss}}(z)}
+        {n_{\mathrm{obs}}(z) + n_{\mathrm{miss}}(z)}.
+
+For a nonempty galaxy population,
+
+.. math::
+
+   f_{\mathrm{obs}}(z) + f_{\mathrm{miss}}(z) = 1.
+
+When the total number density is zero, both fractions are mathematically
+undefined. LFKit returns zero for both as a numerical convention.
+
+This plot shows the same information as a fraction rather than as an
+absolute number density.
+
+This is often the most useful summary diagnostic. It tells you where the sample
+is effectively complete, where it is partially incomplete, and where the
+catalog contains only a small fraction of the intrinsic galaxy population.
+
+.. plot::
+   :include-source: True
+   :width: 520
+
+   import numpy as np
+   import matplotlib.pyplot as plt
+   from lfkit.style import apply_style, get_colors
+   import pyccl as ccl
+
+   from lfkit.models import evolving_schechter
+   from lfkit.lf import (
+       catalog_fraction,
+       out_of_catalog_fraction,
+   )
+
+
+   red = get_colors(3)[1]
+   blue = get_colors(3, scheme="blue")[1]
+
+   cosmo = ccl.Cosmology(
+       Omega_c=0.25,
+       Omega_b=0.05,
+       h=0.7,
+       sigma8=0.8,
+       n_s=0.96,
+       transfer_function="bbks",
+       matter_power_spectrum="linear",
+   )
+
+   z = np.linspace(0.05, 1.2, 250)
+
+   lf_kwargs = {
+       "phi_model": "linear_p",
+       "phi_kwargs": {"phi_0_star": 1.0e-3, "p": 0.8},
+       "m_star_model": "linear_q",
+       "m_star_kwargs": {"m_0_star": -20.5, "q": 1.0, "z_ref": 0.1},
+       "alpha_model": "constant",
+       "alpha_kwargs": {"alpha": -1.1},
+   }
+
+   m_bright = -24.0
+   m_faint = -14.0
+
+   f_obs = catalog_fraction(
+       cosmo,
+       z,
+       evolving_schechter,
+       m_lim=24.5,
+       h=0.7,
+       m_bright=m_bright,
+       m_faint=m_faint,
+       lf_kwargs=lf_kwargs,
+   )
+
+   f_miss = out_of_catalog_fraction(
+       cosmo,
+       z,
+       evolving_schechter,
+       m_lim=24.5,
+       h=0.7,
+       m_bright=m_bright,
+       m_faint=m_faint,
+       lf_kwargs=lf_kwargs,
+   )
+
+   apply_style()
+
+   fig, ax = plt.subplots()
+   ax.plot(z, f_obs, color=blue, label="Observable LF fraction")
+   ax.plot(z, f_miss, color=red, label="Missing LF fraction")
+   ax.set_ylim(-0.05, 1.05)
+   ax.set_xlabel("Redshift $z$")
+   ax.set_ylabel("Fraction of chosen LF integral")
+   ax.set_title(r"Magnitude-limited completeness over $-24 \leq M \leq -14$")
+   ax.legend(loc="center right")
+   plt.tight_layout()
+
+
+Comparing magnitude limits
+--------------------------
+
+A fainter apparent magnitude limit observes a larger fraction of the luminosity
+function.
+
+This plot compares catalog completeness for several survey depths. Shallower
+limits lose completeness earlier with redshift, while deeper limits retain a
+larger fraction of the luminosity function over a wider redshift range.
+
+This is a useful way to visualize the gain from survey depth. A small change in
+the apparent magnitude limit can produce a large change in completeness,
+especially where the catalog is close to the transition between complete and
+incomplete.
+
+.. plot::
+   :include-source: True
+   :width: 520
+
+   import numpy as np
+   import matplotlib.pyplot as plt
+   from lfkit.style import apply_style
+   import pyccl as ccl
+
+   from lfkit.models import evolving_schechter
+   from lfkit.lf import (
+       catalog_fraction,
+       out_of_catalog_fraction,
+   )
+
+   cosmo = ccl.Cosmology(
+       Omega_c=0.25,
+       Omega_b=0.05,
+       h=0.7,
+       sigma8=0.8,
+       n_s=0.96,
+       transfer_function="bbks",
+       matter_power_spectrum="linear",
+   )
+
+   z = np.linspace(0.05, 1.2, 250)
+
+   lf_kwargs = {
+       "phi_model": "linear_p",
+       "phi_kwargs": {"phi_0_star": 1.0e-3, "p": 0.8},
+       "m_star_model": "linear_q",
+       "m_star_kwargs": {"m_0_star": -20.5, "q": 1.0, "z_ref": 0.1},
+       "alpha_model": "constant",
+       "alpha_kwargs": {"alpha": -1.1},
+   }
+
+   limits = [22.5, 23.5, 24.5, 25.5]
+
+   apply_style(n_colors=len(limits))
+
+   fig, ax = plt.subplots()
+
+   for m_lim in limits:
+       f_obs = catalog_fraction(
+           cosmo,
+           z,
+           evolving_schechter,
+           m_lim=m_lim,
+           h=0.7,
+           m_bright=-24.0,
+           m_faint=-14.0,
+           lf_kwargs=lf_kwargs,
+       )
+       ax.plot(z, f_obs, label=rf"$m_{{\rm lim}}={m_lim}$")
+
+   ax.set_ylim(-0.05, 1.05)
+   ax.set_xlabel("Redshift $z$")
+   ax.set_ylabel("Observable LF fraction")
+   ax.set_title(r"Magnitude-limit completeness over $-24 \leq M \leq -14$")
+   ax.legend()
+   plt.tight_layout()
+
+Absolute magnitude limits for different depths
+----------------------------------------------
+
+The apparent magnitude limit can also be shown directly as an absolute magnitude
+limit for several survey depths.
+
+This plot shows how the catalog threshold moves in intrinsic luminosity as the
+survey becomes shallower or deeper. Deeper catalogs reach fainter absolute
+magnitudes at the same redshift, while shallower catalogs only include brighter
+galaxies.
+
+This is a useful diagnostic before looking at completeness fractions, because
+it shows the selection boundary itself. The completeness calculation then asks
+how much of the luminosity function lies on the observable side of this
+boundary.
+
+.. plot::
+   :include-source: True
+   :width: 520
+
+   import numpy as np
+   import matplotlib.pyplot as plt
+   from lfkit.style import apply_style
+   import pyccl as ccl
+
+   from lfkit.lf import absolute_magnitude_limit
+
+   cosmo = ccl.Cosmology(
+       Omega_c=0.25,
+       Omega_b=0.05,
+       h=0.7,
+       sigma8=0.8,
+       n_s=0.96,
+       transfer_function="bbks",
+       matter_power_spectrum="linear",
+   )
+
+   z = np.linspace(0.05, 1.2, 250)
+
+   limits = [22.5, 23.5, 24.5, 25.5]
+
+   apply_style(n_colors=len(limits))
+
+   fig, ax = plt.subplots()
+
+   for m_lim in limits:
+       m_limit = absolute_magnitude_limit(
+           cosmo,
+           z,
+           m_lim=m_lim,
+           h=0.7,
+       )
+       ax.plot(z, m_limit, label=rf"$m_{{\rm lim}}={m_lim}$")
+
+   ax.invert_yaxis()
+   ax.set_xlabel("Redshift $z$")
+   ax.set_ylabel(r"Absolute magnitude limit $M_{\rm lim}(z)$")
+   ax.set_title("Catalog selection boundary")
+   ax.legend()
+   plt.tight_layout()
+
+Dependence on the faint-end integration limit
+---------------------------------------------
+
+Completeness is always defined relative to a chosen intrinsic magnitude range.
+
+This plot compares completeness fractions when the luminosity function is
+integrated down to different faint-end limits. Extending the intrinsic range to
+fainter galaxies usually lowers the completeness fraction, because the catalog
+must now account for a larger population of faint galaxies that may fall below
+the apparent magnitude limit.
+
+This is an important sanity check. A catalog can appear highly complete if the
+requested intrinsic range is bright, but less complete if the calculation asks
+about a much fainter underlying population.
+
+.. plot::
+   :include-source: True
+   :width: 520
+
+   import numpy as np
+   import matplotlib.pyplot as plt
+   from lfkit.style import apply_style
+   import pyccl as ccl
+
+   from lfkit.models import evolving_schechter
+   from lfkit.lf import (
+       catalog_fraction,
+       out_of_catalog_fraction,
+   )
+
+   cosmo = ccl.Cosmology(
+       Omega_c=0.25,
+       Omega_b=0.05,
+       h=0.7,
+       sigma8=0.8,
+       n_s=0.96,
+       transfer_function="bbks",
+       matter_power_spectrum="linear",
+   )
+
+   z = np.linspace(0.05, 1.2, 250)
+
+   lf_kwargs = {
+       "phi_model": "linear_p",
+       "phi_kwargs": {"phi_0_star": 1.0e-3, "p": 0.8},
+       "m_star_model": "linear_q",
+       "m_star_kwargs": {"m_0_star": -20.5, "q": 1.0, "z_ref": 0.1},
+       "alpha_model": "constant",
+       "alpha_kwargs": {"alpha": -1.1},
+   }
+
+   faint_limits = [-17.0, -16.0, -15.0, -14.0]
+
+   apply_style(n_colors=len(faint_limits))
+
+   fig, ax = plt.subplots()
+
+   for m_faint in faint_limits:
+       f_obs = catalog_fraction(
+           cosmo,
+           z,
+           evolving_schechter,
+           m_lim=24.5,
+           h=0.7,
+           m_bright=-24.0,
+           m_faint=m_faint,
+           lf_kwargs=lf_kwargs,
+       )
+       ax.plot(
+           z,
+           f_obs,
+           label=rf"$M_{{\rm faint}}={m_faint}$",
+       )
+
+   ax.set_ylim(-0.05, 1.05)
+   ax.set_xlabel("Redshift $z$")
+   ax.set_ylabel("Observable LF fraction")
+   ax.set_title(r"Completeness for varying faint-end LF limits")
+   ax.legend()
+   plt.tight_layout()
+
+Completeness as a redshift-depth surface
+----------------------------------------
+
+Completeness can also be viewed as a two-dimensional function of redshift and
+survey depth.
+
+This plot shows how much of the chosen intrinsic galaxy population is visible
+for different combinations of redshift and apparent magnitude limit. The
+horizontal axis changes redshift, while the vertical axis changes catalog depth:
+larger :math:`m_{\rm lim}` values correspond to deeper catalogs.
+
+The colour scale gives the observable fraction of the luminosity function
+integral over :math:`-24 \leq M \leq -14`, after applying the apparent
+magnitude cut. A value near one means that almost
+all galaxies in this intrinsic magnitude range are included in the catalog.
+A value near zero means that only a small part of that population is bright
+enough to pass the apparent magnitude cut.
+
+The white contours mark fixed observable LF fractions of 0.2, 0.4, 0.6, and
+0.8. In plain terms, the 0.8 contour is the line where the catalog keeps about
+80 per cent of the chosen luminosity function integral, while the 0.2 contour
+is where it keeps only about 20 per cent.
+
+This kind of summary is helpful when choosing survey depths or checking which
+redshift range is safe for a magnitude-limited sample.
+
+.. plot::
+   :include-source: True
+   :width: 560
+
+   import numpy as np
+   import matplotlib.pyplot as plt
+   from lfkit.style import apply_style, cmap
+   import pyccl as ccl
+
+   from lfkit.models import evolving_schechter
+   from lfkit.lf import (
+       catalog_fraction,
+       out_of_catalog_fraction,
+   )
+
+   TICK_SIZE = 13
+
+   cosmo = ccl.Cosmology(
+       Omega_c=0.25,
+       Omega_b=0.05,
+       h=0.7,
+       sigma8=0.8,
+       n_s=0.96,
+       transfer_function="bbks",
+       matter_power_spectrum="linear",
+   )
+
+   z = np.linspace(0.05, 1.2, 160)
+   limits = np.linspace(22.0, 26.0, 120)
+
+   lf_kwargs = {
+       "phi_model": "linear_p",
+       "phi_kwargs": {"phi_0_star": 1.0e-3, "p": 0.8},
+       "m_star_model": "linear_q",
+       "m_star_kwargs": {"m_0_star": -20.5, "q": 1.0, "z_ref": 0.1},
+       "alpha_model": "constant",
+       "alpha_kwargs": {"alpha": -1.1},
+   }
+
+   completeness = []
+
+   for m_lim in limits:
+       f_obs = catalog_fraction(
+           cosmo,
+           z,
+           evolving_schechter,
+           m_lim=m_lim,
+           h=0.7,
+           m_bright=-24.0,
+           m_faint=-14.0,
+           lf_kwargs=lf_kwargs,
+       )
+       completeness.append(f_obs)
+
+   completeness = np.asarray(completeness)
+
+   apply_style()
+
+   fig, ax = plt.subplots(figsize=(7.2, 5.0))
+
+   mesh = ax.pcolormesh(
+       z,
+       limits,
+       completeness,
+       shading="auto",
+       cmap=cmap,
+       vmin=0.0,
+       vmax=1.0,
+   )
+
+   contour_levels = [0.2, 0.4, 0.6, 0.8]
+   contours = ax.contour(
+       z,
+       limits,
+       completeness,
+       levels=contour_levels,
+       colors="white",
+       linewidths=1.5,
+   )
+   ax.clabel(contours, inline=True, fontsize=TICK_SIZE, fmt="%.1f")
+
+   ax.set_xlabel("Redshift $z$")
+   ax.set_ylabel(r"Apparent magnitude limit $m_{\rm lim}$")
+   ax.set_title(r"Completeness over $-24 \leq M \leq -14$")
+
+   cbar = fig.colorbar(mesh, ax=ax)
+   cbar.set_label(r"Observable LF fraction")
+
+   plt.tight_layout()
+
+
+Comparing cosmologies
+---------------------
+
+The absolute magnitude limit depends on cosmology through the luminosity
+distance and distance modulus. This means that the same apparent magnitude
+limit can correspond to slightly different intrinsic magnitude cuts in
+different cosmologies.
+
+The example below compares three cosmologies. The luminosity function is kept
+fixed, so the plot isolates the effect of the cosmology-dependent magnitude
+conversion. Users can replace the dictionary entries with any
+:class:`pyccl.Cosmology` objects relevant to their analysis.
+
+The lower panel shows the residual relative to the reference cosmology,
+:math:`\Omega_{\rm m}=0.30,\ h=0.70`.
+
+.. plot::
+   :include-source: True
+   :width: 620
+
+   import numpy as np
+   import matplotlib.pyplot as plt
+   from lfkit.style import apply_style, get_colors
+   import pyccl as ccl
+
+   from lfkit.lf import absolute_magnitude_limit
+
+
+   cosmologies = {
+       r"$\Omega_{\rm m}=0.25,\ h=0.70$": ccl.Cosmology(
+           Omega_c=0.20,
+           Omega_b=0.05,
+           h=0.70,
+           sigma8=0.8,
+           n_s=0.96,
+           transfer_function="bbks",
+           matter_power_spectrum="linear",
+       ),
+       r"$\Omega_{\rm m}=0.30,\ h=0.70$": ccl.Cosmology(
+           Omega_c=0.25,
+           Omega_b=0.05,
+           h=0.70,
+           sigma8=0.8,
+           n_s=0.96,
+           transfer_function="bbks",
+           matter_power_spectrum="linear",
+       ),
+       r"$\Omega_{\rm m}=0.35,\ h=0.70$": ccl.Cosmology(
+           Omega_c=0.30,
+           Omega_b=0.05,
+           h=0.70,
+           sigma8=0.8,
+           n_s=0.96,
+           transfer_function="bbks",
+           matter_power_spectrum="linear",
+       ),
+   }
+
+   z = np.linspace(0.05, 1.2, 250)
+
+   m_limits = {}
+
+   for label, cosmo in cosmologies.items():
+       m_limits[label] = absolute_magnitude_limit(
+           cosmo,
+           z,
+           m_lim=24.5,
+           h=0.7,
+       )
+
+   reference_label = r"$\Omega_{\rm m}=0.30,\ h=0.70$"
+   reference = m_limits[reference_label]
+
+   colors = get_colors(len(cosmologies))
+
+   apply_style()
+
+   fig, (ax_top, ax_bottom) = plt.subplots(
+       2,
+       1,
+       figsize=(7.0, 6.2),
+       sharex=True,
+       gridspec_kw={"height_ratios": [3, 1]},
+   )
+
+   for (label, m_limit), color in zip(m_limits.items(), colors):
+       ax_top.plot(z, m_limit, color=color, label=label)
+       ax_bottom.plot(z, m_limit - reference, lw=2.5, color=color)
+
+   ax_top.invert_yaxis()
+   ax_top.set_ylabel(r"$M_{\rm lim}(z)$")
+   ax_top.set_title(r"Catalog boundary for different cosmologies")
+   ax_top.legend()
+
+   ax_bottom.axhline(0.0, lw=1.0, color="0.3")
+   ax_bottom.set_xlabel("Redshift $z$")
+   ax_bottom.set_ylabel(r"$\Delta M_{\rm lim}$")
+
+
+   plt.tight_layout()
+
+
+Completeness for different cosmologies
+--------------------------------------
+
+Changing cosmology also changes the completeness fraction through the
+cosmology-dependent apparent-to-absolute magnitude conversion.
+
+This comparison keeps the luminosity function, apparent magnitude limit, and
+intrinsic magnitude range fixed. Only the cosmology is changed. This makes the
+plot useful for checking how sensitive the catalog-completeness calculation is
+to the assumed distance-redshift relation.
+
+The lower panel shows the residual relative to the reference cosmology,
+:math:`\Omega_{\rm m}=0.30,\ h=0.70`.
+
+.. plot::
+   :include-source: True
+   :width: 620
+
+   import numpy as np
+   import matplotlib.pyplot as plt
+   from lfkit.style import apply_style, get_colors
+   import pyccl as ccl
+
+   from lfkit.models import evolving_schechter
+   from lfkit.lf import (
+       catalog_fraction,
+       out_of_catalog_fraction,
+   )
+
+
+   cosmologies = {
+       r"$\Omega_{\rm m}=0.25,\ h=0.70$": ccl.Cosmology(
+           Omega_c=0.20,
+           Omega_b=0.05,
+           h=0.70,
+           sigma8=0.8,
+           n_s=0.96,
+           transfer_function="bbks",
+           matter_power_spectrum="linear",
+       ),
+       r"$\Omega_{\rm m}=0.30,\ h=0.70$": ccl.Cosmology(
+           Omega_c=0.25,
+           Omega_b=0.05,
+           h=0.70,
+           sigma8=0.8,
+           n_s=0.96,
+           transfer_function="bbks",
+           matter_power_spectrum="linear",
+       ),
+       r"$\Omega_{\rm m}=0.35,\ h=0.70$": ccl.Cosmology(
+           Omega_c=0.30,
+           Omega_b=0.05,
+           h=0.70,
+           sigma8=0.8,
+           n_s=0.96,
+           transfer_function="bbks",
+           matter_power_spectrum="linear",
+       ),
+   }
+
+   colors = get_colors(len(cosmologies))
+
+   z = np.linspace(0.05, 1.2, 250)
+
+   lf_kwargs = {
+       "phi_model": "linear_p",
+       "phi_kwargs": {"phi_0_star": 1.0e-3, "p": 0.8},
+       "m_star_model": "linear_q",
+       "m_star_kwargs": {"m_0_star": -20.5, "q": 1.0, "z_ref": 0.1},
+       "alpha_model": "constant",
+       "alpha_kwargs": {"alpha": -1.1},
+   }
+
+   completeness = {}
+
+   for label, cosmo in cosmologies.items():
+       completeness[label] = catalog_fraction(
+           cosmo,
+           z,
+           evolving_schechter,
+           m_lim=24.5,
+           h=0.7,
+           m_bright=-24.0,
+           m_faint=-14.0,
+           lf_kwargs=lf_kwargs,
+       )
+
+   reference_label = r"$\Omega_{\rm m}=0.30,\ h=0.70$"
+   reference = completeness[reference_label]
+
+   apply_style()
+
+   fig, (ax_top, ax_bottom) = plt.subplots(
+       2,
+       1,
+       figsize=(7.0, 6.2),
+       sharex=True,
+       gridspec_kw={"height_ratios": [3, 1]},
+   )
+
+   for (label, f_obs), color in zip(completeness.items(), colors):
+       ax_top.plot(z, f_obs, color=color, label=label)
+       ax_bottom.plot(z, f_obs - reference, lw=2.5, color=color)
+
+   ax_top.set_ylim(-0.05, 1.05)
+   ax_top.set_ylabel("Observable LF fraction")
+   ax_top.set_title(r"Cosmology dependence of LF completeness")
+   ax_top.legend()
+
+   ax_bottom.axhline(0.0, lw=1.0, color="0.3")
+   ax_bottom.set_xlabel("Redshift $z$")
+   ax_bottom.set_ylabel(r"$\Delta$ LF fraction")
+
+
+   plt.tight_layout()
