@@ -496,7 +496,7 @@ science sample definition, or a test range used for model comparisons.</p>
 <span class="n">plt</span><span class="o">.</span><span class="n">tight_layout</span><span class="p">()</span>
 </pre></div>
 </div>
-<p>(<a class="reference download internal" download="" href="../_downloads/d54470405ce563c8086462e652ac070f/magnitude_integrals-1.png"><code class="xref download docutils literal notranslate"><span class="pre">png</span></code></a>)</p>
+<p>(<a class="reference download internal" download="" href="../_downloads/4ff5c983efe73c1416c754ab8900e744/magnitude_integrals-1.png"><code class="xref download docutils literal notranslate"><span class="pre">png</span></code></a>)</p>
 <figure class="align-default">
 <a class="plot-directive reference internal image-reference" href="../_images/magnitude_integrals-1.png"><img alt="../_images/magnitude_integrals-1.png" class="plot-directive" src="../_images/magnitude_integrals-1.png" style="width: 520px;" />
 </a>
@@ -559,7 +559,7 @@ this curve shows where most of the abundance is coming from in magnitude space.<
 <span class="n">plt</span><span class="o">.</span><span class="n">tight_layout</span><span class="p">()</span>
 </pre></div>
 </div>
-<p>(<a class="reference download internal" download="" href="../_downloads/ab5be7318df430cb4ae5f08e8370f195/magnitude_integrals-2.png"><code class="xref download docutils literal notranslate"><span class="pre">png</span></code></a>)</p>
+<p>(<a class="reference download internal" download="" href="../_downloads/ecaf406f13aadc5da6f49298ea911946/magnitude_integrals-2.png"><code class="xref download docutils literal notranslate"><span class="pre">png</span></code></a>)</p>
 <figure class="align-default">
 <a class="plot-directive reference internal image-reference" href="../_images/magnitude_integrals-2.png"><img alt="../_images/magnitude_integrals-2.png" class="plot-directive" src="../_images/magnitude_integrals-2.png" style="width: 520px;" />
 </a>
@@ -642,7 +642,7 @@ redshift for the same underlying luminosity function model.</p>
 <span class="n">plt</span><span class="o">.</span><span class="n">tight_layout</span><span class="p">()</span>
 </pre></div>
 </div>
-<p>(<a class="reference download internal" download="" href="../_downloads/254e304b13c2931a6cf373669d9c3280/magnitude_integrals-3.png"><code class="xref download docutils literal notranslate"><span class="pre">png</span></code></a>)</p>
+<p>(<a class="reference download internal" download="" href="../_downloads/8c4c3c57dc599ba00ee1ab0f431c3d99/magnitude_integrals-3.png"><code class="xref download docutils literal notranslate"><span class="pre">png</span></code></a>)</p>
 <figure class="align-default">
 <a class="plot-directive reference internal image-reference" href="../_images/magnitude_integrals-3.png"><img alt="../_images/magnitude_integrals-3.png" class="plot-directive" src="../_images/magnitude_integrals-3.png" style="width: 520px;" />
 </a>
@@ -760,7 +760,7 @@ instead of retaining every galaxy equally.</p>
 <span class="n">plt</span><span class="o">.</span><span class="n">tight_layout</span><span class="p">()</span>
 </pre></div>
 </div>
-<p>(<a class="reference download internal" download="" href="../_downloads/32f6e1e16c0de8b7bf61c148b5d22319/magnitude_integrals-4.png"><code class="xref download docutils literal notranslate"><span class="pre">png</span></code></a>)</p>
+<p>(<a class="reference download internal" download="" href="../_downloads/e9d1cfc27997a602136851a4064f5e4c/magnitude_integrals-4.png"><code class="xref download docutils literal notranslate"><span class="pre">png</span></code></a>)</p>
 <figure class="align-default">
 <a class="plot-directive reference internal image-reference" href="../_images/magnitude_integrals-4.png"><img alt="../_images/magnitude_integrals-4.png" class="plot-directive" src="../_images/magnitude_integrals-4.png" style="width: 520px;" />
 </a>
@@ -896,14 +896,14 @@ of the soft transition to represent a different survey selection.</p>
 <span class="n">plt</span><span class="o">.</span><span class="n">tight_layout</span><span class="p">()</span>
 </pre></div>
 </div>
-<p>(<a class="reference download internal" download="" href="../_downloads/6b9f20632e2c6f40d6b8bb4bd56c5442/magnitude_integrals-5.png"><code class="xref download docutils literal notranslate"><span class="pre">png</span></code></a>)</p>
+<p>(<a class="reference download internal" download="" href="../_downloads/497df115381b4a723fe9f34df45ede8e/magnitude_integrals-5.png"><code class="xref download docutils literal notranslate"><span class="pre">png</span></code></a>)</p>
 <figure class="align-default">
 <a class="plot-directive reference internal image-reference" href="../_images/magnitude_integrals-5.png"><img alt="../_images/magnitude_integrals-5.png" class="plot-directive" src="../_images/magnitude_integrals-5.png" style="width: 560px;" />
 </a>
 </figure>
 </section>
-<section id="luminosity-weights-and-weighted-integrals">
-<h2>Luminosity weights and weighted integrals<a class="headerlink" href="#luminosity-weights-and-weighted-integrals" title="Link to this heading"><span>#</span></a></h2>
+<section id="luminosity-weights-integrals-and-averages">
+<h2>Luminosity weights, integrals and averages<a class="headerlink" href="#luminosity-weights-integrals-and-averages" title="Link to this heading"><span>#</span></a></h2>
 <p>The luminosity weight associated with an absolute magnitude is</p>
 <div class="math-wrapper docutils container">
 <div class="math notranslate nohighlight">
@@ -915,6 +915,9 @@ of the soft transition to represent a different survey selection.</p>
 <code class="docutils literal notranslate"><span class="pre">luminosity_weight</span></code> to calculate luminosity density directly.
 This is equivalent to using <code class="docutils literal notranslate"><span class="pre">integrated_luminosity_density</span></code> with
 the same reference magnitude and integration bounds.</p>
+<p>The normalized <code class="docutils literal notranslate"><span class="pre">lf_weighted_average</span></code> gives the mean weight
+per galaxy. For luminosity weights, this is equivalent to
+<code class="docutils literal notranslate"><span class="pre">mean_luminosity</span></code>.</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">matplotlib.pyplot</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">plt</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">lfkit.style</span><span class="w"> </span><span class="kn">import</span> <span class="n">apply_style</span><span class="p">,</span> <span class="n">get_colors</span>
@@ -923,6 +926,8 @@ the same reference magnitude and integration bounds.</p>
 <span class="kn">from</span><span class="w"> </span><span class="nn">lfkit.lf</span><span class="w"> </span><span class="kn">import</span> <span class="p">(</span>
     <span class="n">luminosity_weight</span><span class="p">,</span>
     <span class="n">lf_weighted_integral</span><span class="p">,</span>
+    <span class="n">lf_weighted_average</span><span class="p">,</span>
+    <span class="n">mean_luminosity</span><span class="p">,</span>
     <span class="n">integrated_luminosity_density</span><span class="p">,</span>
 <span class="p">)</span>
 
@@ -965,11 +970,32 @@ the same reference magnitude and integration bounds.</p>
     <span class="n">lf_kwargs</span><span class="o">=</span><span class="n">lf_kwargs</span><span class="p">,</span>
 <span class="p">)</span>
 
+<span class="n">weighted_average</span> <span class="o">=</span> <span class="n">lf_weighted_average</span><span class="p">(</span>
+    <span class="n">redshift</span><span class="p">,</span>
+    <span class="n">evolving_schechter</span><span class="p">,</span>
+    <span class="n">m_bright</span><span class="o">=-</span><span class="mf">24.0</span><span class="p">,</span>
+    <span class="n">m_faint</span><span class="o">=-</span><span class="mf">16.0</span><span class="p">,</span>
+    <span class="n">weight</span><span class="o">=</span><span class="n">luminosity_weight</span><span class="p">,</span>
+    <span class="n">weight_kwargs</span><span class="o">=</span><span class="p">{</span><span class="s2">"m_reference"</span><span class="p">:</span> <span class="n">m_reference</span><span class="p">},</span>
+    <span class="n">n_m</span><span class="o">=</span><span class="mi">800</span><span class="p">,</span>
+    <span class="n">lf_kwargs</span><span class="o">=</span><span class="n">lf_kwargs</span><span class="p">,</span>
+<span class="p">)</span>
+
+<span class="n">mean_luminosity_arr</span> <span class="o">=</span> <span class="n">mean_luminosity</span><span class="p">(</span>
+    <span class="n">redshift</span><span class="p">,</span>
+    <span class="n">evolving_schechter</span><span class="p">,</span>
+    <span class="n">m_bright</span><span class="o">=-</span><span class="mf">24.0</span><span class="p">,</span>
+    <span class="n">m_faint</span><span class="o">=-</span><span class="mf">16.0</span><span class="p">,</span>
+    <span class="n">m_reference</span><span class="o">=</span><span class="n">m_reference</span><span class="p">,</span>
+    <span class="n">n_m</span><span class="o">=</span><span class="mi">800</span><span class="p">,</span>
+    <span class="n">lf_kwargs</span><span class="o">=</span><span class="n">lf_kwargs</span><span class="p">,</span>
+<span class="p">)</span>
+
 <span class="n">colors</span> <span class="o">=</span> <span class="n">get_colors</span><span class="p">(</span><span class="mi">3</span><span class="p">)</span>
 
 <span class="n">apply_style</span><span class="p">()</span>
 
-<span class="n">fig</span><span class="p">,</span> <span class="n">axes</span> <span class="o">=</span> <span class="n">plt</span><span class="o">.</span><span class="n">subplots</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="n">figsize</span><span class="o">=</span><span class="p">(</span><span class="mf">12.0</span><span class="p">,</span> <span class="mf">4.8</span><span class="p">))</span>
+<span class="n">fig</span><span class="p">,</span> <span class="n">axes</span> <span class="o">=</span> <span class="n">plt</span><span class="o">.</span><span class="n">subplots</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">3</span><span class="p">,</span> <span class="n">figsize</span><span class="o">=</span><span class="p">(</span><span class="mf">15.0</span><span class="p">,</span> <span class="mf">4.8</span><span class="p">))</span>
 
 <span class="n">axes</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span><span class="n">magnitude</span><span class="p">,</span> <span class="n">weights</span><span class="p">,</span> <span class="n">color</span><span class="o">=</span><span class="n">colors</span><span class="p">[</span><span class="mi">0</span><span class="p">])</span>
 <span class="n">axes</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">axvline</span><span class="p">(</span><span class="n">m_reference</span><span class="p">,</span> <span class="n">color</span><span class="o">=</span><span class="s2">"gray"</span><span class="p">,</span> <span class="n">ls</span><span class="o">=</span><span class="s2">"--"</span><span class="p">)</span>
@@ -1000,10 +1026,29 @@ the same reference magnitude and integration bounds.</p>
 <span class="n">axes</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span><span class="o">.</span><span class="n">legend</span><span class="p">()</span>
 
 
+<span class="n">axes</span><span class="p">[</span><span class="mi">2</span><span class="p">]</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span>
+    <span class="n">redshift</span><span class="p">,</span>
+    <span class="n">weighted_average</span><span class="p">,</span>
+    <span class="n">color</span><span class="o">=</span><span class="n">colors</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span>
+    <span class="n">label</span><span class="o">=</span><span class="s2">"Weighted average"</span><span class="p">,</span>
+<span class="p">)</span>
+<span class="n">axes</span><span class="p">[</span><span class="mi">2</span><span class="p">]</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span>
+    <span class="n">redshift</span><span class="p">,</span>
+    <span class="n">mean_luminosity_arr</span><span class="p">,</span>
+    <span class="n">color</span><span class="o">=</span><span class="n">colors</span><span class="p">[</span><span class="mi">2</span><span class="p">],</span>
+    <span class="n">lw</span><span class="o">=</span><span class="mi">2</span><span class="p">,</span>
+    <span class="n">ls</span><span class="o">=</span><span class="s2">"--"</span><span class="p">,</span>
+    <span class="n">label</span><span class="o">=</span><span class="s2">"Mean luminosity"</span><span class="p">,</span>
+<span class="p">)</span>
+<span class="n">axes</span><span class="p">[</span><span class="mi">2</span><span class="p">]</span><span class="o">.</span><span class="n">set_xlabel</span><span class="p">(</span><span class="s2">"Redshift $z$"</span><span class="p">)</span>
+<span class="n">axes</span><span class="p">[</span><span class="mi">2</span><span class="p">]</span><span class="o">.</span><span class="n">set_ylabel</span><span class="p">(</span><span class="sa">r</span><span class="s2">"$\langle L/L_{\rm ref}\rangle$"</span><span class="p">)</span>
+<span class="n">axes</span><span class="p">[</span><span class="mi">2</span><span class="p">]</span><span class="o">.</span><span class="n">set_title</span><span class="p">(</span><span class="s2">"Equivalent weighted averages"</span><span class="p">)</span>
+<span class="n">axes</span><span class="p">[</span><span class="mi">2</span><span class="p">]</span><span class="o">.</span><span class="n">legend</span><span class="p">()</span>
+
 <span class="n">plt</span><span class="o">.</span><span class="n">tight_layout</span><span class="p">()</span>
 </pre></div>
 </div>
-<p>(<a class="reference download internal" download="" href="../_downloads/c6bca60ea206e12a0540d420a0dfa4ce/magnitude_integrals-6.png"><code class="xref download docutils literal notranslate"><span class="pre">png</span></code></a>)</p>
+<p>(<a class="reference download internal" download="" href="../_downloads/6e2314f1525150456aa893b05a123887/magnitude_integrals-6.png"><code class="xref download docutils literal notranslate"><span class="pre">png</span></code></a>)</p>
 <figure class="align-default">
 <a class="plot-directive reference internal image-reference" href="../_images/magnitude_integrals-6.png"><img alt="../_images/magnitude_integrals-6.png" class="plot-directive" src="../_images/magnitude_integrals-6.png" style="width: 760px;" />
 </a>
@@ -1120,7 +1165,7 @@ is positive.</p>
 <span class="n">plt</span><span class="o">.</span><span class="n">tight_layout</span><span class="p">()</span>
 </pre></div>
 </div>
-<p>(<a class="reference download internal" download="" href="../_downloads/f041d248b15a95e4913bd91628d6d6b6/magnitude_integrals-7.png"><code class="xref download docutils literal notranslate"><span class="pre">png</span></code></a>)</p>
+<p>(<a class="reference download internal" download="" href="../_downloads/393971fe3ea541735995a35c5421e8fd/magnitude_integrals-7.png"><code class="xref download docutils literal notranslate"><span class="pre">png</span></code></a>)</p>
 <figure class="align-default">
 <a class="plot-directive reference internal image-reference" href="../_images/magnitude_integrals-7.png"><img alt="../_images/magnitude_integrals-7.png" class="plot-directive" src="../_images/magnitude_integrals-7.png" style="width: 760px;" />
 </a>
@@ -1203,7 +1248,7 @@ variable through a named parameter evolution model.</p>
 <span class="n">plt</span><span class="o">.</span><span class="n">tight_layout</span><span class="p">()</span>
 </pre></div>
 </div>
-<p>(<a class="reference download internal" download="" href="../_downloads/b6a40662a476dc59f8393fac2d828cba/magnitude_integrals-8.png"><code class="xref download docutils literal notranslate"><span class="pre">png</span></code></a>)</p>
+<p>(<a class="reference download internal" download="" href="../_downloads/d7cba9d9ab5d495659c640157a90dfc9/magnitude_integrals-8.png"><code class="xref download docutils literal notranslate"><span class="pre">png</span></code></a>)</p>
 <figure class="align-default">
 <a class="plot-directive reference internal image-reference" href="../_images/magnitude_integrals-8.png"><img alt="../_images/magnitude_integrals-8.png" class="plot-directive" src="../_images/magnitude_integrals-8.png" style="width: 760px;" />
 </a>
@@ -1321,7 +1366,7 @@ of the magnitude selection.</p>
 <span class="n">plt</span><span class="o">.</span><span class="n">tight_layout</span><span class="p">()</span>
 </pre></div>
 </div>
-<p>(<a class="reference download internal" download="" href="../_downloads/b1b5721945a51cd2ed6e9fc4b57fa666/magnitude_integrals-9.png"><code class="xref download docutils literal notranslate"><span class="pre">png</span></code></a>)</p>
+<p>(<a class="reference download internal" download="" href="../_downloads/4dbe41431e721c4ccb3d40653ba71206/magnitude_integrals-9.png"><code class="xref download docutils literal notranslate"><span class="pre">png</span></code></a>)</p>
 <figure class="align-default">
 <a class="plot-directive reference internal image-reference" href="../_images/magnitude_integrals-9.png"><img alt="../_images/magnitude_integrals-9.png" class="plot-directive" src="../_images/magnitude_integrals-9.png" style="width: 520px;" />
 </a>
@@ -1416,7 +1461,7 @@ of the magnitude selection.</p>
 <li><a class="reference internal" href="#luminosity-density-and-mean-luminosity">Luminosity density and mean luminosity</a></li>
 <li><a class="reference internal" href="#selection-weighted-number-density">Selection-weighted number density</a></li>
 <li><a class="reference internal" href="#fraction-retained-by-a-soft-selection">Fraction retained by a soft selection</a></li>
-<li><a class="reference internal" href="#luminosity-weights-and-weighted-integrals">Luminosity weights and weighted integrals</a></li>
+<li><a class="reference internal" href="#luminosity-weights-integrals-and-averages">Luminosity weights, integrals and averages</a></li>
 <li><a class="reference internal" href="#hard-magnitude-selection-fractions">Hard magnitude selection fractions</a></li>
 <li><a class="reference internal" href="#smooth-magnitude-selection-probabilities">Smooth magnitude selection probabilities</a></li>
 <li><a class="reference internal" href="#apparent-and-absolute-magnitude-windows">Apparent and absolute magnitude windows</a></li>

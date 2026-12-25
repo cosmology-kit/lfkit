@@ -445,6 +445,20 @@ negative, and zero weights.</p>
 a physical number density or probability.</p>
 <p>The corresponding interface is
 <code class="xref py py-func docutils literal notranslate"><span class="pre">lfkit.lf.lf_weighted_integral()</span></code>.</p>
+<section id="lf-weighted-averages">
+<h3>LF-weighted averages<a class="headerlink" href="#lf-weighted-averages" title="Link to this heading"><span>#</span></a></h3>
+<p>Normalizing a weighted integral by the integrated number density gives</p>
+<div class="math-wrapper docutils container">
+<div class="math notranslate nohighlight">
+\[\langle w\rangle_\phi(z)
+=
+\frac{I_w(z)}{n_{\mathrm{gal}}(z)}.\]</div>
+</div>
+<p>The function <code class="xref py py-func docutils literal notranslate"><span class="pre">lfkit.lf.lf_weighted_average()</span></code> computes this
+quantity for arbitrary finite signed weights, returning zero
+where the integrated number density is zero.</p>
+<p>Mean luminosity is a special case of this weighted average.</p>
+</section>
 <section id="linearity-of-population-integrals">
 <h3>Linearity of population integrals<a class="headerlink" href="#linearity-of-population-integrals" title="Link to this heading"><span>#</span></a></h3>
 <p>For a composite luminosity function,</p>
@@ -1821,6 +1835,7 @@ see <a class="reference internal" href="conditional_lf_overview.html"><span clas
 <li><a class="reference internal" href="#"> Population statistics and selection</a><ul>
 <li><a class="reference internal" href="#integrated-number-density">Integrated number density</a></li>
 <li><a class="reference internal" href="#general-weighted-integrals">General weighted integrals</a><ul>
+<li><a class="reference internal" href="#lf-weighted-averages">LF-weighted averages</a></li>
 <li><a class="reference internal" href="#linearity-of-population-integrals">Linearity of population integrals</a></li>
 </ul>
 </li>
