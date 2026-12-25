@@ -556,8 +556,8 @@ of the soft transition to represent a different survey selection.
    plt.tight_layout()
 
 
-Luminosity weights and weighted integrals
------------------------------------------
+Luminosity weights, integrals and averages
+------------------------------------------
 
 The luminosity weight associated with an absolute magnitude is
 
@@ -573,6 +573,10 @@ The general ``lf_weighted_integral`` function can be combined with
 This is equivalent to using ``integrated_luminosity_density`` with
 the same reference magnitude and integration bounds.
 
+The normalized ``lf_weighted_average`` gives the mean weight
+per galaxy. For luminosity weights, this is equivalent to
+``mean_luminosity``.
+
 .. plot::
    :include-source: True
    :width: 760
@@ -585,6 +589,8 @@ the same reference magnitude and integration bounds.
    from lfkit.lf import (
        luminosity_weight,
        lf_weighted_integral,
+       lf_weighted_average,
+       mean_luminosity,
        integrated_luminosity_density,
    )
 
@@ -627,11 +633,32 @@ the same reference magnitude and integration bounds.
        lf_kwargs=lf_kwargs,
    )
 
+   weighted_average = lf_weighted_average(
+       redshift,
+       evolving_schechter,
+       m_bright=-24.0,
+       m_faint=-16.0,
+       weight=luminosity_weight,
+       weight_kwargs={"m_reference": m_reference},
+       n_m=800,
+       lf_kwargs=lf_kwargs,
+   )
+
+   mean_luminosity_arr = mean_luminosity(
+       redshift,
+       evolving_schechter,
+       m_bright=-24.0,
+       m_faint=-16.0,
+       m_reference=m_reference,
+       n_m=800,
+       lf_kwargs=lf_kwargs,
+   )
+
    colors = get_colors(3)
 
    apply_style()
 
-   fig, axes = plt.subplots(1, 2, figsize=(12.0, 4.8))
+   fig, axes = plt.subplots(1, 3, figsize=(15.0, 4.8))
 
    axes[0].plot(magnitude, weights, color=colors[0])
    axes[0].axvline(m_reference, color="gray", ls="--")
@@ -661,6 +688,25 @@ the same reference magnitude and integration bounds.
    axes[1].set_title("Equivalent weighted integrals")
    axes[1].legend()
 
+
+   axes[2].plot(
+       redshift,
+       weighted_average,
+       color=colors[0],
+       label="Weighted average",
+   )
+   axes[2].plot(
+       redshift,
+       mean_luminosity_arr,
+       color=colors[2],
+       lw=2,
+       ls="--",
+       label="Mean luminosity",
+   )
+   axes[2].set_xlabel("Redshift $z$")
+   axes[2].set_ylabel(r"$\langle L/L_{\rm ref}\rangle$")
+   axes[2].set_title("Equivalent weighted averages")
+   axes[2].legend()
 
    plt.tight_layout()
 

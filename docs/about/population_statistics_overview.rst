@@ -103,6 +103,24 @@ The corresponding interface is
 :func:`lfkit.lf.lf_weighted_integral`.
 
 
+LF-weighted averages
+~~~~~~~~~~~~~~~~~~~~
+
+Normalizing a weighted integral by the integrated number density gives
+
+.. math::
+
+   \langle w\rangle_\phi(z)
+   =
+   \frac{I_w(z)}{n_{\mathrm{gal}}(z)}.
+
+The function :func:`lfkit.lf.lf_weighted_average` computes this
+quantity for arbitrary finite signed weights, returning zero
+where the integrated number density is zero.
+
+Mean luminosity is a special case of this weighted average.
+
+
 Linearity of population integrals
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 

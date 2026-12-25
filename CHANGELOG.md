@@ -2,6 +2,17 @@
 
 All notable changes to LFKit will be documented in this file.
 
+## [Unreleased]
+
+### Added
+
+- Generic normalized luminosity-function-weighted averages through
+  `lf_weighted_average`, supporting arbitrary finite signed weights.
+
+### Changed
+
+- Simplified `mean_luminosity` to reuse `lf_weighted_average`.
+
 ## [1.1.0] - 2026-12-04
 
 Introduces a public visualization API with LFKit color palettes,

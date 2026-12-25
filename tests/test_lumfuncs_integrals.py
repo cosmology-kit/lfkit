@@ -1614,3 +1614,46 @@ def test_selection_fraction_variable_total_windows() -> None:
         result,
         [2.0 / 6.0, 2.0 / 5.0, 2.0 / 4.0],
     )
+
+
+@pytest.mark.parametrize("weight", [-3.0, 0.0, 3.0])
+def test_lf_weighted_average_constant_weight(weight: float) -> None:
+    """Tests that constant signed weights are recovered after normalization."""
+    result = li.lf_weighted_average(
+        [0.1, 0.2],
+        double_lf,
+        m_bright=-24.0,
+        m_faint=[-18.0, -20.0],
+        weight=weight,
+    )
+
+    np.testing.assert_allclose(result, [weight, weight])
+
+
+def test_lf_weighted_average_magnitude_weight() -> None:
+    """Tests that magnitude-dependent weights are correctly normalized."""
+    def weight(m_abs: np.ndarray, z: np.ndarray) -> np.ndarray:
+        return m_abs + 25.0
+
+    result = li.lf_weighted_average(
+        0.1,
+        constant_lf,
+        m_bright=-24.0,
+        m_faint=-18.0,
+        weight=weight,
+    )
+
+    assert result == pytest.approx(4.0)
+
+
+def test_lf_weighted_average_zero_density() -> None:
+    """Tests that weighted averages are zero for zero number density."""
+    result = li.lf_weighted_average(
+        [0.1, 0.2],
+        zero_lf,
+        m_bright=-24.0,
+        m_faint=-18.0,
+        weight=3.0,
+    )
+
+    np.testing.assert_allclose(result, [0.0, 0.0])
