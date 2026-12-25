@@ -7,7 +7,7 @@ name = "py-lfkit"
 dynamic = ["version"]
 description = "Luminosity functions and photometric corrections toolkit."
 readme = "README.md"
-requires-python = ">=3.10"
+requires-python = ">=3.11"
 
 dependencies = [
   "astropy",
@@ -63,7 +63,7 @@ where = ["src"]
 
 [tool.ruff]
 line-length = 88
-target-version = "py310"
+target-version = "py311"
 src = ["src"]
 include = ["src/**/*.py"]
 exclude = ["src/lfkit/_version.py"]
