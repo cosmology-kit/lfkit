@@ -12,6 +12,7 @@ lfkit.lf.integrals
       cumulative_selection_function
       integrated_luminosity_density
       integrated_number_density
+      lf_weighted_average
       lf_weighted_integral
       luminosity_weight
       magnitude_window_number_density

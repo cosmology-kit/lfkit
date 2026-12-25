@@ -51,6 +51,7 @@ __all__ = [
     "cumulative_selection_function",
     "integrated_luminosity_density",
     "integrated_number_density",
+    "lf_weighted_average",
     "lf_weighted_integral",
     "luminosity_weight",
     "magnitude_window_number_density",
@@ -294,6 +295,64 @@ def lf_weighted_integral(
         weight=weight,
         weight_kwargs=weight_kwargs,
     )
+
+
+def lf_weighted_average(
+    z: FloatInput,
+    lf: LuminosityFunction,
+    *,
+    m_bright: FloatInput,
+    m_faint: FloatInput,
+    weight: ConditionalParameter,
+    weight_kwargs: Mapping[str, Any] | None = None,
+    n_m: int = 512,
+    lf_kwargs: dict[str, Any] | None = None,
+) -> FloatArray:
+    r"""Return a luminosity-function-weighted average.
+
+    This computes
+
+    .. math::
+
+        \langle w \rangle_\phi(z) =
+        \frac{\int w(M, z)\,\phi(M, z)\,dM}
+             {\int \phi(M, z)\,dM}.
+
+    Args:
+        z: Redshift value or array-like of redshift values.
+        lf: Static or redshift-dependent luminosity function.
+        m_bright: Bright absolute magnitude bound.
+        m_faint: Faint absolute magnitude bound.
+        weight: Finite numerical weight or callable accepting magnitude
+            and redshift. Signed weights are supported.
+        weight_kwargs: Optional keyword arguments for the weight callable.
+        n_m: Number of magnitude-grid points used for the integrals.
+        lf_kwargs: Optional dictionary of LF model parameters.
+
+    Returns:
+        NumPy array of weighted averages, with zero returned where
+        the integrated number density is zero.
+    """
+    weighted_density = lf_weighted_integral(
+        z,
+        lf,
+        m_bright=m_bright,
+        m_faint=m_faint,
+        weight=weight,
+        weight_kwargs=weight_kwargs,
+        n_m=n_m,
+        lf_kwargs=lf_kwargs,
+    )
+    number_density = integrated_number_density(
+        z,
+        lf,
+        m_bright=m_bright,
+        m_faint=m_faint,
+        n_m=n_m,
+        lf_kwargs=lf_kwargs,
+    )
+
+    return safe_divide(weighted_density, number_density)
 
 
 def selection_weighted_number_density(
@@ -554,25 +613,16 @@ def mean_luminosity(
         ValueError: If ``m_reference`` is not finite, if redshift values are
             negative, or if the magnitude bounds are invalid.
     """
-    luminosity_density_arr = integrated_luminosity_density(
+    return lf_weighted_average(
         z,
         lf,
         m_bright=m_bright,
         m_faint=m_faint,
-        m_reference=m_reference,
+        weight=luminosity_weight,
+        weight_kwargs={"m_reference": m_reference},
         n_m=n_m,
         lf_kwargs=lf_kwargs,
     )
-    number_density_arr = integrated_number_density(
-        z,
-        lf,
-        m_bright=m_bright,
-        m_faint=m_faint,
-        n_m=n_m,
-        lf_kwargs=lf_kwargs,
-    )
-
-    return safe_divide(luminosity_density_arr, number_density_arr)
 
 
 def cumulative_number_density(
