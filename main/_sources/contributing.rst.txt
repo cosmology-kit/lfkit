@@ -173,8 +173,8 @@ Run the strict coverage check::
 Continuous integration
 ======================
 
-Continuous integration tests LFKit with Python 3.10, 3.11, 3.12,
-and 3.13, including an additional configuration with PyCCL.
+Continuous integration tests LFKit with Python 3.11, 3.12, 3.13,
+and 3.14, including an additional configuration with PyCCL.
 
 The local Python 3.12 test environment can be run using::
 

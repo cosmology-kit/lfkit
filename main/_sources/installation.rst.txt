@@ -6,7 +6,7 @@
 |lfkitlogo| Installation
 ========================
 
-LFKit requires Python 3.10 or later.
+LFKit requires Python 3.11 or later.
 
 LFKit can be installed from PyPI. The PyPI distribution name is ``py-lfkit``::
 
