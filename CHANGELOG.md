@@ -2,6 +2,57 @@
 
 All notable changes to LFKit will be documented in this file.
 
+## [Unreleased]
+
+Simplifies the public API, extends configurable luminosity function
+weighting and selection, and eliminates redundant numerical evaluations.
+
+### Added
+
+- Arbitrary power-law luminosity weighting through the `beta`
+  parameter of `luminosity_weight`.
+- Configurable magnitude selection thresholds and widths through
+  numerical, callable, and declarative parameter models.
+- Keyword argument forwarding for luminosity distance, photometric
+  correction, and volume weighting functions.
+- Generalized exponential cutoff support across evolving and
+  apparent-magnitude Schechter models.
+- Regression tests for configurable weighting, model composition,
+  parameter broadcasting, and computational reuse.
+
+### Changed
+
+- Consolidated absolute, apparent, and mixed magnitude integration
+  into `integrated_number_density`.
+- Extended `total_magnitude_correction` to support numerical and
+  callable photometric corrections with configurable parameters.
+- Moved photometric correction factories into their respective
+  scientific backend modules while preserving public imports.
+- Eliminated repeated distance and correction evaluations during
+  magnitude-window integration.
+- Reused absolute magnitude limits in catalog completeness calculations.
+- Updated scientific examples and public API documentation.
+
+### Fixed
+
+- Preserved base luminosity functions when evaluating conditional
+  luminosity modifiers and composite models.
+
+### Removed
+
+The following public API removals require migration of existing code:
+
+- `lf_integrated_number_density`: use `integrated_number_density`
+  with `apparent_m_faint` instead of `m_lim`.
+- `magnitude_window_number_density`: use `integrated_number_density`
+  with the same magnitude bounds.
+- `evaluate_k_correction`: evaluate the correction callable directly.
+- `evaluate_e_correction`: evaluate the correction callable directly.
+- `evaluate_ke_correction`: use `total_magnitude_correction`
+  from `lfkit.photometry`.
+- Removed the redundant `lfkit.corrections.evaluators` module.
+  Correction factories remain available from `lfkit.corrections`.
+
 ## [1.2.0] - 2026-12-25
 
 ### Added
