@@ -1,9 +1,12 @@
 """Unit tests for the ``lfkit.lf.lf_integrals``."""
 
+from unittest.mock import Mock
+
 import numpy as np
 import pytest
 
 import lfkit.lf.integrals as li
+from lfkit.models import schechter
 from lfkit.parameters import linear
 
 
@@ -1804,3 +1807,49 @@ def test_smooth_magnitude_selection_rejects_nonpositive_evolving_width():
             width=linear,
             width_kwargs={"intercept": 0.3, "slope": -0.5},
         )
+
+
+@pytest.mark.parametrize(
+    ("bounds", "expected_calls"),
+    [
+        ({"m_bright": -24.0, "m_faint": -16.0}, 0),
+        ({"m_bright": -24.0, "apparent_m_faint": 24.5}, 1),
+        ({"apparent_m_bright": 16.0, "m_faint": -16.0}, 1),
+        ({"apparent_m_bright": 16.0, "apparent_m_faint": 24.5}, 1),
+    ],
+)
+def test_integrated_number_density_reuses_magnitude_conversion_parameters(
+    bounds, expected_calls
+):
+    """Tests that distance and corrections are evaluated only when needed."""
+    z = np.linspace(0.1, 1.5, 100)
+
+    distance = Mock(wraps=linear)
+    k_correction = Mock(wraps=linear)
+    e_correction = Mock(wraps=linear)
+
+    result = li.integrated_number_density(
+        z,
+        schechter,
+        **bounds,
+        luminosity_distance_mpc=distance,
+        luminosity_distance_kwargs={
+            "intercept": 100.0,
+            "slope": 4000.0,
+        },
+        k_correction=k_correction,
+        k_correction_kwargs={"intercept": 0.0, "slope": 0.5},
+        e_correction=e_correction,
+        e_correction_kwargs={"intercept": 0.0, "slope": -0.3},
+        lf_kwargs={
+            "phi_star": 1e-3,
+            "m_star": -21.0,
+            "alpha": -1.1,
+        },
+    )
+
+    assert distance.call_count == expected_calls
+    assert k_correction.call_count == expected_calls
+    assert e_correction.call_count == expected_calls
+    assert np.all(np.isfinite(result))
+    assert np.all(result >= 0.0)

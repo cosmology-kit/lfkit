@@ -267,32 +267,61 @@ def integrated_number_density(
     """
     z_arr = validate_array(z, name="z")
 
-    m_bright_resolved = _resolve_magnitude_window_bound(
-        z_arr,
-        absolute_mag=m_bright,
-        apparent_mag=apparent_m_bright,
-        luminosity_distance_mpc=luminosity_distance_mpc,
-        luminosity_distance_kwargs=luminosity_distance_kwargs,
-        h=h,
-        k_correction=k_correction,
-        k_correction_kwargs=k_correction_kwargs,
-        e_correction=e_correction,
-        e_correction_kwargs=e_correction_kwargs,
-        bound_name="bright",
-    )
-    m_faint_resolved = _resolve_magnitude_window_bound(
-        z_arr,
-        absolute_mag=m_faint,
-        apparent_mag=apparent_m_faint,
-        luminosity_distance_mpc=luminosity_distance_mpc,
-        luminosity_distance_kwargs=luminosity_distance_kwargs,
-        h=h,
-        k_correction=k_correction,
-        k_correction_kwargs=k_correction_kwargs,
-        e_correction=e_correction,
-        e_correction_kwargs=e_correction_kwargs,
-        bound_name="faint",
-    )
+    bounds = []
+
+    for name, absolute_mag, apparent_mag in (
+        ("bright", m_bright, apparent_m_bright),
+        ("faint", m_faint, apparent_m_faint),
+    ):
+        if absolute_mag is None and apparent_mag is None:
+            raise ValueError(f"Must provide either m_{name} or apparent_m_{name}.")
+
+        if absolute_mag is not None and apparent_mag is not None:
+            raise ValueError(f"Provide only one of m_{name} or apparent_m_{name}.")
+
+        if absolute_mag is not None:
+            bounds.append(validate_array(absolute_mag, name=f"m_{name}"))
+        else:
+            if luminosity_distance_mpc is None:
+                raise ValueError(
+                    "luminosity_distance_mpc is required when apparent magnitude "
+                    f"bounds are supplied. Missing conversion for apparent_m_{name}."
+                )
+
+            bounds.append(validate_array(apparent_mag, name=f"apparent_m_{name}"))
+
+    if apparent_m_bright is not None or apparent_m_faint is not None:
+        distance = evaluate_parameter(
+            luminosity_distance_mpc,
+            z_arr,
+            name="luminosity_distance_mpc",
+            domain="positive",
+            parameter_kwargs=luminosity_distance_kwargs,
+        )
+        k = evaluate_parameter(
+            k_correction if k_correction is not None else 0.0,
+            z_arr,
+            name="k_correction",
+            parameter_kwargs=k_correction_kwargs,
+        )
+        e = evaluate_parameter(
+            e_correction if e_correction is not None else 0.0,
+            z_arr,
+            name="e_correction",
+            parameter_kwargs=e_correction_kwargs,
+        )
+
+        for index, apparent_mag in enumerate((apparent_m_bright, apparent_m_faint)):
+            if apparent_mag is not None:
+                bounds[index] = absolute_magnitude_from_luminosity_distance(
+                    bounds[index],
+                    distance,
+                    h=h,
+                    k_correction=k,
+                    e_correction=e,
+                )
+
+    m_bright_resolved, m_faint_resolved = bounds
 
     resolved_lf = _resolve_lf(lf, lf_kwargs)
 
@@ -951,100 +980,6 @@ def cumulative_selection_function(
     )
 
     return safe_divide(selected, total)
-
-
-def _resolve_magnitude_window_bound(
-    z: FloatArray,
-    *,
-    absolute_mag: FloatInput | None,
-    apparent_mag: FloatInput | None,
-    luminosity_distance_mpc: ConditionalParameter | None,
-    luminosity_distance_kwargs: dict[str, Any] | None = None,
-    h: float | None,
-    k_correction: ConditionalParameter | None,
-    k_correction_kwargs: dict[str, Any] | None = None,
-    e_correction: ConditionalParameter | None,
-    e_correction_kwargs: dict[str, Any] | None = None,
-    bound_name: str,
-) -> FloatArray:
-    r"""Return an absolute magnitude bound for a magnitude window.
-
-    Args:
-        z: Redshift values.
-        absolute_mag: Absolute magnitude bound.
-        apparent_mag: Apparent magnitude bound.
-        luminosity_distance_mpc: Scalar, array, or callable luminosity distance in Mpc.
-        luminosity_distance_kwargs: Optional keyword arguments for the
-            luminosity-distance callable.
-        h: Optional dimensionless Hubble parameter for h-scaled
-            absolute magnitudes. If None, use physical absolute magnitudes.
-        k_correction: Optional scalar, array, or callable k-correction.
-        k_correction_kwargs: Optional keyword arguments for the
-            k-correction callable.
-        e_correction: Optional scalar, array, or callable evolution correction.
-        e_correction_kwargs: Optional keyword arguments for the
-            e-correction callable.
-        bound_name: Human-readable bound name used in error messages.
-
-    Returns:
-        Absolute magnitude bound evaluated at ``z``.
-
-    Raises:
-        ValueError: If neither or both of ``absolute_mag`` and
-            ``apparent_mag`` are supplied, or if an apparent magnitude bound is
-            supplied without ``luminosity_distance_mpc``.
-    """
-    if absolute_mag is None and apparent_mag is None:
-        raise ValueError(
-            f"Must provide either m_{bound_name} or apparent_m_{bound_name}."
-        )
-
-    if absolute_mag is not None and apparent_mag is not None:
-        raise ValueError(
-            f"Provide only one of m_{bound_name} or apparent_m_{bound_name}."
-        )
-
-    if absolute_mag is not None:
-        return validate_array(absolute_mag, name=f"m_{bound_name}")
-
-    if luminosity_distance_mpc is None:
-        raise ValueError(
-            "luminosity_distance_mpc is required when apparent magnitude "
-            f"bounds are supplied. Missing conversion for apparent_m_{bound_name}."
-        )
-
-    apparent_mag_arr = validate_array(
-        apparent_mag,
-        name=f"apparent_m_{bound_name}",
-    )
-    distance_arr = evaluate_parameter(
-        luminosity_distance_mpc,
-        z,
-        name="luminosity_distance_mpc",
-        parameter_kwargs=luminosity_distance_kwargs,
-        domain="positive",
-    )
-
-    k_correction_arr = evaluate_parameter(
-        k_correction if k_correction is not None else 0.0,
-        z,
-        name="k_correction",
-        parameter_kwargs=k_correction_kwargs,
-    )
-    e_correction_arr = evaluate_parameter(
-        e_correction if e_correction is not None else 0.0,
-        z,
-        name="e_correction",
-        parameter_kwargs=e_correction_kwargs,
-    )
-
-    return absolute_magnitude_from_luminosity_distance(
-        apparent_mag_arr,
-        distance_arr,
-        h=h,
-        k_correction=k_correction_arr,
-        e_correction=e_correction_arr,
-    )
 
 
 def _integrated_lf_between_bounds(
