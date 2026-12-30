@@ -114,6 +114,7 @@ def evolving_schechter(
     m_star_kwargs: Mapping[str, ParameterValue] | None = None,
     alpha_model: str = "constant",
     alpha_kwargs: Mapping[str, ParameterValue] | None = None,
+    cutoff_power: ParameterValue = 1.0,
 ) -> FloatArray:
     r"""Return an evolving Schechter luminosity function in magnitude space.
 
@@ -121,9 +122,9 @@ def evolving_schechter(
 
     .. math::
 
-        \phi(M, z) = 0.4 \ln(10) \, \phi_\star(z) \, x(M, z)^{\alpha(z) + 1} \exp(-x(M, z)),
+        \phi(M, z) = 0.4 \ln(10) \, \phi_\star(z) \, x(M, z)^{\alpha(z) + 1} \exp(-x(M, z)^\gamma),
 
-    where
+    where ``cutoff_power`` specifies the exponent :math:`\gamma`, and
 
     .. math::
 
@@ -141,6 +142,7 @@ def evolving_schechter(
         alpha_model: Evolution model for ``alpha``.
         alpha_kwargs: Keyword arguments passed to the selected
             ``alpha`` evolution model.
+        cutoff_power: Positive power of the exponential cutoff.
 
     Returns:
         NumPy array of luminosity function values evaluated at
@@ -164,6 +166,7 @@ def evolving_schechter(
         phi_star=phi_star,
         m_star=m_star,
         alpha=alpha,
+        cutoff_power=cutoff_power,
     )
 
 
@@ -263,6 +266,7 @@ def schechter_from_m(
     phi_star: ParameterValue,
     m_star: ParameterValue,
     alpha: ParameterValue,
+    cutoff_power: ParameterValue = 1.0,
     h: float | None = None,
     k_correction: ParameterValue | None = None,
     e_correction: ParameterValue | None = None,
@@ -279,9 +283,9 @@ def schechter_from_m(
 
     .. math::
 
-        \phi(M) = 0.4 \ln(10) \, \phi_\star \, x^{\alpha + 1} \exp(-x),
+        \phi(M) = 0.4 \ln(10) \, \phi_\star \, x^{\alpha + 1} \exp(-x^\gamma),
 
-    where
+    where ``cutoff_power`` specifies the exponent :math:`\gamma`, and
 
     .. math::
 
@@ -298,6 +302,7 @@ def schechter_from_m(
         phi_star: Schechter normalization.
         m_star: Characteristic magnitude.
         alpha: Faint-end slope.
+        cutoff_power: Positive power of the exponential cutoff.
         h: Optional dimensionless Hubble parameter used in the
             distance-modulus convention.
         k_correction: Optional k-correction term(s).
@@ -328,6 +333,7 @@ def schechter_from_m(
         phi_star=phi_star,
         m_star=m_star,
         alpha=alpha,
+        cutoff_power=cutoff_power,
     )
 
 
@@ -342,6 +348,7 @@ def evolving_schechter_from_m(
     m_star_kwargs: Mapping[str, ParameterValue] | None = None,
     alpha_model: str = "constant",
     alpha_kwargs: Mapping[str, ParameterValue] | None = None,
+    cutoff_power: ParameterValue = 1.0,
     h: float | None = None,
     k_correction: ParameterValue | None = None,
     e_correction: ParameterValue | None = None,
@@ -358,9 +365,9 @@ def evolving_schechter_from_m(
 
     .. math::
 
-        \phi(M, z) = 0.4 \ln(10) \, \phi_\star(z) \, x(M, z)^{\alpha(z) + 1} \exp(-x(M, z)),
+        \phi(M, z) = 0.4 \ln(10) \, \phi_\star(z) \, x(M, z)^{\alpha(z) + 1} \exp(-x(M, z)^\gamma),
 
-    where
+    where ``cutoff_power`` specifies the exponent :math:`\gamma`, and
 
     .. math::
 
@@ -379,6 +386,7 @@ def evolving_schechter_from_m(
         alpha_model: Evolution model for ``alpha``.
         alpha_kwargs: Keyword arguments passed to the selected
             ``alpha`` evolution model.
+        cutoff_power: Positive power of the exponential cutoff.
         h: Optional dimensionless Hubble parameter used in the
             distance-modulus convention.
         k_correction: Optional k-correction term(s).
@@ -428,6 +436,7 @@ def evolving_schechter_from_m(
         m_star_kwargs=m_star_kwargs_dict,
         alpha_model=alpha_model,
         alpha_kwargs=alpha_kwargs,
+        cutoff_power=cutoff_power,
     )
 
 
