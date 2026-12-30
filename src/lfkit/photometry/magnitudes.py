@@ -18,13 +18,20 @@ All returned quantities are NumPy arrays of dtype float.
 
 from __future__ import annotations
 
+from typing import Any
+
 import numpy as np
 
 from lfkit.cosmology.distances import (
     distance_modulus_from_luminosity_distance,
     luminosity_distance_mpc,
 )
-from lfkit.utils.types import Cosmology, FloatArray, FloatInput
+from lfkit.utils.types import (
+    ConditionalParameter,
+    Cosmology,
+    FloatArray,
+    FloatInput,
+)
 
 __all__ = [
     "absolute_magnitude",
@@ -37,33 +44,54 @@ __all__ = [
 
 def total_magnitude_correction(
     *,
-    k_correction: FloatInput | None = None,
-    e_correction: FloatInput | None = None,
+    z: FloatInput | None = None,
+    k_correction: ConditionalParameter | None = None,
+    e_correction: ConditionalParameter | None = None,
+    k_correction_kwargs: dict[str, Any] | None = None,
+    e_correction_kwargs: dict[str, Any] | None = None,
 ) -> FloatArray:
-    """Return the net photometric correction k + e.
+    """Return the net signed photometric correction k + e.
 
-    This combines optional k-correction and e-correction terms as
-
-    ``correction = k + e``
-
-    so that
+    The correction convention is
 
     ``M = m - mu - correction``.
 
     Args:
-        k_correction: Optional k-correction term(s).
-        e_correction: Optional signed e-correction term(s).
+        z: Optional redshift values. Required for callable corrections.
+        k_correction: Scalar, array, or callable k-correction.
+        e_correction: Scalar, array, or callable signed e-correction.
+        k_correction_kwargs: Optional keyword arguments for the
+            k-correction callable.
+        e_correction_kwargs: Optional keyword arguments for the
+            e-correction callable.
 
     Returns:
         NumPy array of net correction values.
+
+    Raises:
+        ValueError: If a callable correction is supplied without redshift.
+        TypeError: If keyword arguments are supplied for a non-callable
+            correction.
     """
     correction = np.asarray(0.0, dtype=float)
 
-    if k_correction is not None:
-        correction = correction + np.asarray(k_correction, dtype=float)
+    if z is not None:
+        correction = np.zeros_like(np.asarray(z, dtype=float))
 
-    if e_correction is not None:
-        correction = correction + np.asarray(e_correction, dtype=float)
+    for name, value, kwargs in (
+        ("k_correction", k_correction, k_correction_kwargs),
+        ("e_correction", e_correction, e_correction_kwargs),
+    ):
+        if callable(value):
+            if z is None:
+                raise ValueError(f"Redshift z is required for callable {name}.")
+
+            value = value(np.asarray(z, dtype=float), **(kwargs or {}))
+        elif kwargs is not None:
+            raise TypeError(f"{name}_kwargs requires a callable {name}.")
+
+        if value is not None:
+            correction = correction + np.asarray(value, dtype=float)
 
     return np.asarray(correction, dtype=np.float64)
 

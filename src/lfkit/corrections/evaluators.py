@@ -18,68 +18,9 @@ Metadata = dict[str, Any]
 
 
 __all__ = [
-    "evaluate_e_correction",
-    "evaluate_k_correction",
-    "evaluate_ke_correction",
     "make_kcorrect_correction",
     "make_poggianti_corrections",
 ]
-
-
-def evaluate_k_correction(
-    z: ArrayLike,
-    k_func: CorrectionFunction,
-) -> FloatArray:
-    """Evaluate a photometric k-correction.
-
-    Args:
-        z: Scalar or array-like redshift values.
-        k_func: Callable evaluating the k-correction.
-
-    Returns:
-        Array containing the evaluated k-correction.
-    """
-    return np.asarray(k_func(z), dtype=float)
-
-
-def evaluate_e_correction(
-    z: ArrayLike,
-    e_func: CorrectionFunction | None = None,
-) -> FloatArray:
-    """Evaluate a luminosity evolution correction.
-
-    Args:
-        z: Scalar or array-like redshift values.
-        e_func: Optional e-correction callable.
-            If None, the correction is zero.
-
-    Returns:
-        Array containing the evolution correction.
-    """
-    if e_func is None:
-        return np.zeros_like(np.asarray(z, dtype=float))
-
-    return np.asarray(e_func(z), dtype=float)
-
-
-def evaluate_ke_correction(
-    z: ArrayLike,
-    k_func: CorrectionFunction,
-    e_func: CorrectionFunction | None = None,
-) -> FloatArray:
-    """Evaluate the sum of k- and e-corrections.
-
-    Args:
-        z: Scalar or array-like redshift values.
-        k_func: Callable evaluating the k-correction.
-        e_func: Optional e-correction callable.
-
-    Returns:
-        Array containing k(z) + e(z).
-    """
-    z_arr = np.asarray(z, dtype=float)
-
-    return evaluate_k_correction(z_arr, k_func) + evaluate_e_correction(z_arr, e_func)
 
 
 @overload

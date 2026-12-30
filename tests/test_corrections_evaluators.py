@@ -7,25 +7,6 @@ import lfkit.corrections.evaluators as ev
 import lfkit.corrections.kcorrect_from_color as backend
 
 
-def test_k_e_ke_shapes_and_types():
-    """Tests that k-, e-, and combined corrections evaluate correctly."""
-    z = np.array([0.1, 0.3, 0.5])
-    k_func = lambda x: 2.0 * np.asarray(x)
-    e_func = lambda x: -np.asarray(x)
-
-    np.testing.assert_allclose(ev.evaluate_k_correction(z, k_func), 2.0 * z)
-    np.testing.assert_allclose(ev.evaluate_e_correction(z, e_func), -z)
-    np.testing.assert_allclose(ev.evaluate_ke_correction(z, k_func, e_func), z)
-
-
-def test_e_none_returns_zeros_like_input():
-    """Tests that missing evolution corrections evaluate to zero."""
-    z = np.array([0.1, 0.2])
-
-    np.testing.assert_allclose(ev.evaluate_e_correction(z), np.zeros_like(z))
-    np.testing.assert_allclose(ev.evaluate_ke_correction(z, lambda x: np.asarray(x)), z)
-
-
 def test_poggianti_e_model_none_is_zero(monkeypatch):
     """Tests that disabling Poggianti evolution returns zero corrections."""
     monkeypatch.setattr(

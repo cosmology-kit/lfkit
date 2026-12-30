@@ -5,7 +5,8 @@ from __future__ import annotations
 import numpy as np
 import pytest
 
-import lfkit.photometry.magnitudes as magnitudes
+from lfkit.parameters import linear
+from lfkit.photometry import magnitudes
 from lfkit.photometry.magnitudes import (
     absolute_magnitude_from_luminosity_distance,
     apparent_magnitude_from_luminosity_distance,
@@ -872,34 +873,70 @@ def test_negative_evolution_recovers_fainter_reference_magnitude() -> None:
     assert with_evolution == pytest.approx(without_evolution + 1.0)
 
 
-def test_total_magnitude_correction_matches_correction_evaluator() -> None:
-    """Tests that consistent results are obtained from photometry and correction evaluators."""
-    from lfkit.corrections.evaluators import evaluate_ke_correction
-
-    z = np.array([0.0, 0.5, 1.0])
-
-    def k_func(z):
-        return 0.5 * z
-
-    def e_func(z):
-        return -0.8 * z
-
-    expected = evaluate_ke_correction(z, k_func, e_func)
+def test_total_magnitude_correction_configured_callables():
+    """Tests that configured corrections reproduce their analytical sum."""
+    z = np.linspace(0.0, 1.5, 100)
 
     result = total_magnitude_correction(
-        k_correction=k_func(z),
-        e_correction=e_func(z),
+        z=z,
+        k_correction=linear,
+        k_correction_kwargs={"intercept": 0.2, "slope": 0.5},
+        e_correction=linear,
+        e_correction_kwargs={"intercept": -0.1, "slope": -0.8},
     )
 
-    np.testing.assert_allclose(result, expected)
+    np.testing.assert_allclose(result, 0.1 - 0.3 * z, atol=1e-14)
+
+
+def test_total_magnitude_correction_missing_callables():
+    """Tests that missing corrections return zeros on the redshift grid."""
+    z = np.linspace(0.0, 1.5, 100)
+
+    np.testing.assert_array_equal(
+        total_magnitude_correction(z=z),
+        np.zeros_like(z),
+    )
+
+
+@pytest.mark.parametrize("name", ["k_correction", "e_correction"])
+def test_total_magnitude_correction_callable_requires_redshift(name):
+    """Tests that callable corrections require redshift values."""
+    with pytest.raises(ValueError, match="Redshift z is required"):
+        total_magnitude_correction(**{name: linear})
+
+
+@pytest.mark.parametrize("name", ["k_correction", "e_correction"])
+@pytest.mark.parametrize("value", [None, 0.5])
+def test_total_magnitude_correction_rejects_unused_kwargs(name, value):
+    """Tests that numerical or missing corrections reject callable kwargs."""
+    with pytest.raises(TypeError, match="requires a callable"):
+        total_magnitude_correction(
+            z=np.array([0.1, 0.2]),
+            **{name: value, f"{name}_kwargs": {"slope": 0.5}},
+        )
+
+
+@pytest.mark.parametrize("name", ["k_correction", "e_correction"])
+def test_total_magnitude_correction_mixed_inputs(name):
+    """Tests that callable and numerical corrections combine correctly."""
+    z = np.linspace(0.0, 1.5, 100)
+    other = "e_correction" if name == "k_correction" else "k_correction"
+
+    result = total_magnitude_correction(
+        z=z,
+        **{
+            name: linear,
+            f"{name}_kwargs": {"intercept": 0.0, "slope": 0.5},
+            other: -0.2,
+        },
+    )
+
+    np.testing.assert_allclose(result, 0.5 * z - 0.2)
 
 
 def test_poggianti_evolution_correction_sign_convention() -> None:
     """Tests that the implementation correctly handles magnitude conversions with signed Poggianti evolution corrections."""
-    from lfkit.corrections.evaluators import (
-        evaluate_ke_correction,
-        make_poggianti_corrections,
-    )
+    from lfkit.corrections import make_poggianti_corrections
 
     z = np.array([0.1, 0.2, 0.4])
 
@@ -923,7 +960,7 @@ def test_poggianti_evolution_correction_sign_convention() -> None:
             k_correction=k_corr,
             e_correction=e_corr,
         ),
-        evaluate_ke_correction(z, k_func, e_func),
+        k_corr + e_corr,
     )
 
     without_evolution = apparent_magnitude_from_luminosity_distance(

@@ -2,9 +2,6 @@
 
 from lfkit.corrections.color_anchors import fit_coeffs_from_bandcolor
 from lfkit.corrections.evaluators import (
-    evaluate_e_correction,
-    evaluate_k_correction,
-    evaluate_ke_correction,
     make_kcorrect_correction,
     make_poggianti_corrections,
 )
@@ -60,9 +57,6 @@ __all__ = [
     "compute_k_table",
     "describe_poggianti1997_available",
     "discover_response_dir_auto",
-    "evaluate_e_correction",
-    "evaluate_k_correction",
-    "evaluate_ke_correction",
     "extract_sed_spectrum",
     "extract_series",
     "fit_coeffs_from_bandcolor",
