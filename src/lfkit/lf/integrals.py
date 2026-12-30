@@ -32,11 +32,10 @@ import numpy as np
 from scipy.special import expit
 
 from lfkit.parameters import evaluate_parameter_model
-from lfkit.photometry.luminosities import luminosity_ratio
 from lfkit.photometry.magnitudes import absolute_magnitude_from_luminosity_distance
 from lfkit.utils.evaluators import evaluate_parameter
 from lfkit.utils.integrators import integrate_between_variable_bounds
-from lfkit.utils.numerics import safe_divide
+from lfkit.utils.numerics import safe_divide, safe_power10
 from lfkit.utils.types import (
     ConditionalParameter,
     FloatArray,
@@ -482,37 +481,41 @@ def luminosity_weight(
     absolute_mag: FloatInput,
     *_conditions: FloatInput,
     m_reference: float = 0.0,
+    beta: float = 1.0,
 ) -> FloatArray:
-    r"""Return relative luminosity weights for absolute magnitudes.
+    r"""Return power-law luminosity weights for absolute magnitudes.
 
     This evaluates
 
     .. math::
 
-        L(M) / L_{\mathrm{ref}} =
-        10^{-0.4(M - M_{\mathrm{ref}})}.
+        w(M) =
+        \left(\frac{L(M)}{L_{\mathrm{ref}}}\right)^\beta
+        = 10^{-0.4\beta(M-M_{\mathrm{ref}})}.
 
     Args:
         absolute_mag: Absolute magnitude value(s).
         *_conditions: Optional conditioning variables. Luminosity weights
             are independent of these variables.
         m_reference: Reference absolute magnitude defining the luminosity unit.
+        beta: Luminosity weighting exponent.
 
     Returns:
-        NumPy array of relative luminosity weights.
+        NumPy array of luminosity weights.
 
     Raises:
-        ValueError: If ``m_reference`` is not finite.
+        ValueError: If any magnitude, reference magnitude, or exponent
+            is not finite.
     """
     if not np.isfinite(m_reference):
         raise ValueError("m_reference must be finite.")
 
+    if not np.isfinite(beta):
+        raise ValueError("beta must be finite.")
+
     absolute_mag_arr = validate_array(absolute_mag, name="absolute_mag")
 
-    return luminosity_ratio(
-        absolute_mag_arr,
-        reference_magnitude=m_reference,
-    )
+    return safe_power10(-0.4 * beta * (absolute_mag_arr - m_reference))
 
 
 def integrated_luminosity_density(

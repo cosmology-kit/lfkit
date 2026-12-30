@@ -631,6 +631,74 @@ def test_luminosity_weight_rejects_nonfinite_reference() -> None:
         li.luminosity_weight(-20.0, m_reference=np.nan)
 
 
+@pytest.mark.parametrize("beta", [0.0, 0.5, 1.0, 1.1, 2.0, -1.0, -0.5])
+def test_luminosity_weight_exponent(beta: float) -> None:
+    """Tests that luminosity weights support arbitrary finite exponents."""
+    magnitudes = np.array([-22.5, -20.0, -17.5])
+
+    result = li.luminosity_weight(
+        magnitudes,
+        m_reference=-20.0,
+        beta=beta,
+    )
+
+    expected = np.array([10.0, 1.0, 0.1]) ** beta
+
+    np.testing.assert_allclose(result, expected)
+
+
+@pytest.mark.parametrize("beta", [np.nan, np.inf, -np.inf])
+def test_luminosity_weight_rejects_nonfinite_beta(beta: float) -> None:
+    """Tests that non-finite luminosity exponents raise ValueError."""
+    with pytest.raises(ValueError, match="beta must be finite"):
+        li.luminosity_weight(-20.0, beta=beta)
+
+
+@pytest.mark.parametrize("beta", [2.0, -2.0])
+def test_luminosity_weight_exponent_clips_extreme_values(
+    beta: float,
+) -> None:
+    """Tests that generalized luminosity weights remain numerically bounded."""
+    result = li.luminosity_weight(
+        np.array([-1000.0, 1000.0]),
+        beta=beta,
+    )
+
+    expected = np.array([1.0e300, 1.0e-300])
+
+    if beta < 0:
+        expected = expected[::-1]
+
+    np.testing.assert_allclose(result, expected, atol=0.0)
+
+
+def test_luminosity_weight_default_exponent() -> None:
+    """Tests that the default luminosity exponent preserves existing weights."""
+    magnitudes = np.array([-24.0, -22.0, -20.0])
+
+    np.testing.assert_array_equal(
+        li.luminosity_weight(magnitudes),
+        li.luminosity_weight(magnitudes, beta=1.0),
+    )
+
+
+def test_lf_weighted_average_luminosity_exponent() -> None:
+    """Tests that luminosity exponents propagate through weighted averages."""
+    result = li.lf_weighted_average(
+        [0.1, 0.2],
+        constant_lf,
+        m_bright=-22.5,
+        m_faint=-17.5,
+        weight=li.luminosity_weight,
+        weight_kwargs={"m_reference": -20.0, "beta": 2.0},
+        n_m=4096,
+    )
+
+    expected = (100.0 - 0.01) / (4.0 * np.log(10.0))
+
+    np.testing.assert_allclose(result, expected, rtol=1e-6)
+
+
 def test_selection_fraction_returns_selected_over_total_density() -> None:
     """Tests that selection fraction returns selected density over total density."""
     result = li.selection_fraction(
@@ -1632,6 +1700,7 @@ def test_lf_weighted_average_constant_weight(weight: float) -> None:
 
 def test_lf_weighted_average_magnitude_weight() -> None:
     """Tests that magnitude-dependent weights are correctly normalized."""
+
     def weight(m_abs: np.ndarray, z: np.ndarray) -> np.ndarray:
         return m_abs + 25.0
 

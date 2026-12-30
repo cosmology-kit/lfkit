@@ -563,19 +563,45 @@ The luminosity weight associated with an absolute magnitude is
 
 .. math::
 
-   w_L(M) = \frac{L(M)}{L_{\rm ref}}
-          = 10^{-0.4(M-M_{\rm ref})}.
+   w_L(M;\beta) =
+   \left(\frac{L(M)}{L_{\rm ref}}\right)^\beta
+   = 10^{-0.4\beta(M-M_{\rm ref})}.
 
-Brighter galaxies receive larger luminosity weights.
+The exponent ``beta`` defaults to unity. Positive exponents give
+larger weights to brighter galaxies, negative exponents give larger
+weights to fainter galaxies, and zero gives uniform weights.
 
 The general ``lf_weighted_integral`` function can be combined with
 ``luminosity_weight`` to calculate luminosity density directly.
-This is equivalent to using ``integrated_luminosity_density`` with
-the same reference magnitude and integration bounds.
+For ``beta=1``, this is equivalent to using
+``integrated_luminosity_density`` with the same reference magnitude
+and integration bounds.
 
 The normalized ``lf_weighted_average`` gives the mean weight
-per galaxy. For luminosity weights, this is equivalent to
+per galaxy. For ``beta=1``, this is equivalent to
 ``mean_luminosity``.
+
+For arbitrary exponents, the weighted average gives the normalized
+luminosity moment
+
+.. math::
+
+   \left\langle
+   \left(\frac{L}{L_{\rm ref}}\right)^\beta
+   \right\rangle(z)
+   =
+   \frac{
+       \int_{M_{\rm bright}}^{M_{\rm faint}}
+       w_L(M;\beta)\,\phi(M,z)\,\mathrm{d}M
+   }{
+       \int_{M_{\rm bright}}^{M_{\rm faint}}
+       \phi(M,z)\,\mathrm{d}M
+   }.
+
+The exponent can be supplied directly through
+``weight_kwargs={"m_reference": -22.0, "beta": 1.1}``.
+This is useful, for example, when averaging luminosity-dependent
+intrinsic alignment amplitudes over a galaxy population.
 
 .. plot::
    :include-source: True
