@@ -28,7 +28,7 @@ The selected comoving number density is
    \int_{M_{\rm bright}}^{M_{\rm lim}(z)}
    \phi(M,z)\,\mathrm{d}M.
 
-The ``lf_integrated_number_density`` function evaluates this
+The ``integrated_number_density`` function evaluates this
 quantity directly. Its units follow the volume convention of
 the supplied luminosity function.
 
@@ -87,7 +87,7 @@ redshift.
 
    from lfkit.cosmology import luminosity_distance_mpc
    from lfkit.models import evolving_schechter
-   from lfkit.lf import lf_integrated_number_density
+   from lfkit.lf import integrated_number_density
 
    lf_model = evolving_schechter
    lf_kwargs = {
@@ -113,10 +113,10 @@ redshift.
    fig, ax = plt.subplots()
 
    for m_lim in limits:
-       number_density = lf_integrated_number_density(
+       number_density = integrated_number_density(
            redshift,
            lf_model,
-           m_lim=m_lim,
+           apparent_m_faint=m_lim,
            m_bright=-24.0,
            luminosity_distance_mpc=luminosity_distance,
            n_m=800,

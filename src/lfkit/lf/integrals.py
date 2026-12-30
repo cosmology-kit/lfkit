@@ -53,7 +53,6 @@ __all__ = [
     "lf_weighted_average",
     "lf_weighted_integral",
     "luminosity_weight",
-    "magnitude_window_number_density",
     "mean_luminosity",
     "selection_fraction",
     "selection_weighted_number_density",
@@ -198,45 +197,86 @@ def integrated_number_density(
     z: FloatInput,
     lf: LuminosityFunction,
     *,
-    m_bright: FloatInput,
-    m_faint: FloatInput,
+    m_bright: FloatInput | None = None,
+    m_faint: FloatInput | None = None,
+    apparent_m_bright: FloatInput | None = None,
+    apparent_m_faint: FloatInput | None = None,
+    luminosity_distance_mpc: ConditionalParameter | None = None,
+    h: float | None = None,
+    k_correction: ConditionalParameter | None = None,
+    e_correction: ConditionalParameter | None = None,
     n_m: int = 512,
     lf_kwargs: dict[str, Any] | None = None,
 ) -> FloatArray:
-    r"""Return finite-range number density from a luminosity function.
+    r"""Return integrated number density from a luminosity function.
 
-    This computes
+    This integrates a luminosity function over a finite absolute magnitude
+    range. The bright and faint limits may be supplied directly as absolute
+    magnitudes, converted from apparent magnitudes, or supplied as a mixture of
+    both.
 
-    .. math::
+    Magnitudes are ordered so that more negative values are brighter. Apparent
+    magnitude limits are converted to absolute magnitude limits at each
+    redshift before integration.
 
-        n(z) = \int_{M_{\mathrm{bright}}(z)}^{M_{\mathrm{faint}}(z)}
-               \phi(M, z) \, dM.
-
-    Magnitudes are ordered so that more negative values are brighter.
-    Empty magnitude intervals return zero.
+    This allows apparent and absolute magnitude selections to be
+    combined when defining a galaxy population.
 
     Args:
         z: Redshift value or array-like of redshift values.
         lf: Static or redshift-dependent luminosity function.
-        m_bright: Bright absolute magnitude bound. May be scalar or array-like.
-        m_faint: Faint absolute magnitude bound. May be scalar or array-like.
+        m_bright: Bright absolute magnitude bound.
+        m_faint: Faint absolute magnitude bound.
+        apparent_m_bright: Bright apparent magnitude bound.
+        apparent_m_faint: Faint apparent magnitude bound.
+        luminosity_distance_mpc: Luminosity distance in Mpc, supplied as
+            a scalar, array, or callable of redshift. Required when either
+            apparent magnitude bound is supplied.
+        h: Optional dimensionless Hubble parameter for h-scaled
+            absolute magnitudes. If None, use physical absolute magnitudes.
+        k_correction: Optional scalar, array, or callable k-correction.
+        e_correction: Optional scalar, array, or callable evolution correction.
         n_m: Number of magnitude-grid points used for the integral.
-        lf_kwargs: Optional dictionary of luminosity-function model parameters.
+        lf_kwargs: Optional dictionary of LF model parameters.
 
     Returns:
         NumPy array of number densities evaluated at ``z``.
 
     Raises:
-        ValueError: If redshift values are negative or if the magnitude
-            bounds are invalid.
+        ValueError: If a bright or faint bound is missing, if both absolute and
+            apparent values are supplied for the same bound, or if an apparent
+            bound is supplied without a luminosity distance.
     """
+    z_arr = validate_array(z, name="z")
+
+    m_bright_resolved = _resolve_magnitude_window_bound(
+        z_arr,
+        absolute_mag=m_bright,
+        apparent_mag=apparent_m_bright,
+        luminosity_distance_mpc=luminosity_distance_mpc,
+        h=h,
+        k_correction=k_correction,
+        e_correction=e_correction,
+        bound_name="bright",
+    )
+    m_faint_resolved = _resolve_magnitude_window_bound(
+        z_arr,
+        absolute_mag=m_faint,
+        apparent_mag=apparent_m_faint,
+        luminosity_distance_mpc=luminosity_distance_mpc,
+        h=h,
+        k_correction=k_correction,
+        e_correction=e_correction,
+        bound_name="faint",
+    )
+
     resolved_lf = _resolve_lf(lf, lf_kwargs)
 
     return _integrated_lf_between_bounds(
-        z,
+        z_arr,
         resolved_lf,
-        m_lower=m_bright,
-        m_upper=m_faint,
+        m_lower=m_bright_resolved,
+        m_upper=m_faint_resolved,
         n_m=n_m,
     )
 
@@ -870,93 +910,6 @@ def cumulative_selection_function(
     )
 
     return safe_divide(selected, total)
-
-
-def magnitude_window_number_density(
-    z: FloatInput,
-    lf: LuminosityFunction,
-    *,
-    m_bright: FloatInput | None = None,
-    m_faint: FloatInput | None = None,
-    apparent_m_bright: FloatInput | None = None,
-    apparent_m_faint: FloatInput | None = None,
-    luminosity_distance_mpc: ConditionalParameter | None = None,
-    h: float | None = None,
-    k_correction: ConditionalParameter | None = None,
-    e_correction: ConditionalParameter | None = None,
-    n_m: int = 512,
-    lf_kwargs: dict[str, Any] | None = None,
-) -> FloatArray:
-    r"""Return LF number density inside a magnitude-selection window.
-
-    This integrates a luminosity function over a finite absolute magnitude
-    range. The bright and faint limits may be supplied directly as absolute
-    magnitudes, converted from apparent magnitudes, or supplied as a mixture of
-    both.
-
-    Magnitudes are ordered so that more negative values are brighter. Apparent
-    magnitude limits are converted to absolute magnitude limits at each
-    redshift before integration.
-
-    This allows apparent and absolute magnitude selections to be
-    combined when defining a galaxy population.
-
-    Args:
-        z: Redshift value or array-like of redshift values.
-        lf: Static or redshift-dependent luminosity function.
-        m_bright: Bright absolute magnitude bound.
-        m_faint: Faint absolute magnitude bound.
-        apparent_m_bright: Bright apparent magnitude bound.
-        apparent_m_faint: Faint apparent magnitude bound.
-        luminosity_distance_mpc: Luminosity distance in Mpc, supplied as
-            a scalar, array, or callable of redshift. Required when either
-            apparent magnitude bound is supplied.
-        h: Optional dimensionless Hubble parameter for h-scaled
-            absolute magnitudes. If None, use physical absolute magnitudes.
-        k_correction: Optional scalar, array, or callable k-correction.
-        e_correction: Optional scalar, array, or callable evolution correction.
-        n_m: Number of magnitude-grid points used for the integral.
-        lf_kwargs: Optional dictionary of LF model parameters.
-
-    Returns:
-        NumPy array of number densities evaluated at ``z``.
-
-    Raises:
-        ValueError: If a bright or faint bound is missing, if both absolute and
-            apparent values are supplied for the same bound, or if an apparent
-            bound is supplied without a luminosity distance.
-    """
-    z_arr = validate_array(z, name="z")
-
-    m_bright_resolved = _resolve_magnitude_window_bound(
-        z_arr,
-        absolute_mag=m_bright,
-        apparent_mag=apparent_m_bright,
-        luminosity_distance_mpc=luminosity_distance_mpc,
-        h=h,
-        k_correction=k_correction,
-        e_correction=e_correction,
-        bound_name="bright",
-    )
-    m_faint_resolved = _resolve_magnitude_window_bound(
-        z_arr,
-        absolute_mag=m_faint,
-        apparent_mag=apparent_m_faint,
-        luminosity_distance_mpc=luminosity_distance_mpc,
-        h=h,
-        k_correction=k_correction,
-        e_correction=e_correction,
-        bound_name="faint",
-    )
-
-    return integrated_number_density(
-        z_arr,
-        lf,
-        m_bright=m_bright_resolved,
-        m_faint=m_faint_resolved,
-        n_m=n_m,
-        lf_kwargs=lf_kwargs,
-    )
 
 
 def _resolve_magnitude_window_bound(

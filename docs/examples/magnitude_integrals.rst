@@ -964,7 +964,7 @@ where
    \mu(z) =
    5\log_{10}\left(\frac{D_L(z)}{\mathrm{Mpc}}\right)+25.
 
-The ``magnitude_window_number_density`` function performs this
+The ``integrated_number_density`` function performs this
 conversion and integrates the luminosity function over the
 resulting absolute magnitude interval.
 
@@ -988,7 +988,7 @@ of the magnitude selection.
 
    from lfkit.cosmology import luminosity_distance_mpc
    from lfkit.models import evolving_schechter
-   from lfkit.lf import magnitude_window_number_density
+   from lfkit.lf import integrated_number_density
 
    lf_kwargs = {
        "phi_model": "linear_p",
@@ -1002,7 +1002,7 @@ of the magnitude selection.
    redshift = np.linspace(0.05, 1.5, 180)
    distance = luminosity_distance_mpc(Planck18, redshift)
 
-   n_absolute = magnitude_window_number_density(
+   n_absolute = integrated_number_density(
        redshift,
        evolving_schechter,
        m_bright=-24.0,
@@ -1011,7 +1011,7 @@ of the magnitude selection.
        lf_kwargs=lf_kwargs,
    )
 
-   n_apparent = magnitude_window_number_density(
+   n_apparent = integrated_number_density(
        redshift,
        evolving_schechter,
        apparent_m_bright=18.0,
@@ -1021,7 +1021,7 @@ of the magnitude selection.
        lf_kwargs=lf_kwargs,
    )
 
-   n_mixed = magnitude_window_number_density(
+   n_mixed = integrated_number_density(
        redshift,
        evolving_schechter,
        m_bright=-24.0,

@@ -135,7 +135,7 @@ def test_integrated_number_density_rejects_small_magnitude_grid() -> None:
 
 def test_integrated_number_density_rejects_nonfinite_magnitude_lower_bound() -> None:
     """Tests that non-finite lower magnitude bounds are rejected."""
-    with pytest.raises(ValueError, match="m_lower contains NaN or infinite values"):
+    with pytest.raises(ValueError, match="m_bright contains NaN or infinite values"):
         li.integrated_number_density(
             [0.1, 0.2],
             constant_lf,
@@ -146,7 +146,7 @@ def test_integrated_number_density_rejects_nonfinite_magnitude_lower_bound() -> 
 
 def test_integrated_number_density_rejects_nonfinite_magnitude_upper_bound() -> None:
     """Tests that non-finite upper magnitude bounds are rejected."""
-    with pytest.raises(ValueError, match="m_upper contains NaN or infinite values"):
+    with pytest.raises(ValueError, match="m_faint contains NaN or infinite values"):
         li.integrated_number_density(
             [0.1, 0.2],
             constant_lf,
@@ -491,9 +491,9 @@ def test_cumulative_number_density_rejects_negative_redshift() -> None:
         )
 
 
-def test_magnitude_window_number_density_uses_absolute_bounds() -> None:
+def test_integrated_number_density_window_uses_absolute_bounds() -> None:
     """Tests that the implementation correctly handles magnitude-window density with direct absolute magnitude bounds."""
-    result = li.magnitude_window_number_density(
+    result = li.integrated_number_density(
         [0.1, 0.2],
         constant_lf,
         m_bright=-24.0,
@@ -504,14 +504,14 @@ def test_magnitude_window_number_density_uses_absolute_bounds() -> None:
     np.testing.assert_allclose(result, np.array([6.0, 6.0]))
 
 
-def test_magnitude_window_density_supports_mixed_bounds() -> None:
+def test_integrated_number_density_window_supports_mixed_bounds() -> None:
     """Tests that the implementation correctly handles magnitude-window density with one apparent and one absolute bound."""
 
     def luminosity_distance_mpc(z: np.ndarray) -> np.ndarray:
         """Return a constant luminosity distance."""
         return 10.0 * np.ones_like(z, dtype=float)
 
-    result = li.magnitude_window_number_density(
+    result = li.integrated_number_density(
         [0.1, 0.2],
         constant_lf,
         m_bright=-24.0,
@@ -523,39 +523,39 @@ def test_magnitude_window_density_supports_mixed_bounds() -> None:
     np.testing.assert_allclose(result, np.array([6.0, 6.0]))
 
 
-def test_magnitude_window_number_density_rejects_missing_bright_bound() -> None:
+def test_integrated_number_density_window_rejects_missing_bright_bound() -> None:
     """Tests that magnitude-window density requires a bright bound."""
     with pytest.raises(
         ValueError,
         match="Must provide either m_bright or apparent_m_bright",
     ):
-        li.magnitude_window_number_density(
+        li.integrated_number_density(
             0.1,
             constant_lf,
             m_faint=-18.0,
         )
 
 
-def test_magnitude_window_number_density_rejects_missing_faint_bound() -> None:
+def test_integrated_number_density_window_rejects_missing_faint_bound() -> None:
     """Tests that magnitude-window density requires a faint bound."""
     with pytest.raises(
         ValueError,
         match="Must provide either m_faint or apparent_m_faint",
     ):
-        li.magnitude_window_number_density(
+        li.integrated_number_density(
             0.1,
             constant_lf,
             m_bright=-24.0,
         )
 
 
-def test_magnitude_window_number_density_rejects_duplicate_bright_bounds() -> None:
+def test_integrated_number_density_window_rejects_duplicate_bright_bounds() -> None:
     """Tests that absolute and apparent bright bounds cannot both be supplied."""
     with pytest.raises(
         ValueError,
         match="Provide only one of m_bright or apparent_m_bright",
     ):
-        li.magnitude_window_number_density(
+        li.integrated_number_density(
             0.1,
             constant_lf,
             m_bright=-24.0,
@@ -564,13 +564,15 @@ def test_magnitude_window_number_density_rejects_duplicate_bright_bounds() -> No
         )
 
 
-def test_magnitude_window_density_requires_distance_for_apparent_bounds() -> None:
+def test_integrated_number_density_window_requires_distance_for_apparent_bounds() -> (
+    None
+):
     """Tests that apparent magnitude bounds require a distance callable."""
     with pytest.raises(
         ValueError,
         match="luminosity_distance_mpc is required",
     ):
-        li.magnitude_window_number_density(
+        li.integrated_number_density(
             0.1,
             constant_lf,
             apparent_m_bright=18.0,
@@ -578,7 +580,7 @@ def test_magnitude_window_density_requires_distance_for_apparent_bounds() -> Non
         )
 
 
-def test_magnitude_window_number_density_applies_k_and_e_corrections() -> None:
+def test_integrated_number_density_window_applies_k_and_e_corrections() -> None:
     """Tests that the implementation correctly handles apparent magnitude conversion with k- and e-corrections."""
 
     def luminosity_distance_mpc(z: np.ndarray) -> np.ndarray:
@@ -593,7 +595,7 @@ def test_magnitude_window_number_density_applies_k_and_e_corrections() -> None:
         """Return a constant e-correction."""
         return 0.5 * np.ones_like(z, dtype=float)
 
-    result = li.magnitude_window_number_density(
+    result = li.integrated_number_density(
         [0.1, 0.2],
         constant_lf,
         m_bright=-24.0,
@@ -928,13 +930,13 @@ def test_selection_weighted_number_density_rejects_negative_selection() -> None:
         )
 
 
-def test_magnitude_window_number_density_rejects_duplicate_faint_bounds() -> None:
+def test_integrated_number_density_window_rejects_duplicate_faint_bounds() -> None:
     """Tests that absolute and apparent faint bounds cannot both be supplied."""
     with pytest.raises(
         ValueError,
         match="Provide only one of m_faint or apparent_m_faint",
     ):
-        li.magnitude_window_number_density(
+        li.integrated_number_density(
             0.1,
             constant_lf,
             m_bright=-24.0,
@@ -943,7 +945,9 @@ def test_magnitude_window_number_density_rejects_duplicate_faint_bounds() -> Non
         )
 
 
-def test_magnitude_window_density_rejects_nonpositive_luminosity_distance() -> None:
+def test_integrated_number_density_window_rejects_nonpositive_luminosity_distance() -> (
+    None
+):
     """Tests that apparent bounds reject non-positive luminosity distances."""
 
     def luminosity_distance_mpc(z: np.ndarray) -> np.ndarray:
@@ -953,7 +957,7 @@ def test_magnitude_window_density_rejects_nonpositive_luminosity_distance() -> N
         ValueError,
         match="luminosity_distance_mpc must be positive",
     ):
-        li.magnitude_window_number_density(
+        li.integrated_number_density(
             [0.1, 0.2],
             constant_lf,
             apparent_m_bright=18.0,
@@ -962,7 +966,7 @@ def test_magnitude_window_density_rejects_nonpositive_luminosity_distance() -> N
         )
 
 
-def test_magnitude_window_density_rejects_nonfinite_k_correction() -> None:
+def test_integrated_number_density_window_rejects_nonfinite_k_correction() -> None:
     """Tests that non-finite k-corrections are rejected."""
 
     def luminosity_distance_mpc(z: np.ndarray) -> np.ndarray:
@@ -974,7 +978,7 @@ def test_magnitude_window_density_rejects_nonfinite_k_correction() -> None:
     with pytest.raises(
         ValueError, match="k_correction contains NaN or infinite values"
     ):
-        li.magnitude_window_number_density(
+        li.integrated_number_density(
             [0.1, 0.2],
             constant_lf,
             apparent_m_bright=18.0,
