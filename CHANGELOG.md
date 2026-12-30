@@ -2,7 +2,7 @@
 
 All notable changes to LFKit will be documented in this file.
 
-## [Unreleased]
+## [1.3.0] - 2026-12-30
 
 Simplifies the public API, extends configurable luminosity function
 weighting and selection, and eliminates redundant numerical evaluations.
