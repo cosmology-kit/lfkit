@@ -878,8 +878,47 @@ selection probability equals one half and :math:`w` controls
 the transition width.
 
 Smaller widths produce sharper transitions.
-The limiting magnitude may be constant or depend on a conditioning
-variable through a named parameter evolution model.
+Both the limiting magnitude and the transition width may be supplied
+as numerical values, arrays, callables, or named parameter evolution
+models.
+
+For example, both parameters can evolve with redshift:
+
+.. code-block:: python
+
+   selection = smooth_magnitude_selection(
+       magnitude,
+       redshift,
+       m_limit={
+           "model": "linear",
+           "intercept": -18.5,
+           "slope": -1.2,
+       },
+       width={
+           "model": "linear",
+           "intercept": 0.3,
+           "slope": 0.1,
+       },
+   )
+
+Alternatively, parameter evolution functions can be passed directly
+with their keyword arguments:
+
+.. code-block:: python
+
+   from lfkit.parameters import linear
+
+   selection = smooth_magnitude_selection(
+       magnitude,
+       redshift,
+       m_limit=linear,
+       m_limit_kwargs={"intercept": -18.5, "slope": -1.2},
+       width=linear,
+       width_kwargs={"intercept": 0.3, "slope": 0.1},
+   )
+
+The two configurations are equivalent. The evaluated transition width
+must remain strictly positive.
 
 .. plot::
    :include-source: True

@@ -41,7 +41,6 @@ from lfkit.utils.types import (
     FloatArray,
     FloatInput,
     LuminosityFunction,
-    ParameterValue,
 )
 from lfkit.utils.validators import validate_array
 
@@ -456,7 +455,9 @@ def smooth_magnitude_selection(
     condition: FloatInput | None = None,
     *,
     m_limit: ConditionalParameter | Mapping[str, Any],
-    width: ParameterValue = 0.35,
+    width: ConditionalParameter | Mapping[str, Any] = 0.35,
+    m_limit_kwargs: Mapping[str, Any] | None = None,
+    width_kwargs: Mapping[str, Any] | None = None,
 ) -> FloatArray:
     r"""Return the smooth selection probability of a galaxy population.
 
@@ -475,6 +476,10 @@ def smooth_magnitude_selection(
             is one half. May be numerical, callable, or a named
             parameter-model configuration.
         width: Positive width of the selection transition in magnitudes.
+            May be numerical, callable, or a named parameter-model
+            configuration.
+        m_limit_kwargs: Optional keyword arguments for a callable m_limit.
+        width_kwargs: Optional keyword arguments for a callable width.
 
     Returns:
         Selection probabilities between zero and one.
@@ -491,25 +496,36 @@ def smooth_magnitude_selection(
 
     coordinates = () if condition is None else (condition,)
 
-    if isinstance(m_limit, Mapping):
-        if condition is None:
-            raise ValueError("A declarative m_limit requires a conditioning variable.")
-        m_limit = evaluate_parameter_model(condition, **m_limit)
-    elif callable(m_limit) and condition is None:
-        raise ValueError("A callable m_limit requires a conditioning variable.")
+    parameters = []
 
-    limit = evaluate_parameter(
-        m_limit,
-        *coordinates,
-        name="m_limit",
-    )
+    for name, parameter, kwargs, domain in (
+        ("m_limit", m_limit, m_limit_kwargs, "real"),
+        ("width", width, width_kwargs, "positive"),
+    ):
+        if isinstance(parameter, Mapping):
+            if condition is None:
+                raise ValueError(
+                    f"A declarative {name} requires a conditioning variable."
+                )
+            if kwargs is not None:
+                raise TypeError(
+                    f"{name}_kwargs cannot be used with a declarative {name}."
+                )
+            parameter = evaluate_parameter_model(condition, **parameter)
+        elif callable(parameter) and condition is None:
+            raise ValueError(f"A callable {name} requires a conditioning variable.")
 
-    width = evaluate_parameter(
-        width,
-        *coordinates,
-        name="width",
-        domain="positive",
-    )
+        parameters.append(
+            evaluate_parameter(
+                parameter,
+                *coordinates,
+                name=name,
+                domain=domain,
+                parameter_kwargs=kwargs,
+            )
+        )
+
+    limit, width = parameters
 
     with np.errstate(over="ignore"):
         selection = expit((limit - absolute_mag) / width)

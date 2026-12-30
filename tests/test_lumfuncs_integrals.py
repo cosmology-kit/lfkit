@@ -4,6 +4,7 @@ import numpy as np
 import pytest
 
 import lfkit.lf.integrals as li
+from lfkit.parameters import linear
 
 
 def constant_lf(m_abs: np.ndarray, z: np.ndarray) -> np.ndarray:
@@ -1730,3 +1731,76 @@ def test_lf_weighted_average_zero_density() -> None:
     )
 
     np.testing.assert_allclose(result, [0.0, 0.0])
+
+
+@pytest.mark.parametrize("configuration", ["numerical", "callable", "declarative"])
+def test_smooth_magnitude_selection_parameter_configuration(configuration):
+    """Tests that selection parameters support equivalent configurations."""
+    z = np.linspace(0.1, 2.0, 20)
+    magnitude = np.linspace(-23.0, -17.0, 20)
+
+    limit_kwargs = {"intercept": -20.0, "slope": -0.5}
+    width_kwargs = {"intercept": 0.3, "slope": 0.1}
+
+    if configuration == "numerical":
+        kwargs = {
+            "m_limit": -20.0 - 0.5 * z,
+            "width": 0.3 + 0.1 * z,
+        }
+    elif configuration == "callable":
+        kwargs = {
+            "m_limit": linear,
+            "m_limit_kwargs": limit_kwargs,
+            "width": linear,
+            "width_kwargs": width_kwargs,
+        }
+    else:
+        kwargs = {
+            "m_limit": {"model": "linear", **limit_kwargs},
+            "width": {"model": "linear", **width_kwargs},
+        }
+
+    result = li.smooth_magnitude_selection(magnitude, z, **kwargs)
+
+    limit = -20.0 - 0.5 * z
+    width = 0.3 + 0.1 * z
+    expected = 1.0 / (1.0 + np.exp((magnitude - limit) / width))
+
+    np.testing.assert_allclose(result, expected)
+
+
+@pytest.mark.parametrize("parameter", ["m_limit", "width"])
+def test_smooth_magnitude_selection_rejects_conflicting_configuration(parameter):
+    """Tests that declarative parameters reject separate callable kwargs."""
+    kwargs = {"m_limit": -20.0, "width": 0.35}
+    kwargs[parameter] = {
+        "model": "linear",
+        "intercept": 1.0,
+        "slope": 0.1,
+    }
+    kwargs[f"{parameter}_kwargs"] = {"slope": 0.2}
+
+    with pytest.raises(TypeError, match=f"{parameter}_kwargs cannot be used"):
+        li.smooth_magnitude_selection(-20.0, 0.5, **kwargs)
+
+
+@pytest.mark.parametrize("parameter", ["m_limit", "width"])
+def test_smooth_magnitude_selection_rejects_numerical_parameter_kwargs(parameter):
+    """Tests that numerical selection parameters reject callable kwargs."""
+    kwargs = {"m_limit": -20.0, "width": 0.35}
+    kwargs[f"{parameter}_kwargs"] = {"slope": 0.2}
+
+    with pytest.raises(TypeError, match="requires a callable parameter"):
+        li.smooth_magnitude_selection(-20.0, 0.5, **kwargs)
+
+
+def test_smooth_magnitude_selection_rejects_nonpositive_evolving_width():
+    """Tests that evolving selection widths must remain positive."""
+    with pytest.raises(ValueError, match="width must be positive"):
+        li.smooth_magnitude_selection(
+            -20.0,
+            np.array([0.0, 1.0]),
+            m_limit=-20.0,
+            width=linear,
+            width_kwargs={"intercept": 0.3, "slope": -0.5},
+        )
