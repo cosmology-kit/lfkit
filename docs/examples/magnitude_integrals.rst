@@ -563,19 +563,45 @@ The luminosity weight associated with an absolute magnitude is
 
 .. math::
 
-   w_L(M) = \frac{L(M)}{L_{\rm ref}}
-          = 10^{-0.4(M-M_{\rm ref})}.
+   w_L(M;\beta) =
+   \left(\frac{L(M)}{L_{\rm ref}}\right)^\beta
+   = 10^{-0.4\beta(M-M_{\rm ref})}.
 
-Brighter galaxies receive larger luminosity weights.
+The exponent ``beta`` defaults to unity. Positive exponents give
+larger weights to brighter galaxies, negative exponents give larger
+weights to fainter galaxies, and zero gives uniform weights.
 
 The general ``lf_weighted_integral`` function can be combined with
 ``luminosity_weight`` to calculate luminosity density directly.
-This is equivalent to using ``integrated_luminosity_density`` with
-the same reference magnitude and integration bounds.
+For ``beta=1``, this is equivalent to using
+``integrated_luminosity_density`` with the same reference magnitude
+and integration bounds.
 
 The normalized ``lf_weighted_average`` gives the mean weight
-per galaxy. For luminosity weights, this is equivalent to
+per galaxy. For ``beta=1``, this is equivalent to
 ``mean_luminosity``.
+
+For arbitrary exponents, the weighted average gives the normalized
+luminosity moment
+
+.. math::
+
+   \left\langle
+   \left(\frac{L}{L_{\rm ref}}\right)^\beta
+   \right\rangle(z)
+   =
+   \frac{
+       \int_{M_{\rm bright}}^{M_{\rm faint}}
+       w_L(M;\beta)\,\phi(M,z)\,\mathrm{d}M
+   }{
+       \int_{M_{\rm bright}}^{M_{\rm faint}}
+       \phi(M,z)\,\mathrm{d}M
+   }.
+
+The exponent can be supplied directly through
+``weight_kwargs={"m_reference": -22.0, "beta": 1.1}``.
+This is useful, for example, when averaging luminosity-dependent
+intrinsic alignment amplitudes over a galaxy population.
 
 .. plot::
    :include-source: True
@@ -852,8 +878,47 @@ selection probability equals one half and :math:`w` controls
 the transition width.
 
 Smaller widths produce sharper transitions.
-The limiting magnitude may be constant or depend on a conditioning
-variable through a named parameter evolution model.
+Both the limiting magnitude and the transition width may be supplied
+as numerical values, arrays, callables, or named parameter evolution
+models.
+
+For example, both parameters can evolve with redshift:
+
+.. code-block:: python
+
+   selection = smooth_magnitude_selection(
+       magnitude,
+       redshift,
+       m_limit={
+           "model": "linear",
+           "intercept": -18.5,
+           "slope": -1.2,
+       },
+       width={
+           "model": "linear",
+           "intercept": 0.3,
+           "slope": 0.1,
+       },
+   )
+
+Alternatively, parameter evolution functions can be passed directly
+with their keyword arguments:
+
+.. code-block:: python
+
+   from lfkit.parameters import linear
+
+   selection = smooth_magnitude_selection(
+       magnitude,
+       redshift,
+       m_limit=linear,
+       m_limit_kwargs={"intercept": -18.5, "slope": -1.2},
+       width=linear,
+       width_kwargs={"intercept": 0.3, "slope": 0.1},
+   )
+
+The two configurations are equivalent. The evaluated transition width
+must remain strictly positive.
 
 .. plot::
    :include-source: True
@@ -938,7 +1003,7 @@ where
    \mu(z) =
    5\log_{10}\left(\frac{D_L(z)}{\mathrm{Mpc}}\right)+25.
 
-The ``magnitude_window_number_density`` function performs this
+The ``integrated_number_density`` function performs this
 conversion and integrates the luminosity function over the
 resulting absolute magnitude interval.
 
@@ -962,7 +1027,7 @@ of the magnitude selection.
 
    from lfkit.cosmology import luminosity_distance_mpc
    from lfkit.models import evolving_schechter
-   from lfkit.lf import magnitude_window_number_density
+   from lfkit.lf import integrated_number_density
 
    lf_kwargs = {
        "phi_model": "linear_p",
@@ -976,7 +1041,7 @@ of the magnitude selection.
    redshift = np.linspace(0.05, 1.5, 180)
    distance = luminosity_distance_mpc(Planck18, redshift)
 
-   n_absolute = magnitude_window_number_density(
+   n_absolute = integrated_number_density(
        redshift,
        evolving_schechter,
        m_bright=-24.0,
@@ -985,7 +1050,7 @@ of the magnitude selection.
        lf_kwargs=lf_kwargs,
    )
 
-   n_apparent = magnitude_window_number_density(
+   n_apparent = integrated_number_density(
        redshift,
        evolving_schechter,
        apparent_m_bright=18.0,
@@ -995,7 +1060,7 @@ of the magnitude selection.
        lf_kwargs=lf_kwargs,
    )
 
-   n_mixed = magnitude_window_number_density(
+   n_mixed = integrated_number_density(
        redshift,
        evolving_schechter,
        m_bright=-24.0,

@@ -6,9 +6,8 @@ from scipy.special import gamma, gammainc
 
 from lfkit.cosmology import luminosity_distance_mpc
 from lfkit.lf import (
-    lf_integrated_number_density,
+    integrated_number_density,
     lf_weighted_redshift_density,
-    magnitude_window_number_density,
     observed_number_density,
 )
 from lfkit.models import schechter
@@ -17,9 +16,7 @@ from lfkit.models import schechter
 @pytest.mark.benchmark
 @pytest.mark.parametrize("h", [None, 1.0, 0.67, 0.72])
 @pytest.mark.parametrize("k_correction,e_correction", [(0.0, 0.0), (0.3, -0.2)])
-def test_magnitude_conventions_reference(
-    cosmology, h, k_correction, e_correction
-):
+def test_magnitude_conventions_reference(cosmology, h, k_correction, e_correction):
     """Tests that LF integration interfaces agree with analytical number densities."""
     z = np.linspace(0.1, 1.5, 30)
     distance = luminosity_distance_mpc(cosmology, z)
@@ -38,11 +35,7 @@ def test_magnitude_conventions_reference(
     h_scale = 1.0 if h is None else h
 
     m_limit = (
-        m_lim
-        - 5.0 * np.log10(distance * h_scale)
-        - 25.0
-        - k_correction
-        - e_correction
+        m_lim - 5.0 * np.log10(distance * h_scale) - 25.0 - k_correction - e_correction
     )
 
     assert np.all(m_limit > m_bright)
@@ -76,7 +69,7 @@ def test_magnitude_conventions_reference(
         **common,
     )
 
-    window = magnitude_window_number_density(
+    mixed = integrated_number_density(
         z,
         schechter,
         apparent_m_faint=m_lim,
@@ -84,12 +77,32 @@ def test_magnitude_conventions_reference(
         **common,
     )
 
-    integrated = lf_integrated_number_density(
+    absolute = integrated_number_density(
         z,
         schechter,
-        m_lim=m_lim,
+        m_bright=m_bright,
+        m_faint=m_limit,
+        n_m=n_m,
+        lf_kwargs=lf_kwargs,
+    )
+
+    apparent = integrated_number_density(
+        z,
+        schechter,
+        apparent_m_bright=(
+            m_bright
+            + 5.0 * np.log10(distance * h_scale)
+            + 25.0
+            + k_correction
+            + e_correction
+        ),
+        apparent_m_faint=m_lim,
         luminosity_distance_mpc=distance,
-        **common,
+        h=h,
+        k_correction=k_correction,
+        e_correction=e_correction,
+        n_m=n_m,
+        lf_kwargs=lf_kwargs,
     )
 
     weighted = lf_weighted_redshift_density(
@@ -102,9 +115,10 @@ def test_magnitude_conventions_reference(
         **common,
     )
 
-    for result in (observed, window, integrated, weighted):
+    for result in (observed, absolute, apparent, mixed, weighted):
         np.testing.assert_allclose(result, expected, rtol=2e-6)
 
-    np.testing.assert_allclose(observed, integrated, rtol=1e-12)
-    np.testing.assert_allclose(window, integrated, rtol=1e-12)
-    np.testing.assert_allclose(weighted, integrated, rtol=1e-12)
+    np.testing.assert_allclose(observed, absolute, rtol=1e-12)
+    np.testing.assert_allclose(mixed, absolute, rtol=1e-12)
+    np.testing.assert_allclose(apparent, absolute, rtol=1e-12)
+    np.testing.assert_allclose(weighted, absolute, rtol=1e-12)

@@ -11,11 +11,13 @@ Unit conversions live in ``lfkit.utils.units``.
 
 from __future__ import annotations
 
+from collections.abc import Callable
 from pathlib import Path
-from typing import Final
+from typing import Any, Final, Literal, overload
 
 import numpy as np
 from astropy.cosmology import FlatLambdaCDM
+from numpy.typing import ArrayLike
 
 from lfkit.cosmology.times import z_from_lookback_time
 from lfkit.utils.interpolation import (
@@ -25,6 +27,7 @@ from lfkit.utils.interpolation import (
     prep_strictly_increasing_xy,
 )
 from lfkit.utils.io import load_csv, load_packaged_csv
+from lfkit.utils.types import FloatArray
 from lfkit.utils.units import h0_km_s_mpc_to_gyr_inv
 
 __all__ = [
@@ -37,6 +40,7 @@ __all__ = [
     "load_poggianti1997_tables",
     "make_ecorr_interpolator",
     "make_kcorr_interpolator",
+    "make_poggianti_corrections",
     "poggianti1997_lookback_time_gyr",
     "poggianti1997_time_since_bb_gyr",
     "poggianti1997_to_accelerating_redshift",
@@ -444,3 +448,115 @@ def extract_sed_spectrum(
 
     order = np.argsort(wave_A)
     return wave_A[order], flux[order]
+
+
+@overload
+def make_poggianti_corrections(
+    *,
+    band: str,
+    gal_type: str,
+    cosmo: Any = None,
+    original_z_for_e: bool = True,
+    method: str = "pchip",
+    extrapolate: bool = True,
+    e_model: str = "poggianti",
+    return_metadata: Literal[False] = False,
+) -> tuple[Callable[[ArrayLike], ArrayLike], Callable[[ArrayLike], ArrayLike]]: ...
+
+
+@overload
+def make_poggianti_corrections(
+    *,
+    band: str,
+    gal_type: str,
+    cosmo: Any = None,
+    original_z_for_e: bool = True,
+    method: str = "pchip",
+    extrapolate: bool = True,
+    e_model: str = "poggianti",
+    return_metadata: Literal[True],
+) -> tuple[
+    Callable[[ArrayLike], ArrayLike], Callable[[ArrayLike], ArrayLike], dict[str, Any]
+]: ...
+
+
+def make_poggianti_corrections(
+    *,
+    band: str,
+    gal_type: str,
+    cosmo: Any = None,
+    original_z_for_e: bool = True,
+    method: str = "pchip",
+    extrapolate: bool = True,
+    e_model: str = "poggianti",
+    return_metadata: bool = False,
+) -> (
+    tuple[Callable[[ArrayLike], ArrayLike], Callable[[ArrayLike], ArrayLike]]
+    | tuple[
+        Callable[[ArrayLike], ArrayLike],
+        Callable[[ArrayLike], ArrayLike],
+        dict[str, Any],
+    ]
+):
+    """Construct correction functions from Poggianti (1997) tables.
+
+    Args:
+        band: Photometric band identifier.
+        gal_type: Galaxy spectral type in the Poggianti tables.
+        cosmo: Optional cosmology for lookback-time calculations.
+        original_z_for_e: Whether to use the original Poggianti
+            redshift grid for evolution corrections.
+        method: Interpolation method.
+        extrapolate: Whether to allow extrapolation.
+        e_model: Evolution backend, either "poggianti" or "none".
+        return_metadata: Whether to return backend metadata.
+
+    Returns:
+        Tuple containing the k- and e-correction callables.
+        If return_metadata is True, a metadata dictionary is appended.
+
+    Raises:
+        ValueError: If the evolution backend is unsupported.
+    """
+    z_k, kcorr, z_e, ecorr = load_poggianti1997_tables(
+        band=band,
+        sed=gal_type,
+    )
+
+    k_func = make_kcorr_interpolator(
+        z_k,
+        kcorr,
+        method=method,
+        extrapolate=extrapolate,
+    )
+
+    backend = str(e_model).lower()
+
+    if backend == "none":
+
+        def e_func(z: ArrayLike) -> FloatArray:
+            return np.zeros_like(np.asarray(z, dtype=float))
+
+    elif backend == "poggianti":
+        e_func = make_ecorr_interpolator(
+            z_e,
+            ecorr,
+            original_z=original_z_for_e,
+            cosmo=cosmo,
+            method=method,
+            extrapolate=extrapolate,
+        )
+    else:
+        raise ValueError("e_model must be 'none' or 'poggianti'.")
+
+    metadata: dict[str, Any] = {
+        "k_backend": "poggianti1997",
+        "e_backend": backend,
+        "band": str(band),
+        "gal_type": str(gal_type),
+    }
+
+    if return_metadata:
+        return k_func, e_func, metadata
+
+    return k_func, e_func

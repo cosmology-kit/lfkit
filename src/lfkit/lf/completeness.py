@@ -226,6 +226,54 @@ def missing_number_density(
     )
 
 
+def _catalog_densities(
+    cosmo_obj: Cosmology,
+    z: FloatInput,
+    lf: LuminosityFunction,
+    *,
+    m_lim: float,
+    m_bright: float,
+    m_faint: float,
+    n_m: int,
+    h: float | None,
+    k_correction: FloatInput | None,
+    e_correction: FloatInput | None,
+    lf_kwargs: dict[str, Any] | None,
+) -> tuple[FloatArray, FloatArray]:
+    """Return observed and missing densities using a shared magnitude limit."""
+    validate_magnitude_range(m_bright=m_bright, m_faint=m_faint)
+
+    z_arr = validate_array(z, name="z")
+    m_abs_lim = absolute_magnitude_limit(
+        cosmo_obj,
+        z_arr,
+        m_lim=m_lim,
+        h=h,
+        k_correction=k_correction,
+        e_correction=e_correction,
+    )
+
+    observed = _integrated_number_density(
+        z_arr,
+        lf,
+        m_bright=m_bright,
+        m_faint=np.minimum(m_abs_lim, m_faint),
+        n_m=n_m,
+        lf_kwargs=lf_kwargs,
+    )
+
+    missing = _integrated_number_density(
+        z_arr,
+        lf,
+        m_bright=np.maximum(m_abs_lim, m_bright),
+        m_faint=m_faint,
+        n_m=n_m,
+        lf_kwargs=lf_kwargs,
+    )
+
+    return observed, missing
+
+
 def catalog_fraction(
     cosmo_obj: Cosmology,
     z: FloatInput,
@@ -269,21 +317,7 @@ def catalog_fraction(
     Returns:
         NumPy array of catalog completeness fractions.
     """
-    observed = observed_number_density(
-        cosmo_obj,
-        z,
-        lf,
-        m_lim=m_lim,
-        m_bright=m_bright,
-        m_faint=m_faint,
-        n_m=n_m,
-        h=h,
-        k_correction=k_correction,
-        e_correction=e_correction,
-        lf_kwargs=lf_kwargs,
-    )
-
-    missing = missing_number_density(
+    observed, missing = _catalog_densities(
         cosmo_obj,
         z,
         lf,
@@ -343,21 +377,7 @@ def out_of_catalog_fraction(
     Returns:
         NumPy array of out-of-catalog fractions.
     """
-    observed = observed_number_density(
-        cosmo_obj,
-        z,
-        lf,
-        m_lim=m_lim,
-        m_bright=m_bright,
-        m_faint=m_faint,
-        n_m=n_m,
-        h=h,
-        k_correction=k_correction,
-        e_correction=e_correction,
-        lf_kwargs=lf_kwargs,
-    )
-
-    missing = missing_number_density(
+    observed, missing = _catalog_densities(
         cosmo_obj,
         z,
         lf,

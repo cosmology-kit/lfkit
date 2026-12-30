@@ -276,24 +276,16 @@ The correction factories construct these callables using the selected
 backend. Once constructed, the callables can be evaluated directly
 without creating a correction object.
 
-LFKit also provides explicit evaluation helpers:
-
-- :func:`~lfkit.corrections.evaluate_k_correction`
-- :func:`~lfkit.corrections.evaluate_e_correction`
-- :func:`~lfkit.corrections.evaluate_ke_correction`
-
-For example:
+Individual corrections can be evaluated directly. The combined signed
+photometric correction is evaluated using
+:func:`~lfkit.photometry.total_magnitude_correction`.
 
 .. code-block:: python
 
    import numpy as np
 
-   from lfkit.corrections import (
-       make_poggianti_corrections,
-       evaluate_k_correction,
-       evaluate_e_correction,
-       evaluate_ke_correction,
-   )
+   from lfkit.corrections import make_poggianti_corrections
+   from lfkit.photometry import total_magnitude_correction
 
    k_func, e_func = make_poggianti_corrections(
        band="V",
@@ -302,28 +294,44 @@ For example:
 
    z = np.linspace(0.0, 1.5, 300)
 
-   k = evaluate_k_correction(z, k_func)
-   e = evaluate_e_correction(z, e_func)
-   ke = evaluate_ke_correction(z, k_func, e_func)
-
-The individual correction callables can also be evaluated directly:
-
-.. code-block:: python
-
    k = k_func(z)
    e = e_func(z)
-   ke = k + e
 
-The combined evaluator returns the total signed photometric correction
+   ke = total_magnitude_correction(
+       k_correction=k,
+       e_correction=e,
+   )
+
+The combined correction follows the convention
 
 .. math::
 
    c(z) = k(z) + e(z).
 
-This is the same correction convention used by
-:func:`~lfkit.photometry.total_magnitude_correction`
-and the apparent-to-absolute and absolute-to-apparent magnitude
-conversion functions.
+The same function also accepts correction callables directly:
+
+.. code-block:: python
+
+   ke = total_magnitude_correction(
+       z=z,
+       k_correction=k_func,
+       e_correction=e_func,
+   )
+
+Parameterized correction functions can be configured without defining
+additional functions:
+
+.. code-block:: python
+
+   from lfkit.parameters import linear
+
+   ke = total_magnitude_correction(
+       z=z,
+       k_correction=linear,
+       k_correction_kwargs={"intercept": 0.0, "slope": 0.5},
+       e_correction=linear,
+       e_correction_kwargs={"intercept": 0.0, "slope": -0.3},
+   )
 
 No additional sign conversion is required when passing the individual
 correction values to the photometry functions.

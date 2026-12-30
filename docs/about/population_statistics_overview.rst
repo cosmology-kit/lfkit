@@ -949,7 +949,7 @@ Distance and correction inputs may be numerical values,
 arrays, or redshift-dependent callables.
 
 The corresponding interface is
-:func:`lfkit.lf.magnitude_window_number_density`.
+:func:`lfkit.lf.integrated_number_density`.
 
 
 Catalog completeness
@@ -1181,7 +1181,7 @@ calculation does not impose a separate reference faint
 absolute magnitude boundary.
 
 The corresponding interface is
-:func:`lfkit.lf.lf_integrated_number_density`.
+:func:`lfkit.lf.integrated_number_density`.
 
 
 Cosmological volume weighting

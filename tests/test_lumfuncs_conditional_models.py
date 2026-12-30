@@ -3,9 +3,13 @@
 import numpy as np
 import pytest
 
-from lfkit.models import make_conditional_lf
 from lfkit.lf.models.schechter import double_schechter, schechter
 from lfkit.lf.registry import get_lf_model
+from lfkit.models import (
+    apply_luminosity_cutoff,
+    composite_lf,
+    make_conditional_lf,
+)
 
 conditional_schechter = make_conditional_lf(get_lf_model("schechter"))
 conditional_double_schechter = make_conditional_lf(get_lf_model("double_schechter"))
@@ -587,3 +591,64 @@ def test_declarative_conditional_negative_density():
             m_star=-20.0,
             alpha=-1.1,
         )
+
+
+@pytest.mark.parametrize("composite", [False, True])
+def test_conditional_luminosity_cutoff_preserves_base_lf(composite):
+    """Tests that conditional modifiers preserve the base LF callable."""
+    magnitude = np.linspace(-24.0, -16.0, 100)
+    redshift = np.linspace(0.0, 2.0, 20)[:, None]
+
+    parameters = {
+        "base_lf": schechter,
+        "phi_star": 1e-3,
+        "m_star": {
+            "model": "linear",
+            "intercept": -21.0,
+            "slope": -0.5,
+        },
+        "alpha": -1.1,
+        "cutoff_power": 2.0,
+        "cutoff_amplitude": 0.5,
+    }
+
+    m_star = -21.0 - 0.5 * redshift
+    x = 10.0 ** (-0.4 * (magnitude - m_star))
+
+    expected = schechter(
+        magnitude,
+        phi_star=1e-3,
+        m_star=m_star,
+        alpha=-1.1,
+    ) * np.exp(-0.5 * x**2)
+
+    if composite:
+        lf = make_conditional_lf(composite_lf)
+        result = lf(
+            magnitude,
+            redshift,
+            components=[
+                (apply_luminosity_cutoff, parameters),
+                (
+                    schechter,
+                    {
+                        "phi_star": 2e-3,
+                        "m_star": -20.0,
+                        "alpha": -1.0,
+                    },
+                ),
+            ],
+        )
+
+        expected += schechter(
+            magnitude,
+            phi_star=2e-3,
+            m_star=-20.0,
+            alpha=-1.0,
+        )
+    else:
+        lf = make_conditional_lf(apply_luminosity_cutoff)
+        result = lf(magnitude, redshift, **parameters)
+
+    assert result.shape == (20, 100)
+    np.testing.assert_allclose(result, expected, rtol=1e-12)

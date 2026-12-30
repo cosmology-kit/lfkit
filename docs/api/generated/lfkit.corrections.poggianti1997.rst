@@ -16,6 +16,7 @@ lfkit.corrections.poggianti1997
       load_poggianti1997_tables
       make_ecorr_interpolator
       make_kcorr_interpolator
+      make_poggianti_corrections
       poggianti1997_lookback_time_gyr
       poggianti1997_time_since_bb_gyr
       poggianti1997_to_accelerating_redshift

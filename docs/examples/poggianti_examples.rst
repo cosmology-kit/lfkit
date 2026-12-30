@@ -27,20 +27,19 @@ galaxy type.
    import matplotlib.pyplot as plt
    from lfkit.style import apply_style, get_colors
 
-   from lfkit.corrections import (
-       evaluate_e_correction,
-       evaluate_k_correction,
-       evaluate_ke_correction,
-       make_poggianti_corrections,
-   )
+   from lfkit.corrections import make_poggianti_corrections
+   from lfkit.photometry import total_magnitude_correction
 
    # Build Poggianti correction callables
    k_func, e_func = make_poggianti_corrections(band="V", gal_type="E")
 
    z = np.linspace(0.0, 1.5, 300)
-   k = evaluate_k_correction(z, k_func)
-   e = evaluate_e_correction(z, e_func)
-   ke = evaluate_ke_correction(z, k_func, e_func)
+   k = k_func(z)
+   e = e_func(z)
+   ke = total_magnitude_correction(
+       k_correction=k,
+       e_correction=e,
+   )
 
    c_red    = get_colors(3)[1]
    c_blue   = get_colors(3, scheme="blue")[1]
@@ -226,10 +225,7 @@ The galaxy population model and photometric band are held fixed.
 
    from astropy.cosmology import Planck18, WMAP9
 
-   from lfkit.corrections import (
-       evaluate_e_correction,
-       make_poggianti_corrections,
-   )
+   from lfkit.corrections import make_poggianti_corrections
 
 
    redshift = np.linspace(0.0, 1.5, 300)
@@ -256,7 +252,7 @@ The galaxy population model and photometric band are held fixed.
        gal_type="E",
    )
 
-   reference = evaluate_e_correction(redshift, e_original)
+   reference = e_original(redshift)
 
    for (label, cosmo), color in zip(cosmologies.items(), colors):
        _, e_func = make_poggianti_corrections(
@@ -266,7 +262,7 @@ The galaxy population model and photometric band are held fixed.
            original_z_for_e=cosmo is None,
        )
 
-       correction = evaluate_e_correction(redshift, e_func)
+       correction = e_func(redshift)
 
        axes[0].plot(
            redshift,

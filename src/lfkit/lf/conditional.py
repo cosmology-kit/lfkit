@@ -97,7 +97,9 @@ def _evaluate_model_kwargs(
     evaluated: dict[str, Any] = {}
 
     for name, value in parameters.items():
-        if isinstance(value, Mapping) and "model" in value:
+        if name == "base_lf":
+            evaluated[name] = value
+        elif isinstance(value, Mapping) and "model" in value:
             if len(conditions) != 1:
                 raise ValueError(
                     "Declarative parameter models require exactly "

@@ -30,14 +30,12 @@ from lfkit.lf.integrals import (
     lf_weighted_average,
     lf_weighted_integral,
     luminosity_weight,
-    magnitude_window_number_density,
     mean_luminosity,
     selection_fraction,
     selection_weighted_number_density,
     smooth_magnitude_selection,
 )
 from lfkit.lf.redshift_density import (
-    lf_integrated_number_density,
     lf_weighted_redshift_density,
 )
 
@@ -56,12 +54,10 @@ __all__ = [
     "integrate_weighted_conditional_lf",
     "integrated_luminosity_density",
     "integrated_number_density",
-    "lf_integrated_number_density",
     "lf_weighted_average",
     "lf_weighted_integral",
     "lf_weighted_redshift_density",
     "luminosity_weight",
-    "magnitude_window_number_density",
     "mean_luminosity",
     "missing_number_density",
     "observed_number_density",

@@ -3,16 +3,19 @@
 import numpy as np
 import pytest
 
-from lfkit.photometry.luminosities import luminosity_ratio
 from lfkit.lf.models.schechter import (
-    schechter,
-    evolving_schechter,
     double_schechter,
-    truncated_schechter,
+    evolving_schechter,
+    evolving_schechter_from_m,
     multi_schechter,
+    schechter,
     schechter_cumulative,
     schechter_cumulative_evolving,
+    schechter_from_m,
+    truncated_schechter,
 )
+from lfkit.photometry import apparent_magnitude
+from lfkit.photometry.luminosities import luminosity_ratio
 
 
 def test_schechter_positive_output():
@@ -1017,3 +1020,65 @@ def test_schechter_cumulative_faint_end_matches_quadrature(alpha):
 
     np.testing.assert_allclose(result, expected, rtol=1e-8, atol=0.0)
     assert np.all(np.diff(result) <= 0.0)
+
+
+@pytest.mark.parametrize(
+    "cutoff_power",
+    [0.5, 1.0, 2.0, np.array([0.5, 1.0, 2.0])],
+)
+def test_schechter_wrappers_forward_cutoff_power(
+    cosmology,
+    cutoff_power,
+):
+    """Tests that Schechter wrappers preserve the generalized cutoff."""
+    magnitude = np.array([-22.0, -21.0, -19.0])
+    z = np.array([0.2, 0.5, 0.8])
+
+    phi_star = 0.004
+    m_star = -21.0
+    alpha = -1.18
+
+    evolution = {
+        "phi_model": "constant",
+        "phi_kwargs": {"phi_star": phi_star},
+        "m_star_model": "constant",
+        "m_star_kwargs": {"m_star": m_star},
+        "alpha_model": "constant",
+        "alpha_kwargs": {"alpha": alpha},
+    }
+
+    apparent_mag = apparent_magnitude(cosmology, z, magnitude)
+
+    x = 10.0 ** (-0.4 * (magnitude - m_star))
+    expected = (
+        0.4 * np.log(10.0) * phi_star * x ** (alpha + 1.0) * np.exp(-(x**cutoff_power))
+    )
+
+    results = (
+        evolving_schechter(
+            magnitude,
+            z,
+            cutoff_power=cutoff_power,
+            **evolution,
+        ),
+        schechter_from_m(
+            cosmology,
+            z,
+            apparent_mag,
+            phi_star=phi_star,
+            m_star=m_star,
+            alpha=alpha,
+            cutoff_power=cutoff_power,
+        ),
+        evolving_schechter_from_m(
+            cosmology,
+            z,
+            apparent_mag,
+            cutoff_power=cutoff_power,
+            **evolution,
+        ),
+    )
+
+    for result in results:
+        assert result.shape == magnitude.shape
+        np.testing.assert_allclose(result, expected, rtol=1e-10, atol=0.0)
