@@ -11,7 +11,6 @@ lfkit.corrections
    :recursive:
 
    color_anchors
-   evaluators
    filters
    kcorrect_backend
    kcorrect_from_color

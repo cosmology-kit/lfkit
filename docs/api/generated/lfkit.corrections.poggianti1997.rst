@@ -8,6 +8,8 @@ lfkit.corrections.poggianti1997
 
    .. autosummary::
 
+      make_poggianti_corrections
+
       available_from_table
       available_pairs
       describe_poggianti1997_available
