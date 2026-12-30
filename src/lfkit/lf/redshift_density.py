@@ -50,10 +50,14 @@ def lf_weighted_redshift_density(
     m_bright: float,
     n_m: int = 512,
     luminosity_distance_mpc: ConditionalParameter,
+    luminosity_distance_kwargs: dict[str, Any] | None = None,
     volume_weight: ConditionalParameter,
+    volume_weight_kwargs: dict[str, Any] | None = None,
     h: float | None = None,
     k_correction: ConditionalParameter | None = None,
+    k_correction_kwargs: dict[str, Any] | None = None,
     e_correction: ConditionalParameter | None = None,
+    e_correction_kwargs: dict[str, Any] | None = None,
     normalize: bool = True,
     lf_kwargs: dict[str, Any] | None = None,
 ) -> FloatArray:
@@ -77,13 +81,21 @@ def lf_weighted_redshift_density(
         n_m: Number of magnitude-grid points used for the integral.
         luminosity_distance_mpc: Luminosity distance in Mpc, supplied as
             a scalar, array, or callable of redshift.
+        luminosity_distance_kwargs: Optional keyword arguments for the
+            luminosity-distance callable.
         volume_weight: Redshift or volume weight, supplied as a scalar,
             array, or callable of redshift.
+        volume_weight_kwargs: Optional keyword arguments for the
+            volume-weight callable.
         h: Optional dimensionless Hubble parameter for h-scaled
             absolute magnitudes. If None, use physical absolute magnitudes.
         k_correction: Optional scalar, array, or callable k-correction.
+        k_correction_kwargs: Optional keyword arguments for the
+            k-correction callable.
         e_correction: Optional scalar, array, or callable evolution
             correction.
+        e_correction_kwargs: Optional keyword arguments for the
+            e-correction callable.
         normalize: If True, normalize the returned curve to integrate to one
             over the supplied redshift range. Use a one-dimensional,
             increasing redshift grid for normalization.
@@ -113,9 +125,12 @@ def lf_weighted_redshift_density(
         m_bright=m_bright,
         n_m=n_m,
         luminosity_distance_mpc=luminosity_distance_mpc,
+        luminosity_distance_kwargs=luminosity_distance_kwargs,
         h=h,
         k_correction=k_correction,
+        k_correction_kwargs=k_correction_kwargs,
         e_correction=e_correction,
+        e_correction_kwargs=e_correction_kwargs,
         lf_kwargs=lf_kwargs,
     )
 
@@ -123,6 +138,7 @@ def lf_weighted_redshift_density(
         volume_weight,
         z_arr,
         name="volume_weight",
+        parameter_kwargs=volume_weight_kwargs,
         domain="non_negative",
     )
 

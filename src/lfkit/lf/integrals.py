@@ -201,9 +201,12 @@ def integrated_number_density(
     apparent_m_bright: FloatInput | None = None,
     apparent_m_faint: FloatInput | None = None,
     luminosity_distance_mpc: ConditionalParameter | None = None,
+    luminosity_distance_kwargs: dict[str, Any] | None = None,
     h: float | None = None,
     k_correction: ConditionalParameter | None = None,
+    k_correction_kwargs: dict[str, Any] | None = None,
     e_correction: ConditionalParameter | None = None,
+    e_correction_kwargs: dict[str, Any] | None = None,
     n_m: int = 512,
     lf_kwargs: dict[str, Any] | None = None,
 ) -> FloatArray:
@@ -218,6 +221,16 @@ def integrated_number_density(
     magnitude limits are converted to absolute magnitude limits at each
     redshift before integration.
 
+    The integrated number density is
+
+    .. math::
+
+        n(z) =
+        \int_{M_{\mathrm{bright}}(z)}^{M_{\mathrm{faint}}(z)}
+        \phi(M,z)\,\mathrm{d}M.
+
+    Empty or reversed magnitude intervals return zero.
+
     This allows apparent and absolute magnitude selections to be
     combined when defining a galaxy population.
 
@@ -231,10 +244,16 @@ def integrated_number_density(
         luminosity_distance_mpc: Luminosity distance in Mpc, supplied as
             a scalar, array, or callable of redshift. Required when either
             apparent magnitude bound is supplied.
+        luminosity_distance_kwargs: Optional keyword arguments for the
+            luminosity-distance callable.
         h: Optional dimensionless Hubble parameter for h-scaled
             absolute magnitudes. If None, use physical absolute magnitudes.
         k_correction: Optional scalar, array, or callable k-correction.
+        k_correction_kwargs: Optional keyword arguments for the
+            k-correction callable.
         e_correction: Optional scalar, array, or callable evolution correction.
+        e_correction_kwargs: Optional keyword arguments for the
+            e-correction callable.
         n_m: Number of magnitude-grid points used for the integral.
         lf_kwargs: Optional dictionary of LF model parameters.
 
@@ -253,9 +272,12 @@ def integrated_number_density(
         absolute_mag=m_bright,
         apparent_mag=apparent_m_bright,
         luminosity_distance_mpc=luminosity_distance_mpc,
+        luminosity_distance_kwargs=luminosity_distance_kwargs,
         h=h,
         k_correction=k_correction,
+        k_correction_kwargs=k_correction_kwargs,
         e_correction=e_correction,
+        e_correction_kwargs=e_correction_kwargs,
         bound_name="bright",
     )
     m_faint_resolved = _resolve_magnitude_window_bound(
@@ -263,9 +285,12 @@ def integrated_number_density(
         absolute_mag=m_faint,
         apparent_mag=apparent_m_faint,
         luminosity_distance_mpc=luminosity_distance_mpc,
+        luminosity_distance_kwargs=luminosity_distance_kwargs,
         h=h,
         k_correction=k_correction,
+        k_correction_kwargs=k_correction_kwargs,
         e_correction=e_correction,
+        e_correction_kwargs=e_correction_kwargs,
         bound_name="faint",
     )
 
@@ -934,9 +959,12 @@ def _resolve_magnitude_window_bound(
     absolute_mag: FloatInput | None,
     apparent_mag: FloatInput | None,
     luminosity_distance_mpc: ConditionalParameter | None,
+    luminosity_distance_kwargs: dict[str, Any] | None = None,
     h: float | None,
     k_correction: ConditionalParameter | None,
+    k_correction_kwargs: dict[str, Any] | None = None,
     e_correction: ConditionalParameter | None,
+    e_correction_kwargs: dict[str, Any] | None = None,
     bound_name: str,
 ) -> FloatArray:
     r"""Return an absolute magnitude bound for a magnitude window.
@@ -946,10 +974,16 @@ def _resolve_magnitude_window_bound(
         absolute_mag: Absolute magnitude bound.
         apparent_mag: Apparent magnitude bound.
         luminosity_distance_mpc: Scalar, array, or callable luminosity distance in Mpc.
+        luminosity_distance_kwargs: Optional keyword arguments for the
+            luminosity-distance callable.
         h: Optional dimensionless Hubble parameter for h-scaled
             absolute magnitudes. If None, use physical absolute magnitudes.
         k_correction: Optional scalar, array, or callable k-correction.
+        k_correction_kwargs: Optional keyword arguments for the
+            k-correction callable.
         e_correction: Optional scalar, array, or callable evolution correction.
+        e_correction_kwargs: Optional keyword arguments for the
+            e-correction callable.
         bound_name: Human-readable bound name used in error messages.
 
     Returns:
@@ -987,6 +1021,7 @@ def _resolve_magnitude_window_bound(
         luminosity_distance_mpc,
         z,
         name="luminosity_distance_mpc",
+        parameter_kwargs=luminosity_distance_kwargs,
         domain="positive",
     )
 
@@ -994,11 +1029,13 @@ def _resolve_magnitude_window_bound(
         k_correction if k_correction is not None else 0.0,
         z,
         name="k_correction",
+        parameter_kwargs=k_correction_kwargs,
     )
     e_correction_arr = evaluate_parameter(
         e_correction if e_correction is not None else 0.0,
         z,
         name="e_correction",
+        parameter_kwargs=e_correction_kwargs,
     )
 
     return absolute_magnitude_from_luminosity_distance(

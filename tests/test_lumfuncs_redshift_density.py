@@ -5,6 +5,8 @@ import pytest
 
 import lfkit.lf.redshift_density as lfrd
 from lfkit.lf import integrated_number_density
+from lfkit.models import schechter
+from lfkit.parameters import linear
 
 M_LIM = 26.0
 M_BRIGHT = -5.0
@@ -736,3 +738,57 @@ def test_callable_corrections_match_arrays(normalize: bool) -> None:
     )
 
     np.testing.assert_allclose(result, expected, rtol=1e-12)
+
+
+@pytest.mark.parametrize("normalize", [False, True])
+def test_redshift_density_configured_callables(normalize):
+    """Tests that distance, correction and volume kwargs are forwarded."""
+    z = np.linspace(0.1, 1.5, 100)
+
+    lf_kwargs = {
+        "phi_star": 1e-3,
+        "m_star": -21.0,
+        "alpha": -1.1,
+    }
+
+    common = {
+        "m_bright": -24.0,
+        "m_lim": 24.5,
+        "lf_kwargs": lf_kwargs,
+        "normalize": normalize,
+    }
+
+    expected = lfrd.lf_weighted_redshift_density(
+        z,
+        schechter,
+        luminosity_distance_mpc=100.0 + 4000.0 * z,
+        volume_weight=1000.0 + 5000.0 * z,
+        k_correction=0.5 * z,
+        e_correction=-0.3 * z,
+        **common,
+    )
+
+    result = lfrd.lf_weighted_redshift_density(
+        z,
+        schechter,
+        luminosity_distance_mpc=linear,
+        luminosity_distance_kwargs={
+            "intercept": 100.0,
+            "slope": 4000.0,
+        },
+        volume_weight=linear,
+        volume_weight_kwargs={
+            "intercept": 1000.0,
+            "slope": 5000.0,
+        },
+        k_correction=linear,
+        k_correction_kwargs={"intercept": 0.0, "slope": 0.5},
+        e_correction=linear,
+        e_correction_kwargs={"intercept": 0.0, "slope": -0.3},
+        **common,
+    )
+
+    np.testing.assert_allclose(result, expected)
+
+    if normalize:
+        np.testing.assert_allclose(np.trapezoid(result, x=z), 1.0)
