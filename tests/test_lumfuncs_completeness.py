@@ -1,5 +1,7 @@
 """Unit tests for catalog completeness."""
 
+from unittest.mock import Mock
+
 import numpy as np
 import pytest
 
@@ -597,13 +599,8 @@ def test_catalog_fraction_population_limits(
     """Tests that catalog fractions handle all population limits consistently."""
     monkeypatch.setattr(
         cc,
-        "observed_number_density",
-        lambda *args, **kwargs: np.asarray(observed),
-    )
-    monkeypatch.setattr(
-        cc,
-        "missing_number_density",
-        lambda *args, **kwargs: np.asarray(missing),
+        "_catalog_densities",
+        Mock(return_value=(np.asarray(observed), np.asarray(missing))),
     )
 
     kwargs = {
@@ -631,13 +628,8 @@ def test_catalog_fractions_mixed_population_densities(
 
     monkeypatch.setattr(
         cc,
-        "observed_number_density",
-        lambda *args, **kwargs: observed,
-    )
-    monkeypatch.setattr(
-        cc,
-        "missing_number_density",
-        lambda *args, **kwargs: missing,
+        "_catalog_densities",
+        Mock(return_value=(observed, missing)),
     )
 
     z = np.linspace(0.1, 1.0, 5)
@@ -654,3 +646,32 @@ def test_catalog_fractions_mixed_population_densities(
     np.testing.assert_allclose(f_obs, [0.0, 1.0, 0.0, 0.8, 0.2])
     np.testing.assert_allclose(f_miss, [0.0, 0.0, 1.0, 0.2, 0.8])
     np.testing.assert_allclose(f_obs + f_miss, [0.0, 1.0, 1.0, 1.0, 1.0])
+
+
+@pytest.mark.parametrize(
+    ("fraction_function", "expected"),
+    [
+        (cc.catalog_fraction, 2.0 / 3.0),
+        (cc.out_of_catalog_fraction, 1.0 / 3.0),
+    ],
+)
+def test_catalog_fraction_reuses_magnitude_limit(
+    monkeypatch,
+    fraction_function,
+    expected,
+):
+    """Tests that catalog fractions evaluate the magnitude limit only once."""
+    magnitude_limit = Mock(return_value=np.asarray(-20.0))
+    monkeypatch.setattr(cc, "absolute_magnitude_limit", magnitude_limit)
+
+    result = fraction_function(
+        object(),
+        0.5,
+        constant_lf,
+        m_lim=24.5,
+        m_bright=-24.0,
+        m_faint=-18.0,
+    )
+
+    magnitude_limit.assert_called_once()
+    np.testing.assert_allclose(result, expected, rtol=1e-12)
