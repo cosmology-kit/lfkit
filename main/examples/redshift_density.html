@@ -257,7 +257,6 @@
 <li class="toctree-l2 has-children"><a class="reference internal" href="../api/generated/lfkit.html">lfkit</a><input aria-label="Toggle navigation of lfkit" class="toctree-checkbox" id="toctree-checkbox-5" name="toctree-checkbox-5" role="switch" type="checkbox"/><label for="toctree-checkbox-5"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
 <li class="toctree-l3 has-children"><a class="reference internal" href="../api/generated/lfkit.corrections.html">lfkit.corrections</a><input aria-label="Toggle navigation of lfkit.corrections" class="toctree-checkbox" id="toctree-checkbox-6" name="toctree-checkbox-6" role="switch" type="checkbox"/><label for="toctree-checkbox-6"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
 <li class="toctree-l4"><a class="reference internal" href="../api/generated/lfkit.corrections.color_anchors.html">lfkit.corrections.color_anchors</a></li>
-<li class="toctree-l4"><a class="reference internal" href="../api/generated/lfkit.corrections.evaluators.html">lfkit.corrections.evaluators</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../api/generated/lfkit.corrections.filters.html">lfkit.corrections.filters</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../api/generated/lfkit.corrections.kcorrect_backend.html">lfkit.corrections.kcorrect_backend</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../api/generated/lfkit.corrections.kcorrect_from_color.html">lfkit.corrections.kcorrect_from_color</a></li>
@@ -391,7 +390,7 @@ m_{\rm lim}
 \int_{M_{\rm bright}}^{M_{\rm lim}(z)}
 \phi(M,z)\,\mathrm{d}M.\]</div>
 </div>
-<p>The <code class="docutils literal notranslate"><span class="pre">lf_integrated_number_density</span></code> function evaluates this
+<p>The <code class="docutils literal notranslate"><span class="pre">integrated_number_density</span></code> function evaluates this
 quantity directly. Its units follow the volume convention of
 the supplied luminosity function.</p>
 <p>Multiplying the number density by the differential comoving
@@ -436,7 +435,7 @@ redshift.</p>
 
 <span class="kn">from</span><span class="w"> </span><span class="nn">lfkit.cosmology</span><span class="w"> </span><span class="kn">import</span> <span class="n">luminosity_distance_mpc</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">lfkit.models</span><span class="w"> </span><span class="kn">import</span> <span class="n">evolving_schechter</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">lfkit.lf</span><span class="w"> </span><span class="kn">import</span> <span class="n">lf_integrated_number_density</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">lfkit.lf</span><span class="w"> </span><span class="kn">import</span> <span class="n">integrated_number_density</span>
 
 <span class="n">lf_model</span> <span class="o">=</span> <span class="n">evolving_schechter</span>
 <span class="n">lf_kwargs</span> <span class="o">=</span> <span class="p">{</span>
@@ -462,10 +461,10 @@ redshift.</p>
 <span class="n">fig</span><span class="p">,</span> <span class="n">ax</span> <span class="o">=</span> <span class="n">plt</span><span class="o">.</span><span class="n">subplots</span><span class="p">()</span>
 
 <span class="k">for</span> <span class="n">m_lim</span> <span class="ow">in</span> <span class="n">limits</span><span class="p">:</span>
-    <span class="n">number_density</span> <span class="o">=</span> <span class="n">lf_integrated_number_density</span><span class="p">(</span>
+    <span class="n">number_density</span> <span class="o">=</span> <span class="n">integrated_number_density</span><span class="p">(</span>
         <span class="n">redshift</span><span class="p">,</span>
         <span class="n">lf_model</span><span class="p">,</span>
-        <span class="n">m_lim</span><span class="o">=</span><span class="n">m_lim</span><span class="p">,</span>
+        <span class="n">apparent_m_faint</span><span class="o">=</span><span class="n">m_lim</span><span class="p">,</span>
         <span class="n">m_bright</span><span class="o">=-</span><span class="mf">24.0</span><span class="p">,</span>
         <span class="n">luminosity_distance_mpc</span><span class="o">=</span><span class="n">luminosity_distance</span><span class="p">,</span>
         <span class="n">n_m</span><span class="o">=</span><span class="mi">800</span><span class="p">,</span>
@@ -485,7 +484,7 @@ redshift.</p>
 <span class="n">plt</span><span class="o">.</span><span class="n">tight_layout</span><span class="p">()</span>
 </pre></div>
 </div>
-<p>(<a class="reference download internal" download="" href="../_downloads/5635268595263288407a339d4f272aab/redshift_density-1.png"><code class="xref download docutils literal notranslate"><span class="pre">png</span></code></a>)</p>
+<p>(<a class="reference download internal" download="" href="../_downloads/1db9e615bd3c2c74bc8a3f0e211c8e92/redshift_density-1.png"><code class="xref download docutils literal notranslate"><span class="pre">png</span></code></a>)</p>
 <figure class="align-default">
 <a class="plot-directive reference internal image-reference" href="../_images/redshift_density-1.png"><img alt="../_images/redshift_density-1.png" class="plot-directive" src="../_images/redshift_density-1.png" style="width: 520px;" />
 </a>
@@ -583,7 +582,7 @@ comoving volume of the Planck18 cosmology.</p>
 <span class="n">plt</span><span class="o">.</span><span class="n">tight_layout</span><span class="p">()</span>
 </pre></div>
 </div>
-<p>(<a class="reference download internal" download="" href="../_downloads/c1551c28ee4b45dde2dd7977846cadec/redshift_density-2.png"><code class="xref download docutils literal notranslate"><span class="pre">png</span></code></a>)</p>
+<p>(<a class="reference download internal" download="" href="../_downloads/2cedd0093ff2eb2bb3edc4df399d1e16/redshift_density-2.png"><code class="xref download docutils literal notranslate"><span class="pre">png</span></code></a>)</p>
 <figure class="align-default">
 <a class="plot-directive reference internal image-reference" href="../_images/redshift_density-2.png"><img alt="../_images/redshift_density-2.png" class="plot-directive" src="../_images/redshift_density-2.png" style="width: 520px;" />
 </a>
@@ -674,7 +673,7 @@ an illustrative exponential selection function.</p>
 <span class="n">plt</span><span class="o">.</span><span class="n">tight_layout</span><span class="p">()</span>
 </pre></div>
 </div>
-<p>(<a class="reference download internal" download="" href="../_downloads/4e7b7311589c8a59db72f5743708b853/redshift_density-3.png"><code class="xref download docutils literal notranslate"><span class="pre">png</span></code></a>)</p>
+<p>(<a class="reference download internal" download="" href="../_downloads/436c1aeebc3c45a115e2bac85dfc332c/redshift_density-3.png"><code class="xref download docutils literal notranslate"><span class="pre">png</span></code></a>)</p>
 <figure class="align-default">
 <a class="plot-directive reference internal image-reference" href="../_images/redshift_density-3.png"><img alt="../_images/redshift_density-3.png" class="plot-directive" src="../_images/redshift_density-3.png" style="width: 520px;" />
 </a>
@@ -757,7 +756,7 @@ luminosity evolution is introduced only through the evolution correction.</p>
 <span class="n">plt</span><span class="o">.</span><span class="n">tight_layout</span><span class="p">()</span>
 </pre></div>
 </div>
-<p>(<a class="reference download internal" download="" href="../_downloads/7579def4fbb64b61546c6e452110fef7/redshift_density-4.png"><code class="xref download docutils literal notranslate"><span class="pre">png</span></code></a>)</p>
+<p>(<a class="reference download internal" download="" href="../_downloads/b7976328410f19fd6769c16bc909e156/redshift_density-4.png"><code class="xref download docutils literal notranslate"><span class="pre">png</span></code></a>)</p>
 <figure class="align-default">
 <a class="plot-directive reference internal image-reference" href="../_images/redshift_density-4.png"><img alt="../_images/redshift_density-4.png" class="plot-directive" src="../_images/redshift_density-4.png" style="width: 520px;" />
 </a>

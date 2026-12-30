@@ -257,7 +257,6 @@
 <li class="toctree-l2 current has-children"><a class="reference internal" href="lfkit.html">lfkit</a><input aria-label="Toggle navigation of lfkit" checked="" class="toctree-checkbox" id="toctree-checkbox-5" name="toctree-checkbox-5" role="switch" type="checkbox"/><label for="toctree-checkbox-5"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul class="current">
 <li class="toctree-l3 has-children"><a class="reference internal" href="lfkit.corrections.html">lfkit.corrections</a><input aria-label="Toggle navigation of lfkit.corrections" class="toctree-checkbox" id="toctree-checkbox-6" name="toctree-checkbox-6" role="switch" type="checkbox"/><label for="toctree-checkbox-6"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
 <li class="toctree-l4"><a class="reference internal" href="lfkit.corrections.color_anchors.html">lfkit.corrections.color_anchors</a></li>
-<li class="toctree-l4"><a class="reference internal" href="lfkit.corrections.evaluators.html">lfkit.corrections.evaluators</a></li>
 <li class="toctree-l4"><a class="reference internal" href="lfkit.corrections.filters.html">lfkit.corrections.filters</a></li>
 <li class="toctree-l4"><a class="reference internal" href="lfkit.corrections.kcorrect_backend.html">lfkit.corrections.kcorrect_backend</a></li>
 <li class="toctree-l4"><a class="reference internal" href="lfkit.corrections.kcorrect_from_color.html">lfkit.corrections.kcorrect_from_color</a></li>
@@ -402,8 +401,8 @@ magnitude-grid logic.</p>
 <tr class="row-odd"><td><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">integrated_luminosity_density</span></code>(z, lf, *, ...)</p></td>
 <td><p>Return luminosity density from a luminosity function.</p></td>
 </tr>
-<tr class="row-even"><td><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">integrated_number_density</span></code>(z, lf, *, ...[, ...])</p></td>
-<td><p>Return finite-range number density from a luminosity function.</p></td>
+<tr class="row-even"><td><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">integrated_number_density</span></code>(z, lf, *[, ...])</p></td>
+<td><p>Return integrated number density from a luminosity function.</p></td>
 </tr>
 <tr class="row-odd"><td><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">lf_weighted_average</span></code>(z, lf, *, m_bright, ...)</p></td>
 <td><p>Return a luminosity-function-weighted average.</p></td>
@@ -412,21 +411,18 @@ magnitude-grid logic.</p>
 <td><p>Return a weighted luminosity function integral.</p></td>
 </tr>
 <tr class="row-odd"><td><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">luminosity_weight</span></code>(absolute_mag, *_conditions)</p></td>
-<td><p>Return relative luminosity weights for absolute magnitudes.</p></td>
+<td><p>Return power-law luminosity weights for absolute magnitudes.</p></td>
 </tr>
-<tr class="row-even"><td><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">magnitude_window_number_density</span></code>(z, lf, *[, ...])</p></td>
-<td><p>Return LF number density inside a magnitude-selection window.</p></td>
-</tr>
-<tr class="row-odd"><td><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">mean_luminosity</span></code>(z, lf, *, m_bright, m_faint)</p></td>
+<tr class="row-even"><td><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">mean_luminosity</span></code>(z, lf, *, m_bright, m_faint)</p></td>
 <td><p>Return mean luminosity over a finite magnitude range.</p></td>
 </tr>
-<tr class="row-even"><td><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">selection_fraction</span></code>(z, lf, *, ...[, n_m, ...])</p></td>
+<tr class="row-odd"><td><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">selection_fraction</span></code>(z, lf, *, ...[, n_m, ...])</p></td>
 <td><p>Return the fraction of LF number density inside a selected window.</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">selection_weighted_number_density</span></code>(z, lf, *, ...)</p></td>
+<tr class="row-even"><td><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">selection_weighted_number_density</span></code>(z, lf, *, ...)</p></td>
 <td><p>Return number density weighted by a selection function.</p></td>
 </tr>
-<tr class="row-even"><td><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">smooth_magnitude_selection</span></code>(absolute_mag[, ...])</p></td>
+<tr class="row-odd"><td><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">smooth_magnitude_selection</span></code>(absolute_mag[, ...])</p></td>
 <td><p>Return the smooth selection probability of a galaxy population.</p></td>
 </tr>
 </tbody>

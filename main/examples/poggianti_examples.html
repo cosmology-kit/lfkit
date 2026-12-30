@@ -257,7 +257,6 @@
 <li class="toctree-l2 has-children"><a class="reference internal" href="../api/generated/lfkit.html">lfkit</a><input aria-label="Toggle navigation of lfkit" class="toctree-checkbox" id="toctree-checkbox-5" name="toctree-checkbox-5" role="switch" type="checkbox"/><label for="toctree-checkbox-5"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
 <li class="toctree-l3 has-children"><a class="reference internal" href="../api/generated/lfkit.corrections.html">lfkit.corrections</a><input aria-label="Toggle navigation of lfkit.corrections" class="toctree-checkbox" id="toctree-checkbox-6" name="toctree-checkbox-6" role="switch" type="checkbox"/><label for="toctree-checkbox-6"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
 <li class="toctree-l4"><a class="reference internal" href="../api/generated/lfkit.corrections.color_anchors.html">lfkit.corrections.color_anchors</a></li>
-<li class="toctree-l4"><a class="reference internal" href="../api/generated/lfkit.corrections.evaluators.html">lfkit.corrections.evaluators</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../api/generated/lfkit.corrections.filters.html">lfkit.corrections.filters</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../api/generated/lfkit.corrections.kcorrect_backend.html">lfkit.corrections.kcorrect_backend</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../api/generated/lfkit.corrections.kcorrect_from_color.html">lfkit.corrections.kcorrect_from_color</a></li>
@@ -385,20 +384,19 @@ galaxy type.</p>
 <span class="kn">import</span><span class="w"> </span><span class="nn">matplotlib.pyplot</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">plt</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">lfkit.style</span><span class="w"> </span><span class="kn">import</span> <span class="n">apply_style</span><span class="p">,</span> <span class="n">get_colors</span>
 
-<span class="kn">from</span><span class="w"> </span><span class="nn">lfkit.corrections</span><span class="w"> </span><span class="kn">import</span> <span class="p">(</span>
-    <span class="n">evaluate_e_correction</span><span class="p">,</span>
-    <span class="n">evaluate_k_correction</span><span class="p">,</span>
-    <span class="n">evaluate_ke_correction</span><span class="p">,</span>
-    <span class="n">make_poggianti_corrections</span><span class="p">,</span>
-<span class="p">)</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">lfkit.corrections</span><span class="w"> </span><span class="kn">import</span> <span class="n">make_poggianti_corrections</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">lfkit.photometry</span><span class="w"> </span><span class="kn">import</span> <span class="n">total_magnitude_correction</span>
 
 <span class="c1"># Build Poggianti correction callables</span>
 <span class="n">k_func</span><span class="p">,</span> <span class="n">e_func</span> <span class="o">=</span> <span class="n">make_poggianti_corrections</span><span class="p">(</span><span class="n">band</span><span class="o">=</span><span class="s2">"V"</span><span class="p">,</span> <span class="n">gal_type</span><span class="o">=</span><span class="s2">"E"</span><span class="p">)</span>
 
 <span class="n">z</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">linspace</span><span class="p">(</span><span class="mf">0.0</span><span class="p">,</span> <span class="mf">1.5</span><span class="p">,</span> <span class="mi">300</span><span class="p">)</span>
-<span class="n">k</span> <span class="o">=</span> <span class="n">evaluate_k_correction</span><span class="p">(</span><span class="n">z</span><span class="p">,</span> <span class="n">k_func</span><span class="p">)</span>
-<span class="n">e</span> <span class="o">=</span> <span class="n">evaluate_e_correction</span><span class="p">(</span><span class="n">z</span><span class="p">,</span> <span class="n">e_func</span><span class="p">)</span>
-<span class="n">ke</span> <span class="o">=</span> <span class="n">evaluate_ke_correction</span><span class="p">(</span><span class="n">z</span><span class="p">,</span> <span class="n">k_func</span><span class="p">,</span> <span class="n">e_func</span><span class="p">)</span>
+<span class="n">k</span> <span class="o">=</span> <span class="n">k_func</span><span class="p">(</span><span class="n">z</span><span class="p">)</span>
+<span class="n">e</span> <span class="o">=</span> <span class="n">e_func</span><span class="p">(</span><span class="n">z</span><span class="p">)</span>
+<span class="n">ke</span> <span class="o">=</span> <span class="n">total_magnitude_correction</span><span class="p">(</span>
+    <span class="n">k_correction</span><span class="o">=</span><span class="n">k</span><span class="p">,</span>
+    <span class="n">e_correction</span><span class="o">=</span><span class="n">e</span><span class="p">,</span>
+<span class="p">)</span>
 
 <span class="n">c_red</span>    <span class="o">=</span> <span class="n">get_colors</span><span class="p">(</span><span class="mi">3</span><span class="p">)[</span><span class="mi">1</span><span class="p">]</span>
 <span class="n">c_blue</span>   <span class="o">=</span> <span class="n">get_colors</span><span class="p">(</span><span class="mi">3</span><span class="p">,</span> <span class="n">scheme</span><span class="o">=</span><span class="s2">"blue"</span><span class="p">)[</span><span class="mi">1</span><span class="p">]</span>
@@ -417,7 +415,7 @@ galaxy type.</p>
 <span class="n">plt</span><span class="o">.</span><span class="n">tight_layout</span><span class="p">()</span>
 </pre></div>
 </div>
-<p>(<a class="reference download internal" download="" href="../_downloads/d68ec3fcc6534be44256255ec027bc90/poggianti_examples-1.png"><code class="xref download docutils literal notranslate"><span class="pre">png</span></code></a>)</p>
+<p>(<a class="reference download internal" download="" href="../_downloads/f170e27d3c8c15d8de9303db1ca48a6c/poggianti_examples-1.png"><code class="xref download docutils literal notranslate"><span class="pre">png</span></code></a>)</p>
 <figure class="align-default">
 <a class="plot-directive reference internal image-reference" href="../_images/poggianti_examples-1.png"><img alt="../_images/poggianti_examples-1.png" class="plot-directive" src="../_images/poggianti_examples-1.png" style="width: 520px;" />
 </a>
@@ -454,7 +452,7 @@ galaxy type.</p>
 <span class="n">plt</span><span class="o">.</span><span class="n">tight_layout</span><span class="p">()</span>
 </pre></div>
 </div>
-<p>(<a class="reference download internal" download="" href="../_downloads/196ba94b5b86977536e96c656c7d32a1/poggianti_examples-2.png"><code class="xref download docutils literal notranslate"><span class="pre">png</span></code></a>)</p>
+<p>(<a class="reference download internal" download="" href="../_downloads/7501f81e6ea9a49797553da39a11a001/poggianti_examples-2.png"><code class="xref download docutils literal notranslate"><span class="pre">png</span></code></a>)</p>
 <figure class="align-default">
 <a class="plot-directive reference internal image-reference" href="../_images/poggianti_examples-2.png"><img alt="../_images/poggianti_examples-2.png" class="plot-directive" src="../_images/poggianti_examples-2.png" style="width: 520px;" />
 </a>
@@ -489,7 +487,7 @@ galaxy type.</p>
 <span class="n">plt</span><span class="o">.</span><span class="n">tight_layout</span><span class="p">()</span>
 </pre></div>
 </div>
-<p>(<a class="reference download internal" download="" href="../_downloads/c6ae375235989281fa6b8c7e5c7b6132/poggianti_examples-3.png"><code class="xref download docutils literal notranslate"><span class="pre">png</span></code></a>)</p>
+<p>(<a class="reference download internal" download="" href="../_downloads/15a70e55263021fd2315eac132955dec/poggianti_examples-3.png"><code class="xref download docutils literal notranslate"><span class="pre">png</span></code></a>)</p>
 <figure class="align-default">
 <a class="plot-directive reference internal image-reference" href="../_images/poggianti_examples-3.png"><img alt="../_images/poggianti_examples-3.png" class="plot-directive" src="../_images/poggianti_examples-3.png" style="width: 620px;" />
 </a>
@@ -544,7 +542,7 @@ for the same nominal output band.</p>
 <span class="n">plt</span><span class="o">.</span><span class="n">tight_layout</span><span class="p">()</span>
 </pre></div>
 </div>
-<p>(<a class="reference download internal" download="" href="../_downloads/10c4356ddea7f978c44c282c611e799e/poggianti_examples-4.png"><code class="xref download docutils literal notranslate"><span class="pre">png</span></code></a>)</p>
+<p>(<a class="reference download internal" download="" href="../_downloads/0d05161d79ab7b01be01f34c54e112e7/poggianti_examples-4.png"><code class="xref download docutils literal notranslate"><span class="pre">png</span></code></a>)</p>
 <figure class="align-default">
 <a class="plot-directive reference internal image-reference" href="../_images/poggianti_examples-4.png"><img alt="../_images/poggianti_examples-4.png" class="plot-directive" src="../_images/poggianti_examples-4.png" style="width: 620px;" />
 </a>
@@ -578,10 +576,7 @@ remapped to the Planck18 and WMAP9 cosmologies.</p>
 
 <span class="kn">from</span><span class="w"> </span><span class="nn">astropy.cosmology</span><span class="w"> </span><span class="kn">import</span> <span class="n">Planck18</span><span class="p">,</span> <span class="n">WMAP9</span>
 
-<span class="kn">from</span><span class="w"> </span><span class="nn">lfkit.corrections</span><span class="w"> </span><span class="kn">import</span> <span class="p">(</span>
-    <span class="n">evaluate_e_correction</span><span class="p">,</span>
-    <span class="n">make_poggianti_corrections</span><span class="p">,</span>
-<span class="p">)</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">lfkit.corrections</span><span class="w"> </span><span class="kn">import</span> <span class="n">make_poggianti_corrections</span>
 
 
 <span class="n">redshift</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">linspace</span><span class="p">(</span><span class="mf">0.0</span><span class="p">,</span> <span class="mf">1.5</span><span class="p">,</span> <span class="mi">300</span><span class="p">)</span>
@@ -608,7 +603,7 @@ remapped to the Planck18 and WMAP9 cosmologies.</p>
     <span class="n">gal_type</span><span class="o">=</span><span class="s2">"E"</span><span class="p">,</span>
 <span class="p">)</span>
 
-<span class="n">reference</span> <span class="o">=</span> <span class="n">evaluate_e_correction</span><span class="p">(</span><span class="n">redshift</span><span class="p">,</span> <span class="n">e_original</span><span class="p">)</span>
+<span class="n">reference</span> <span class="o">=</span> <span class="n">e_original</span><span class="p">(</span><span class="n">redshift</span><span class="p">)</span>
 
 <span class="k">for</span> <span class="p">(</span><span class="n">label</span><span class="p">,</span> <span class="n">cosmo</span><span class="p">),</span> <span class="n">color</span> <span class="ow">in</span> <span class="nb">zip</span><span class="p">(</span><span class="n">cosmologies</span><span class="o">.</span><span class="n">items</span><span class="p">(),</span> <span class="n">colors</span><span class="p">):</span>
     <span class="n">_</span><span class="p">,</span> <span class="n">e_func</span> <span class="o">=</span> <span class="n">make_poggianti_corrections</span><span class="p">(</span>
@@ -618,7 +613,7 @@ remapped to the Planck18 and WMAP9 cosmologies.</p>
         <span class="n">original_z_for_e</span><span class="o">=</span><span class="n">cosmo</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">,</span>
     <span class="p">)</span>
 
-    <span class="n">correction</span> <span class="o">=</span> <span class="n">evaluate_e_correction</span><span class="p">(</span><span class="n">redshift</span><span class="p">,</span> <span class="n">e_func</span><span class="p">)</span>
+    <span class="n">correction</span> <span class="o">=</span> <span class="n">e_func</span><span class="p">(</span><span class="n">redshift</span><span class="p">)</span>
 
     <span class="n">axes</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span>
         <span class="n">redshift</span><span class="p">,</span>
@@ -651,7 +646,7 @@ remapped to the Planck18 and WMAP9 cosmologies.</p>
 <span class="n">fig</span><span class="o">.</span><span class="n">tight_layout</span><span class="p">()</span>
 </pre></div>
 </div>
-<p>(<a class="reference download internal" download="" href="../_downloads/e9cdcfde53bbbab07f5f7d35ffd19c66/poggianti_examples-5.png"><code class="xref download docutils literal notranslate"><span class="pre">png</span></code></a>)</p>
+<p>(<a class="reference download internal" download="" href="../_downloads/35365ed1a5218ab609416950f53d689c/poggianti_examples-5.png"><code class="xref download docutils literal notranslate"><span class="pre">png</span></code></a>)</p>
 <figure class="align-default">
 <a class="plot-directive reference internal image-reference" href="../_images/poggianti_examples-5.png"><img alt="../_images/poggianti_examples-5.png" class="plot-directive" src="../_images/poggianti_examples-5.png" style="width: 620px;" />
 </a>
@@ -724,7 +719,7 @@ in spectral shape rather than overall normalization.</p>
 <span class="n">fig</span><span class="o">.</span><span class="n">tight_layout</span><span class="p">()</span>
 </pre></div>
 </div>
-<p>(<a class="reference download internal" download="" href="../_downloads/daa018741b0c86553459b75ed33d2943/poggianti_examples-6.png"><code class="xref download docutils literal notranslate"><span class="pre">png</span></code></a>)</p>
+<p>(<a class="reference download internal" download="" href="../_downloads/45cf5c8d5e44bd856b3651ef1df403f1/poggianti_examples-6.png"><code class="xref download docutils literal notranslate"><span class="pre">png</span></code></a>)</p>
 <figure class="align-default">
 <a class="plot-directive reference internal image-reference" href="../_images/poggianti_examples-6.png"><img alt="../_images/poggianti_examples-6.png" class="plot-directive" src="../_images/poggianti_examples-6.png" style="width: 620px;" />
 </a>

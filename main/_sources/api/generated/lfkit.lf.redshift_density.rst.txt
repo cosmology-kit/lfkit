@@ -8,5 +8,4 @@ lfkit.lf.redshift\_density
 
    .. autosummary::
 
-      lf_integrated_number_density
       lf_weighted_redshift_density

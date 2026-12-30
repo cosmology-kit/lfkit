@@ -257,7 +257,6 @@
 <li class="toctree-l2 has-children"><a class="reference internal" href="../api/generated/lfkit.html">lfkit</a><input aria-label="Toggle navigation of lfkit" class="toctree-checkbox" id="toctree-checkbox-5" name="toctree-checkbox-5" role="switch" type="checkbox"/><label for="toctree-checkbox-5"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
 <li class="toctree-l3 has-children"><a class="reference internal" href="../api/generated/lfkit.corrections.html">lfkit.corrections</a><input aria-label="Toggle navigation of lfkit.corrections" class="toctree-checkbox" id="toctree-checkbox-6" name="toctree-checkbox-6" role="switch" type="checkbox"/><label for="toctree-checkbox-6"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
 <li class="toctree-l4"><a class="reference internal" href="../api/generated/lfkit.corrections.color_anchors.html">lfkit.corrections.color_anchors</a></li>
-<li class="toctree-l4"><a class="reference internal" href="../api/generated/lfkit.corrections.evaluators.html">lfkit.corrections.evaluators</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../api/generated/lfkit.corrections.filters.html">lfkit.corrections.filters</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../api/generated/lfkit.corrections.kcorrect_backend.html">lfkit.corrections.kcorrect_backend</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../api/generated/lfkit.corrections.kcorrect_from_color.html">lfkit.corrections.kcorrect_from_color</a></li>
@@ -596,21 +595,13 @@ rather than survey/band combinations.</p>
 <p>The correction factories construct these callables using the selected
 backend. Once constructed, the callables can be evaluated directly
 without creating a correction object.</p>
-<p>LFKit also provides explicit evaluation helpers:</p>
-<ul class="simple">
-<li><p><code class="xref py py-func docutils literal notranslate"><span class="pre">evaluate_k_correction()</span></code></p></li>
-<li><p><code class="xref py py-func docutils literal notranslate"><span class="pre">evaluate_e_correction()</span></code></p></li>
-<li><p><code class="xref py py-func docutils literal notranslate"><span class="pre">evaluate_ke_correction()</span></code></p></li>
-</ul>
-<p>For example:</p>
+<p>Individual corrections can be evaluated directly. The combined signed
+photometric correction is evaluated using
+<code class="xref py py-func docutils literal notranslate"><span class="pre">total_magnitude_correction()</span></code>.</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
 
-<span class="kn">from</span><span class="w"> </span><span class="nn">lfkit.corrections</span><span class="w"> </span><span class="kn">import</span> <span class="p">(</span>
-    <span class="n">make_poggianti_corrections</span><span class="p">,</span>
-    <span class="n">evaluate_k_correction</span><span class="p">,</span>
-    <span class="n">evaluate_e_correction</span><span class="p">,</span>
-    <span class="n">evaluate_ke_correction</span><span class="p">,</span>
-<span class="p">)</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">lfkit.corrections</span><span class="w"> </span><span class="kn">import</span> <span class="n">make_poggianti_corrections</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">lfkit.photometry</span><span class="w"> </span><span class="kn">import</span> <span class="n">total_magnitude_correction</span>
 
 <span class="n">k_func</span><span class="p">,</span> <span class="n">e_func</span> <span class="o">=</span> <span class="n">make_poggianti_corrections</span><span class="p">(</span>
     <span class="n">band</span><span class="o">=</span><span class="s2">"V"</span><span class="p">,</span>
@@ -619,26 +610,41 @@ without creating a correction object.</p>
 
 <span class="n">z</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">linspace</span><span class="p">(</span><span class="mf">0.0</span><span class="p">,</span> <span class="mf">1.5</span><span class="p">,</span> <span class="mi">300</span><span class="p">)</span>
 
-<span class="n">k</span> <span class="o">=</span> <span class="n">evaluate_k_correction</span><span class="p">(</span><span class="n">z</span><span class="p">,</span> <span class="n">k_func</span><span class="p">)</span>
-<span class="n">e</span> <span class="o">=</span> <span class="n">evaluate_e_correction</span><span class="p">(</span><span class="n">z</span><span class="p">,</span> <span class="n">e_func</span><span class="p">)</span>
-<span class="n">ke</span> <span class="o">=</span> <span class="n">evaluate_ke_correction</span><span class="p">(</span><span class="n">z</span><span class="p">,</span> <span class="n">k_func</span><span class="p">,</span> <span class="n">e_func</span><span class="p">)</span>
-</pre></div>
-</div>
-<p>The individual correction callables can also be evaluated directly:</p>
-<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">k</span> <span class="o">=</span> <span class="n">k_func</span><span class="p">(</span><span class="n">z</span><span class="p">)</span>
+<span class="n">k</span> <span class="o">=</span> <span class="n">k_func</span><span class="p">(</span><span class="n">z</span><span class="p">)</span>
 <span class="n">e</span> <span class="o">=</span> <span class="n">e_func</span><span class="p">(</span><span class="n">z</span><span class="p">)</span>
-<span class="n">ke</span> <span class="o">=</span> <span class="n">k</span> <span class="o">+</span> <span class="n">e</span>
+
+<span class="n">ke</span> <span class="o">=</span> <span class="n">total_magnitude_correction</span><span class="p">(</span>
+    <span class="n">k_correction</span><span class="o">=</span><span class="n">k</span><span class="p">,</span>
+    <span class="n">e_correction</span><span class="o">=</span><span class="n">e</span><span class="p">,</span>
+<span class="p">)</span>
 </pre></div>
 </div>
-<p>The combined evaluator returns the total signed photometric correction</p>
+<p>The combined correction follows the convention</p>
 <div class="math-wrapper docutils container">
 <div class="math notranslate nohighlight">
 \[c(z) = k(z) + e(z).\]</div>
 </div>
-<p>This is the same correction convention used by
-<code class="xref py py-func docutils literal notranslate"><span class="pre">total_magnitude_correction()</span></code>
-and the apparent-to-absolute and absolute-to-apparent magnitude
-conversion functions.</p>
+<p>The same function also accepts correction callables directly:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">ke</span> <span class="o">=</span> <span class="n">total_magnitude_correction</span><span class="p">(</span>
+    <span class="n">z</span><span class="o">=</span><span class="n">z</span><span class="p">,</span>
+    <span class="n">k_correction</span><span class="o">=</span><span class="n">k_func</span><span class="p">,</span>
+    <span class="n">e_correction</span><span class="o">=</span><span class="n">e_func</span><span class="p">,</span>
+<span class="p">)</span>
+</pre></div>
+</div>
+<p>Parameterized correction functions can be configured without defining
+additional functions:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">lfkit.parameters</span><span class="w"> </span><span class="kn">import</span> <span class="n">linear</span>
+
+<span class="n">ke</span> <span class="o">=</span> <span class="n">total_magnitude_correction</span><span class="p">(</span>
+    <span class="n">z</span><span class="o">=</span><span class="n">z</span><span class="p">,</span>
+    <span class="n">k_correction</span><span class="o">=</span><span class="n">linear</span><span class="p">,</span>
+    <span class="n">k_correction_kwargs</span><span class="o">=</span><span class="p">{</span><span class="s2">"intercept"</span><span class="p">:</span> <span class="mf">0.0</span><span class="p">,</span> <span class="s2">"slope"</span><span class="p">:</span> <span class="mf">0.5</span><span class="p">},</span>
+    <span class="n">e_correction</span><span class="o">=</span><span class="n">linear</span><span class="p">,</span>
+    <span class="n">e_correction_kwargs</span><span class="o">=</span><span class="p">{</span><span class="s2">"intercept"</span><span class="p">:</span> <span class="mf">0.0</span><span class="p">,</span> <span class="s2">"slope"</span><span class="p">:</span> <span class="o">-</span><span class="mf">0.3</span><span class="p">},</span>
+<span class="p">)</span>
+</pre></div>
+</div>
 <p>No additional sign conversion is required when passing the individual
 correction values to the photometry functions.</p>
 <p>This separation allows correction callables to be reused in photometric

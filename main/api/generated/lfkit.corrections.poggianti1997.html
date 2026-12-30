@@ -257,7 +257,6 @@
 <li class="toctree-l2 current has-children"><a class="reference internal" href="lfkit.html">lfkit</a><input aria-label="Toggle navigation of lfkit" checked="" class="toctree-checkbox" id="toctree-checkbox-5" name="toctree-checkbox-5" role="switch" type="checkbox"/><label for="toctree-checkbox-5"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul class="current">
 <li class="toctree-l3 current has-children"><a class="reference internal" href="lfkit.corrections.html">lfkit.corrections</a><input aria-label="Toggle navigation of lfkit.corrections" checked="" class="toctree-checkbox" id="toctree-checkbox-6" name="toctree-checkbox-6" role="switch" type="checkbox"/><label for="toctree-checkbox-6"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul class="current">
 <li class="toctree-l4"><a class="reference internal" href="lfkit.corrections.color_anchors.html">lfkit.corrections.color_anchors</a></li>
-<li class="toctree-l4"><a class="reference internal" href="lfkit.corrections.evaluators.html">lfkit.corrections.evaluators</a></li>
 <li class="toctree-l4"><a class="reference internal" href="lfkit.corrections.filters.html">lfkit.corrections.filters</a></li>
 <li class="toctree-l4"><a class="reference internal" href="lfkit.corrections.kcorrect_backend.html">lfkit.corrections.kcorrect_backend</a></li>
 <li class="toctree-l4"><a class="reference internal" href="lfkit.corrections.kcorrect_from_color.html">lfkit.corrections.kcorrect_from_color</a></li>
@@ -407,13 +406,16 @@ Unit conversions live in <code class="docutils literal notranslate"><span class=
 <tr class="row-even"><td><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">make_kcorr_interpolator</span></code>(z_k, kcorr, *[, ...])</p></td>
 <td><p>Create an interpolator for a Poggianti k-correction curve.</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">poggianti1997_lookback_time_gyr</span></code>(z)</p></td>
+<tr class="row-odd"><td><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">make_poggianti_corrections</span></code>()</p></td>
+<td><p>Construct correction functions from Poggianti (1997) tables.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">poggianti1997_lookback_time_gyr</span></code>(z)</p></td>
 <td><p>Return lookback time in the Poggianti (1997) cosmology.</p></td>
 </tr>
-<tr class="row-even"><td><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">poggianti1997_time_since_bb_gyr</span></code>(z)</p></td>
+<tr class="row-odd"><td><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">poggianti1997_time_since_bb_gyr</span></code>(z)</p></td>
 <td><p>Return cosmic time since the Big Bang in the Poggianti (1997) cosmology.</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">poggianti1997_to_accelerating_redshift</span></code>(...)</p></td>
+<tr class="row-even"><td><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">poggianti1997_to_accelerating_redshift</span></code>(...)</p></td>
 <td><p>Map Poggianti (1997) redshifts to a target cosmology via lookback time.</p></td>
 </tr>
 </tbody>
